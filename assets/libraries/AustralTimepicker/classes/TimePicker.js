@@ -55,7 +55,7 @@ class TimePicker {
       type: "button",
       ariaLabel: this.translations.buttons.cancel,
       entitled: this.translations.buttons.cancel,
-      pictoRightName: "cross",
+      pictoRightName: "austral-picto/cross",
       onClick: () => {
         this.onCancel();
       },
@@ -65,7 +65,7 @@ class TimePicker {
       type: "button",
       ariaLabel: this.translations.buttons.accept,
       entitled: this.translations.buttons.accept,
-      pictoRightName: "check",
+      pictoRightName: "austral-picto/check",
       onClick: () => {
         this.onAccept();
       },

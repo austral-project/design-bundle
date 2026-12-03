@@ -71,6 +71,7 @@ export default class Button {
 
     if(this.pictoLeftName)
     {
+      console.log(this.pictoLeftName);
       const pictoLeftContent = IconRegistry.get(this.pictoLeftName)?.source;
       if(pictoLeftContent)
       {

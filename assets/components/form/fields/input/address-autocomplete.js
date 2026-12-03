@@ -228,7 +228,7 @@ export default class AddressAutocomplete extends abstractField {
         if(nbElement === 0) {
           let button = document.createElement("div");
 
-          const pictoLeftContent = IconRegistry.get("pin")?.source;
+          const pictoLeftContent = IconRegistry.get("austral-picto/pin")?.source;
           let pictoLeft;
           if(pictoLeftContent)
           {
@@ -273,7 +273,7 @@ export default class AddressAutocomplete extends abstractField {
     let button = document.createElement("button");
     button.setAttribute("type", "button");
 
-    const pictoLeftContent = IconRegistry.get("pin")?.source;
+    const pictoLeftContent = IconRegistry.get("austral-picto/pin")?.source;
     let pictoLeft;
     if(pictoLeftContent)
     {

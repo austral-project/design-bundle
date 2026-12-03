@@ -6,7 +6,7 @@
  * For the full copyright and license information, please view the LICENSE
  * file that was distributed with this source code.
  */
-import { Config, modules, DomEventManager, IconRegistry, Debug } from "@austral/design";
+import { Config, modules, DomEventManager, Debug } from "@austral/design";
 
 class Loader {
 
@@ -19,12 +19,8 @@ class Loader {
     Debug.debugGridCol();
     Debug.debugFlexCol();
 
-    const iconsPromise = window.AUSTRAL_PICTOS_URL
-      ? IconRegistry.loadFromJson(window.AUSTRAL_PICTOS_URL)
-      : Promise.resolve();
-
     Debug.log("Loader - Initialize all modules");
-    await Promise.all([iconsPromise, this.loadModules()]);
+    await this.loadModules();
     Debug.log("Loader - Initialization complete");
     DomEventManager.dispatch("modules::load");
     DomEventManager.dispatch("page::init.first");

@@ -428,13 +428,7 @@ export const Datepicker = {
             />
           </twig:block>
           ${args.before ? '<twig:block name="before">'+args.before+'</twig:block>' : ''}
-          <twig:block name="after">
-            <twig:Austral:Button htmlTag="button" type="button" class="password-toggle" hideEntitled="{{ true }}" theme="ghost" data-password-toggle="#{{ id }}">
-              <twig:block name="picto">
-                <twig:Austral:Picto class="hide" name="austral-picto/calendar"></twig:Austral:Picto>
-              </twig:block>
-            </twig:Austral:Button>
-          </twig:block>
+          ${args.after ? '<twig:block name="after">'+args.after+'</twig:block>' : ''}
           ${args.helper ? '<twig:block name="helper">'+args.helper+'</twig:block>' : ''}
         </twig:Austral:Form:Row>
       </div>`

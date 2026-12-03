@@ -266,7 +266,7 @@ export default class AustralDatepicker {
       const australButtonDatepicker = new Button({
         type: "button",
         title: this.translations.buttons.datepickerOpen,
-        pictoLeftName: "calendar",
+        pictoLeftName: "austral-picto/calendar",
       });
       const fieldAfter = document.createElement("div");
       fieldAfter.classList.add("field-after");

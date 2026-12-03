@@ -42,7 +42,7 @@ class YearPicker {
       type: "button",
       ariaLabel: this.translations.buttons.return,
       onClick: this.onGoBack,
-      pictoLeftName: "cross",
+      pictoLeftName: "austral-picto/cross",
     });
     header.appendChild(goBackBtn.get());
 

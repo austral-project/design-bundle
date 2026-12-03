@@ -176,7 +176,7 @@ export default class AustralTimepicker {
       const australButtonTimepicker = new Button({
         type: "button",
         title: this.translations.buttons.timepickerOpen,
-        pictoLeftName: "clock",
+        pictoLeftName: "austral-picto/clock",
       });
       const fieldAfter = document.createElement("div");
       fieldAfter.classList.add("field-after");

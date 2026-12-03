@@ -41,7 +41,7 @@
     "README.md"
   ],
   "scripts": {
-    "icons": "node scripts/editor-icons.js"
+    "icons": "node scripts/editor-icons.js && node scripts/dom-pictos.js"
   },
   "engines": {
     "node": "^22.18.0 || >=24.11.0"

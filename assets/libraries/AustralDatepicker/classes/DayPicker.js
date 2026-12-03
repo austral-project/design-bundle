@@ -42,7 +42,7 @@ class DayPicker {
     const prevButton = new Button({
       type: "button",
       ariaLabel: this.translations.buttons.monthPrev,
-      pictoLeftName: "arrow-left",
+      pictoLeftName: "austral-picto/arrow-left",
       onClick: () => {
         if (this.isChangePicker) {
           return;
@@ -56,7 +56,7 @@ class DayPicker {
     const nextButton = new Button({
       type: "button",
       ariaLabel: this.translations.buttons.monthNext,
-      pictoLeftName: "arrow-right",
+      pictoLeftName: "austral-picto/arrow-right",
       onClick: () => {
         if (this.isChangePicker) {
           return;
