@@ -30,6 +30,10 @@ services:
   ##### autoconfiguration); without expose_public_props, the public properties are not passed to the template.
   ##### Templates: templates/components/<component>/, the folders of src/Twig/Components in lowercase kebab-case.
 
+  Austral\DesignBundle\Twig\Components\Avatar\Avatar:
+    tags:
+      - { name: twig.component, key: 'Austral:Avatar', template: '@AustralDesign/components/avatar/avatar.html.twig', expose_public_props: true }
+
   Austral\DesignBundle\Twig\Components\Button\Button:
     arguments:
       $componentDefaultValue: '%austral_design.component_default_value%'

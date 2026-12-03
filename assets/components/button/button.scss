@@ -30,7 +30,9 @@
 // assets/theme/section/secondary.scss of a project: $button-ghost-primary-entitled-color-hover: var(--color-2-300);
 //
 // Properties: background-color, border-size, border-color, entitled-color, additional-color, icon-color, opacity
-// (disable), and for the theme link: underline-color, underline-offset, underline-thickness.
+// (disable), for the theme outline: border-extra-size (thickness added inside the border, in the color of the border,
+// without changing the size of the button), and for the theme link: underline-color, underline-offset,
+// underline-thickness.
 
 // Colors of the buttons: for each color, the variable of the section used in each case (theme/section/*.scss)
 //   solid / solid-hover        background of the solid button, and on hover
@@ -47,24 +49,27 @@ $button-colors: (
     outline-hover: var(--section-color-1-sg),
     soft:       var(--color-1-10),
     soft-hover: var(--color-1-50),
+    picto-background: var(--color-2-10)
   ),
   secondary: (
-    solid:         var(--section-color-2-md),
-    solid-hover:   var(--section-color-2-sg),
-    solid-additional:        var(--section-color-2-lg),
-    outline:       var(--section-color-2-md),
-    outline-hover: var(--section-color-2-sg),
-    soft:       var(--color-2-10),
-    soft-hover: var(--color-2-50),
+    solid:         var(--section-color-3-md),
+    solid-hover:   var(--section-color-3-sg),
+    solid-additional:        var(--section-color-3-lg),
+    outline:       var(--section-color-3-md),
+    outline-hover: var(--section-color-3-sg),
+    soft:       var(--color-3-10),
+    soft-hover: var(--color-3-50),
+    picto-background: var(--color-3-10)
   ),
   tertiary: (
-    solid:         var(--section-neutral-dark),
-    solid-hover:   var(--section-neutral-dark),
-    solid-additional:        var(--section-base-lg),
-    outline:       var(--section-base-sg),
-    outline-hover: var(--section-neutral-dark),
-    soft:       var(--base-10),
-    soft-hover: var(--base-50),
+    solid:         var(--section-color-5-md),
+    solid-hover:   var(--section-color-5-sg),
+    solid-additional:        var(--section-color-5-lg),
+    outline:       var(--section-color-5-md),
+    outline-hover: var(--section-color-5-sg),
+    soft:       var(--color-5-10),
+    soft-hover: var(--color-5-50),
+    picto-background: var(--color-5-10)
   ),
 );
 
@@ -81,9 +86,9 @@ $button-themes: (
     disable: (background-color: var(--base-50), border-size: 0px, border-color: var(--base-50), entitled-color: var(--section-base-md), additional-color: var(--section-base-md), icon-color: var(--section-base-md), opacity: var(--opacity-lg)),
   ),
   outline: (
-    default: (background-color: var(--others-neutral-light-opacity-0), border-size: 1px, border-color: outline, entitled-color: var(--section-neutral-dark), additional-color: outline, icon-color: outline),
-    hover:   (background-color: var(--others-neutral-light-opacity-0), border-size: 1px, border-color: outline-hover, entitled-color: var(--section-neutral-dark), additional-color: outline, icon-color: outline-hover),
-    disable: (background-color: var(--others-neutral-light-opacity-0), border-size: 1px, border-color: var(--section-base-lg), entitled-color: var(--section-base-md), additional-color: var(--section-base-md), icon-color: var(--section-base-md), opacity: var(--opacity-lg)),
+    default: (background-color: var(--others-neutral-light-opacity-0), border-size: 1px, border-color: outline, border-extra-size: 0px, entitled-color: var(--section-neutral-dark), additional-color: outline, icon-color: outline),
+    hover:   (background-color: var(--others-neutral-light-opacity-0), border-size: 1px, border-color: outline-hover, border-extra-size: 2px, entitled-color: var(--section-neutral-dark), additional-color: outline, icon-color: outline-hover),
+    disable: (background-color: var(--others-neutral-light-opacity-0), border-size: 1px, border-color: var(--section-base-lg), border-extra-size: 0px, entitled-color: var(--section-base-md), additional-color: var(--section-base-md), icon-color: var(--section-base-md), opacity: var(--opacity-lg)),
   ),
   ghost: (
     default: (background-color: var(--others-neutral-light-opacity-0), border-size: 0px, border-color: var(--others-neutral-light-opacity-0), entitled-color: var(--section-neutral-dark), additional-color: outline, icon-color: outline),
@@ -91,32 +96,14 @@ $button-themes: (
     disable: (background-color: var(--others-neutral-light-opacity-0), border-size: 0px, border-color: var(--others-neutral-light-opacity-0), entitled-color: var(--section-base-md), additional-color: var(--section-base-md), icon-color: var(--section-base-md), opacity: var(--opacity-lg)),
   ),
   link: (
-    default: (background-color: transparent, border-size: 0px, border-color: transparent, entitled-color: var(--section-neutral-dark), additional-color: outline, icon-color: outline, underline-color: transparent, underline-offset: 1px, underline-thickness: 1px),
-    hover:   (background-color: transparent, border-size: 0px, border-color: transparent, entitled-color: var(--section-neutral-dark), additional-color: outline, icon-color: outline-hover, underline-color: var(--section-neutral-dark), underline-offset: 4.5px),
-    disable: (background-color: transparent, border-size: 0px, border-color: transparent, entitled-color: var(--section-base-md), additional-color: var(--section-base-md), icon-color: var(--section-base-md), opacity: var(--opacity-lg)),
+    default: (background-color: transparent, picto-background: transparent, border-size: 0px, border-color: transparent, entitled-color: var(--section-neutral-dark), additional-color: outline, icon-color: var(--section-neutral-dark), underline-color: transparent, underline-offset: 1px, underline-thickness: 1px),
+    hover:   (background-color: transparent, picto-background: picto-background, border-size: 0px, border-color: transparent, entitled-color: var(--section-neutral-dark), additional-color: outline, icon-color: var(--section-neutral-dark), underline-color: var(--section-neutral-dark), underline-offset: 4.5px),
+    disable: (background-color: transparent, picto-background: transparent, border-size: 0px, border-color: transparent, entitled-color: var(--section-base-md), additional-color: var(--section-base-md), icon-color: var(--section-neutral-dark), opacity: var(--opacity-lg)),
   ),
 );
 
 // Values of a color that differ from the default values of the theme
 $button-color-exceptions: (
-  secondary: (
-    link: (
-      default: (underline-color: var(--section-neutral-dark), underline-offset: 4.5px),
-      hover:   (underline-color: transparent, underline-offset: 1px),
-    ),
-  ),
-  tertiary: (
-    soft: (
-      default: (additional-color: var(--section-base-md), icon-color: var(--section-base-md)),
-      hover:   (additional-color: var(--section-base-sg), icon-color: var(--section-base-sg)),
-    ),
-    outline: (default: (additional-color: var(--section-base-md)), hover: (additional-color: var(--section-base-md))),
-    ghost:   (default: (additional-color: var(--section-base-md)), hover: (additional-color: var(--section-base-md))),
-    link: (
-      default: (additional-color: var(--section-base-md), underline-color: var(--section-neutral-dark)),
-      hover:   (additional-color: var(--section-base-md)),
-    ),
-  ),
 );
 
 /// button-value
@@ -251,17 +238,44 @@ $button-sizes-mobile: (
 }
 
 .buttons-area {
-  @include flex.display();
-  @include flex.justify-content(flex-start);
   .buttons-content {
     @include flex.display(inline-flex);
     @include flex.direction(column);
-    @include flex.align-items(stretch);
-    @include flex.align-content(stretch);
+    @include flex.align(stretch);
     @include flex.justify-content(stretch);
     gap: var(--margin-2xs);
   }
-  &.list,
+  &.row {
+    .buttons-content {
+      @include flex.display(flex);
+      @include flex.direction(row);
+    }
+    &.center {
+      .buttons-content {
+        @include flex.justify-content(center);
+      }
+    }
+    &.right {
+      .buttons-content {
+        @include flex.justify-content(flex-end);
+      }
+    }
+  }
+  &.columns {
+    @include flex.display(flex);
+    .button {
+      width: 100%;
+    }
+    &.left {
+      @include flex.justify-content(flex-start);
+    }
+    &.center {
+      @include flex.justify-content(center);
+    }
+    &.right {
+      @include flex.justify-content(flex-end);
+    }
+  }
   &.full {
     .buttons-content {
       @include flex.display();
@@ -271,58 +285,19 @@ $button-sizes-mobile: (
       }
     }
   }
-  &.center {
-    .buttons-content {
-      @include flex.justify-content(center);
-      width: 100%;
-    }
-  }
-  &.side {
-    .buttons-content {
-      @include flex.direction(row);
-      width: 100%;
-    }
-    width: 100%;
-  }
-  .button {
-    @include flex.display(flex);
-    width: 100%;
-  }
-  &.list {
-    .buttons-content {
-      gap: 0;
-    }
-    &.small {
-      .button {
-        --button-height: var(--button-sm-height, #{map.get($button-sizes, sm, height)});
-      }
-    }
-    .button {
-      --button-height: var(--button-lg-height, #{map.get($button-sizes, lg, height)});
-      border-top: 1px solid transparent;
-      padding: 0;
-    }
-  }
-  &.auto {
-    .button {
-      width: auto;
-    }
-  }
 }
 
 .button {
   --button-opacity: var(--opacity-full);
-
   --button-outline-color: transparent;
   --button-outline-internal-color: transparent;
   --button-outline-size: var(--highlight-size);
-  --button-outline-internal-size: var(--highlight-internal-size);
-
+  --button-outline-internal-size: calc(var(--highlight-internal-size) + 2px);
   --button-picto-size: 2rem;
 
   &:focus {
-    --button-outline-color: var(--section-highlight-color) !important;
-    --button-outline-internal-color: var(--section-neutral-light) !important;
+    --button-outline-color: var(--section-neutral-light) !important;
+    --button-outline-internal-color: var(--section-highlight-color) !important;
   }
 
   &.theme-link {
@@ -409,7 +384,7 @@ $button-sizes-mobile: (
         position: absolute;
         height: calc(var(--picto-height));
         width: calc(var(--picto-width));
-        background-color: var(--color-2-10);
+        background-color: var(--button-picto-background);
         border-radius: 100%;
         opacity: 0;
       }
@@ -418,10 +393,7 @@ $button-sizes-mobile: (
         z-index: 2;
       }
     }
-
-
   }
-
 
   will-change: opacity, transform;
   min-width: var(--button-min-width);
@@ -434,13 +406,20 @@ $button-sizes-mobile: (
   color: var(--button-entitled-color);
   text-decoration: none;
   cursor: pointer;
+  box-shadow: 0 0 0 calc(var(--button-outline-size)) var(--button-outline-color),
+  0 0 0 calc(var(--button-outline-internal-size)) var(--button-outline-internal-color);
+
+  // Theme outline: the border looks thicker on hover (border-extra-size), without changing the size of the button
+  &.theme-outline {
+    box-shadow: 0 0 0 calc(var(--button-outline-size)) var(--button-outline-color),
+    0 0 0 calc(var(--button-outline-internal-size)) var(--button-outline-internal-color),
+    inset 0 0 0 var(--button-border-extra-size) var(--button-border-color);
+  }
 
   &.current {
     cursor: default;
   }
 
-  box-shadow: 0 0 0 calc(var(--button-outline-internal-size)) var(--button-outline-internal-color),
-  0 0 0 calc(var(--button-outline-size)) var(--button-outline-color);
 
   .button-content,
   .button-content-duplicate {

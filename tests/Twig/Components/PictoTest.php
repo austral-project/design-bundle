@@ -26,6 +26,8 @@ final class PictoTest extends TestCase
 
   private string $projectPictos;
 
+  private string $outsidePicto;
+
   protected function setUp(): void
   {
     $this->projectPictos = sys_get_temp_dir().'/austral-design-picto-'.bin2hex(random_bytes(4));
@@ -33,6 +35,7 @@ final class PictoTest extends TestCase
     mkdir($this->projectPictos.'/project', 0o777, true);
     file_put_contents($this->projectPictos.'/austral-picto/check.svg', '<svg id="project-check"/>');
     file_put_contents($this->projectPictos.'/project/logo.svg', '<svg id="project-logo"/>');
+    $this->outsidePicto = 'outside-'.bin2hex(random_bytes(4));
   }
 
   protected function tearDown(): void
@@ -44,6 +47,7 @@ final class PictoTest extends TestCase
     @rmdir($this->projectPictos.'/austral-picto');
     @rmdir($this->projectPictos.'/project');
     @rmdir($this->projectPictos);
+    @unlink(\dirname($this->projectPictos).'/'.$this->outsidePicto.'.svg');
   }
 
   public function testAPictoOfTheBundleIsReadByItsPath(): void
@@ -92,6 +96,18 @@ final class PictoTest extends TestCase
   public function testAnUnknownPictoRendersNothing(): void
   {
     self::assertNull($this->picto([self::BUNDLE_PICTOS], 'austral-picto/does-not-exist')->value);
+  }
+
+  public function testANameGoingUpDoesNotReadAFileOutsideTheFolders(): void
+  {
+    file_put_contents(\dirname($this->projectPictos).'/'.$this->outsidePicto.'.svg', '<svg id="outside"/>');
+
+    self::assertNull($this->picto([$this->projectPictos], '../'.$this->outsidePicto)->value);
+  }
+
+  public function testANameWithANullByteReadsNothing(): void
+  {
+    self::assertNull($this->picto([$this->projectPictos, self::BUNDLE_PICTOS], "austral-picto/check\0")->value);
   }
 
   /**

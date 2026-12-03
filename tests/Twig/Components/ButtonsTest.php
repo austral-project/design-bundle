@@ -30,14 +30,14 @@ final class ButtonsTest extends TestCase
   public function testTheChildrenGetTheDefaultsOfAButton(): void
   {
     $data = new Buttons()->preMount([
-      'theme' => 'list',
+      'theme' => 'left',
       'children' => [
         ['entitled' => 'Save'],
         ['entitled' => 'Cancel', 'htmlTag' => 'button'],
       ],
     ]);
 
-    self::assertSame('list', $data['theme']);
+    self::assertSame('left', $data['theme']);
     self::assertIsArray($data['children']);
     self::assertCount(2, $data['children']);
     self::assertSame('Save', $data['children'][0]['entitled']);

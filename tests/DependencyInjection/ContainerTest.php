@@ -36,6 +36,7 @@ final class ContainerTest extends TestCase
    * The components of the bundle: class => [key, template].
    */
   private const array COMPONENTS = [
+    self::COMPONENT_NAMESPACE.'Avatar\\Avatar' => ['Austral:Avatar', '@AustralDesign/components/avatar/avatar.html.twig'],
     self::COMPONENT_NAMESPACE.'Button\\Button' => ['Austral:Button', '@AustralDesign/components/button/button.html.twig'],
     self::COMPONENT_NAMESPACE.'Button\\Buttons' => ['Austral:Buttons', '@AustralDesign/components/button/buttons.html.twig'],
     self::COMPONENT_NAMESPACE.'Form\\Fields\\ChoiceList' => ['Austral:Form:Fields:ChoiceList', '@AustralDesign/components/form/fields/choice-list.html.twig'],
@@ -48,8 +49,8 @@ final class ContainerTest extends TestCase
     self::COMPONENT_NAMESPACE.'Form\\Form' => ['Austral:Form', '@AustralDesign/components/form/form.html.twig'],
     self::COMPONENT_NAMESPACE.'Form\\Label' => ['Austral:Form:Label', '@AustralDesign/components/form/label.html.twig'],
     self::COMPONENT_NAMESPACE.'Form\\Row' => ['Austral:Form:Row', '@AustralDesign/components/form/row.html.twig'],
-    self::COMPONENT_NAMESPACE.'Link\\Link' => ['Austral:Link', '@AustralDesign/components/link/link.html.twig'],
     self::COMPONENT_NAMESPACE.'Modal\\Modal' => ['Austral:Modal', '@AustralDesign/components/modal/modal.html.twig'],
+    self::COMPONENT_NAMESPACE.'Navigation\\Navigation' => ['Austral:Navigation', '@AustralDesign/components/navigation/navigation.html.twig'],
     self::COMPONENT_NAMESPACE.'Pagination\\Pagination' => ['Austral:Pagination', '@AustralDesign/components/pagination/pagination.html.twig'],
     self::COMPONENT_NAMESPACE.'Picto\\Picto' => ['Austral:Picto', '@AustralDesign/components/picto/picto.html.twig'],
     self::COMPONENT_NAMESPACE.'Picture\\Picture' => ['Austral:Picture', '@AustralDesign/components/picture/picture.html.twig'],
@@ -197,7 +198,8 @@ final class ContainerTest extends TestCase
       $content = (string) file_get_contents($file);
       preg_match_all('#<twig:Austral:Picto\b[^>]*?\bname="([^"{]+)"#', $content, $names);
       preg_match_all("#'picto' => '([^']+)'#", $content, $values);
-      foreach ([...$names[1], ...$values[1]] as $name)
+      // a file can use the same picto several times: one data set by picto
+      foreach (array_unique([...$names[1], ...$values[1]]) as $name)
       {
         yield substr($file, \strlen($root) + 1).' '.$name => [substr($file, \strlen($root) + 1), $name];
       }

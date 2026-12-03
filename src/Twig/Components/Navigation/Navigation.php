@@ -1,7 +1,7 @@
 <?php
 
 /*
- * This file is part of the Austral Admin Bundle package.
+ * This file is part of the Austral Design Bundle package.
  *
  * (c) Austral <support@austral.dev>
  *
@@ -21,11 +21,13 @@ final class Navigation
 
   public int $maxLevel = 2;
 
+  /**
+   * @var array<int|string, array<string, mixed>>
+   */
   public array $items = [];
 
   /**
    * Navigation constructor
-   *
    */
   public function __construct()
   {
@@ -63,12 +65,11 @@ final class Navigation
         ->addAllowedTypes('url', ['null', 'string']);
 
       $subResolver->setDefault('picto', false)
-        ->addAllowedTypes('picto',  ['null', 'string']);
+        ->addAllowedTypes('picto', ['null', 'string']);
 
-      $subResolver->setDefault('children', array())
-        ->addAllowedTypes('children',  ['null', 'array']);
+      $subResolver->setDefault('children', [])
+        ->addAllowedTypes('children', ['null', 'array']);
     });
-
 
     return $resolver;
   }

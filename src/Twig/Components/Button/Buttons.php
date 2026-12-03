@@ -25,7 +25,7 @@ final class Buttons
   /**
    * @var string
    */
-  public string $size = '';
+  public string $direction = '';
 
   /**
    * @var array<array-key, array<string, mixed>>
@@ -45,11 +45,11 @@ final class Buttons
 
     $resolver->setDefault('theme', '')
       ->setAllowedTypes('theme', ['string'])
-      ->setAllowedValues('theme', ['', 'center', 'list', 'full', 'side']);
+      ->setAllowedValues('theme', ['left', 'center', 'right', 'full']);
 
-    $resolver->setDefault('size', '')
-      ->setAllowedTypes('size', ['string'])
-      ->setAllowedValues('size', ['', 'small', 'auto']);
+    $resolver->setDefault('direction', 'row')
+      ->setAllowedTypes('direction', ['string'])
+      ->setAllowedValues('direction', ['row', 'columns']);
 
     $resolver->setDefault('children', function (OptionsResolver $subResolver) {
       $subResolver->setPrototype(true);

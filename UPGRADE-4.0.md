@@ -182,3 +182,77 @@ The administration is dark with `body.dark`; with `body.auto` it follows the sys
 ### Wysiwyg
 
 The editor reads the options of the Wysiwyg field of form-bundle (`data-wysiwyg-options`: `toolbar`, `minHeight`, `icons`). The link editor of 3.1 (internal pages, email, phone) and the variables plugin are not available yet: `austral-links` uses the link dialog of SunEditor.
+
+### SunEditor 3
+
+The wysiwyg editor uses SunEditor 3 (`^3.4.3`) instead of SunEditor 2. The package stays optional in the
+`peerDependencies` of `@austral/design`. A project that declares `suneditor` in its own `package.json` upgrades it:
+
+```bash
+npm install suneditor@^3.4.3
+```
+
+`LibLoader.suneditor()` returns `langs` instead of `lang`:
+
+```diff
+  import { LibLoader } from '@austral/design';
+
+- const { SunEditor, plugins, lang, CodeMirror } = await LibLoader.suneditor();
++ const { SunEditor, plugins, langs, CodeMirror } = await LibLoader.suneditor();
+```
+
+It loads the styles `suneditor/css/editor` and `suneditor/css/contents` instead of
+`suneditor/dist/css/suneditor.min.css`. CodeMirror 5 does not change.
+
+Code that creates its own editor follows the options of SunEditor 3. The changes used by the editor of the bundle:
+
+| SunEditor 2 | SunEditor 3 |
+|-------------|-------------|
+| `codeMirror: CodeMirror` | `externalLibs: { codeMirror: { src: CodeMirror } }` |
+| `addTagsWhitelist` | `elementWhitelist` |
+| `attributesWhitelist: { all: … }` | `attributeWhitelist: { "*": … }` |
+| `editor.onChange`, `onFocus`, `onBlur`, `onPaste` | `events: { onChange, onFocus, onBlur, onPaste }` |
+| `editor.getContents()` | `$.html.get()` (in the events) |
+| button `horizontalRule` | button `hr` |
+| icons `list_number`, `list_bullets`, `horizontal_rule` | `list_numbered`, `list_bulleted`, `horizontal_line` |
+
+The editor of the bundle loads only the plugins of the buttons of its toolbar and disables the search panel
+(`finder_panel: false`): it injects a `<style>` without nonce, refused by the strict CSP of the administration.
+The toolbar, the cleaning of the pasted content and the options of the Wysiwyg field of form-bundle do not change.
+
+The editor has the styles of SunEditor 3 (variables `--se-*`) until the style of the wysiwyg is rewritten. Check the
+styles of a project that overrides the classes of SunEditor 2: `.se-dialog*` no longer exists (`.se-modal` replaces
+it) and the bottom bar is `.se-status-bar`.
+
+See the documentation of SunEditor 3: https://github.com/JiHong88/suneditor
+
+#### Inline styles
+
+The attribute `style` is no longer in the attribute whitelist of the editor (`attributeWhitelist["*"]`:
+`lang|title|data-[a-z0-9-]+`): any CSS went through, such as a full-screen overlay or the loading of external URLs.
+The inline styles go through the style filter of SunEditor 3 (option `tagStyles`), which allows a list of CSS
+properties per tag:
+
+- kept: `text-align`, `margin`, `margin-left`, `margin-right` and `line-height` on the lines (`p`, `div`, `li`…), and
+  the other properties allowed per tag by the defaults of SunEditor 3;
+- removed with the default toolbar: `color`, `background-color`, `font-size` and `font-family`. SunEditor 3 keeps
+  them only when its plugins `fontColor`, `backgroundColor`, `fontSize` and `font` are loaded, and the editor of the
+  bundle loads only the plugins of the buttons of its toolbar.
+
+A content saved with 3.1 that has these styles loses them the next time it is edited in the administration.
+
+The option `tagStyles` of the Wysiwyg field of form-bundle (`wysiwyg_options.tagStyles`, given in
+`data-wysiwyg-options`) allows other properties. A key is a tag (several tags joined with `|`) or a category
+(`@line`, `@text`); a value lists CSS properties joined with `|`. A tag key adds its properties to those of its
+category; a key already in the defaults of SunEditor 3 replaces them:
+
+```php
+WysiwygField::create('content', [
+  'wysiwyg_options' => [
+    'tagStyles' => ['p' => 'padding-left'],
+  ],
+]);
+```
+
+`color`, `background-color`, `font-size` and `font-family` have an effect only when the button that loads the
+matching plugin is in the toolbar; no button of the toolbar of the bundle loads them for now.

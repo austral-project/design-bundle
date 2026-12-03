@@ -73,7 +73,7 @@ final class Picto
   #[PostMount]
   public function postMount(array $data): array
   {
-    if(str_contains($this->name, 'austral-picto'))
+    if (null !== $this->name && str_contains($this->name, 'austral-picto'))
     {
       $this->theme = 'fill';
     }
@@ -87,13 +87,36 @@ final class Picto
         }
 
         $filepath = $path.'/'.$this->name.'.'.$this->format;
-        if (file_exists($filepath) && !$this->value)
+        if (!$this->value && $this->isInFolder($filepath, $path))
         {
-          $this->value = file_get_contents($filepath);
+          $this->value = file_get_contents($filepath) ?: null;
         }
       }
     }
 
     return $data;
+  }
+
+  /**
+   * isInFolder
+   *
+   * Checks that the file of the picto is in its folder: a name with "../" cannot read a file outside the folders of
+   * the pictos.
+   *
+   * @param string $filepath
+   * @param string $folder
+   *
+   * @return bool
+   */
+  private function isInFolder(string $filepath, string $folder): bool
+  {
+    if (str_contains($filepath, "\0"))
+    {
+      return false;
+    }
+    $realFolder = realpath($folder);
+    $realFile = realpath($filepath);
+
+    return false !== $realFolder && false !== $realFile && str_starts_with($realFile, $realFolder.\DIRECTORY_SEPARATOR);
   }
 }

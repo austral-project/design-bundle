@@ -12,10 +12,11 @@ import abstractComponent from "@austral/design/core/abstract/abstractComponent";
 import icons from "./icons";
 
 /**
- * Editor of the textareas with data-wysiwyg (Wysiwyg field of austral/form-bundle), built on SunEditor.
+ * Editor of the textareas with data-wysiwyg (Wysiwyg field of austral/form-bundle), built on SunEditor 3.
  *
- * data-wysiwyg-options is the configuration of the field: "toolbar" (groups of [name, [buttons]]), "minHeight"
- * and "icons" (button => picto class). Their names are translated to SunEditor below. SunEditor and CodeMirror are
+ * data-wysiwyg-options is the configuration of the field: "toolbar" (groups of [name, [buttons]]), "minHeight",
+ * "icons" (button => picto class) and "tagStyles" (CSS properties allowed per tag, added to the defaults of
+ * SunEditor). Their names are translated to SunEditor below. SunEditor and CodeMirror are
  * loaded by LibLoader only when a page has a wysiwyg field.
  */
 export default class Wysiwyg extends abstractComponent {
@@ -34,7 +35,7 @@ export default class Wysiwyg extends abstractComponent {
     "ul": "list",
     "ol": "list",
     "paragraph": "align",
-    "hr": "horizontalRule",
+    "hr": "hr",
     "link": "link",
     // Link editor of the 3.1 admin (internal pages, emails, phones): not ported yet, the link of SunEditor is used.
     "austral-links": "link",
@@ -53,9 +54,9 @@ export default class Wysiwyg extends abstractComponent {
     "underline": "underline",
     "strikethrough": "strike",
     "superscript": "superscript",
-    "orderedlist": "list_number",
-    "unorderedlist": "list_bullets",
-    "minus": "horizontal_rule",
+    "orderedlist": "list_numbered",
+    "unorderedlist": "list_bulleted",
+    "minus": "horizontal_line",
     "code": "code_view",
     "arrowsAlt": "expansion",
     "link": "link",
@@ -86,7 +87,7 @@ export default class Wysiwyg extends abstractComponent {
    * @return {Promise<void>}
    */
   async initEditor() {
-    const { SunEditor, plugins, lang, CodeMirror } = await LibLoader.suneditor();
+    const { SunEditor, plugins, langs, CodeMirror } = await LibLoader.suneditor();
     this.formContainer = this.element.closest("form");
     this.field = this.element.closest(".field");
     let options = {};
@@ -97,32 +98,38 @@ export default class Wysiwyg extends abstractComponent {
       options = {};
     }
 
+    const buttonList = Wysiwyg.buttonList(options.toolbar ?? []);
     this.editor = SunEditor.create(this.element, {
-      plugins: plugins,
-      buttonList: Wysiwyg.buttonList(options.toolbar ?? []),
+      plugins: Wysiwyg.usedPlugins(plugins, buttonList),
+      buttonList: buttonList,
       icons: Wysiwyg.icons(options.icons ?? {}),
-      codeMirror: CodeMirror,
+      externalLibs: {
+        codeMirror: { src: CodeMirror }
+      },
       charCounter: true,
+      finder_panel: false,
       height: "auto",
       minHeight: (options.minHeight ?? 150) + "px",
-      addTagsWhitelist: "p|div|ul|ol|li|span|a|br|hr",
-      attributesWhitelist: {
-        "all": "lang|style|title|data-.+"
+      elementWhitelist: "p|div|ul|ol|li|span|a|br|hr",
+      attributeWhitelist: {
+        "*": "lang|title|data-[a-z0-9-]+"
       },
-      lang: lang[(document.documentElement.lang || "en").substring(0, 2)] ?? lang.en
+      tagStyles: options.tagStyles ?? {},
+      lang: langs[(document.documentElement.lang || "en").substring(0, 2)] ?? langs.en,
+      events: {
+        onChange: ({ $ }) => {
+          this.element.value = $.html.get();
+          DomEventManager.dispatch("component::form.change", { field: this, key: this.element.getAttribute("id"), change: true }, this.formContainer);
+        },
+        onFocus: () => {
+          this.field?.classList.add("focus");
+        },
+        onBlur: () => {
+          this.field?.classList.remove("focus");
+        },
+        onPaste: ({ data }) => Wysiwyg.cleanPaste(data)
+      }
     });
-
-    this.editor.onChange = () => {
-      this.element.value = this.editor.getContents();
-      DomEventManager.dispatch("component::form.change", { field: this, key: this.element.getAttribute("id"), change: true }, this.formContainer);
-    };
-    this.editor.onFocus = () => {
-      this.field?.classList.add("focus");
-    };
-    this.editor.onBlur = () => {
-      this.field?.classList.remove("focus");
-    };
-    this.editor.onPaste = (e, cleanData) => Wysiwyg.cleanPaste(cleanData);
   }
 
   /**
@@ -143,6 +150,19 @@ export default class Wysiwyg extends abstractComponent {
       }
     });
     return buttonList.length > 0 ? buttonList : [["undo", "redo"], ["bold", "italic", "underline"], ["list", "link"]];
+  }
+
+  /**
+   * Plugins of SunEditor used by the toolbar: SunEditor 3 creates every plugin it receives, even without a button.
+   */
+  static usedPlugins(plugins, buttonList) {
+    let used = {};
+    buttonList.flat().forEach((button) => {
+      if(plugins[button]) {
+        used[button] = plugins[button];
+      }
+    });
+    return used;
   }
 
   /**

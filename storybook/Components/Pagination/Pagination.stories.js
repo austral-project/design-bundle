@@ -9,17 +9,16 @@
 
 // stories/Link.stories.js
 import { twig } from '@sensiolabs/storybook-symfony-webpack5';
-import { PictoParser } from '../../_helper/PictoParser';
 
 const argTypes = {
-  areaTheme: {
-    name: 'Area color theme',
+  sectionTheme: {
+    name: 'Section color theme',
     description: 'Change the area color',
-    options: ["", 'area-secondary-theme', 'area-dark-theme'],
+    options: ['section-theme-primary', 'section-theme-secondary'],
     control: {type: 'select', required: true},
     table: {
       type: {summary: 'string'},
-      defaultValue: {summary: ''}
+      defaultValue: {summary: 'section-theme-primary'}
     }
   },
   currentPage: {
@@ -43,7 +42,7 @@ const argTypes = {
 };
 
 const args = {
-  areaTheme: "default",
+  sectionTheme: "section-theme-primary",
   currentPage: 1,
   nbPages: 10,
 };
@@ -54,7 +53,7 @@ export default {
   argTypes,
   render: (args) => ({
     template: twig`
-      <div class="area-container area-storybook-demo {{ areaTheme }}">
+      <div class="area-container area-storybook-demo {{ sectionTheme }}">
         <twig:Austral:Pagination
             totalPages="{{ nbPages }}"
             currentPage="{{ currentPage }}"

@@ -13,6 +13,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - npm package `@austral/design` (`package.json` of the bundle): JavaScript core (`Config`, `Loader`, `DomEventManager`, hooks, modules, components) and styles
 - `encore.mjs`: configures a Webpack Encore build of the sources in a project (`configureAustralDesign()`, called by `configureAustralAdmin()` of admin-bundle for the administration); a file of `assets/theme` overrides the theme. The bundle ships no build: the project builds the design system
 - Wysiwyg editor (SunEditor) for the textareas with `data-wysiwyg`, configured by `data-wysiwyg-options` of form-bundle; SunEditor, CodeMirror and Cropper.js are loaded on demand (`LibLoader::suneditor()`, `LibLoader::cropper()`)
+- Wysiwyg: option `tagStyles` of `data-wysiwyg-options` (`wysiwyg_options.tagStyles` of the Wysiwyg field of form-bundle), given to SunEditor 3: the CSS properties allowed per tag (`'p' => 'padding-left'`). A tag key adds its properties to those of its category (`@line`, `@text`); a key already in the defaults of SunEditor replaces them
 - Components of the administration taken from 3.1, in `components/` and on `abstractComponent` without gsap: `aside`, `collapse`, `search`, `sticky`, `tab`, `toast`, `toggle` (accessible: `aria-expanded`, `aria-controls`, roles of the tabs, keyboard); field behaviours `counter`, `refresh-value`, `view-by-choice`; the theme `auto`, the keyboard shortcuts (`data-keyboard-shortcut`) and the flash messages in the modules `Page`, `Keyboard` and `AlertSwal`
 - Component `confirm`: a form with `data-confirm` (texts of the buttons in `data-confirm-yes` / `data-confirm-no`) is sent only after the confirmation popup of AlertSwal, without inline script
 - Storybook of the components and guides (`storybook/`)
@@ -27,10 +28,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - The dark theme of the administration is `body.dark` (`body.auto` follows the system)
 - The root font size of the administration follows the font size chosen by the user and the browser zoom (WCAG 1.4.4): 1rem = 10px with the default font size, growing up to 12px on wide screens
 - The build uses Webpack Encore 7 and requires Node.js 22.18 or higher
+- **BREAKING** The wysiwyg editor uses SunEditor 3: `suneditor` `^3.4.3` instead of `^2.47.0` (`peerDependencies`). `LibLoader.suneditor()` returns `{ SunEditor, plugins, langs, CodeMirror }` (`lang` → `langs`) and loads the styles `suneditor/css/editor` and `suneditor/css/contents` instead of `suneditor/dist/css/suneditor.min.css`. CodeMirror 5 does not change
+- Wysiwyg: options of SunEditor 3 (`externalLibs.codeMirror`, `elementWhitelist`, `attributeWhitelist`, `events`); only the plugins of the buttons of the toolbar are loaded; the search panel of SunEditor 3 is disabled (`finder_panel: false`: it injects a `<style>` without nonce, refused by the strict CSP of the administration); the textarea receives the cleaned HTML of the editor, as `getContents()` in 2.x. The toolbar, the cleaning of the pasted content and the options of the Wysiwyg field of form-bundle do not change
+- Wysiwyg: the editor has the styles of SunEditor 3 (variables `--se-*`) until the style of the wysiwyg is rewritten
+- **BREAKING** Wysiwyg: `style` is no longer in the attribute whitelist (`attributeWhitelist["*"]`: `lang|title|data-[a-z0-9-]+`): any CSS went through (full-screen overlay, loading of external URLs). The inline styles go through the style filter of SunEditor 3 (`tagStyles`): `text-align`, `margin`, `margin-left`, `margin-right` and `line-height` are kept on the lines (`p`, `div`, `li`…); with the default toolbar, `color`, `background-color`, `font-size` and `font-family` are removed (SunEditor 3 keeps them only when its plugins `fontColor`, `backgroundColor`, `fontSize`, `font` are loaded). A content of 3.1 with these styles loses them the next time it is edited in the administration
 
 ### Fixed
 
 - Keyboard shortcuts read `data-keyboard-shortcut`, the attribute written by list-bundle (3.1 read `data-keybord-shortcut`)
+- Wysiwyg: the attribute whitelist `data-.+` let through a `href` or `src` in `javascript:` written after a `data-*` attribute (`<a data-x="1" href="javascript:...">`); it is replaced by `data-[a-z0-9-]+`
 
 ### Removed
 

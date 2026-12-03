@@ -14,17 +14,29 @@ export default {
   render: (args) => ({
     tags: ['autodocs'],
     template: twig`
-      <twig:Austral:Text
-        value="{{ value }}"
-        theme="{{ theme }}"
-        size="{{ size }}"
-        wysiwyg="{{ true }}"
-      />
+      <div class="area-container area-storybook-demo {{ sectionTheme }}">
+        <twig:Austral:Text
+          value="{{ value }}"
+          theme="{{ theme }}"
+          size="{{ size }}"
+          wysiwyg="{{ true }}"
+        />
+      </div>
     `
   })
 };
 
 const argTypes = {
+  sectionTheme: {
+    name: 'Section color theme',
+    description: 'Change the area color',
+    options: ['section-theme-primary', 'section-theme-secondary'],
+    control: {type: 'select', required: true},
+    table: {
+      type: {summary: 'string'},
+      defaultValue: {summary: 'section-theme-primary'}
+    }
+  },
   theme: {
     name: 'Theme',
     description: 'Theme value',
@@ -60,6 +72,7 @@ export const Demo = {
   tags:     ['autodocs'],
   argTypes: argTypes,
   args: {
+    sectionTheme: "section-theme-primary",
     theme: "default",
     size: "md",
     value: "<p>Le Lorem Ipsum est simplement du faux texte employé dans la <a href=''>composition</a> et la mise en page avant <strong>impression</strong>. Le Lorem Ipsum est le faux texte standard de l'imprimerie depuis les années 1500, quand un imprimeur anonyme assembla ensemble des <em>morceaux</em> de texte pour réaliser un livre spécimen de polices de texte. Il n'a pas fait que survivre cinq siècles, mais s'est aussi adapté à la bureautique informatique, sans que son contenu n'en soit modifié. Il a été popularisé dans les années 1960 grâce à la vente de feuilles Letraset contenant des passages du Lorem Ipsum.</p>" +
@@ -73,6 +86,7 @@ export const Default = {
   tags:     ['autodocs'],
   argTypes: argTypes,
   args: {
+    sectionTheme: "section-theme-primary",
     theme: "default",
     size: "md",
     value: "<p>Le Lorem Ipsum est simplement du faux texte employé dans la <a href=''>composition</a> et la mise en page avant <strong>impression</strong>. Le Lorem Ipsum est le faux texte standard de l'imprimerie depuis les années 1500, quand un imprimeur anonyme assembla ensemble des <em>morceaux</em> de texte pour réaliser un livre spécimen de polices de texte. Il n'a pas fait que survivre cinq siècles, mais s'est aussi adapté à la bureautique informatique, sans que son contenu n'en soit modifié. Il a été popularisé dans les années 1960 grâce à la vente de feuilles Letraset contenant des passages du Lorem Ipsum.</p>" +
@@ -86,6 +100,7 @@ export const SizeLg = {
   tags:     ['autodocs'],
   argTypes: argTypes,
   args: {
+    sectionTheme: "section-theme-primary",
     theme: "default",
     size: "lg",
     value: "<p>Le Lorem Ipsum est simplement du faux texte employé dans la <a href=''>composition</a> et la mise en page avant <strong>impression</strong>. Le Lorem Ipsum est le faux texte standard de l'imprimerie depuis les années 1500, quand un imprimeur anonyme assembla ensemble des <em>morceaux</em> de texte pour réaliser un livre spécimen de polices de texte. Il n'a pas fait que survivre cinq siècles, mais s'est aussi adapté à la bureautique informatique, sans que son contenu n'en soit modifié. Il a été popularisé dans les années 1960 grâce à la vente de feuilles Letraset contenant des passages du Lorem Ipsum.</p>" +
@@ -99,6 +114,7 @@ export const SizeSm = {
   tags:     ['autodocs'],
   argTypes: argTypes,
   args: {
+    sectionTheme: "section-theme-primary",
     theme: "default",
     size: "sm",
     value: "<p>Le Lorem Ipsum est simplement du faux texte employé dans la <a href=''>composition</a> et la mise en page avant <strong>impression</strong>. Le Lorem Ipsum est le faux texte standard de l'imprimerie depuis les années 1500, quand un imprimeur anonyme assembla ensemble des <em>morceaux</em> de texte pour réaliser un livre spécimen de polices de texte. Il n'a pas fait que survivre cinq siècles, mais s'est aussi adapté à la bureautique informatique, sans que son contenu n'en soit modifié. Il a été popularisé dans les années 1960 grâce à la vente de feuilles Letraset contenant des passages du Lorem Ipsum.</p>" +

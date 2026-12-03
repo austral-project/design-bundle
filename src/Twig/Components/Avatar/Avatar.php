@@ -45,6 +45,13 @@ final class Avatar
     return $resolver;
   }
 
+  /**
+   * preMount
+   *
+   * @param array<string, mixed> $data
+   *
+   * @return array<string, mixed>
+   */
   #[PreMount]
   public function preMount(array $data): array
   {
@@ -54,6 +61,13 @@ final class Avatar
     return $resolver->resolve($data) + $data;
   }
 
+  /**
+   * postMount
+   *
+   * @param array<string, mixed> $data
+   *
+   * @return array<string, mixed>
+   */
   #[PostMount]
   public function postMount(array $data): array
   {
