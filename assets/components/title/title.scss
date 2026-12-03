@@ -1,0 +1,115 @@
+/*!
+ * This file is part of the Austral Design Bundle package.
+ *
+ * (c) Austral <support@austral.dev>
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+
+@use "../../styles/mixin/global" as global;
+@use "../../styles/mixin/flex" as flex;
+@use "./../../styles/config/config" as config;
+@use "./../../styles/config/font" as font;
+@use './../../styles/config/variables/austral' as austral;
+@use './../../styles/mixin/declaration';
+
+// -------------------------------------------------------------------
+// Declaration of the title
+// -------------------------------------------------------------------
+// Variables of the theme: --title-<variant>-<property> (e.g. $title-lg-gap: var(--margin-xs);).
+// Sizes: class title-<size> (size of the component) or title-<number> (default size, from the tag h1...h6).
+// The tag span without size (class title-span) has the values of default.
+// color: color of the title, before-after-color: color of the texts before / after the title.
+// value-font, before-after-font: class of the font of the value and of the texts before / after (not a variable of the
+// theme, e.g. font-1-3xl).
+
+$title: (
+  default: (
+    gap:                var(--margin-4xs),
+    color:              var(--content-title-color),
+    before-after-color: var(--title-color),
+    flex-align:         flex-start,
+    flex-justify:       flex-start,
+    align:              left,
+    value-font:         font-1-md,
+    before-after-font:  font-1-xs,
+  ),
+  xl:      (before-after-color: var(--content-description-color), gap: var(--margin-sm), value-font: font-1-3xl, before-after-font: font-1-md),
+  lg:      (before-after-color: var(--content-description-color), gap: var(--margin-sm), value-font: font-1-2xl, before-after-font: font-1-sm),
+  md:      (gap: var(--margin-2xs), value-font: font-1-xl, before-after-font: font-1-sm),
+  sm:      (gap: var(--margin-3xs), value-font: font-1-lg),
+  xs:      (gap: var(--margin-4xs), value-font: font-1-md),
+  "2xs":   (value-font: font-1-sm),
+  "3xs":   (value-font: font-1-xs),
+  center:  (flex-align: center, align: center),
+);
+
+$title-selectors: (
+  xl:      "&.title-xl",
+  lg:      "&.title-lg, &.title-1",
+  md:      "&.title-md, &.title-2",
+  sm:      "&.title-sm, &.title-3",
+  xs:      "&.title-xs, &.title-4",
+  "2xs":   "&.title-2xs, &.title-5",
+  "3xs":   "&.title-3xs, &.title-6",
+  center:  "&.center",
+);
+
+// Elements which extend the classes of font
+$title-extends: (
+  value-font:        ".title .value",
+  before-after-font: ".title .before, .title .after",
+);
+
+
+.title-area {
+  @include flex.display();
+  @include flex.direction(column);
+  @include flex.justify-content(var(--title-flex-justify));
+  @include flex.align-items(var(--title-flex-align));
+  @include flex.align-content(var(--title-flex-align));
+  @include declaration.declaration(title, $title, $title-selectors, (), $title-extends);
+
+  gap: var(--title-gap);
+}
+
+.title {
+  @include flex.display();
+  @include flex.direction(column);
+  @include flex.justify-content(flex-start);
+  @include flex.align-items(var(--title-flex-align));
+  @include flex.align-content(var(--title-flex-align));
+  @extend .font-1-md;
+  --font-color: var(--title-color);
+  gap: var(--title-gap);
+  width: 100%;
+  .before,
+  .after {
+    text-transform: uppercase;
+    --font-color: var(--title-before-after-color);
+    text-align: var(--title-align);
+  }
+  .breadcrumb-container {
+    @include flex.display();
+    li {
+      &:first-child {
+        &:before {
+          display:none;
+        }
+      }
+      &:before {
+        content: "—";
+        padding: 0 0.5rem;
+      }
+    }
+  }
+  .value {
+    text-align: var(--title-align);
+  }
+}
+.text-headline {
+  @extend .font-1-md;
+  text-align: var(--title-align);
+  --font-color: var(--title-color);
+}

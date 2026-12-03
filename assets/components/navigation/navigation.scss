@@ -1,0 +1,65 @@
+/*!
+ * This file is part of the Austral Admin Bundle package.
+ *
+ * (c) Austral <support@austral.dev>
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+@use "./../../styles/mixin/global" as global;
+@use "./../../styles/mixin/flex" as flex;
+@use "./../../styles/config/config" as config;
+@use "./../../styles/config/font" as font;
+@use './../../styles/config/variables/austral' as austral;
+@use './../../styles/mixin/declaration';
+
+// -------------------------------------------------------------------
+// Declaration of the navigation
+// -------------------------------------------------------------------
+// Variables of the theme: --navigation-default-<property>.
+
+$navigation: (
+  default: (
+    gap:                 1.8rem,
+    item-padding:        1.2rem,
+    children-indent:     1.2rem,
+    children-padding:    1rem,
+    children-line-color: var(--content-border-color),
+  ),
+);
+
+.navigation-container  {
+  @include declaration.declaration(navigation, $navigation);
+  .items-list {
+    *[data-toggle] {
+      height: 0;
+      pointer-events: none;
+      overflow: hidden;
+      visibility: hidden;
+    }
+    @include flex.display();
+    @include flex.direction(column);
+    gap: var(--navigation-gap);
+    .item {
+      @include flex.display();
+      @include flex.justify-content(space-between);
+      padding: 0 var(--navigation-item-padding);
+      > .button {
+        @include flex.display();
+        @include flex.justify-content(flex-start);
+        flex: 1;
+      }
+      .toggle-content {
+        padding-left: var(--navigation-children-indent);
+        margin-left: var(--navigation-children-indent);
+        border-left: 1px solid var(--navigation-children-line-color);
+      }
+    }
+    .items-children-container {
+      .items-list {
+        padding-top: var(--navigation-gap);
+        padding-left: var(--navigation-children-padding);
+      }
+    }
+  }
+}

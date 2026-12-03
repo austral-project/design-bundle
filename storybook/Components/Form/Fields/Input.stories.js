@@ -9,7 +9,6 @@
 
 // stories/Input.stories.js
 import { twig } from '@sensiolabs/storybook-symfony-webpack5';
-import { Phone } from '@austral/design/components/form/fields/input';
 
 import { baseFieldArgTypes } from './BaseField';
 
@@ -29,6 +28,7 @@ const argTypes = {
 };
 
 const args = {
+  sectionTheme: "section-theme-primary",
   id: "input_demo",
   name: "input_demo",
   labelPosition: "external",
@@ -50,34 +50,36 @@ export default {
   tags: ['autodocs'],
   render: (args) => ({
     template: twig`
-      <twig:Austral:Form:Row tag="div"
-      name="{{ name }}"
-      typeField="{{ type }}"
-      required="{{ required }}"
-      disabled="{{ disabled }}"
-      errorValue="{{ errorValue }}"
-      beforeValue="{{ beforeValue }}"
-      beforeBackground="{{ beforeBackground }}"
-      afterValue="{{ afterValue }}"
-      afterBackground="{{ afterBackground }}"
-      helperValue="{{ helperValue }}"
-      >
-        ${args.labelPosition !== "external" ? '<twig:block name="label"><twig:Austral:Form:Label tag="label" entitled="{{ label }}" for="{{ id }}"/></twig:block>' : ''}
-        ${args.labelPosition === "external" ? '<twig:block name="label_external"><twig:Austral:Form:Label tag="label" entitled="{{ label }}" for="{{ id }}"/></twig:block>' : ''}
-        <twig:block name="field">
-          <twig:Austral:Form:Fields:Input
-            type="{{ type }}"
-            id="{{ id }}"
-            name="{{ name }}"
-            required="{{ required }}"
-            disabled="{{ disabled }}"
-            value="{{ value }}"
-          />
-        </twig:block>
-        ${args.after ? '<twig:block name="after">'+args.after+'</twig:block>' : ''}
-        ${args.before ? '<twig:block name="before">'+args.before+'</twig:block>' : ''}
-        ${args.helper ? '<twig:block name="helper">'+args.helper+'</twig:block>' : ''}
-      </twig:Austral:Form:Row>`
+      <div class="area-container area-storybook-demo {{ sectionTheme }}">
+        <twig:Austral:Form:Row tag="div"
+        name="{{ name }}"
+        typeField="{{ type }}"
+        required="{{ required }}"
+        disabled="{{ disabled }}"
+        errorValue="{{ errorValue }}"
+        beforeValue="{{ beforeValue }}"
+        beforeBackground="{{ beforeBackground }}"
+        afterValue="{{ afterValue }}"
+        afterBackground="{{ afterBackground }}"
+        helperValue="{{ helperValue }}"
+        >
+          ${args.labelPosition !== "external" ? '<twig:block name="label"><twig:Austral:Form:Label tag="label" entitled="{{ label }}" for="{{ id }}"/></twig:block>' : ''}
+          ${args.labelPosition === "external" ? '<twig:block name="label_external"><twig:Austral:Form:Label tag="label" entitled="{{ label }}" for="{{ id }}"/></twig:block>' : ''}
+          <twig:block name="field">
+            <twig:Austral:Form:Fields:Input
+              type="{{ type }}"
+              id="{{ id }}"
+              name="{{ name }}"
+              required="{{ required }}"
+              disabled="{{ disabled }}"
+              value="{{ value }}"
+            />
+          </twig:block>
+          ${args.after ? '<twig:block name="after">'+args.after+'</twig:block>' : ''}
+          ${args.before ? '<twig:block name="before">'+args.before+'</twig:block>' : ''}
+          ${args.helper ? '<twig:block name="helper">'+args.helper+'</twig:block>' : ''}
+        </twig:Austral:Form:Row>
+      </div>`
   })
 };
 
@@ -89,6 +91,7 @@ export const Demo = {
 };
 
 const argsDefault = {
+  sectionTheme: "section-theme-primary",
   id: "input",
   name: "input",
   labelPosition: "external",
@@ -112,6 +115,7 @@ export const Default = {
 };
 
 const argsPrice = {
+  sectionTheme: "section-theme-primary",
   id: "price",
   name: "price",
   labelPosition: "external",
@@ -134,40 +138,43 @@ export const Price = {
   args:     argsPrice,
   render: (args) => ({
     template: twig`
-      <twig:Austral:Form:Row tag="div"
-      name="{{ name }}"
-      typeField="{{ type }}"
-      required="{{ required }}"
-      disabled="{{ disabled }}"
-      errorValue="{{ errorValue }}"
-      beforeValue="{{ beforeValue }}"
-      beforeBackground="{{ beforeBackground }}"
-      afterValue="{{ afterValue }}"
-      afterBackground="{{ afterBackground }}"
-      helperValue="{{ helperValue }}"
-      >
-        ${args.labelPosition !== "external" ? '<twig:block name="label"><twig:Austral:Form:Label tag="label" entitled="{{ label }}" for="{{ id }}"/></twig:block>' : ''}
-        ${args.labelPosition === "external" ? '<twig:block name="label_external"><twig:Austral:Form:Label tag="label" entitled="{{ label }}" for="{{ id }}"/></twig:block>' : ''}
-        <twig:block name="field">
-          <twig:Austral:Form:Fields:Input
-            type="{{ type }}"
-            id="{{ id }}"
-            name="{{ name }}"
-            required="{{ required }}"
-            disabled="{{ disabled }}"
-            value="{{ value }}"
-            inputmode="decimal"
-          />
-        </twig:block>
-        ${args.after ? '<twig:block name="after">'+args.after+'</twig:block>' : ''}
-        ${args.before ? '<twig:block name="before">'+args.before+'</twig:block>' : ''}
-        ${args.helper ? '<twig:block name="helper">'+args.helper+'</twig:block>' : ''}
-      </twig:Austral:Form:Row>`
+      <div class="area-container area-storybook-demo {{ sectionTheme }}">
+        <twig:Austral:Form:Row tag="div"
+        name="{{ name }}"
+        typeField="{{ type }}"
+        required="{{ required }}"
+        disabled="{{ disabled }}"
+        errorValue="{{ errorValue }}"
+        beforeValue="{{ beforeValue }}"
+        beforeBackground="{{ beforeBackground }}"
+        afterValue="{{ afterValue }}"
+        afterBackground="{{ afterBackground }}"
+        helperValue="{{ helperValue }}"
+        >
+          ${args.labelPosition !== "external" ? '<twig:block name="label"><twig:Austral:Form:Label tag="label" entitled="{{ label }}" for="{{ id }}"/></twig:block>' : ''}
+          ${args.labelPosition === "external" ? '<twig:block name="label_external"><twig:Austral:Form:Label tag="label" entitled="{{ label }}" for="{{ id }}"/></twig:block>' : ''}
+          <twig:block name="field">
+            <twig:Austral:Form:Fields:Input
+              type="{{ type }}"
+              id="{{ id }}"
+              name="{{ name }}"
+              required="{{ required }}"
+              disabled="{{ disabled }}"
+              value="{{ value }}"
+              inputmode="decimal"
+            />
+          </twig:block>
+          ${args.after ? '<twig:block name="after">'+args.after+'</twig:block>' : ''}
+          ${args.before ? '<twig:block name="before">'+args.before+'</twig:block>' : ''}
+          ${args.helper ? '<twig:block name="helper">'+args.helper+'</twig:block>' : ''}
+        </twig:Austral:Form:Row>
+      </div>`
   })
 };
 
 
 const argsPassword = {
+  sectionTheme: "section-theme-primary",
   id: "password",
   name: "password",
   labelPosition: "external",
@@ -187,10 +194,51 @@ const argsPassword = {
 export const Password = {
   tags:     ['autodocs'],
   argTypes: argTypes,
-  args:     argsPassword
+  args:     argsPassword,
+  render: (args) => ({
+    template: twig`
+      <div class="area-container area-storybook-demo {{ sectionTheme }}">
+        <twig:Austral:Form:Row tag="div"
+          name="{{ name }}"
+          typeField="{{ type }}"
+          required="{{ required }}"
+          disabled="{{ disabled }}"
+          errorValue="{{ errorValue }}"
+          beforeValue="{{ beforeValue }}"
+          beforeBackground="{{ beforeBackground }}"
+          afterValue="{{ afterValue }}"
+          afterBackground="{{ afterBackground }}"
+          helperValue="{{ helperValue }}"
+        >
+          ${args.labelPosition !== "external" ? '<twig:block name="label"><twig:Austral:Form:Label tag="label" entitled="{{ label }}" for="{{ id }}"/></twig:block>' : ''}
+          ${args.labelPosition === "external" ? '<twig:block name="label_external"><twig:Austral:Form:Label tag="label" entitled="{{ label }}" for="{{ id }}"/></twig:block>' : ''}
+          <twig:block name="field">
+            <twig:Austral:Form:Fields:Input
+              type="{{ type }}"
+              id="{{ id }}"
+              name="{{ name }}"
+              required="{{ required }}"
+              disabled="{{ disabled }}"
+              value="{{ value }}"
+            />
+          </twig:block>
+          ${args.before ? '<twig:block name="before">'+args.before+'</twig:block>' : ''}
+          <twig:block name="after">
+            <twig:Austral:Button htmlTag="button" type="button" class="password-toggle" hideEntitled="{{ true }}" theme="ghost" data-password-toggle="#{{ id }}">
+              <twig:block name="picto">
+                <twig:Austral:Picto class="show" name="austral-picto/eye"></twig:Austral:Picto>
+                <twig:Austral:Picto class="hide" name="austral-picto/eyenot"></twig:Austral:Picto>
+              </twig:block>
+            </twig:Austral:Button>
+          </twig:block>
+          ${args.helper ? '<twig:block name="helper">'+args.helper+'</twig:block>' : ''}
+        </twig:Austral:Form:Row>
+      </div>`
+  })
 };
 
 const argsHTTP = {
+  sectionTheme: "section-theme-primary",
   id: "website",
   name: "website",
   labelPosition: "external",
@@ -213,41 +261,44 @@ export const HTTP = {
   args:     argsHTTP,
   render: (args) => ({
     template: twig`
-      <twig:Austral:Form:Row tag="div"
-        name="{{ name }}"
-        typeField="{{ type }}"
-        required="{{ required }}"
-        disabled="{{ disabled }}"
-        errorValue="{{ errorValue }}"
-        beforeValue="{{ beforeValue }}"
-        beforeBackground="{{ beforeBackground }}"
-        afterValue="{{ afterValue }}"
-        afterBackground="{{ afterBackground }}"
-        helperValue="{{ helperValue }}"
-      >
-        ${args.labelPosition !== "external" ? '<twig:block name="label"><twig:Austral:Form:Label tag="label" entitled="{{ label }}" for="{{ id }}"/></twig:block>' : ''}
-        ${args.labelPosition === "external" ? '<twig:block name="label_external"><twig:Austral:Form:Label tag="label" entitled="{{ label }}" for="{{ id }}"/></twig:block>' : ''}
-        <twig:block name="field">
-          <twig:Austral:Form:Fields:Input
-            type="{{ type }}"
-            id="{{ id }}"
-            name="{{ name }}"
-            required="{{ required }}"
-            disabled="{{ disabled }}"
-            value="{{ value }}"
-          />
-        </twig:block>
-        <twig:block name="before">
-          <twig:Austral:Picto name="map"></twig:Austral:Picto>
-          <span class="value">https://</span>
-        </twig:block>
-        ${args.after ? '<twig:block name="after">'+args.after+'</twig:block>' : ''}
-        ${args.helper ? '<twig:block name="helper">'+args.helper+'</twig:block>' : ''}
-      </twig:Austral:Form:Row>`
+      <div class="area-container area-storybook-demo {{ sectionTheme }}">
+        <twig:Austral:Form:Row tag="div"
+          name="{{ name }}"
+          typeField="{{ type }}"
+          required="{{ required }}"
+          disabled="{{ disabled }}"
+          errorValue="{{ errorValue }}"
+          beforeValue="{{ beforeValue }}"
+          beforeBackground="{{ beforeBackground }}"
+          afterValue="{{ afterValue }}"
+          afterBackground="{{ afterBackground }}"
+          helperValue="{{ helperValue }}"
+        >
+          ${args.labelPosition !== "external" ? '<twig:block name="label"><twig:Austral:Form:Label tag="label" entitled="{{ label }}" for="{{ id }}"/></twig:block>' : ''}
+          ${args.labelPosition === "external" ? '<twig:block name="label_external"><twig:Austral:Form:Label tag="label" entitled="{{ label }}" for="{{ id }}"/></twig:block>' : ''}
+          <twig:block name="field">
+            <twig:Austral:Form:Fields:Input
+              type="{{ type }}"
+              id="{{ id }}"
+              name="{{ name }}"
+              required="{{ required }}"
+              disabled="{{ disabled }}"
+              value="{{ value }}"
+            />
+          </twig:block>
+          <twig:block name="before">
+            <twig:Austral:Picto name="austral-picto/globe"></twig:Austral:Picto>
+            <span class="value">https://</span>
+          </twig:block>
+          ${args.after ? '<twig:block name="after">'+args.after+'</twig:block>' : ''}
+          ${args.helper ? '<twig:block name="helper">'+args.helper+'</twig:block>' : ''}
+        </twig:Austral:Form:Row>
+      </div>`
   })
 };
 
 const argsPhone = {
+  sectionTheme: "section-theme-primary",
   id: "phone",
   name: "phone",
   labelPosition: "external",
@@ -270,59 +321,62 @@ export const PhoneInput = {
   args:     argsPhone,
   render: (args) => ({
     template: twig`
-      <twig:Austral:Form:Row tag="div"
-        name="{{ name }}"
-        typeField="{{ type }}"
-        required="{{ required }}"
-        disabled="{{ disabled }}"
-        errorValue="{{ errorValue }}"
-        beforeValue="{{ beforeValue }}"
-        beforeBackground="{{ beforeBackground }}"
-        afterValue="{{ afterValue }}"
-        afterBackground="{{ afterBackground }}"
-        helperValue="{{ helperValue }}"
-      >
-        ${args.labelPosition !== "external" ? '<twig:block name="label"><twig:Austral:Form:Label tag="label" entitled="{{ label }}" for="{{ id }}"/></twig:block>' : ''}
-        ${args.labelPosition === "external" ? '<twig:block name="label_external"><twig:Austral:Form:Label tag="label" entitled="{{ label }}" for="{{ id }}"/></twig:block>' : ''}
-        <twig:block name="field">
-          <twig:Austral:Form:Fields:Input
-            type="{{ type }}"
-            id="{{ id }}"
-            name="{{ name }}"
-            required="{{ required }}"
-            disabled="{{ disabled }}"
-            value="{{ value }}"
-            data-phone="{{ id }}"
-          />
-          <twig:Austral:Form:Fields:Input
-            type="{{ type }}"
-            id="{{ id }}-full"
-            name="{{ name }}-full"
-            required="{{ required }}"
-            disabled="{{ disabled }}"
-            hidden="{{ true }}"
-            value=""
-            data-phone-full="{{ id }}"
-          />
-          <twig:Austral:Form:Fields:Input
-            type="{{ type }}"
-            id="{{ id }}-country"
-            name="{{ name }}-country"
-            required="{{ required }}"
-            disabled="{{ disabled }}"
-            hidden="{{ true }}"
-            value=""
-            data-phone-country="{{ id }}"
-          />
-          ${args.after ? '<twig:block name="after">'+args.after+'</twig:block>' : ''}
-          ${args.before ? '<twig:block name="before">'+args.before+'</twig:block>' : ''}
-          ${args.helper ? '<twig:block name="helper">'+args.helper+'</twig:block>' : ''}
-        </twig:block>
-      </twig:Austral:Form:Row>`
+      <div class="area-container area-storybook-demo {{ sectionTheme }}">
+        <twig:Austral:Form:Row tag="div"
+          name="{{ name }}"
+          typeField="{{ type }}"
+          required="{{ required }}"
+          disabled="{{ disabled }}"
+          errorValue="{{ errorValue }}"
+          beforeValue="{{ beforeValue }}"
+          beforeBackground="{{ beforeBackground }}"
+          afterValue="{{ afterValue }}"
+          afterBackground="{{ afterBackground }}"
+          helperValue="{{ helperValue }}"
+        >
+          ${args.labelPosition !== "external" ? '<twig:block name="label"><twig:Austral:Form:Label tag="label" entitled="{{ label }}" for="{{ id }}"/></twig:block>' : ''}
+          ${args.labelPosition === "external" ? '<twig:block name="label_external"><twig:Austral:Form:Label tag="label" entitled="{{ label }}" for="{{ id }}"/></twig:block>' : ''}
+          <twig:block name="field">
+            <twig:Austral:Form:Fields:Input
+              type="{{ type }}"
+              id="{{ id }}"
+              name="{{ name }}"
+              required="{{ required }}"
+              disabled="{{ disabled }}"
+              value="{{ value }}"
+              data-phone="{{ id }}"
+            />
+            <twig:Austral:Form:Fields:Input
+              type="{{ type }}"
+              id="{{ id }}-full"
+              name="{{ name }}-full"
+              required="{{ required }}"
+              disabled="{{ disabled }}"
+              hidden="{{ true }}"
+              value=""
+              data-phone-full="{{ id }}"
+            />
+            <twig:Austral:Form:Fields:Input
+              type="{{ type }}"
+              id="{{ id }}-country"
+              name="{{ name }}-country"
+              required="{{ required }}"
+              disabled="{{ disabled }}"
+              hidden="{{ true }}"
+              value=""
+              data-phone-country="{{ id }}"
+            />
+            ${args.after ? '<twig:block name="after">'+args.after+'</twig:block>' : ''}
+            ${args.before ? '<twig:block name="before">'+args.before+'</twig:block>' : ''}
+            ${args.helper ? '<twig:block name="helper">'+args.helper+'</twig:block>' : ''}
+          </twig:block>
+        </twig:Austral:Form:Row>
+      </div>`
   })
 };
 
 const argsDatepicker = {
+  sectionTheme: "section-theme-primary",
   id: "datepicker",
   name: "datepicker",
   labelPosition: "external",
@@ -344,42 +398,51 @@ export const Datepicker = {
   args:     argsDatepicker,
   render: (args) => ({
     template: twig`
-      <twig:Austral:Form:Row tag="div"
-        name="{{ name }}"
-        typeField="datepicker"
-        required="{{ required }}"
-        disabled="{{ disabled }}"
-        errorValue="{{ errorValue }}"
-        beforeValue="{{ beforeValue }}"
-        beforeBackground="{{ beforeBackground }}"
-        afterValue="{{ afterValue }}"
-        afterBackground="{{ afterBackground }}"
-        helperValue="{{ helperValue }}"
-      >
-        ${args.labelPosition !== "external" ? '<twig:block name="label"><twig:Austral:Form:Label tag="label" entitled="{{ label }}" for="{{ id }}"/></twig:block>' : ''}
-        ${args.labelPosition === "external" ? '<twig:block name="label_external"><twig:Austral:Form:Label tag="label" entitled="{{ label }}" for="{{ id }}"/></twig:block>' : ''}
-        <twig:block name="field">
-          <twig:Austral:Form:Fields:Input
-            type="{{ type }}"
-            id="{{ id }}"
-            name="{{ name }}"
-            required="{{ required }}"
-            disabled="{{ disabled }}"
-            value="{{ value }}"
-            data-datepicker=""
-            data-datepicker-options="{}"
-            inputmode="numeric"
-            maxlength="10"
-          />
-          ${args.after ? '<twig:block name="after">'+args.after+'</twig:block>' : ''}
+      <div class="area-container area-storybook-demo {{ sectionTheme }}">
+        <twig:Austral:Form:Row tag="div"
+          name="{{ name }}"
+          typeField="datepicker"
+          required="{{ required }}"
+          disabled="{{ disabled }}"
+          errorValue="{{ errorValue }}"
+          beforeValue="{{ beforeValue }}"
+          beforeBackground="{{ beforeBackground }}"
+          afterValue="{{ afterValue }}"
+          afterBackground="{{ afterBackground }}"
+          helperValue="{{ helperValue }}"
+        >
+          ${args.labelPosition !== "external" ? '<twig:block name="label"><twig:Austral:Form:Label tag="label" entitled="{{ label }}" for="{{ id }}"/></twig:block>' : ''}
+          ${args.labelPosition === "external" ? '<twig:block name="label_external"><twig:Austral:Form:Label tag="label" entitled="{{ label }}" for="{{ id }}"/></twig:block>' : ''}
+          <twig:block name="field">
+            <twig:Austral:Form:Fields:Input
+              type="{{ type }}"
+              id="{{ id }}"
+              name="{{ name }}"
+              required="{{ required }}"
+              disabled="{{ disabled }}"
+              value="{{ value }}"
+              data-datepicker=""
+              data-datepicker-options="{}"
+              inputmode="numeric"
+              maxlength="10"
+            />
+          </twig:block>
           ${args.before ? '<twig:block name="before">'+args.before+'</twig:block>' : ''}
+          <twig:block name="after">
+            <twig:Austral:Button htmlTag="button" type="button" class="password-toggle" hideEntitled="{{ true }}" theme="ghost" data-password-toggle="#{{ id }}">
+              <twig:block name="picto">
+                <twig:Austral:Picto class="hide" name="austral-picto/calendar"></twig:Austral:Picto>
+              </twig:block>
+            </twig:Austral:Button>
+          </twig:block>
           ${args.helper ? '<twig:block name="helper">'+args.helper+'</twig:block>' : ''}
-        </twig:block>
-      </twig:Austral:Form:Row>`
+        </twig:Austral:Form:Row>
+      </div>`
   })
 };
 
 const argsTimepicker = {
+  sectionTheme: "section-theme-primary",
   id: "timepicker",
   name: "timepicker",
   labelPosition: "external",
@@ -401,42 +464,45 @@ export const Timepicker = {
   args:     argsTimepicker,
   render: (args) => ({
     template: twig`
-      <twig:Austral:Form:Row tag="div"
-        name="{{ name }}"
-        typeField="timepicker"
-        required="{{ required }}"
-        disabled="{{ disabled }}"
-        errorValue="{{ errorValue }}"
-        beforeValue="{{ beforeValue }}"
-        beforeBackground="{{ beforeBackground }}"
-        afterValue="{{ afterValue }}"
-        afterBackground="{{ afterBackground }}"
-        helperValue="{{ helperValue }}"
-      >
-        ${args.labelPosition !== "external" ? '<twig:block name="label"><twig:Austral:Form:Label tag="label" entitled="{{ label }}" for="{{ id }}"/></twig:block>' : ''}
-        ${args.labelPosition === "external" ? '<twig:block name="label_external"><twig:Austral:Form:Label tag="label" entitled="{{ label }}" for="{{ id }}"/></twig:block>' : ''}
-        <twig:block name="field">
-          <twig:Austral:Form:Fields:Input
-            type="{{ type }}"
-            id="{{ id }}"
-            name="{{ name }}"
-            required="{{ required }}"
-            disabled="{{ disabled }}"
-            value="{{ value }}"
-            data-timepicker=""
-            data-timepicker-options="{}"
-            inputmode="numeric"
-            maxlength="5"
-          />
-          ${args.after ? '<twig:block name="after">'+args.after+'</twig:block>' : ''}
-          ${args.before ? '<twig:block name="before">'+args.before+'</twig:block>' : ''}
-          ${args.helper ? '<twig:block name="helper">'+args.helper+'</twig:block>' : ''}
-        </twig:block>
-      </twig:Austral:Form:Row>`
+      <div class="area-container area-storybook-demo {{ sectionTheme }}">
+        <twig:Austral:Form:Row tag="div"
+          name="{{ name }}"
+          typeField="timepicker"
+          required="{{ required }}"
+          disabled="{{ disabled }}"
+          errorValue="{{ errorValue }}"
+          beforeValue="{{ beforeValue }}"
+          beforeBackground="{{ beforeBackground }}"
+          afterValue="{{ afterValue }}"
+          afterBackground="{{ afterBackground }}"
+          helperValue="{{ helperValue }}"
+        >
+          ${args.labelPosition !== "external" ? '<twig:block name="label"><twig:Austral:Form:Label tag="label" entitled="{{ label }}" for="{{ id }}"/></twig:block>' : ''}
+          ${args.labelPosition === "external" ? '<twig:block name="label_external"><twig:Austral:Form:Label tag="label" entitled="{{ label }}" for="{{ id }}"/></twig:block>' : ''}
+          <twig:block name="field">
+            <twig:Austral:Form:Fields:Input
+              type="{{ type }}"
+              id="{{ id }}"
+              name="{{ name }}"
+              required="{{ required }}"
+              disabled="{{ disabled }}"
+              value="{{ value }}"
+              data-timepicker=""
+              data-timepicker-options="{}"
+              inputmode="numeric"
+              maxlength="5"
+            />
+            ${args.after ? '<twig:block name="after">'+args.after+'</twig:block>' : ''}
+            ${args.before ? '<twig:block name="before">'+args.before+'</twig:block>' : ''}
+            ${args.helper ? '<twig:block name="helper">'+args.helper+'</twig:block>' : ''}
+          </twig:block>
+        </twig:Austral:Form:Row>
+      </div>`
   })
 };
 
 const argsWithError = {
+  sectionTheme: "section-theme-primary",
   id: "input_error",
   name: "input_error",
   labelPosition: "external",

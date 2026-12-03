@@ -24,6 +24,21 @@ import abstractParser from "./abstract/abstractParser";
  */
 export class IllustrationParser extends abstractParser {
 
+  /**
+   * Retrieves the illustrations: objects {background, url} of assets/export/illustrations.json.
+   *
+   * @returns {Array<{background: string, url: string}>}
+   */
+  static getsAll = () => {
+    return Object.values(data.default);
+  };
+
+  /**
+   * Retrieves the URLs of the illustrations, optionally with an empty value first.
+   *
+   * @param {boolean} [withNull=false] - If true, the resulting array starts with an empty string.
+   * @returns {string[]}
+   */
   static gets = (withNull = false) => {
     var illustrationsArray = [];
     if(withNull)

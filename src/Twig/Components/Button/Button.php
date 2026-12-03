@@ -14,11 +14,9 @@ namespace Austral\DesignBundle\Twig\Components\Button;
 use Austral\DesignBundle\Twig\Base\Action;
 use Austral\ToolsBundle\AustralTools;
 use Symfony\Component\OptionsResolver\OptionsResolver;
-use Symfony\UX\TwigComponent\Attribute\AsTwigComponent;
 use Symfony\UX\TwigComponent\Attribute\PostMount;
 use Symfony\UX\TwigComponent\Attribute\PreMount;
 
-#[AsTwigComponent('Austral:Button', template: '@AustralDesign/Twig/Components/Button/button.html.twig')]
 final class Button extends Action
 {
   public ?string $size = 'default';
@@ -115,6 +113,8 @@ final class Button extends Action
    * @param array<string, mixed> $data
    *
    * @return array<string, mixed>
+   *
+   * @throws \Exception
    */
   #[PostMount]
   public function postMount(array $data): array

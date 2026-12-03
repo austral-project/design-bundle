@@ -12,11 +12,9 @@
 namespace Austral\DesignBundle\Twig\Components\Modal;
 
 use Symfony\Component\OptionsResolver\OptionsResolver;
-use Symfony\UX\TwigComponent\Attribute\AsTwigComponent;
 use Symfony\UX\TwigComponent\Attribute\PostMount;
 use Symfony\UX\TwigComponent\Attribute\PreMount;
 
-#[AsTwigComponent('Austral:Modal', template: '@AustralDesign/Twig/Components/Modal/modal.html.twig')]
 final class Modal
 {
   public string $modalId = 'modal-master';

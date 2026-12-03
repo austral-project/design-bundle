@@ -24,7 +24,7 @@ const argTypes = {
   htmlTag: {
     name: 'Html Tag',
     description: 'Html Tag value',
-    options: ['h1', 'h2', 'h3', 'h4', 'h5', "span"],
+    options: ['h1', 'h2', 'h3', 'h4', 'h5', 'h6', "span"],
     control: {type: 'select', required: true},
     table: {
       type: {summary: 'string'},
@@ -44,7 +44,7 @@ const argTypes = {
   size: {
     name: 'Size',
     description: 'Size value',
-    options: ['default', 'xl', 'lg', 'md', 'sm', "xs"],
+    options: ['default', 'xl', 'lg', 'md', 'sm', 'xs', '2xs', "3xs"],
     control: {type: 'select', required: true},
     table: {
       type: {summary: 'string'},

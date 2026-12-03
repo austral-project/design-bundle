@@ -1,0 +1,138 @@
+/*!
+ * This file is part of the Austral Design Bundle package.
+ *
+ * (c) Austral <support@austral.dev>
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+@use "sass:map";
+@use "./../../../styles/config/font" as font;
+@use "field";
+
+// -------------------------------------------------------------------
+// Row of a field: what surrounds the field, the same for all the types of field
+// -------------------------------------------------------------------
+// Label, "*" of a required field, information, error, helper, text before / after the value, and the fonts of the
+// value and of the placeholder. Each property reads first the variable of the theme --form-row-<property>[-<state>]
+// (e.g. $form-row-label-weight: 600;).
+// Fonts: label (also placeholder and text before / after), value, information (also error, helper). The panels of the
+// datepicker and of the timepicker are in the row, they use them too.
+// A type of field can change the color of its labels with --field-label-color (e.g. the items of the switcher).
+
+$field-row: (
+  default: (
+    gap:                  var(--margin-2xs),
+    label-color:          var(--section-neutral-dark),
+    required-color:       var(--section-color-1-md),
+    info-color:           var(--section-base-md),
+    error-color:          var(--others-info-error-md),
+    helper-color:         var(--neutral-dark),
+    after-before-color:   var(--section-base-sg),
+    link-color:           var(--content-link),
+    label-family:         var(--fonts-font-1-family),
+    label-size:           var(--fonts-font-1-md-size),
+    label-weight:         var(--fonts-font-1-weight-md),
+    label-line-height:    var(--fonts-font-1-md-line-height),
+    label-letter-spacing: var(--fonts-font-1-letter-spacing-md),
+    value-family:         var(--fonts-font-1-family),
+    value-size:           var(--fonts-font-1-md-size),
+    value-weight:         var(--fonts-font-1-weight-md),
+    value-line-height:    var(--fonts-font-1-md-line-height),
+    value-letter-spacing: var(--fonts-font-1-letter-spacing-md),
+    info-family:          var(--fonts-font-1-family),
+    info-size:            var(--fonts-font-1-sm-size),
+    info-weight:          var(--fonts-font-1-weight-md),
+    info-line-height:     var(--fonts-font-1-sm-line-height),
+    info-letter-spacing:  var(--fonts-font-1-letter-spacing-md),
+  ),
+  focus: (
+    label-color:        var(--section-neutral-dark),
+  ),
+);
+
+// Values that change on mobile
+$field-row-mobile: (
+  default: (
+    label-weight:         var(--fonts-font-1-weight-rg),
+    value-weight:         var(--fonts-font-1-weight-sb),
+    info-weight:          var(--fonts-font-1-weight-rg),
+  ),
+);
+
+@include field.field-declaration(row, "", $field-row, field-row, $field-row-mobile);
+
+.field-row {
+  gap: var(--field-row-gap);
+
+
+  input, textarea, select {
+    @extend .font;
+    --font-family: var(--field-row-value-family);
+    --font-size: var(--field-row-value-size);
+    --font-weight: var(--field-row-value-weight);
+    --font-line-height: var(--field-row-value-line-height);
+    --font-letter-spacing: var(--field-row-value-letter-spacing);
+    --font-color: var(--field-value-color);
+    &::placeholder {
+      @extend .font;
+      --font-family: var(--field-row-value-family);
+      --font-size: var(--field-row-label-size);
+      --font-weight: var(--field-row-label-weight);
+      --font-line-height: var(--field-row-label-line-height);
+      --font-letter-spacing: var(--field-row-label-letter-spacing);
+      --font-color: var(--field-placeholder-color);
+    }
+  }
+
+  label {
+    @extend .font;
+    --font-family: var(--field-row-label-family);
+    --font-size: var(--field-row-label-size);
+    --font-weight: var(--field-row-label-weight);
+    --font-line-height: var(--field-row-label-line-height);
+    --font-letter-spacing: var(--field-row-label-letter-spacing);
+    --font-color: var(--field-label-color, var(--field-row-label-color));
+    > * {
+      color: var(--field-label-color, var(--field-row-label-color));
+    }
+    a {
+      text-decoration-color: var(--field-row-link-color);
+    }
+  }
+  &.required {
+    label {
+      &:after {
+        --font-color: var(--field-row-required-color);
+      }
+    }
+  }
+  .field-before,
+  .field-after {
+    @extend .font;
+    --font-family: var(--field-row-label-family);
+    --font-size: var(--field-row-label-size);
+    --font-weight: var(--field-row-label-weight);
+    --font-line-height: var(--field-row-label-line-height);
+    --font-letter-spacing: var(--field-row-label-letter-spacing);
+    --font-color: var(--field-row-after-before-color);
+  }
+}
+.field-error {
+  @extend .font;
+  --font-family: var(--field-row-info-family);
+  --font-size: var(--field-row-info-size);
+  --font-weight: var(--field-row-info-weight);
+  --font-line-height: var(--field-row-info-line-height);
+  --font-letter-spacing: var(--field-row-info-letter-spacing);
+  --font-color: var(--field-row-error-color);
+}
+.field-helper {
+  @extend .font;
+  --font-family: var(--field-row-info-family);
+  --font-size: var(--field-row-info-size);
+  --font-weight: var(--field-row-info-weight);
+  --font-line-height: var(--field-row-info-line-height);
+  --font-letter-spacing: var(--field-row-info-letter-spacing);
+  --font-color: var(--field-row-helper-color);
+}

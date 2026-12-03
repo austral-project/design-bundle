@@ -1,0 +1,124 @@
+parameters:
+
+  ##### Default values of the components (overridable by the application)
+  austral_design.component_default_value:
+    image:
+      size:       'height_auto'
+      option:     'cover'
+    button:
+      size:       'md'
+      theme:      'solid'
+      color:      'primary'
+      align:      'centered'
+      options:
+        colors:   ['default', 'primary', 'secondary', 'tertiary']
+        themes:   ['solid', 'outline', 'soft', 'ghost', 'link']
+    button-navigation:
+      size:       'sm'
+      theme:      'ghost'
+      color:      'primary'
+      align:      'centered'
+    spacer:
+      size:       'md'
+    text:
+      size:       'md'
+
+
+services:
+
+  ##### Twig components (symfony/ux-twig-component): declared only by their tag (no #[AsTwigComponent] attribute, no
+  ##### autoconfiguration); without expose_public_props, the public properties are not passed to the template.
+  ##### Templates: templates/components/<component>/, the folders of src/Twig/Components in lowercase kebab-case.
+
+  Austral\DesignBundle\Twig\Components\Button\Button:
+    arguments:
+      $componentDefaultValue: '%austral_design.component_default_value%'
+    tags:
+      - { name: twig.component, key: 'Austral:Button', template: '@AustralDesign/components/button/button.html.twig', expose_public_props: true }
+
+  Austral\DesignBundle\Twig\Components\Button\Buttons:
+    tags:
+      - { name: twig.component, key: 'Austral:Buttons', template: '@AustralDesign/components/button/buttons.html.twig', expose_public_props: true }
+
+  Austral\DesignBundle\Twig\Components\Form\Fields\ChoiceList:
+    tags:
+      - { name: twig.component, key: 'Austral:Form:Fields:ChoiceList', template: '@AustralDesign/components/form/fields/choice-list.html.twig', expose_public_props: true }
+
+  Austral\DesignBundle\Twig\Components\Form\Fields\Input:
+    tags:
+      - { name: twig.component, key: 'Austral:Form:Fields:Input', template: '@AustralDesign/components/form/fields/input.html.twig', expose_public_props: true }
+
+  Austral\DesignBundle\Twig\Components\Form\Fields\Select:
+    tags:
+      - { name: twig.component, key: 'Austral:Form:Fields:Select', template: '@AustralDesign/components/form/fields/select.html.twig', expose_public_props: true }
+
+  Austral\DesignBundle\Twig\Components\Form\Fields\Switcher:
+    tags:
+      - { name: twig.component, key: 'Austral:Form:Fields:Switcher', template: '@AustralDesign/components/form/fields/switcher.html.twig', expose_public_props: true }
+
+  Austral\DesignBundle\Twig\Components\Form\Fields\Textarea:
+    tags:
+      - { name: twig.component, key: 'Austral:Form:Fields:Textarea', template: '@AustralDesign/components/form/fields/textarea.html.twig', expose_public_props: true }
+
+  Austral\DesignBundle\Twig\Components\Form\Fields\Toggle:
+    tags:
+      - { name: twig.component, key: 'Austral:Form:Fields:Toggle', template: '@AustralDesign/components/form/fields/toggle.html.twig', expose_public_props: true }
+
+  Austral\DesignBundle\Twig\Components\Form\Fields\Upload:
+    tags:
+      - { name: twig.component, key: 'Austral:Form:Fields:Upload', template: '@AustralDesign/components/form/fields/upload.html.twig', expose_public_props: true }
+
+  Austral\DesignBundle\Twig\Components\Form\Form:
+    tags:
+      - { name: twig.component, key: 'Austral:Form', template: '@AustralDesign/components/form/form.html.twig', expose_public_props: true }
+
+  Austral\DesignBundle\Twig\Components\Form\Label:
+    tags:
+      - { name: twig.component, key: 'Austral:Form:Label', template: '@AustralDesign/components/form/label.html.twig', expose_public_props: true }
+
+  Austral\DesignBundle\Twig\Components\Form\Row:
+    tags:
+      - { name: twig.component, key: 'Austral:Form:Row', template: '@AustralDesign/components/form/row.html.twig', expose_public_props: true }
+
+  Austral\DesignBundle\Twig\Components\Modal\Modal:
+    tags:
+      - { name: twig.component, key: 'Austral:Modal', template: '@AustralDesign/components/modal/modal.html.twig', expose_public_props: true }
+
+  Austral\DesignBundle\Twig\Components\Navigation\Navigation:
+    tags:
+      - { name: twig.component, key: 'Austral:Navigation', template: '@AustralDesign/components/navigation/navigation.html.twig', expose_public_props: true }
+
+  Austral\DesignBundle\Twig\Components\Pagination\Pagination:
+    arguments:
+      $translator: '@translator'
+    tags:
+      - { name: twig.component, key: 'Austral:Pagination', template: '@AustralDesign/components/pagination/pagination.html.twig', expose_public_props: true }
+
+  Austral\DesignBundle\Twig\Components\Picto\Picto:
+    arguments:
+      $componentPictoParameters: '%austral_design.picto%'
+    tags:
+      - { name: twig.component, key: 'Austral:Picto', template: '@AustralDesign/components/picto/picto.html.twig', expose_public_props: true }
+
+  Austral\DesignBundle\Twig\Components\Picture\Picture:
+    arguments:
+      $componentDefaultValue: '%austral_design.component_default_value%'
+      $publicDir:             '%kernel.project_dir%/public'
+    tags:
+      - { name: twig.component, key: 'Austral:Picture', template: '@AustralDesign/components/picture/picture.html.twig', expose_public_props: true }
+
+  Austral\DesignBundle\Twig\Components\Spacer\Spacer:
+    arguments:
+      $componentDefaultValue: '%austral_design.component_default_value%'
+    tags:
+      - { name: twig.component, key: 'Austral:Spacer', template: '@AustralDesign/components/spacer/spacer.html.twig', expose_public_props: true }
+
+  Austral\DesignBundle\Twig\Components\Text\Text:
+    arguments:
+      $componentDefaultValue: '%austral_design.component_default_value%'
+    tags:
+      - { name: twig.component, key: 'Austral:Text', template: '@AustralDesign/components/text/text.html.twig', expose_public_props: true }
+
+  Austral\DesignBundle\Twig\Components\Title\Title:
+    tags:
+      - { name: twig.component, key: 'Austral:Title', template: '@AustralDesign/components/title/title.html.twig', expose_public_props: true }

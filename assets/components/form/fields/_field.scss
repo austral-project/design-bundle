@@ -1,0 +1,195 @@
+/*!
+ * This file is part of the Austral Design Bundle package.
+ *
+ * (c) Austral <support@austral.dev>
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+@use "sass:map";
+@use "sass:string";
+@use "./../../../styles/mixin/global" as global;
+@use "./../../../styles/mixin/flex" as flex;
+@use "./../../../styles/config/config" as config;
+
+// -------------------------------------------------------------------
+// Declaration of a type of field
+// -------------------------------------------------------------------
+// Each type of field (input, textarea, choice, select...) has its own declaration: a map of its states, each state
+// a map of properties. For each property, the mixin field-declaration() declares the variable --<prefix>-<property>,
+// which reads first the variable of the theme --form-<type>-<property>[-<state>], then the value of the declaration.
+//
+//   $textarea: (
+//     default: (background-color: var(--section-neutral-light), border-color: var(--base-200), ...),
+//     hover:   (background-color: var(--others-info-highlight-lg), ...),
+//   );
+//   @include field-declaration(textarea, "&.field-row-textarea", $textarea);
+//
+// The selector is relative to the row (.field-row): "&..." is the row itself, e.g. "&.field-row-textarea", the other
+// selectors an element of the row, e.g. ".field-container .field-checkbox". A box of field (input, textarea, select...)
+// is declared on its row, so that all the elements of the row (label, panels of the datepicker and of the timepicker,
+// autocomplete...) read its variables.
+//
+// A theme changes one value with e.g. $form-input-border-color-hover: var(--base-300); in theme/section/*.scss.
+
+// States of a field: class of the row (.field-row) for each state, in the order of priority (the last one wins)
+$field-states: (
+  default: null,
+  error:   ".field-row.error",
+  hover:   ".field-row:hover",
+  focus:   ".field-row.focus",
+  disable: ".field-row.disabled",
+  checked: null,
+);
+
+// The switcher and the choice list have items: the hover and the focus of the row are not those of the field, each
+// item has its own (as in 3.1). :where(), so that the priority of the states does not change.
+$field-states-with-items: map.merge($field-states, (
+  hover: ".field-row:hover:where(:not(.field-row-switcher, .field-row-choice-list))",
+  focus: ".field-row.focus:where(:not(.field-row-switcher, .field-row-choice-list))",
+));
+
+/// field-selector
+///
+/// Returns the selector of a declaration for a state.
+///
+/// @param {String}  $row       Selector of the row for the state (e.g. .field-row.error).
+/// @param {String}  $selector  Selector relative to the row ("&..." for the row itself).
+/// @param {Boolean} $weak      Without specificity (:where()), the default of all the fields.
+/// @return {String}
+@function field-selector($row, $selector, $weak)
+{
+  $full: "#{$row} #{$selector}";
+  @if string.index($selector, "&") == 1
+  {
+    $full: "#{$row}#{string.slice($selector, 2)}";
+  }
+  @if $weak
+  {
+    @return ":where(#{$full})";
+  }
+  @return $full;
+}
+
+/// field-properties
+///
+/// Declares the variables of a state.
+///
+/// @param {String} $type        Type of field (input, choice...), in the name of the variables of the theme.
+/// @param {String} $state       State (default, hover...).
+/// @param {Map}    $properties  Values of the state.
+/// @param {String} $prefix      Prefix of the internal variables (--<prefix>-<property>).
+@mixin field-properties($type, $state, $properties, $prefix)
+{
+  $suffix: "";
+  @if $state != default
+  {
+    $suffix: "-#{$state}";
+  }
+  @each $property, $value in $properties
+  {
+    --#{$prefix}-#{$property}: var(--form-#{$type}-#{$property}#{$suffix}, #{$value});
+  }
+}
+
+/// field-declaration
+///
+/// Declares the variables of a type of field for each of its states, and the values that change on mobile.
+///
+/// @param {String} $type         Type of field, in the name of the variables of the theme.
+/// @param {String} $selector     Selector relative to the row: "&..." for the row itself (e.g. &.field-row-textarea), else
+///                               an element of the row (e.g. .field-container .field-checkbox).
+/// @param {Map}    $declaration  States of the field: default, error, hover, focus, checked, disable.
+/// @param {String} $prefix       Prefix of the internal variables (default: field, read by _field.scss).
+/// @param {Map}    $mobile       States of the field, values that change on mobile.
+/// @param {String} $checked      Selector of the checked state, added to $selector (e.g. ".is-checked").
+/// @param {Boolean} $weak        Without specificity (:where()): the default of all the fields, which a type of field
+///                               replaces whatever its state.
+/// @param {Map}    $states       Selector of the row for each state (default: $field-states).
+@mixin field-declaration($type, $selector, $declaration, $prefix: field, $mobile: (), $checked: ".is-checked", $weak: false, $states: $field-states)
+{
+  @each $state, $row in $states
+  {
+    $properties: map.get($declaration, $state);
+    @if $properties
+    {
+      @if $state == checked
+      {
+        #{field-selector(".field-row", "#{$selector}#{$checked}", $weak)} { @include field-properties($type, $state, $properties, $prefix); }
+      }
+      @else if $row == null
+      {
+        #{field-selector(".field-row", $selector, $weak)} { @include field-properties($type, $state, $properties, $prefix); }
+      }
+      @else
+      {
+        #{field-selector($row, $selector, $weak)} { @include field-properties($type, $state, $properties, $prefix); }
+      }
+    }
+  }
+  @if map.get($mobile, default)
+  {
+    @media #{config.$media-desktop-max}
+    {
+      #{field-selector(".field-row", $selector, $weak)} { @include field-properties($type, default, map.get($mobile, default), $prefix); }
+    }
+  }
+}
+
+// -------------------------------------------------------------------
+// Box of a field, built from the variables --field-* of its declaration
+// -------------------------------------------------------------------
+//   background-color, border-size, border-color, radius, height, padding, gap, outline-color,
+//   outline-internal-color, value-color, placeholder-color, addon-background-color (text before / after the value),
+//   icon-color, opacity (of the box, disabled)
+
+.field-container {
+  position:relative;
+  &:not(.field-container-type-collection_entry) {
+    @include flex.display();
+    @include flex.justify-content(flex-start);
+    @include flex.align-items(center);
+    @include flex.align-content(center);
+    @include global.transition-default();
+    gap: var(--field-padding);
+    min-height: var(--field-height);
+    border-radius: var(--field-radius);
+    border: var(--field-border-size) solid var(--field-border-color);
+    box-shadow: inset 0 0 0 var(--highlight-internal-size) var(--field-outline-internal-color),
+    0 0 0 var(--highlight-size) var(--field-outline-color);
+    background: var(--field-background-color);
+    padding: 0 var(--field-padding);
+    opacity: var(--field-opacity, 1);
+  }
+  .field-before {
+    &.background {
+      border-right: var(--field-border-size) solid var(--field-border-color);
+    }
+  }
+  .field-after {
+    &.background {
+      border-left: var(--field-border-size) solid var(--field-border-color);
+    }
+  }
+  .field-before,
+  .field-after {
+    gap: var(--field-gap);
+    min-height: var(--field-height);
+    min-width: calc(2rem + var(--field-padding));
+    &.background {
+      background: var(--field-addon-background-color);
+      padding: 0 var(--field-padding);
+    }
+  }
+  .field-before {
+    border-radius: var(--field-radius) 0 0 var(--field-radius);
+    padding-left: var(--field-padding);
+  }
+  .field-after {
+    border-radius: 0 var(--field-radius) var(--field-radius) 0;
+    padding-right: var(--field-padding);
+  }
+  .field-content {
+    gap: var(--field-gap);
+  }
+}

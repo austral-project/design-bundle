@@ -1,0 +1,62 @@
+<?php
+
+/*
+ * This file is part of the Austral Design Bundle package.
+ *
+ * (c) Austral <support@austral.dev>
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+
+namespace Austral\DesignBundle\Twig\Components\Avatar;
+
+use Symfony\Component\OptionsResolver\OptionsResolver;
+use Symfony\UX\TwigComponent\Attribute\PostMount;
+use Symfony\UX\TwigComponent\Attribute\PreMount;
+
+final class Avatar
+{
+  public string $name = '';
+  public ?string $initial = '';
+  public ?string $image = null;
+
+  public function __construct()
+  {
+  }
+
+  /**
+   * optionsResolver
+   *
+   * @param OptionsResolver $resolver
+   *
+   * @return OptionsResolver
+   */
+  public static function optionsResolver(OptionsResolver $resolver): OptionsResolver
+  {
+    $resolver->setIgnoreUndefined(true);
+    $resolver->setDefault('name', '')
+      ->addAllowedTypes('name', ['string']);
+    $resolver->setDefault('initial', '')
+      ->addAllowedTypes('initial', ['null', 'string']);
+    $resolver->setDefault('image', null)
+      ->addAllowedTypes('image', ['null', 'string']);
+
+    return $resolver;
+  }
+
+  #[PreMount]
+  public function preMount(array $data): array
+  {
+    $resolver = new OptionsResolver();
+    $resolver = self::optionsResolver($resolver);
+
+    return $resolver->resolve($data) + $data;
+  }
+
+  #[PostMount]
+  public function postMount(array $data): array
+  {
+    return $data;
+  }
+}

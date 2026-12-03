@@ -12,11 +12,9 @@
 namespace Austral\DesignBundle\Twig\Components\Form\Fields;
 
 use Symfony\Component\OptionsResolver\OptionsResolver;
-use Symfony\UX\TwigComponent\Attribute\AsTwigComponent;
 use Symfony\UX\TwigComponent\Attribute\PostMount;
 use Symfony\UX\TwigComponent\Attribute\PreMount;
 
-#[AsTwigComponent('Austral:Form:Fields:Switcher', template: '@AustralDesign/Twig/Components/Form/Fields/switcher.html.twig')]
 final class Switcher
 {
   public string $theme = 'solid';

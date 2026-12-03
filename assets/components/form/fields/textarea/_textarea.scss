@@ -1,0 +1,129 @@
+/*!
+ * This file is part of the Austral Design Bundle package.
+ *
+ * (c) Austral <support@austral.dev>
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+@use "./../../../../styles/mixin/global" as global;
+@use "./../../../../styles/mixin/flex" as flex;
+@use "./../../../../styles/config/config" as config;
+@use "./../../../../styles/config/font" as font;
+@use './../../../../styles/config/variables/austral' as austral;
+@use './../field';
+
+
+// -------------------------------------------------------------------
+// Declaration of the textarea, and of its theme wysiwyg
+// -------------------------------------------------------------------
+// Variables of the theme: --form-textarea-<property>[-<state>], --form-wysiwyg-<property>[-<state>].
+
+// Textarea
+$textarea: (
+  default: (
+    background-color:       var(--section-neutral-light),
+    border-size:            1px,
+    border-color:           var(--base-200),
+    radius:                 0,
+    height:                 4.8rem,
+    padding:                1.2rem,
+    gap:                    .8rem,
+    outline-color:          transparent,
+    outline-internal-color: var(--section-neutral-light),
+    value-color:            var(--section-neutral-dark),
+    placeholder-color:      var(--section-base-md),
+    addon-background-color: var(--base-10),
+    icon-color:             var(--section-base-sg),
+    interactive-color:      var(--section-color-1-md),
+    opacity:                1,
+  ),
+  error: (
+    background-color:       var(--section-neutral-light),
+    border-color:           var(--others-info-error-md),
+  ),
+  hover: (
+    background-color:       var(--others-info-highlight-lg),
+    border-color:           var(--section-color-2-lg),
+  ),
+  focus: (
+    background-color:       var(--others-info-highlight-lg),
+    border-color:           var(--section-color-2-lg),
+    outline-color:          var(--section-highlight-color),
+    outline-internal-color: var(--section-neutral-light),
+  ),
+  disable: (
+    background-color:       var(--base-50),
+    border-color:           var(--base-200),
+    addon-background-color: var(--base-50),
+    opacity:                var(--opacity-md),
+  ),
+);
+
+$textarea-mobile: (
+  default: (
+    radius: var(--radius-md),
+    gap:    .6rem,
+  ),
+);
+
+// Theme wysiwyg (rich text editor)
+$wysiwyg: (
+  default: (
+    background-color:       var(--section-neutral-light),
+    border-size:            1px,
+    border-color:           var(--base-200),
+    radius:                 0,
+    height:                 4.8rem,
+    padding:                1.2rem,
+    gap:                    .8rem,
+    outline-color:          transparent,
+    outline-internal-color: var(--section-neutral-light),
+    value-color:            var(--section-neutral-dark),
+    placeholder-color:      var(--section-base-md),
+    addon-background-color: var(--base-10),
+    icon-color:             var(--section-base-sg),
+    interactive-color:      var(--section-color-1-md),
+    opacity:                1,
+  ),
+  error: (
+    background-color:       var(--section-neutral-light),
+    border-color:           var(--others-info-error-md),
+  ),
+  hover: (
+    background-color:       var(--others-info-highlight-lg),
+    border-color:           var(--section-color-2-lg),
+  ),
+  focus: (
+    background-color:       var(--others-info-highlight-lg),
+    border-color:           var(--section-color-2-lg),
+    outline-color:          var(--section-highlight-color),
+    outline-internal-color: var(--section-neutral-light),
+  ),
+  disable: (
+    background-color:       var(--base-50),
+    border-color:           var(--base-200),
+    addon-background-color: var(--base-50),
+    opacity:                var(--opacity-md),
+  ),
+);
+
+$wysiwyg-mobile: (
+  default: (
+    radius: var(--radius-md),
+    gap:    .6rem,
+  ),
+);
+
+@include field.field-declaration(textarea, "&.field-row-textarea", $textarea, field, $textarea-mobile);
+@include field.field-declaration(wysiwyg, "&.field-row-wysiwyg", $wysiwyg, field, $wysiwyg-mobile);
+
+.field-container {
+  &.field-container-type-textarea {
+    padding-top: 1.2rem;
+    padding-bottom: 1.2rem;
+    label {
+      top:0;
+    }
+  }
+}

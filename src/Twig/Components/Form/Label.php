@@ -12,11 +12,9 @@
 namespace Austral\DesignBundle\Twig\Components\Form;
 
 use Symfony\Component\OptionsResolver\OptionsResolver;
-use Symfony\UX\TwigComponent\Attribute\AsTwigComponent;
 use Symfony\UX\TwigComponent\Attribute\PostMount;
 use Symfony\UX\TwigComponent\Attribute\PreMount;
 
-#[AsTwigComponent('Austral:Form:Label', template: '@AustralDesign/Twig/Components/Form/label.html.twig')]
 final class Label extends Base
 {
   public string $tag = 'label';

@@ -59,6 +59,7 @@ const argTypes = {
 };
 
 const args = {
+  sectionTheme: "section-theme-primary",
   id: "select_demo",
   name: "select_demo",
   label: "Select",
@@ -78,23 +79,25 @@ export default {
   tags: ['autodocs'],
   render: (args) => ({
     template: twig`
-      <twig:Austral:Form:Row tag="div" name="{{ name }}" typeField="choice" required="{{ required }}" disabled="{{ disabled }}" errorValue="{{ errorValue }}">
-        ${args.labelPosition !== "external" ? '<twig:block name="label"><twig:Austral:Form:Label tag="label" entitled="{{ label }}" for="{{ id }}"/></twig:block>' : ''}
-        ${args.labelPosition === "external" ? '<twig:block name="label_external"><twig:Austral:Form:Label tag="label" entitled="{{ label }}" for="{{ id }}"/></twig:block>' : ''}
-        <twig:block name="field">
-          <twig:Austral:Form:Fields:Select
-            id="{{ id }}"
-            name="{{ name }}"
-            required="{{ required }}"
-            disabled="{{ disabled }}"
-            value="{{ value }}"
-            choices="{{ choices }}"
-          />
-        </twig:block>
-        ${args.after ? '<twig:block name="after">'+args.after+'</twig:block>' : ''}
-        ${args.before ? '<twig:block name="before">'+args.before+'</twig:block>' : ''}
-        ${args.helper ? '<twig:block name="helper">'+args.helper+'</twig:block>' : ''}
-      </twig:Austral:Form:Row>`
+      <div class="area-container area-storybook-demo {{ sectionTheme }}">
+        <twig:Austral:Form:Row tag="div" name="{{ name }}" typeField="choice" required="{{ required }}" disabled="{{ disabled }}" errorValue="{{ errorValue }}">
+          ${args.labelPosition !== "external" ? '<twig:block name="label"><twig:Austral:Form:Label tag="label" entitled="{{ label }}" for="{{ id }}"/></twig:block>' : ''}
+          ${args.labelPosition === "external" ? '<twig:block name="label_external"><twig:Austral:Form:Label tag="label" entitled="{{ label }}" for="{{ id }}"/></twig:block>' : ''}
+          <twig:block name="field">
+            <twig:Austral:Form:Fields:Select
+              id="{{ id }}"
+              name="{{ name }}"
+              required="{{ required }}"
+              disabled="{{ disabled }}"
+              value="{{ value }}"
+              choices="{{ choices }}"
+            />
+          </twig:block>
+          ${args.after ? '<twig:block name="after">'+args.after+'</twig:block>' : ''}
+          ${args.before ? '<twig:block name="before">'+args.before+'</twig:block>' : ''}
+          ${args.helper ? '<twig:block name="helper">'+args.helper+'</twig:block>' : ''}
+        </twig:Austral:Form:Row>
+      </div>`
   })
 };
 
@@ -106,6 +109,7 @@ export const Demo = {
 };
 
 const argsDefault = {
+  sectionTheme: "section-theme-primary",
   id: "select",
   name: "select",
   label: "Select",
@@ -127,6 +131,7 @@ export const Default = {
 };
 
 const argsWithDisabled = {
+  sectionTheme: "section-theme-primary",
   id: "select_disable",
   name: "select_disable",
   label: "Select",
@@ -148,6 +153,7 @@ export const WithDisabled = {
 };
 
 const argsWithError = {
+  sectionTheme: "section-theme-primary",
   id: "select_error",
   name: "select_error",
   label: "Select",

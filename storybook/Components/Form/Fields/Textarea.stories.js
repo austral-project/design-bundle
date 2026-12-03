@@ -16,6 +16,7 @@ const argTypes = {
 };
 
 const args = {
+  sectionTheme: "section-theme-primary",
   id: "textarea_demo",
   name: "textarea_demo",
   labelPosition: "external",
@@ -34,23 +35,24 @@ export default {
   tags: ['autodocs'],
   render: (args) => ({
     template: twig`
-      <twig:Austral:Form:Row tag="div" name="{{ name }}" typeField="textarea" required="{{ required }}" disabled="{{ disabled }}" errorValue="{{ errorValue }}">
-        ${args.labelPosition !== "external" ? '<twig:block name="label"><twig:Austral:Form:Label tag="label" entitled="{{ label }}" for="{{ id }}"/></twig:block>' : ''}
-        ${args.labelPosition === "external" ? '<twig:block name="label_external"><twig:Austral:Form:Label tag="label" entitled="{{ label }}" for="{{ id }}"/></twig:block>' : ''}
-        <twig:block name="field">
-          <twig:Austral:Form:Fields:Textarea
-            id="{{ id }}"
-            name="{{ name }}"
-            required="{{ required }}"
-            disabled="{{ disabled }}"
-            value="{{ value }}"
-          />
-        </twig:block>
-        ${args.after ? '<twig:block name="after">'+args.after+'</twig:block>' : ''}
-        ${args.before ? '<twig:block name="before">'+args.before+'</twig:block>' : ''}
-        ${args.helper ? '<twig:block name="helper">'+args.helper+'</twig:block>' : ''}
-      </twig:Austral:Form:Row>
-        `
+      <div class="area-container area-storybook-demo {{ sectionTheme }}">
+        <twig:Austral:Form:Row tag="div" name="{{ name }}" typeField="textarea" required="{{ required }}" disabled="{{ disabled }}" errorValue="{{ errorValue }}">
+          ${args.labelPosition !== "external" ? '<twig:block name="label"><twig:Austral:Form:Label tag="label" entitled="{{ label }}" for="{{ id }}"/></twig:block>' : ''}
+          ${args.labelPosition === "external" ? '<twig:block name="label_external"><twig:Austral:Form:Label tag="label" entitled="{{ label }}" for="{{ id }}"/></twig:block>' : ''}
+          <twig:block name="field">
+            <twig:Austral:Form:Fields:Textarea
+              id="{{ id }}"
+              name="{{ name }}"
+              required="{{ required }}"
+              disabled="{{ disabled }}"
+              value="{{ value }}"
+            />
+          </twig:block>
+          ${args.after ? '<twig:block name="after">'+args.after+'</twig:block>' : ''}
+          ${args.before ? '<twig:block name="before">'+args.before+'</twig:block>' : ''}
+          ${args.helper ? '<twig:block name="helper">'+args.helper+'</twig:block>' : ''}
+        </twig:Austral:Form:Row>
+      </div>>`
   })
 };
 
@@ -62,6 +64,7 @@ export const Demo = {
 };
 
 const argsDefault = {
+  sectionTheme: "section-theme-primary",
   id: "textarea",
   name: "textarea",
   labelPosition: "external",
@@ -82,13 +85,14 @@ export const Default = {
 };
 
 const argsWithError = {
-  reverse: false,
+  sectionTheme: "section-theme-primary",
   id: "textarea_error",
   name: "textarea_error",
   labelPosition: "external",
   label: "Textarea",
   disabled: false,
   required: false,
+  reverse: false,
   value: "",
   helper: "",
   errorValue: "Error message",

@@ -9,21 +9,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Added
 
 - Twig components (symfony/ux-twig-component): `Austral:Button`, `Austral:Buttons`, `Austral:Link`, `Austral:Modal`, `Austral:Pagination`, `Austral:Picto`, `Austral:Picture`, `Austral:Spacer`, `Austral:Text`, `Austral:Title`, `Austral:Form` and its fields
-- Form theme `@AustralDesign/Form/austral_layout.html.twig`, rendering the view of austral/form-bundle 4 (fieldsets, groups, modals, upload, collections, wysiwyg)
-- Compiled build shipped in `src/Resources/public/build`, with the entries `austral-design` (front) and `austral-design-admin` (administration), and the Twig functions `austral_design_styles()` and `austral_design_scripts()`
+- Form theme `@AustralDesign/form/austral-layout.html.twig`, rendering the view of austral/form-bundle 4 (fieldsets, groups, modals, upload, collections, wysiwyg)
 - npm package `@austral/design` (`package.json` of the bundle): JavaScript core (`Config`, `Loader`, `DomEventManager`, hooks, modules, components) and styles
-- `encore.mjs`: configures a Webpack Encore build of the sources in a project; a file of `assets/theme` overrides the theme
-- Option `austral_design.build`: the entrypoints.json read by `austral_design_styles()` / `austral_design_scripts()` (the build of the bundle by default), for a project that builds the design system with its own components and styles; the entries are exported (`@austral/design/entries/admin`)
+- `encore.mjs`: configures a Webpack Encore build of the sources in a project (`configureAustralDesign()`, called by `configureAustralAdmin()` of admin-bundle for the administration); a file of `assets/theme` overrides the theme. The bundle ships no build: the project builds the design system
 - Wysiwyg editor (SunEditor) for the textareas with `data-wysiwyg`, configured by `data-wysiwyg-options` of form-bundle; SunEditor, CodeMirror and Cropper.js are loaded on demand (`LibLoader::suneditor()`, `LibLoader::cropper()`)
 - Components of the administration taken from 3.1, in `components/` and on `abstractComponent` without gsap: `aside`, `collapse`, `search`, `sticky`, `tab`, `toast`, `toggle` (accessible: `aria-expanded`, `aria-controls`, roles of the tabs, keyboard); field behaviours `counter`, `refresh-value`, `view-by-choice`; the theme `auto`, the keyboard shortcuts (`data-keyboard-shortcut`) and the flash messages in the modules `Page`, `Keyboard` and `AlertSwal`
 - Component `confirm`: a form with `data-confirm` (texts of the buttons in `data-confirm-yes` / `data-confirm-no`) is sent only after the confirmation popup of AlertSwal, without inline script
-- CI job checking that the compiled build matches the sources (`npm run build:check`)
 - Storybook of the components and guides (`storybook/`)
 
 ### Changed
 
-- The services are defined explicitly (no autowiring); the components are private services tagged `twig.component`
-- The pictos are the SVG files of `src/Resources/public/austral-picto`, rendered by `Austral:Picto` (the icon font `Austral-picto` is removed)
+- **BREAKING** Structure recommended by Symfony: the resources are at the root of the package (`assets/`, `config/`, `public/`, `templates/`, `translations/`) instead of `src/Resources/`; `AustralDesignBundle::getPath()` returns the root of the package. The public URLs (`/bundles/australdesign/…`) do not change
+- **BREAKING** The templates are in lowercase and kebab-case, one folder per component, without the level `Twig/` (`@AustralDesign/Twig/Components/Button/button.html.twig` → `@AustralDesign/components/button/button.html.twig`), and the form theme is `@AustralDesign/form/austral-layout.html.twig`
+- The services are defined explicitly (no autowiring); the components are private services declared only by their tag `twig.component` (no `#[AsTwigComponent]` attribute)
+- The pictos are the SVG files of `assets/svg`, named by their path (`austral-picto/check`, `loader/spinner`), rendered by `Austral:Picto` (the icon font `Austral-picto` is removed); configuration `austral_design.picto` (`paths` of the project, searched before the pictos of the bundle, which stay available; `default`)
 - The components of the administration (actions, aside, collapse, context menu, counter, cropper, delete, guideline, multi-user, refresh value, search, sticky header, tab, toast, toggle, view by choice) are ported on the JavaScript core
 - The dark theme of the administration is `body.dark` (`body.auto` follows the system)
 - The root font size of the administration follows the font size chosen by the user and the browser zoom (WCAG 1.4.4): 1rem = 10px with the default font size, growing up to 12px on wide screens

@@ -1,0 +1,234 @@
+/*!
+ * This file is part of the Austral Design Bundle package.
+ *
+ * (c) Austral <support@austral.dev>
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+@use "sass:map";
+@use "./../../../../styles/mixin/global" as global;
+@use "./../../../../styles/mixin/flex" as flex;
+@use "./../../../../styles/config/config" as config;
+@use "./../../../../styles/config/font" as font;
+@use './../../../../styles/config/variables/austral' as austral;
+@use './../field';
+
+
+
+// -------------------------------------------------------------------
+// Variables of the switcher
+// -------------------------------------------------------------------
+// Each variable reads first the variable of the theme, then its default value below:
+//   --form-switcher-<theme>-<property>   colors and shapes of a theme of switcher (solid, soft, underline)
+//   --form-switcher-label-color[-hover|-focus|-disable]   text of the items
+//   --form-switcher-radius, --form-switcher-container-background-color
+// e.g. in assets/theme/section/primary.scss of a project: $form-switcher-soft-highlight-background-color: var(--base-10);
+
+$switcher-themes: (
+  solid: (
+    background-color:           var(--section-neutral-light),
+    border-radius:              var(--switcher-radius),
+    border-size:                1px,
+    border-color:               var(--base-200),
+    highlight-background-color: var(--content-interactive-active),
+    highlight-border-radius:    var(--switcher-radius),
+    highlight-border-color:     transparent,
+    item-background-color:      transparent,
+    item-border-radius:         var(--switcher-radius),
+    item-label-checked-color:   var(--section-neutral-light),
+  ),
+  soft: (
+    background-color:           var(--color-1-50),
+    border-radius:              var(--switcher-radius),
+    border-size:                1px,
+    border-color:               var(--color-1-50),
+    highlight-background-color: var(--section-neutral-light),
+    highlight-border-radius:    var(--switcher-radius),
+    highlight-border-color:     transparent,
+    item-background-color:      transparent,
+    item-border-radius:         var(--switcher-radius),
+    item-label-checked-color:   var(--content-interactive-active),
+  ),
+  underline: (
+    background-color:           transparent,
+    border-radius:              0,
+    border-size:                1px,
+    border-color:               var(--base-200),
+    highlight-background-color: var(--color-1-10),
+    highlight-border-radius:    0,
+    highlight-border-color:     var(--section-color-1-sg),
+    item-background-color:      transparent,
+    item-border-radius:         0,
+    item-label-checked-color:   var(--content-interactive-active),
+  ),
+);
+
+
+// Box around the switcher: no border, no focus ring (the items have their own)
+$switcher-box: (
+  default: (
+    border-size:            0,
+    radius:                 0,
+    padding:                0,
+    outline-color:          transparent,
+    outline-internal-color: transparent,
+    opacity:                1,
+  ),
+);
+
+@include field.field-declaration(switcher, "&.field-row-switcher", $switcher-box);
+
+.field-container.field-container-type-switcher {
+  --switcher-radius: var(--form-switcher-radius, 0);
+  @media #{config.$media-desktop-max} {
+    --switcher-radius: var(--form-switcher-radius, var(--radius-md));
+  }
+  --switcher-label-color: var(--form-switcher-label-color, var(--content-interactive));
+  --switcher-label-color-hover: var(--form-switcher-label-color-hover, var(--content-interactive-hover));
+  --switcher-label-color-focus: var(--form-switcher-label-color-focus, var(--content-interactive-active));
+  --switcher-label-color-disable: var(--form-switcher-label-color-disable, var(--field-row-info-color));
+  --switcher-item-height: var(--form-switcher-item-height, auto);
+  @each $theme, $properties in $switcher-themes {
+    .field-switcher.theme-#{$theme} {
+      @each $property, $value in $properties {
+        --switcher-#{$property}: var(--form-switcher-#{$theme}-#{$property}, #{$value});
+      }
+    }
+  }
+}
+
+.field-container {
+  &.field-container-type-switcher {
+    border-radius: 0;
+    border: 0;
+    background: var(--form-switcher-container-background-color, var(--section-neutral-light));
+    padding: 0;
+    position:relative;
+    .field-switcher {
+      --field-label-color: var(--switcher-label-color);
+
+      --switcher-outline-color: transparent;
+      --switcher-outline-internal-color: transparent;
+      --switcher-outline-size: var(--highlight-size);
+      --switcher-outline-internal-size: var(--highlight-internal-size);
+
+      border-radius: var(--switcher-border-radius);
+      border: var(--switcher-border-size) solid var(--switcher-border-color);
+      background: var(--switcher-background-color);
+      padding: 0;
+      position:relative;
+
+      &.theme-underline {
+        border: 0;
+        border-bottom: var(--switcher-border-size) solid var(--switcher-border-color);
+        .switcher-list {
+          padding: 0;
+        }
+        .switcher-highlight {
+          @include global.position-disabled();
+          bottom: calc(-1 * var(--switcher-border-size));
+          height: calc(100% + var(--switcher-border-size));
+          border-bottom: 2px solid var(--switcher-highlight-border-color);
+        }
+      }
+
+      &.size-full {
+        --switcher-item-height: calc(var(--field-height) - (0.4rem + 2px));
+      }
+      &.size-compact {
+        --switcher-item-height: var(--button-sm-height, 3.6rem);
+        display:inline-flex;
+        flex: unset;
+        .switcher-item {
+          flex: auto;
+        }
+      }
+
+    }
+
+    .switcher-list {
+      @include flex.display();
+      padding: 0.2rem;
+      background: var(--switcher-background-color);
+      border-radius: var(--switcher-border-radius);
+      gap: 0.6em;
+    }
+    .switcher-highlight {
+      @include global.position-middle-y();
+      position:absolute;
+      height: calc(100% - 0.4rem);
+      background: var(--switcher-highlight-background-color);
+      border-radius: var(--switcher-highlight-border-radius);
+      pointer-events: none;
+      width: 10rem;
+      left: -100vw;
+    }
+    .switcher-item {
+      @include global.transition-default();
+      border-radius: var(--switcher-item-border-radius);
+      flex: 1;
+      z-index: 10;
+      position:relative;
+      box-shadow: 0 0 0 var(--switcher-outline-internal-size) var(--switcher-outline-internal-color),
+      0 0 0 var(--switcher-outline-size) var(--switcher-outline-color)
+      ;
+      &:last-child {
+        border-bottom: 0;
+      }
+      &:hover {
+        --field-label-color: var(--switcher-label-color-hover);
+      }
+      &.focus {
+        --switcher-outline-color: var(--section-highlight-color) !important;
+        --switcher-outline-internal-color: var(--section-neutral-light) !important;
+        --field-label-color: var(--switcher-label-color-focus);
+      }
+      &.disabled {
+        --field-label-color: var(--switcher-label-color-disable);
+        .switcher-item-content {
+          opacity: var(--opacity-md);
+          cursor: not-allowed;
+        }
+        cursor: not-allowed;
+        * {
+          cursor: not-allowed;
+        }
+      }
+      &.field-is-checked {
+        --field-label-color: var(--switcher-item-label-checked-color);
+      }
+      .switcher-item-content {
+        @include global.transition-default();
+        @include flex.display();
+        @include flex.justify-content(center);
+        @include flex.align-content(center);
+        @include flex.align-items(center);
+        height: 100%;
+        padding: var(--margin-xs);
+        border-radius: var(--switcher-item-border-radius);
+        overflow: hidden;
+        position:relative;
+        cursor:pointer;
+        min-height: var(--switcher-item-height);
+        background: var(--switcher-item-background-color);
+        label {
+          text-align: center;
+          &:after {
+            display:none;
+          }
+        }
+      }
+      .field {
+        flex: unset;
+        .field-style {
+          display:none;
+          width: 0;
+          height: 0;
+        }
+      }
+    }
+  }
+}
+
+

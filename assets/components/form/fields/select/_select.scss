@@ -1,0 +1,396 @@
+/*!
+ * This file is part of the Austral Design Bundle package.
+ *
+ * (c) Austral <support@austral.dev>
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+@use "./../../../../styles/mixin/global" as global;
+@use "./../../../../styles/mixin/flex" as flex;
+@use "./../../../../styles/config/config" as config;
+@use "./../../../../styles/config/font" as font;
+@use './../../../../styles/config/variables/austral' as austral;
+@use './../field';
+
+// -------------------------------------------------------------------
+// Declaration of the select
+// -------------------------------------------------------------------
+// Variables of the theme: --form-select-<property>[-<state>].
+
+// Box of the select
+$select: (
+  default: (
+    background-color:       var(--section-neutral-light),
+    border-size:            1px,
+    border-color:           var(--base-200),
+    radius:                 0,
+    height:                 4.8rem,
+    padding:                1.2rem,
+    gap:                    .8rem,
+    outline-color:          transparent,
+    outline-internal-color: var(--section-neutral-light),
+    value-color:            var(--section-neutral-dark),
+    placeholder-color:      var(--section-base-md),
+    addon-background-color: var(--base-10),
+    icon-color:             var(--section-base-sg),
+    interactive-color:      var(--section-color-1-md),
+    opacity:                1,
+    // List of the options (opened), options, selected values of a multiple select
+    dropdown-border-color:          var(--base-200),
+    dropdown-background-color:      var(--section-neutral-light),
+    dropdown-disable-background-color: var(--base-50),
+    option-background-color:        var(--section-neutral-light),
+    option-hover-background-color:  var(--color-1-10),
+    option-disable-background-color: var(--base-50),
+    option-color:                   var(--section-neutral-dark),
+    option-border-color:            var(--base-200),
+    option-border-size:             0,
+    option-radius:                  0,
+    tag-background-color:           var(--section-neutral-dark),
+    tag-color:                      var(--section-neutral-light),
+  ),
+  error: (
+    background-color:       var(--section-neutral-light),
+    border-color:           var(--others-info-error-md),
+  ),
+  hover: (
+    background-color:       var(--others-info-highlight-lg),
+    border-color:           var(--section-color-2-lg),
+  ),
+  focus: (
+    background-color:       var(--others-info-highlight-lg),
+    border-color:           var(--section-color-2-lg),
+    outline-color:          var(--section-highlight-color),
+    outline-internal-color: var(--section-neutral-light),
+  ),
+  disable: (
+    background-color:       var(--base-50),
+    border-color:           var(--base-200),
+    addon-background-color: var(--base-50),
+    opacity:                var(--opacity-md),
+  ),
+);
+
+$select-mobile: (
+  default: (
+    radius: var(--radius-md),
+    option-radius: var(--radius-md),
+    gap:    .6rem,
+  ),
+);
+
+@include field.field-declaration(select, "&:has(> .field-container > .field-content > .field-select)", $select, field, $select-mobile);
+
+@import "choices.js/src/styles/choices.scss";
+
+.field-container {
+  .field-select {
+
+    --select-choice-item-background-color: var(--field-option-background-color);
+    --select-choice-item-color: var(--field-option-color);
+    --select-choice-item-border-color: var(--field-option-border-color);
+    --select-choice-item-border-size: var(--field-option-border-size);
+    --select-choice-item-border-radius: var(--field-option-radius);
+
+    &.hover,
+    &:hover {
+      .choices {
+        &[data-type*="select-multiple"],
+        &[data-type*="select-tag"],
+        &[data-type*="select-one"] {
+          .choices__inner {
+          }
+          &:before {
+            opacity: 1;
+            height: 3.5rem;
+            width: 3.5rem;
+            right:1rem;
+          }
+        }
+      }
+    }
+    .choices {
+      @include flex.flex(1);
+      @include global.transition-default(border);
+      margin-bottom: 0 !important;
+      overflow: visible;
+      border:none;
+      height: 100%;
+      .choices__item {
+        padding: 0;
+      }
+      .choices__list--dropdown {
+        border-radius: var(--radius-lg);
+        border: var(--field-border-size, 1px) solid var(--field-dropdown-border-color);
+        background: var(--field-dropdown-background-color);
+        box-shadow: 0 5px 20px 0 var(--content-shadow-color, rgba(0, 0, 0, 0.10));
+        left: calc((var(--field-padding, 1.2rem) + var(--field-border-size, 1px))  * -1) !important;
+        width: calc(100% + (var(--field-padding, 1.2rem) + var(--field-border-size, 1px)) * 2);
+        margin-top: 0.8rem;
+        z-index:10000;
+        opacity: 0;
+        pointer-events: none;
+        will-change: unset;
+        display: none;
+        .choices__list {
+          @include flex.display();
+          @include flex.direction(column);
+          gap: var(--spacing-quarter);
+          padding: var(--spacing-1);
+
+
+          .choices__item {
+            @include flex.display();
+            @include flex.align-items(center);
+            @include flex.align-content(center);
+            @include flex.justify-content(space-between);
+            @include global.transition-default();
+            padding: 0.8rem var(--field-padding, 1.2rem);
+            gap: var(--field-gap, .8rem);
+
+            border-radius: var(--select-choice-item-border-radius);
+            background: var(--select-choice-item-background-color);
+            border: var(--select-choice-item-border-size) solid var(--select-choice-item-border-color);
+
+            min-height: var(--field-height, 4.8rem);
+            position:relative;
+            &:after {
+              @include global.position-middle-y();
+              content: "";
+              display:block;
+              opacity: 0;
+              height: 2rem;
+              width: 2rem;
+              position:absolute;
+              right: 1rem;
+
+              background-color: var(--field-icon-color, var(--section-base-sg));
+              background-size: contain;
+              -webkit-mask-image: url("../../../../svg/austral-picto/check.svg");
+              mask-image: url("../../../../svg/austral-picto/check.svg");
+              -webkit-mask-repeat: no-repeat;
+              mask-repeat: no-repeat;
+              -webkit-mask-position: center;
+              mask-position: center;
+              -webkit-mask-size: contain;
+              mask-size: contain;
+              position: absolute;
+
+            }
+            &[data-value=""] {
+              display:none;
+            }
+            &:hover {
+              --select-choice-item-background-color: var(--field-option-hover-background-color) !important;
+            }
+            &.is-highlighted {
+              --select-choice-item-background-color: var(--field-option-hover-background-color) !important;
+            }
+            &.is-selected {
+              --select-choice-item-background-color: var(--field-option-hover-background-color) !important;
+              &:after {
+                opacity: 1;
+              }
+            }
+            &.choices__item--disabled {
+              --select-choice-item-background-color: var(--field-option-disable-background-color) !important;
+              opacity: var(--opacity-md);
+            }
+          }
+        }
+
+        .choices__placeholder {
+          opacity:1;
+        }
+        .choices__item--selectable{
+          padding-right: 0;
+          &.is-highlighted {
+            --select-choice-item-background-color: var(--field-option-hover-background-color) !important;
+          }
+        }
+      }
+      .choices__input {
+        background: transparent;
+        padding: 1.5rem;
+        transition: none;
+        width: 100% !important;
+        border-bottom: var(--field-border-size, 1px) solid var(--field-border-color, var(--base-200));
+      }
+      &[data-type*="select-tag"],
+      &[data-type*="select-multiple"],
+      &[data-type*="select-one"] {
+
+        .choices__heading {
+          background: var(--field-dropdown-disable-background-color);
+          @extend .font;
+          --font-family: var(--field-row-value-family);
+          --font-color: var(--field-value-color, var(--section-neutral-dark));
+          --font-size: var(--field-row-value-size);
+          --font-weight: var(--field-row-value-weight);
+          --font-line-height: var(--field-row-value-line-height);
+          --font-letter-spacing: var(--field-row-value-letter-spacing);
+        }
+
+        &.is-focused {
+          .choices__inner {
+            background: var(--field-background-color, var(--section-neutral-light));
+          }
+        }
+        &.is-flipped {
+          .choices__list--dropdown {
+            margin-top: 0;
+            margin-bottom: 0.6rem;
+          }
+        }
+        &.is-open {
+          .choices__list--dropdown {
+            pointer-events: all;
+            opacity: 1;
+            display: block;
+          }
+          &:after {
+            margin:0;
+            transform: translateY(-50%) rotate(180deg);
+            -webkit-transform: translateY(-50%) rotate(180deg);
+            -moz-transform: translateY(-50%) rotate(180deg);
+            -o-transform: translateY(-50%) rotate(180deg);
+            -ms-transform: translateY(-50%) rotate(180deg);
+          }
+        }
+        &:before,
+        &:after {
+          @include global.transition-default();
+          @include global.position-middle-y();
+        }
+        &:before {
+          display: none;
+          position: absolute;
+          content: "";
+          height: 1.5rem;
+          width: 1.5rem;
+          opacity: 0;
+          z-index: 1;
+          right: 2rem;
+        }
+        &:after {
+          @include global.transition-default();
+          @include global.radius(100%);
+          @include flex.display();
+          @include flex.justify-content(center);
+          @include flex.align-items(center);
+          @include flex.align-content(center);
+          background-color: var(--field-icon-color, var(--section-base-sg));
+          background-size: contain;
+          -webkit-mask-image: url("../../../../svg/austral-picto/simply-down.svg");
+          mask-image: url("../../../../svg/austral-picto/simply-down.svg");
+          -webkit-mask-repeat: no-repeat;
+          mask-repeat: no-repeat;
+          -webkit-mask-position: center;
+          mask-position: center;
+          -webkit-mask-size: contain;
+          mask-size: contain;
+          position: absolute;
+          transform: translateY(-50%) rotate(0deg);
+          -webkit-transform: translateY(-50%) rotate(0deg);
+          -moz-transform: translateY(-50%) rotate(0deg);
+          -o-transform: translateY(-50%) rotate(0deg);
+          -ms-transform: translateY(-50%) rotate(0deg);
+          font-size: 1.8rem;
+          content:"";
+          height: 2rem;
+          width: 2rem;
+          border:none;
+          margin:0;
+          z-index: 2;
+          right: 0;
+        }
+        .choices__inner {
+          @include global.radius(0);
+          @include flex.display();
+          @include flex.align-items(center);
+          @include flex.align-content(center);
+          background: transparent;
+          padding: 0 calc(var(--field-padding, 1.2rem) + 2rem) 0 0;
+
+          border:none;
+          height: 100%;
+          min-width: 0;
+          min-height: 2.4rem;
+          .choices__list--single {
+            color: var(--field-value-color, var(--section-neutral-dark));
+            padding:0;
+          }
+        }
+
+        .choices__list {
+          .choices__item {
+            @extend .font;
+            --font-family: var(--field-row-value-family);
+            --font-color: var(--field-value-color, var(--section-neutral-dark));
+            --font-size: var(--field-row-value-size);
+            --font-weight: var(--field-row-value-weight);
+            --font-line-height: var(--field-row-value-line-height);
+            --font-letter-spacing: var(--field-row-value-letter-spacing);
+          }
+
+          .choices__heading {
+          }
+        }
+
+      }
+
+      &[data-type*="select-multiple"],
+      &[data-type*="select-tag"] {
+        .choices__input {
+          height: 3rem;
+          border-bottom: 0 !important;
+          margin-bottom: 0;
+        }
+        .choices__inner {
+          @include flex.direction(column);
+          order: 1;
+        }
+        .choices__list--multiple {
+          @include flex.display();
+          @include flex.wrap(wrap);
+          background: transparent;
+          order: 1;
+          width: 100%;
+          .choices__item {
+            border-radius: 0.4rem;
+            border: 0;
+            background: var(--field-tag-background-color);
+            .choices__button {
+              position: relative;
+              display: inline-block;
+              margin: 0 -4px 0 8px;
+              padding-left: 16px;
+              background-size: 8px;
+              width: 8px;
+              line-height: 1;
+              opacity: 0.75;
+              border-radius: 0;
+              border-left: 1px solid var(--field-tag-color);
+            }
+          }
+        }
+      }
+    }
+  }
+  .field-row-address {
+    .field-select {
+      .choices {
+        .choices__list--dropdown {
+          .choices__list {
+            .choices__item {
+              &[data-value=""] {
+                display:block;
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

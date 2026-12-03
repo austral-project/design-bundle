@@ -1,0 +1,110 @@
+/*!
+ * This file is part of the Austral Design Bundle package.
+ *
+ * (c) Austral <support@austral.dev>
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+@use "./../../../../styles/mixin/global" as global;
+@use "./../../../../styles/mixin/flex" as flex;
+@use "./../../../../styles/mixin/grid" as grid;
+@use "./../../../../styles/config/config" as config;
+@use "./../../../../styles/config/font" as font;
+@use './../../../../styles/config/variables/austral' as austral;
+@use './../field';
+
+// -------------------------------------------------------------------
+// Declaration of the colorpicker
+// -------------------------------------------------------------------
+// Variables of the theme: --form-colorpicker-<property>[-<state>].
+
+// Box of the colorpicker
+$colorpicker: (
+  default: (
+    background-color:       var(--section-neutral-light),
+    border-size:            1px,
+    border-color:           var(--base-200),
+    radius:                 0,
+    height:                 4.8rem,
+    padding:                1.2rem,
+    gap:                    .8rem,
+    outline-color:          transparent,
+    outline-internal-color: var(--section-neutral-light),
+    value-color:            var(--section-neutral-dark),
+    placeholder-color:      var(--section-base-md),
+    addon-background-color: var(--base-10),
+    icon-color:             var(--section-base-sg),
+    interactive-color:      var(--section-color-1-md),
+    opacity:                1,
+  ),
+  error: (
+    background-color:       var(--section-neutral-light),
+    border-color:           var(--others-info-error-md),
+  ),
+  hover: (
+    background-color:       var(--others-info-highlight-lg),
+    border-color:           var(--section-color-2-lg),
+  ),
+  focus: (
+    background-color:       var(--others-info-highlight-lg),
+    border-color:           var(--section-color-2-lg),
+    outline-color:          var(--section-highlight-color),
+    outline-internal-color: var(--section-neutral-light),
+  ),
+  disable: (
+    background-color:       var(--base-50),
+    border-color:           var(--base-200),
+    addon-background-color: var(--base-50),
+    opacity:                var(--opacity-md),
+  ),
+);
+
+$colorpicker-mobile: (
+  default: (
+    radius: var(--radius-md),
+    gap:    .6rem,
+  ),
+);
+
+@include field.field-declaration(colorpicker, "&.field-row-color-picker", $colorpicker, field, $colorpicker-mobile);
+
+body {
+  .pcr-app[data-theme="classic"] {
+    width: 19.6rem;
+    .pcr-swatches {
+      @include flex.display();
+      @include flex.wrap(wrap);
+      > button {
+        width: 1.6rem;
+        height: 1.6rem;
+        margin: 0.3rem;
+      }
+    }
+  }
+}
+
+.field-container {
+  &.field-container-type-color-picker {
+    padding-left: 0;
+    .field-before {
+      padding: 0;
+      .pickr {
+        height: var(--field-height, 4.8rem);
+        width: var(--field-height, 4.8rem);
+        .pcr-button {
+          height: 100%;
+          width: 100%;
+          border-top-left-radius: var(--field-radius, 0);
+          border-bottom-left-radius: var(--field-radius, 0);
+          overflow: hidden;
+          padding: 0;
+          &:before,
+          &:after {
+            border-radius: 0;
+          }
+        }
+      }
+    }
+  }
+}

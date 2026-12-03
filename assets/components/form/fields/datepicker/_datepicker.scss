@@ -1,0 +1,364 @@
+/*!
+ * This file is part of the Austral Design Bundle package.
+ *
+ * (c) Austral <support@austral.dev>
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+@use "./../../../../styles/mixin/global" as global;
+@use "./../../../../styles/mixin/flex" as flex;
+@use "./../../../../styles/mixin/grid" as grid;
+@use "./../../../../styles/config/config" as config;
+@use "./../../../../styles/config/font" as font;
+@use './../../../../styles/config/variables/austral' as austral;
+@use './../field';
+
+// -------------------------------------------------------------------
+// Declaration of the datepicker
+// -------------------------------------------------------------------
+// Box of the field (--form-datepicker-<property>[-<state>]) and its panel (--form-datepicker-panel-<property>).
+
+// Box of the datepicker
+$datepicker: (
+  default: (
+    background-color:       var(--section-neutral-light),
+    border-size:            1px,
+    border-color:           var(--base-200),
+    radius:                 0,
+    height:                 4.8rem,
+    padding:                1.2rem,
+    gap:                    .8rem,
+    outline-color:          transparent,
+    outline-internal-color: var(--section-neutral-light),
+    value-color:            var(--section-neutral-dark),
+    placeholder-color:      var(--section-base-md),
+    addon-background-color: var(--base-10),
+    icon-color:             var(--section-base-sg),
+    interactive-color:      var(--section-color-1-md),
+    opacity:                1,
+  ),
+  error: (
+    background-color:       var(--section-neutral-light),
+    border-color:           var(--others-info-error-md),
+  ),
+  hover: (
+    background-color:       var(--others-info-highlight-lg),
+    border-color:           var(--section-color-2-lg),
+  ),
+  focus: (
+    background-color:       var(--others-info-highlight-lg),
+    border-color:           var(--section-color-2-lg),
+    outline-color:          var(--section-highlight-color),
+    outline-internal-color: var(--section-neutral-light),
+  ),
+  disable: (
+    background-color:       var(--base-50),
+    border-color:           var(--base-200),
+    addon-background-color: var(--base-50),
+    opacity:                var(--opacity-md),
+  ),
+);
+
+$datepicker-mobile: (
+  default: (
+    radius: var(--radius-md),
+    gap:    .6rem,
+  ),
+);
+
+@include field.field-declaration(datepicker, "&:has(> .field-container > .field-content > .field > .austral-datepicker-fields)", $datepicker, field, $datepicker-mobile);
+
+// Panel
+$datepicker-panel: (
+  default: (
+    border-color:              var(--base-200),
+    background-color:          var(--section-neutral-light),
+    value-color:               var(--section-neutral-dark),
+    label-color:               var(--section-neutral-dark),
+    radius:                    0,
+    selected-color:            var(--section-neutral-light),
+    selected-background-color: var(--content-interactive-active),
+  ),
+);
+
+@include field.field-declaration(datepicker-panel, ".austral-datepicker", $datepicker-panel, datepicker-panel);
+
+
+
+.field-row.active {
+  .austral-datepicker-fields {
+    .austral-datepicker-field {
+      position: relative;
+      label {
+        top:50%;
+        left:50%;
+        @include global.position-middle();
+      }
+    }
+  }
+}
+
+.austral-datepicker-fields {
+  @include flex.display();
+  @include flex.justify-content(flex-start);
+  @include flex.align-items(center);
+  @include flex.align-content(center);
+  gap: 0.5rem;
+  height: 100%;
+  .austral-date-month,
+  .austral-date-day {
+    width: 2ch;
+    text-align: left;
+  }
+  .austral-date-year {
+    width: 4ch;
+    text-align: left;
+  }
+  .austral-date-month,
+  .austral-date-day,
+  .austral-date-year {
+    &::placeholder {
+      opacity:0;
+    }
+  }
+  .austral-date-separator {
+    @extend .font;
+    --font-family: var(--field-row-value-family);
+    --font-size: var(--field-row-value-size);
+    --font-weight: var(--field-row-value-weight);
+    --font-line-height: var(--field-row-value-line-height);
+    --font-letter-spacing: var(--field-row-value-letter-spacing);
+    --font-color: var(--field-value-color, var(--section-neutral-dark));
+  }
+  .austral-datepicker-field {
+    position:relative;
+    label {
+      @include global.position-middle();
+      --font-size: 1.1rem;
+      position:absolute;
+      pointer-events: none;
+      opacity: 1;
+      &:after {
+        display:none;
+      }
+      &.austral-datepicker-month-label {
+        letter-spacing: -0.1rem;
+      }
+    }
+    &.active {
+      label {
+        opacity: 0;
+      }
+    }
+  }
+}
+
+.austral-datepicker {
+  @include flex.display();
+  @include flex.justify-content(center);
+  @include flex.align-items(center);
+  @include flex.align-content(center);
+  margin-top: 1rem;
+  position:absolute;
+  top: 100%;
+  left: 0;
+  width: 100%;
+  max-width: 30rem;
+  z-index: 10000;
+
+  &.austral-datepicker--flip-up {
+    margin-top: 0;
+    top: auto;
+    bottom: 100%;
+    margin-bottom: -2rem;
+  }
+  &.animate {
+    @include global.transition-default();
+  }
+
+  border-radius: var(--radius-lg);
+  border: var(--field-border-size, 1px) solid var(--datepicker-panel-border-color);
+  background: var(--datepicker-panel-background-color);
+  box-shadow: 0 5px 20px 0 var(--content-shadow-color, rgba(0, 0, 0, 0.10));
+
+  --field-button-outline-color: transparent;
+  --field-button-outline-internal-color: transparent;
+  --field-button-outline-size: var(--highlight-size);
+  --field-button-outline-internal-size: var(--highlight-internal-size);
+
+  .austral-datepicker-container {
+    @include flex.display();
+    @include flex.justify-content(center);
+    @include flex.align-items(center);
+    @include flex.align-content(center);
+    @include flex.direction(column);
+    padding: 1rem 0 1rem;
+    width: 100%;
+    height: 100%;
+    .header,
+    .days-container {
+      @include flex.display();
+      @include flex.justify-content(center);
+      @include flex.align-items(center);
+      @include flex.align-content(center);
+      width: 100%;
+      padding: 1rem var(--field-padding, 1.2rem) 1rem;
+    }
+    .header {
+      @include flex.justify-content(space-between);
+      height: 4rem;
+    }
+    .days-container {
+      overflow: hidden;
+    }
+    .austral-months-container,
+    .austral-years-container,
+    .austral-dates-container {
+      @include flex.display();
+      @include flex.justify-content(flex-start);
+      @include flex.align-items(center);
+      @include flex.align-content(center);
+      @include flex.direction(column);
+      width: 100%;
+      height: 100%;
+      --austral-datepicker-grid-columns: 7;
+    }
+    .austral-months-container,
+    .austral-years-container {
+      --austral-datepicker-grid-columns: 4;
+      .header {
+        @include flex.justify-content(flex-end);
+        border-bottom: var(--field-border-size, 1px) solid var(--datepicker-panel-border-color);
+        padding-bottom: 2rem;
+      }
+    }
+    .austral-months-container {
+      --austral-datepicker-grid-columns: 3;
+    }
+
+    .months,
+    .years,
+    .weekdays,
+    .days {
+      @include grid.display();
+      width: 100%;
+      gap: 1rem;
+      grid-template-columns: repeat(var(--austral-datepicker-grid-columns), 1fr);
+    }
+    .months,
+    .years {
+      overflow-y: auto;
+      max-height: 24rem;
+      padding: 1rem var(--field-padding, 1.2rem) 1rem;
+    }
+
+    .month-year {
+      @include flex.display();
+      gap: 0.5rem;
+      .button {
+        min-width: auto;
+        padding: 0 0.1rem;
+      }
+    }
+    .weekdays {
+      border-bottom: var(--field-border-size, 1px) solid var(--datepicker-panel-border-color);
+      height: 4.2rem;
+      .weekday {
+        @include flex.display();
+        @include flex.justify-content(center);
+        @include flex.align-items(center);
+        @include flex.align-content(center);
+        height: 100%;
+        width: 100%;
+      }
+    }
+    .days {
+      direction: ltr;
+      grid-template-rows: repeat(6, 1fr);
+      min-width: 100%;
+    }
+    .month,
+    .year,
+    .day {
+      aspect-ratio: 1;
+      button,
+      .button-day {
+        @extend .font;
+        --font-family: var(--field-row-value-family);
+        --font-size: var(--field-row-value-size);
+        --font-weight: var(--field-row-value-weight);
+        --font-line-height: var(--field-row-value-line-height);
+        --font-letter-spacing: var(--field-row-value-letter-spacing);
+        --font-color: var(--datepicker-panel-value-color);
+
+        @include flex.display();
+        @include flex.justify-content(center);
+        @include flex.align-items(center);
+        @include flex.align-content(center);
+        height: 100%;
+        width: 100%;
+        &.next,
+        &.disabled,
+        &.prev {
+          opacity: var(--opacity-md);
+        }
+        &.selected {
+          --font-color: var(--datepicker-panel-selected-color);
+          border-radius: var(--datepicker-panel-radius);
+          background: var(--datepicker-panel-selected-background-color);
+        }
+      }
+    }
+    .month,
+    .year {
+      aspect-ratio: 2/1;
+    }
+
+    .year,
+    .weekday,
+    .day {
+      @extend .font;
+      --font-family: var(--field-row-label-family);
+      --font-size: var(--field-row-label-size);
+      --font-weight: var(--field-row-label-weight);
+      --font-line-height: var(--field-row-label-line-height);
+      --font-letter-spacing: var(--field-row-label-letter-spacing);
+      --font-color: var(--datepicker-panel-label-color);
+      > * {
+        color: var(--datepicker-panel-label-color);
+      }
+    }
+
+  }
+
+  button {
+    &:focus,
+    &:focus-visible {
+      --field-button-outline-color: var(--section-highlight-color) !important;
+      --field-button-outline-internal-color: var(--datepicker-panel-background-color) !important;
+    }
+    border-radius: var(--radius-lg);
+    box-shadow: inset 0 0 0 calc(var(--field-button-outline-internal-size)) var(--field-button-outline-internal-color),
+    0 0 0 calc(var(--field-button-outline-size)) var(--field-button-outline-color);
+  }
+
+  .close-container {
+    @include flex.display();
+    @include flex.justify-content(flex-end);
+    @include flex.align-items(flex-end);
+    @include flex.align-content(flex-end);
+    position:absolute;
+    top: calc(100% + 1rem);
+    width: 100%;
+    .button {
+      height: 0;
+      overflow: hidden;
+      &:focus {
+        height: var(--button-height);
+        overflow: visible;
+      }
+    }
+  }
+
+}

@@ -1,0 +1,58 @@
+/*!
+ * This file is part of the Austral Design Bundle package.
+ *
+ * (c) Austral <support@austral.dev>
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+
+@use "./../../styles/mixin/global" as global;
+@use "./../../styles/mixin/flex" as flex;
+@use "./../../styles/config/config" as config;
+@use "./../../styles/config/font" as font;
+@use './../../styles/config/variables/austral' as austral;
+@use './../../styles/mixin/declaration';
+
+
+// -------------------------------------------------------------------
+// Declaration of the pagination
+// -------------------------------------------------------------------
+// Variables of the theme: --pagination-default-<property>.
+
+$pagination: (
+  default: (margin: var(--margin-xl), button-height: 100%),
+);
+
+.pager-container {
+  @include declaration.declaration(pagination, $pagination);
+  &.top {
+    margin-bottom: var(--pagination-margin);
+  }
+  &.bottom {
+    margin-top: var(--pagination-margin);
+  }
+
+  .pager-content {
+    @include flex.display();
+    @include flex.justify-content(space-between);
+    @include flex.align(stretch);
+
+
+    .field-row-choice {
+      @include flex.display();
+      @include flex.direction(row);
+      @include flex.justify-content(center);
+      @include flex.align-items(center);
+      label {
+        &:after {
+          display:none;
+        }
+      }
+    }
+    .button {
+      --button-height: var(--pagination-button-height);
+    }
+  }
+
+}

@@ -12,11 +12,9 @@
 namespace Austral\DesignBundle\Twig\Components\Title;
 
 use Symfony\Component\OptionsResolver\OptionsResolver;
-use Symfony\UX\TwigComponent\Attribute\AsTwigComponent;
 use Symfony\UX\TwigComponent\Attribute\PostMount;
 use Symfony\UX\TwigComponent\Attribute\PreMount;
 
-#[AsTwigComponent('Austral:Title', template: '@AustralDesign/Twig/Components/Title/title.html.twig')]
 final class Title
 {
   public string $htmlTag = 'h2';

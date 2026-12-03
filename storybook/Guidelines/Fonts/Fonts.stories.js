@@ -59,31 +59,6 @@ export const Font1 = {
   tags:     ['autodocs', "!dev"],
   argTypes: argTypes,
   args: {
-    fonts: FontParser.gets("font", false, ["font-2", "font-button", "font-form"])
-  }
-};
-export const Font2 = {
-  viewMode: 'docs',
-  tags:     ['autodocs', "!dev"],
-  argTypes: argTypes,
-  args: {
-    fonts: FontParser.gets("font", false, ["font-1", "font-button", "font-form"])
-  }
-};
-export const Button = {
-  viewMode: 'docs',
-  tags:     ['autodocs', "!dev"],
-  argTypes: argTypes,
-  args: {
-    fonts: FontParser.gets("font", false, ["font-1", "font-2", "font-form"])
-  }
-};
-
-export const Form = {
-  viewMode: 'docs',
-  tags:     ['autodocs', "!dev"],
-  argTypes: argTypes,
-  args: {
-    fonts: FontParser.gets("font", false, ["font-1", "font-2", "font-button"])
+    fonts: FontParser.gets("font", false, ["font-button", "font-form"])
   }
 };

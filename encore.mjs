@@ -7,19 +7,23 @@
  * file that was distributed with this source code.
  */
 
+import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import GenerateFontsList from "./webpackplugin/GenerateFontsList.mjs";
+import GenerateJsonColors from "./webpackplugin/GenerateJsonColors.mjs";
+import GenerateJsonIllustrations from "./webpackplugin/GenerateJsonIllustrations.mjs";
+import GenerateJsonPictoList from "./webpackplugin/GenerateJsonPictoList.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
-const ASSETS = path.resolve(__dirname, "src/Resources/assets");
+const ASSETS = path.resolve(__dirname, "assets");
 
 /**
  * Configures an Encore instance to build the sources of the design system.
  *
- * Only needed when a project builds the design system itself (to extend it or override its styles).
- * Otherwise, the compiled build shipped in src/Resources/public/build is used by the Twig functions
- * austral_design_styles() and austral_design_scripts().
+ * The bundle ships no build: the project builds the design system, through configureAustralAdmin() of
+ * admin-bundle (encore.mjs) for the administration, or by calling this function for its own entries.
  *
  * @param {object} Encore  The Encore instance (import Encore from "@symfony/webpack-encore").
  * @param {object} options
@@ -27,7 +31,11 @@ const ASSETS = path.resolve(__dirname, "src/Resources/assets");
  * @param {boolean} [options.debugContext]  Adds the call site to the logs (default: false).
  * @param {string}  [options.themePath]     Folder of the project overriding the theme (default: assets/theme of the
  *                                          working directory): a file there replaces the file of the same path in
- *                                          src/Resources/assets/styles/theme.
+ *                                          assets/styles/theme.
+ * @param {boolean} [options.exports]       Generates the exports read by the stories of the Storybook (default:
+ *                                          false): picto.json, colors.json, fonts.json and illustrations.json in
+ *                                          options.exportPath, and assets/svg/svg.json of the bundle.
+ * @param {string}  [options.exportPath]    Folder of the exports (default: assets/export of the working directory).
  * @return {object} The Encore instance.
  */
 export default function configureAustralDesign(Encore, options = {})
@@ -36,7 +44,7 @@ export default function configureAustralDesign(Encore, options = {})
   const debugContext = options.debugContext ?? false;
   const themePath = options.themePath ?? path.resolve(process.cwd(), "assets/theme");
 
-  return Encore
+  Encore
     .enableSassLoader()
     .addAliases({
       // Listed before "@austral/design": the first matching alias wins, the first existing path is used.
@@ -47,6 +55,24 @@ export default function configureAustralDesign(Encore, options = {})
       definitions.__DEBUG__ = JSON.stringify(debug);
       definitions.__DEBUG_CONTEXT__ = JSON.stringify(debugContext);
     });
+
+  if (options.exports === true)
+  {
+    const exportPath = options.exportPath ?? path.resolve(process.cwd(), "assets/export");
+    fs.mkdirSync(exportPath, { recursive: true });
+
+    // Styles read for the colors and the fonts: those of the bundle, then the theme of the project (read last, its
+    // values replace those of the bundle).
+    const stylePaths = [path.join(ASSETS, "styles"), themePath].filter((folder) => fs.existsSync(folder));
+
+    Encore
+      .addPlugin(new GenerateJsonPictoList(path.join(ASSETS, "svg"), path.join(exportPath, "picto.json"), path.join(ASSETS, "svg/svg.json")))
+      .addPlugin(new GenerateJsonColors(stylePaths, path.join(exportPath, "colors.json")))
+      .addPlugin(new GenerateFontsList(stylePaths, path.join(exportPath, "fonts.json")))
+      .addPlugin(new GenerateJsonIllustrations(path.join(exportPath, "illustrations.json")));
+  }
+
+  return Encore;
 }
 
 export { ASSETS as assetsPath };

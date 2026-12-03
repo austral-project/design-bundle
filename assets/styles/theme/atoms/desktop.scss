@@ -1,0 +1,87 @@
+/*!
+ * This file is part of the Austral Design Bundle package.
+ *
+ * (c) Austral <support@austral.dev>
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+
+/* ⚛️ Atoms - Desktop */
+$screen-width: 144rem;
+$screen-height: 78rem;
+
+$col-margin: var(--margin-lg);
+$col-gutter: .5rem;
+
+$margin-3xl: var(--spacing-30);
+$margin-2xl: var(--spacing-20);
+$margin-xl: var(--spacing-12);
+$margin-lg: var(--spacing-8);
+$margin-md: var(--spacing-6);
+$margin-sm: var(--spacing-4);
+$margin-xs: var(--spacing-3);
+$margin-2xs: var(--spacing-1-2);
+$margin-3xs: var(--spacing-1);
+$margin-4xs: var(--spacing-half);
+
+$highlight-size: 3px;
+$highlight-internal-size: 5px;
+
+/** FONTS - 1 **/
+// Scale of the Austral administration 3.1 (classes .font-poppins-*), the same on desktop and on mobile.
+// 3.1: .font-poppins-sb-32
+$fonts-font-1-3xl-size: 3.2rem;
+$fonts-font-1-3xl-weight: var(--fonts-font-1-weight-sb);
+$fonts-font-1-3xl-line-height: 3.6rem;
+$fonts-font-1-3xl-letter-spacing: var(--fonts-font-1-letter-spacing-lg);
+
+// 3.1: .font-poppins-sb-22
+$fonts-font-1-2xl-size: 2.2rem;
+$fonts-font-1-2xl-weight: var(--fonts-font-1-weight-sb);
+$fonts-font-1-2xl-line-height: 2.8rem;
+$fonts-font-1-2xl-letter-spacing: var(--fonts-font-1-letter-spacing-lg);
+
+// 3.1: .font-poppins-sb-18
+$fonts-font-1-xl-size: 1.8rem;
+$fonts-font-1-xl-weight: var(--fonts-font-1-weight-sb);
+$fonts-font-1-xl-line-height: 2.4rem;
+$fonts-font-1-xl-letter-spacing: var(--fonts-font-1-letter-spacing-lg);
+
+// 3.1: .font-poppins-m-14
+$fonts-font-1-lg-size: 1.4rem;
+$fonts-font-1-lg-weight: var(--fonts-font-1-weight-md);
+$fonts-font-1-lg-line-height: 1.6rem;
+$fonts-font-1-lg-letter-spacing: var(--fonts-font-1-letter-spacing-md);
+
+// 3.1: .font-poppins-m-12
+$fonts-font-1-md-size: 1.2rem;
+$fonts-font-1-md-weight: var(--fonts-font-1-weight-md);
+$fonts-font-1-md-line-height: 2rem;
+$fonts-font-1-md-letter-spacing: var(--fonts-font-1-letter-spacing-md);
+
+// 3.1: .font-poppins-m-11
+$fonts-font-1-sm-size: 1.1rem;
+$fonts-font-1-sm-weight: var(--fonts-font-1-weight-md);
+$fonts-font-1-sm-line-height: 1.4rem;
+$fonts-font-1-sm-letter-spacing: var(--fonts-font-1-letter-spacing-md);
+
+// 3.1: .font-poppins-m-10
+$fonts-font-1-xs-size: 1rem;
+$fonts-font-1-xs-weight: var(--fonts-font-1-weight-md);
+$fonts-font-1-xs-line-height: 1.2rem;
+$fonts-font-1-xs-letter-spacing: var(--fonts-font-1-letter-spacing-md);
+
+// no equivalent in 3.1: below .font-poppins-m-10
+$fonts-font-1-2xs-size: .9rem;
+$fonts-font-1-2xs-weight: var(--fonts-font-1-weight-md);
+$fonts-font-1-2xs-line-height: 1.2rem;
+$fonts-font-1-2xs-letter-spacing: var(--fonts-font-1-letter-spacing-md);
+
+/** BUTTON SIZE **/
+// Sizes of the buttons: built by components/button/button.scss ($button-<size>-<property> to change one).
+
+/** BUTTON THEME **/
+// Border sizes of the buttons: built by components/button/button.scss ($button-<theme>-<color>-border-size to change one).
+
+// Sizes of the form fields: built by components/form/fields (var(--form-<name>, default value)).

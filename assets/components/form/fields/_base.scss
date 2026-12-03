@@ -1,0 +1,278 @@
+/*!
+ * This file is part of the Austral Design Bundle package.
+ *
+ * (c) Austral <support@austral.dev>
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+@use "./../../../styles/mixin/global" as global;
+@use "./../../../styles/mixin/flex" as flex;
+@use "./../../../styles/config/config" as config;
+@use "./../../../styles/config/font" as font;
+@use './../../../styles/config/variables/austral' as austral;
+@use 'field';
+@use 'field-row';
+
+.field-row {
+  input, textarea, select {
+    border:none;
+    background: transparent;
+    width: 100%;
+    min-height: 2.4rem;
+    height: 100%;
+    &:focus,
+    &:focus-visible {
+      border:none;
+      outline: 0;
+    }
+    &.iti__search-input {
+      height: 4rem;
+      padding: 0;
+      border-bottom: var(--field-border-size) solid var(--field-border-color);
+    }
+  }
+  textarea  {
+    resize: vertical;
+    width: 100%;
+    min-height: 14rem;
+  }
+  input[type="checkbox"],
+  input[type="radio"] {
+    position:absolute;
+    left: calc(var(--width-vw) * -1);
+    top:0;
+    height: 0;
+    min-height: auto;
+    width: auto;
+  }
+}
+
+.fields-rows-container {
+  @include flex.display();
+  @include flex.direction(column);
+  gap: 2rem;
+}
+
+.groups-fields {
+  @include flex.display();
+  @include flex.direction(column);
+  gap: 0.6rem;
+  width: 100%;
+
+  &.group-row {
+    &.wrap {
+      > .fields-rows-container {
+        flex-wrap: wrap;
+        > .field-row {
+          width: 50%;
+        }
+      }
+    }
+    > .fields-rows-container {
+      @include flex.direction(row);
+    }
+  }
+  &.no-gutter {
+    > .fields-rows-container {
+      gap: 0;
+    }
+  }
+}
+
+.field-row {
+  @include flex.display();
+  @include flex.direction(column);
+  position:relative;
+  width: 100%;
+
+  &.active {
+    .field-container {
+      .field-content {
+        > label {
+          top: -3.5rem !important;
+          left: -1rem !important;
+        }
+      }
+    }
+  }
+  &.focus:not(.field-row-switcher):not(.field-row-choice-list) {
+    z-index: 20;
+  }
+  &.disabled {
+    .field-container {
+      cursor: not-allowed;
+      * {
+        cursor: not-allowed;
+      }
+    }
+  }
+  &.is-autofilled {
+    --field-background-color: #dbedff !important;
+    input:-webkit-autofill,
+    input:-webkit-autofill:hover,
+    input:-webkit-autofill:focus,
+    textarea:-webkit-autofill,
+    select:-webkit-autofill {
+      -webkit-text-fill-color: #000 !important;
+      box-shadow: 0 0 0 1000px #dbedff inset !important;
+      transition: background-color 9999s ease-in-out 0s;
+    }
+    input {
+      background: transparent !important;
+    }
+    input:-moz-autofill{
+      filter: grayscale(100%) brightness(1.05);
+    }
+  }
+  &.required {
+    label {
+      &:after {
+        @extend .font;
+        content: "*";
+        overflow: hidden;
+        text-overflow: ellipsis;
+        padding-left: var(--field-gap);
+      }
+    }
+  }
+  &.reverse {
+    .field-content {
+      > label {
+        width: 100%;
+      }
+      .field {
+        order: -1;
+        flex: content;
+      }
+    }
+  }
+
+  &.animate {
+    .field-container {
+      .field-content {
+        > label {
+          @include global.transition-default();
+          pointer-events: none;
+          left: 0;
+          top: 0.3rem;
+          position: absolute;
+        }
+      }
+    }
+  }
+
+  label {
+    a {
+      -webkit-transition: text-underline-offset 300ms cubic-bezier(0.5, 0, 0.05, 1), text-decoration-color 300ms cubic-bezier(0.5, 0, 0.05, 1);
+      -moz-transition: text-underline-offset 300ms cubic-bezier(0.5, 0, 0.05, 1), text-decoration-color 300ms cubic-bezier(0.5, 0, 0.05, 1);
+      -ms-transition: text-underline-offset 300ms cubic-bezier(0.5, 0, 0.05, 1), text-decoration-color 300ms cubic-bezier(0.5, 0, 0.05, 1);
+      -o-transition: text-underline-offset 300ms cubic-bezier(0.5, 0, 0.05, 1), text-decoration-color 300ms cubic-bezier(0.5, 0, 0.05, 1);
+      transition: text-underline-offset 300ms cubic-bezier(0.5, 0, 0.05, 1), text-decoration-color 300ms cubic-bezier(0.5, 0, 0.05, 1);
+      text-underline-offset: 3px;
+      text-decoration-line: underline;
+      text-decoration-style: solid;
+      text-decoration-thickness: 1px;
+      &:hover {
+        text-decoration-line: underline;
+        text-decoration-style: solid;
+        text-decoration-thickness: 1px;
+        text-decoration-color: transparent;
+        text-underline-offset: 1px;
+      }
+    }
+  }
+
+  &.with-before {
+    .field-container {
+      &:not(.field-container-type-collection_entry) {
+        padding-left: 0;
+      }
+    }
+  }
+  &.with-after {
+    .field-container {
+      &:not(.field-container-type-collection_entry) {
+        padding-right: 0;
+      }
+    }
+  }
+}
+
+
+
+.field-container {
+  .field-before,
+  .field-after {
+    @include flex.display();
+    @include flex.justify-content(flex-start);
+    @include flex.align-items(center);
+    @include flex.align-content(center);
+    @include global.transition-default();
+
+    .button {
+      @extend .font;
+      --font-color: var(--field-interactive-color);
+      --field-button-outline-color: transparent;
+      --field-button-outline-internal-color: transparent;
+      --field-button-outline-size: var(--highlight-size);
+      --field-button-outline-internal-size: var(--highlight-internal-size);
+      &:focus,
+      &:focus-visible {
+        --field-button-outline-color: var(--section-highlight-color) !important;
+        --field-button-outline-internal-color: var(--field-background-color) !important;
+      }
+      box-shadow: inset 0 0 0 calc(var(--field-button-outline-internal-size)) var(--field-button-outline-internal-color),
+      0 0 0 calc(var(--field-button-outline-size)) var(--field-button-outline-color);
+      height: 100%;
+      outline: none;
+    }
+
+    .picto {
+      display:block;
+      height: 1.4rem;
+      width: 1.4rem;
+    }
+    .password-toggle {
+      display:block;
+      height: 2rem;
+      width: 2rem;
+      position:relative;
+      &.password-show {
+        .picto {
+          &.hide {
+            opacity: 1;
+          }
+          &.show {
+            opacity: 0;
+          }
+        }
+      }
+      .picto {
+        @include global.position-middle();
+        @include global.transition-default();
+        position:absolute;
+        &.hide {
+          opacity: 0;
+        }
+      }
+    }
+  }
+  .field {
+    position:relative;
+    flex: 1;
+    height: 100%;
+    &.hidden {
+      position:absolute;
+      left: -1000vw;
+    }
+  }
+  .field-content {
+    @include flex.display();
+    @include flex.align-content(flex-start);
+    @include flex.align-items(flex-start);
+    position: relative;
+    flex: 1;
+    height: 100%;
+  }
+}

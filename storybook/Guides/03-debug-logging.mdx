@@ -13,7 +13,7 @@ import * as Introduction from './../Introduction.stories';
 The bundle logs its internal lifecycle through the `Debug` helper. Logging is
 active in development and silenced in production, controlled by the compile-time
 constant `__DEBUG__` (true when the build is not in production, or the option `debug` of
-`configureAustralDesign()`). The compiled build shipped with the bundle is a production build: its logs are off.
+`configureAustralDesign()`). A production build of the project (`npm run build`) has its logs off.
 
 ```js
 import { Debug } from "@austral/design";

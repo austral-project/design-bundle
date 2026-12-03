@@ -16,6 +16,7 @@ const argTypes = {
 };
 
 const args = {
+  sectionTheme: "section-theme-primary",
   id: "counter_demo",
   name: "counter_demo",
   labelPosition: "external",
@@ -34,37 +35,39 @@ export default {
   tags: ['autodocs'],
   render: (args) => ({
     template: twig`
-      <twig:Austral:Form:Row tag="div" name="{{ name }}" typeField="number" required="{{ required }}" disabled="{{ disabled }}" errorValue="{{ errorValue }}">
-        ${args.labelPosition !== "external" ? '<twig:block name="label"><twig:Austral:Form:Label tag="label" entitled="{{ label }}" for="{{ id }}"/></twig:block>' : ''}
-        ${args.labelPosition === "external" ? '<twig:block name="label_external"><twig:Austral:Form:Label tag="label" entitled="{{ label }}" for="{{ id }}"/></twig:block>' : ''}
-        <twig:block name="field">
-          <twig:Austral:Form:Fields:Input
-            type="text"
-            id="{{ id }}"
-            name="{{ name }}"
-            required="{{ required }}"
-            disabled="{{ disabled }}"
-            value="1"
-            data-number-min="1"
-            inputmode="numeric"
-          />
-        </twig:block>
-        <twig:block name="after">
-          <twig:Austral:Button htmlTag="button" type="button" hideEntitled="{{ true }}" size="sm" theme="ghost" entitled="Incrémenter la valeur" data-number-add="">
-            <twig:block name="picto">
-              <twig:Austral:Picto name="plus"></twig:Austral:Picto>
-            </twig:block>
-          </twig:Austral:Button>
-        </twig:block>
-        <twig:block name="before">
-          <twig:Austral:Button htmlTag="button" type="button" hideEntitled="{{ true }}" size="sm" theme="ghost" entitled="Décrémenter la valeur" data-number-subtract="">
-            <twig:block name="picto">
-              <twig:Austral:Picto name="minus"></twig:Austral:Picto>
-            </twig:block>
-          </twig:Austral:Button>
-        </twig:block>
-        ${args.helper ? '<twig:block name="helper">'+args.helper+'</twig:block>' : ''}
-      </twig:Austral:Form:Row>`
+      <div class="area-container area-storybook-demo {{ sectionTheme }}">
+        <twig:Austral:Form:Row tag="div" name="{{ name }}" typeField="number" required="{{ required }}" disabled="{{ disabled }}" errorValue="{{ errorValue }}">
+          ${args.labelPosition !== "external" ? '<twig:block name="label"><twig:Austral:Form:Label tag="label" entitled="{{ label }}" for="{{ id }}"/></twig:block>' : ''}
+          ${args.labelPosition === "external" ? '<twig:block name="label_external"><twig:Austral:Form:Label tag="label" entitled="{{ label }}" for="{{ id }}"/></twig:block>' : ''}
+          <twig:block name="field">
+            <twig:Austral:Form:Fields:Input
+              type="text"
+              id="{{ id }}"
+              name="{{ name }}"
+              required="{{ required }}"
+              disabled="{{ disabled }}"
+              value="1"
+              data-number-min="1"
+              inputmode="numeric"
+            />
+          </twig:block>
+          <twig:block name="after">
+            <twig:Austral:Button htmlTag="button" type="button" hideEntitled="{{ true }}" size="sm" theme="ghost" entitled="Incrémenter la valeur" data-number-add="">
+              <twig:block name="picto">
+                <twig:Austral:Picto name="austral-picto/plus"></twig:Austral:Picto>
+              </twig:block>
+            </twig:Austral:Button>
+          </twig:block>
+          <twig:block name="before">
+            <twig:Austral:Button htmlTag="button" type="button" hideEntitled="{{ true }}" size="sm" theme="ghost" entitled="Décrémenter la valeur" data-number-subtract="">
+              <twig:block name="picto">
+                <twig:Austral:Picto name="austral-picto/minus"></twig:Austral:Picto>
+              </twig:block>
+            </twig:Austral:Button>
+          </twig:block>
+          ${args.helper ? '<twig:block name="helper">'+args.helper+'</twig:block>' : ''}
+        </twig:Austral:Form:Row>
+      </div>`
   })
 };
 
@@ -76,6 +79,7 @@ export const Demo = {
 };
 
 const argsDefault = {
+  sectionTheme: "section-theme-primary",
   id: "counter",
   name: "counter",
   labelPosition: "external",
@@ -96,6 +100,7 @@ export const Default = {
 };
 
 const argsWithError = {
+  sectionTheme: "section-theme-primary",
   id: "name",
   name: "name",
   labelPosition: "external",

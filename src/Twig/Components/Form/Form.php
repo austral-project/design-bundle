@@ -13,15 +13,13 @@ namespace Austral\DesignBundle\Twig\Components\Form;
 
 use Symfony\Component\Form\FormView;
 use Symfony\Component\OptionsResolver\OptionsResolver;
-use Symfony\UX\TwigComponent\Attribute\AsTwigComponent;
 use Symfony\UX\TwigComponent\Attribute\PostMount;
 use Symfony\UX\TwigComponent\Attribute\PreMount;
 
-#[AsTwigComponent('Austral:Form', template: '@AustralDesign/Twig/Components/Form/form.html.twig')]
 final class Form
 {
   /**
-   * View of a form of form-bundle, rendered with the theme @AustralDesign/Form/austral_layout.html.twig.
+   * View of a form of form-bundle, rendered with the theme @AustralDesign/form/austral-layout.html.twig.
    */
   public ?FormView $form = null;
 

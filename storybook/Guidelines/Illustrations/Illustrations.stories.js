@@ -17,7 +17,7 @@ export default {
       ${args.illustrations.map(illustration =>
         `<li class="storybook-card-content">
             <div class="picture-content ${illustration.background}"><img src="${illustration.url}" alt="" ></div>
-            <a class="link" target="_blank" href="${illustration.url}">Télécharger</a>
+            <a class="link" target="_blank" href="${illustration.url}">Download</a>
           </li>`
         ).join('')}
       </ul>
@@ -44,6 +44,6 @@ export const Default = {
   tags:     ['autodocs', '!dev'],
   argTypes: argTypes,
   args: {
-    illustrations: IllustrationParser.gets( "all")
+    illustrations: IllustrationParser.getsAll()
   }
 };

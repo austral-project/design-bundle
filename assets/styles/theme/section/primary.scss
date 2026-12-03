@@ -1,0 +1,64 @@
+/*!
+ * This file is part of the Austral Design Bundle package.
+ *
+ * (c) Austral <support@austral.dev>
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+
+/* 📐 Section - Primary */
+
+$section-background-color: var(--neutral-light);
+
+$section-neutral-light: var(--neutral-light);
+$section-neutral-dark: var(--neutral-dark);
+
+$section-base-lg: var(--base-lg);
+$section-base-md: var(--base-md);
+$section-base-sg: var(--base-sg);
+
+$section-color-1-lg: var(--color-1-lg);
+$section-color-1-md: var(--color-1-md);
+$section-color-1-sg: var(--color-1-sg);
+
+$section-color-2-lg: var(--color-2-lg);
+$section-color-2-md: var(--color-2-md);
+$section-color-2-sg: var(--color-2-sg);
+
+$section-highlight-color: var(--section-color-2-lg);
+
+/** CONTENT **/
+
+$content-title-color: var(--section-neutral-dark);
+$content-text-color: var(--section-neutral-dark);
+$content-description-color: var(--section-base-md);
+$content-shadow-color: var(--others-neutral-dark-opacity-sf);
+
+$content-link: var(--section-color-1-md);
+$content-link-hover: var(--section-color-1-sg);
+$content-link-active: var(--section-neutral-dark);
+$content-link-disable: var(--section-base-lg);
+
+$content-interactive: var(--section-base-md);
+$content-interactive-hover: var(--section-neutral-dark);
+$content-interactive-active: var(--section-color-1-md);
+$content-interactive-active-hover: var(--section-color-1-sg);
+$content-interactive-disable: var(--section-base-lg);
+
+$content-item-active: var(--section-color-1-md);
+$content-item-disable: var(--section-base-lg);
+$content-item-disable-opacity: var(--opacity-md);
+
+$content-border-color: var(--section-base-lg);
+$content-border-color-disable: var(--section-base-lg);
+$content-border-color-hover: var(--section-base-md);
+$content-border-color-active: var(--section-color-1-md);
+
+/** BUTTON THEME **/
+// The colors of the buttons are built by components/button/button.scss from the variables of the section above.
+// Declare here only a value to change, e.g. $button-ghost-primary-entitled-color-hover: var(--color-1-300);
+
+/** FORM **/
+// Each type of field has its own declaration in components/form/fields (input, textarea, choice, select...).
+// Declare here only a value to change: $form-<type>-<property>[-<state>], e.g. $form-choice-border-color-checked: var(--color-2-500);

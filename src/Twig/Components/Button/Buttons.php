@@ -12,11 +12,9 @@
 namespace Austral\DesignBundle\Twig\Components\Button;
 
 use Symfony\Component\OptionsResolver\OptionsResolver;
-use Symfony\UX\TwigComponent\Attribute\AsTwigComponent;
 use Symfony\UX\TwigComponent\Attribute\PostMount;
 use Symfony\UX\TwigComponent\Attribute\PreMount;
 
-#[AsTwigComponent('Austral:Buttons', template: '@AustralDesign/Twig/Components/Button/buttons.html.twig')]
 final class Buttons
 {
   /**

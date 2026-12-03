@@ -56,6 +56,7 @@ const argTypes = {
 };
 
 const args = {
+  sectionTheme: "section-theme-primary",
   id: "switcher_demo",
   name: "switcher_demo",
   theme: "solid",
@@ -93,15 +94,17 @@ export default {
   tags: ['autodocs'],
   render: (args) => ({
     template: twig`
-      <twig:Austral:Form:Row tag="div" name="{{ name }}" typeField="switcher" errorValue="{{ errorValue }}">
-        ${args.labelPosition === "external" ? '<twig:block name="label_external"><twig:Austral:Form:Label tag="label" entitled="{{ label }}" for="{{ id }}"/></twig:block>' : ''}
-        <twig:block name="field">
-          <twig:Austral:Form:Fields:Switcher choices="{{ choices }}" id="{{ id }}" theme="{{ theme }}" name="{{ name }}" size="{{ size }}" />
-        </twig:block>
-        ${args.after ? '<twig:block name="after">'+args.after+'</twig:block>' : ''}
-        ${args.before ? '<twig:block name="before">'+args.before+'</twig:block>' : ''}
-        ${args.helper ? '<twig:block name="helper">'+args.helper+'</twig:block>' : ''}
-      </twig:Austral:Form:Row>`
+      <div class="area-container area-storybook-demo {{ sectionTheme }}">
+        <twig:Austral:Form:Row tag="div" name="{{ name }}" typeField="switcher" errorValue="{{ errorValue }}">
+          ${args.labelPosition === "external" ? '<twig:block name="label_external"><twig:Austral:Form:Label tag="label" entitled="{{ label }}" for="{{ id }}"/></twig:block>' : ''}
+          <twig:block name="field">
+            <twig:Austral:Form:Fields:Switcher choices="{{ choices }}" id="{{ id }}" theme="{{ theme }}" name="{{ name }}" size="{{ size }}" />
+          </twig:block>
+          ${args.after ? '<twig:block name="after">'+args.after+'</twig:block>' : ''}
+          ${args.before ? '<twig:block name="before">'+args.before+'</twig:block>' : ''}
+          ${args.helper ? '<twig:block name="helper">'+args.helper+'</twig:block>' : ''}
+        </twig:Austral:Form:Row>
+      </div>`
   })
 };
 
@@ -113,6 +116,7 @@ export const Demo = {
 };
 
 const argsThemeSolid = {
+  sectionTheme: "section-theme-primary",
   id: "switcher_solid",
   name: "switcher_solid",
   theme: "solid",
@@ -152,6 +156,7 @@ export const ThemeSolid = {
 };
 
 const argsThemeSolidCompact = {
+  sectionTheme: "section-theme-primary",
   id: "switcher_solid_compact",
   name: "switcher_solid_compact",
   theme: "solid",
@@ -191,6 +196,7 @@ export const ThemeSolidCompact = {
 };
 
 const argsThemeSolidWithDisabled = {
+  sectionTheme: "section-theme-primary",
   id: "switcher_solid_with_disabled",
   name: "switcher_solid_with_disabled",
   theme: "solid",
@@ -231,6 +237,7 @@ export const ThemeSolidWithDisabled = {
 };
 
 const argsThemeSolidWithError = {
+  sectionTheme: "section-theme-primary",
   id: "switcher_solid_with_error",
   name: "switcher_solid_with_error",
   theme: "solid",
@@ -270,6 +277,7 @@ export const ThemeSolidWithError = {
 };
 
 const argsThemeSoft = {
+  sectionTheme: "section-theme-primary",
   id: "switcher_soft",
   name: "switcher_soft",
   theme: "soft",
@@ -309,6 +317,7 @@ export const ThemeSoft = {
 };
 
 const argsThemeSoftCompact = {
+  sectionTheme: "section-theme-primary",
   id: "switcher_soft_compact",
   name: "switcher_soft_compact",
   theme: "soft",
@@ -348,6 +357,7 @@ export const ThemeSoftCompact = {
 };
 
 const argsThemeSoftWithDisabled = {
+  sectionTheme: "section-theme-primary",
   id: "switcher_soft_disabled",
   name: "switcher_soft_disabled",
   theme: "soft",
@@ -388,6 +398,7 @@ export const ThemeSoftWithDisabled = {
 };
 
 const argsThemeSoftWithError = {
+  sectionTheme: "section-theme-primary",
   id: "switcher_soft_error",
   name: "switcher_soft_error",
   theme: "soft",
@@ -427,6 +438,7 @@ export const ThemeSoftWithError = {
 };
 
 const argsThemeUnderline = {
+  sectionTheme: "section-theme-primary",
   id: "switcher_underline",
   name: "switcher_underline",
   theme: "underline",
@@ -466,6 +478,7 @@ export const ThemeUnderline = {
 };
 
 const argsThemeUnderlineCompact = {
+  sectionTheme: "section-theme-primary",
   id: "switcher_underline_compact",
   name: "switcher_underline_compact",
   theme: "underline",
@@ -505,6 +518,7 @@ export const ThemeUnderlineCompact = {
 };
 
 const argsThemeUnderlineWithDisabled = {
+  sectionTheme: "section-theme-primary",
   id: "switcher_underline_with_disabled",
   name: "switcher_underline_with_disabled",
   theme: "underline",
@@ -545,6 +559,7 @@ export const ThemeUnderlineWithDisabled = {
 };
 
 const argsThemeUnderlineWithError = {
+  sectionTheme: "section-theme-primary",
   id: "switcher_underline_with_error",
   name: "switcher_underline_with_error",
   theme: "underline",

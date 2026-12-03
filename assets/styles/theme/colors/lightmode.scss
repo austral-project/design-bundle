@@ -1,0 +1,212 @@
+/*!
+ * This file is part of the Austral Design Bundle package.
+ *
+ * (c) Austral <support@austral.dev>
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+/* 🌈 Colors - Lightmode */
+// Palette of the Austral administration 3.1, in the scales of the design system. The values of 3.1 keep their
+// place (comment "3.1: ..."), the other steps are interpolated between them.
+
+// Base (greys). 3.1: grey-10 = 10, grey-20 = 100, grey-50 = 400, grey-90 = 700
+$base-10: rgba(244, 244, 244, 1.00);
+$base-50: rgba(235, 235, 235, 1.00);
+$base-100: rgba(214, 214, 214, 1.00);
+$base-200: rgba(189, 189, 189, 1.00);
+$base-300: rgba(149, 149, 149, 1.00);
+$base-400: rgba(107, 107, 107, 1.00);
+$base-500: rgba(84, 84, 84, 1.00);
+$base-600: rgba(65, 65, 65, 1.00);
+$base-700: rgba(46, 46, 46, 1.00);
+$base-800: rgba(23, 23, 23, 1.00);
+$base-900: rgba(0, 0, 0, 1.00);
+
+$base-opacity-0: rgba(107, 107, 107, 0.00);
+$base-opacity-sf: rgba(107, 107, 107, 0.10);
+$base-opacity-lg: rgba(107, 107, 107, 0.25);
+$base-opacity-md: rgba(107, 107, 107, 0.50);
+$base-opacity-sg: rgba(107, 107, 107, 0.75);
+
+// Color 1 (black and its tints). 3.1: --color-black = 900, grey-90 = 700
+$color-1-10: rgba(242, 242, 242, 1.00);
+$color-1-50: rgba(230, 230, 230, 1.00);
+$color-1-100: rgba(204, 204, 204, 1.00);
+$color-1-200: rgba(179, 179, 179, 1.00);
+$color-1-300: rgba(153, 153, 153, 1.00);
+$color-1-400: rgba(128, 128, 128, 1.00);
+$color-1-500: rgba(102, 102, 102, 1.00);
+$color-1-600: rgba(77, 77, 77, 1.00);
+$color-1-700: rgba(46, 46, 46, 1.00);
+$color-1-800: rgba(26, 26, 26, 1.00);
+$color-1-900: rgba(0, 0, 0, 1.00);
+
+$color-1-opacity-0: rgba(0, 0, 0, 0.00);
+$color-1-opacity-sf: rgba(0, 0, 0, 0.10);
+$color-1-opacity-lg: rgba(0, 0, 0, 0.25);
+$color-1-opacity-md: rgba(0, 0, 0, 0.50);
+$color-1-opacity-sg: rgba(0, 0, 0, 0.75);
+
+// Color 2 (main of 3.1). 3.1: main-10 = 10, main-20 = 100, main-40 = 300, main-90 = 400, main-100 = 500
+$color-2-10: rgba(233, 237, 243, 1.00);
+$color-2-50: rgba(222, 228, 236, 1.00);
+$color-2-100: rgba(212, 219, 230, 1.00);
+$color-2-200: rgba(184, 196, 213, 1.00);
+$color-2-300: rgba(155, 173, 197, 1.00);
+$color-2-400: rgba(67, 108, 168, 1.00);
+$color-2-500: rgba(38, 75, 128, 1.00);
+$color-2-600: rgba(31, 63, 108, 1.00);
+$color-2-700: rgba(25, 51, 88, 1.00);
+$color-2-800: rgba(18, 38, 68, 1.00);
+$color-2-900: rgba(12, 26, 48, 1.00);
+
+$color-2-opacity-0: rgba(67, 108, 168, 0.00);
+$color-2-opacity-sf: rgba(67, 108, 168, 0.10);
+$color-2-opacity-lg: rgba(67, 108, 168, 0.25);
+$color-2-opacity-md: rgba(67, 108, 168, 0.50);
+$color-2-opacity-sg: rgba(67, 108, 168, 0.75);
+
+// Color 3 (green, success). 3.1: green-10 = 10, green-20 = 100, green-40 = 300, green-90 = 400, green-100 = 500
+$color-3-10: rgba(210, 245, 206, 1.00);
+$color-3-50: rgba(200, 240, 200, 1.00);
+$color-3-100: rgba(190, 236, 193, 1.00);
+$color-3-200: rgba(148, 225, 161, 1.00);
+$color-3-300: rgba(107, 214, 129, 1.00);
+$color-3-400: rgba(26, 184, 78, 1.00);
+$color-3-500: rgba(0, 153, 64, 1.00);
+$color-3-600: rgba(0, 127, 53, 1.00);
+$color-3-700: rgba(0, 103, 43, 1.00);
+$color-3-800: rgba(0, 76, 32, 1.00);
+$color-3-900: rgba(0, 52, 22, 1.00);
+
+$color-3-opacity-0: rgba(26, 184, 78, 0.00);
+$color-3-opacity-sf: rgba(26, 184, 78, 0.10);
+$color-3-opacity-lg: rgba(26, 184, 78, 0.25);
+$color-3-opacity-md: rgba(26, 184, 78, 0.50);
+$color-3-opacity-sg: rgba(26, 184, 78, 0.75);
+
+// Color 4 (yellow, warning). 3.1: yellow-10 = 10, yellow-20 = 100, yellow-40 = 300, yellow-90 = 400, yellow-100 = 500
+$color-4-10: rgba(255, 249, 191, 1.00);
+$color-4-50: rgba(254, 244, 168, 1.00);
+$color-4-100: rgba(252, 238, 146, 1.00);
+$color-4-200: rgba(251, 230, 126, 1.00);
+$color-4-300: rgba(250, 221, 105, 1.00);
+$color-4-400: rgba(240, 176, 0, 1.00);
+$color-4-500: rgba(224, 123, 0, 1.00);
+$color-4-600: rgba(186, 102, 0, 1.00);
+$color-4-700: rgba(150, 82, 0, 1.00);
+$color-4-800: rgba(112, 62, 0, 1.00);
+$color-4-900: rgba(76, 42, 0, 1.00);
+
+$color-4-opacity-0: rgba(240, 176, 0, 0.00);
+$color-4-opacity-sf: rgba(240, 176, 0, 0.10);
+$color-4-opacity-lg: rgba(240, 176, 0, 0.25);
+$color-4-opacity-md: rgba(240, 176, 0, 0.50);
+$color-4-opacity-sg: rgba(240, 176, 0, 0.75);
+
+// Color 5 (red, error). 3.1: red-10 = 10, red-20 = 100, red-40 = 300, red-90 = 400, red-100 = 500
+$color-5-10: rgba(252, 227, 228, 1.00);
+$color-5-50: rgba(251, 221, 222, 1.00);
+$color-5-100: rgba(250, 215, 215, 1.00);
+$color-5-200: rgba(248, 188, 187, 1.00);
+$color-5-300: rgba(245, 162, 159, 1.00);
+$color-5-400: rgba(230, 58, 46, 1.00);
+$color-5-500: rgba(191, 36, 19, 1.00);
+$color-5-600: rgba(159, 30, 16, 1.00);
+$color-5-700: rgba(128, 24, 13, 1.00);
+$color-5-800: rgba(96, 18, 10, 1.00);
+$color-5-900: rgba(65, 12, 6, 1.00);
+
+$color-5-opacity-0: rgba(230, 58, 46, 0.00);
+$color-5-opacity-sf: rgba(230, 58, 46, 0.10);
+$color-5-opacity-lg: rgba(230, 58, 46, 0.25);
+$color-5-opacity-md: rgba(230, 58, 46, 0.50);
+$color-5-opacity-sg: rgba(230, 58, 46, 0.75);
+
+// Color 6 (blue, info). 3.1: blue-05 = 10, blue-10 = 50, blue-20 = 100, blue-40 = 300, blue-90 = 400, blue-100 = 500
+$color-6-10: rgba(239, 247, 255, 1.00);
+$color-6-50: rgba(217, 237, 250, 1.00);
+$color-6-100: rgba(190, 222, 250, 1.00);
+$color-6-200: rgba(162, 206, 248, 1.00);
+$color-6-300: rgba(134, 190, 247, 1.00);
+$color-6-400: rgba(5, 105, 245, 1.00);
+$color-6-500: rgba(0, 51, 204, 1.00);
+$color-6-600: rgba(0, 42, 169, 1.00);
+$color-6-700: rgba(0, 34, 137, 1.00);
+$color-6-800: rgba(0, 26, 102, 1.00);
+$color-6-900: rgba(0, 17, 69, 1.00);
+
+$color-6-opacity-0: rgba(5, 105, 245, 0.00);
+$color-6-opacity-sf: rgba(5, 105, 245, 0.10);
+$color-6-opacity-lg: rgba(5, 105, 245, 0.25);
+$color-6-opacity-md: rgba(5, 105, 245, 0.50);
+$color-6-opacity-sg: rgba(5, 105, 245, 0.75);
+
+// Color 7 (purple, highlight). 3.1: purple-05 = 10, purple-10 = 50, purple-20 = 100, purple-40 = 300, purple-90 = 400, purple-100 = 500
+$color-7-10: rgba(249, 242, 255, 1.00);
+$color-7-50: rgba(235, 219, 255, 1.00);
+$color-7-100: rgba(222, 192, 252, 1.00);
+$color-7-200: rgba(208, 162, 247, 1.00);
+$color-7-300: rgba(194, 131, 242, 1.00);
+$color-7-400: rgba(139, 22, 217, 1.00);
+$color-7-500: rgba(85, 0, 128, 1.00);
+$color-7-600: rgba(71, 0, 106, 1.00);
+$color-7-700: rgba(57, 0, 86, 1.00);
+$color-7-800: rgba(42, 0, 64, 1.00);
+$color-7-900: rgba(29, 0, 44, 1.00);
+
+$color-7-opacity-0: rgba(139, 22, 217, 0.00);
+$color-7-opacity-sf: rgba(139, 22, 217, 0.10);
+$color-7-opacity-lg: rgba(139, 22, 217, 0.25);
+$color-7-opacity-md: rgba(139, 22, 217, 0.50);
+$color-7-opacity-sg: rgba(139, 22, 217, 0.75);
+$neutral-light: rgba(255, 255, 255, 1.00);
+$neutral-dark: $base-900;
+
+$others-neutral-light-opacity-0: rgba(255, 255, 255, 0.00);
+$others-neutral-light-opacity-sf: rgba(255, 255, 255, 0.10);
+$others-neutral-light-opacity-lg: rgba(255, 255, 255, 0.25);
+$others-neutral-light-opacity-md: rgba(255, 255, 255, 0.50);
+$others-neutral-light-opacity-sg: rgba(255, 255, 255, 0.75);
+
+$others-neutral-dark-opacity-0: rgba(0, 0, 0, 0.00);
+$others-neutral-dark-opacity-sf: rgba(0, 0, 0, 0.10);
+$others-neutral-dark-opacity-lg: rgba(0, 0, 0, 0.25);
+$others-neutral-dark-opacity-md: rgba(0, 0, 0, 0.50);
+$others-neutral-dark-opacity-sg: rgba(0, 0, 0, 0.75);
+
+$base-lg: $base-200;
+$base-md: $base-400;
+$base-sg: $base-500;
+
+// The black (white in dark mode) is the end of the scale: 900.
+$color-1-lg: $color-1-100;
+$color-1-md: $color-1-900;
+$color-1-sg: $color-1-700;
+
+$color-2-lg: $color-2-100;
+$color-2-md: $color-2-400;
+$color-2-sg: $color-2-500;
+
+// Information colors: steps of the scales color-3 to color-7 (lg: the lightest color of 3.1, md: the 90 of 3.1,
+// sg: the 100 of 3.1). In darkmode, the same steps of the reversed scales.
+$others-info-succes-lg: $color-3-10;
+$others-info-succes-md: $color-3-400;
+$others-info-succes-sg: $color-3-500;
+
+$others-info-warning-lg: $color-4-10;
+$others-info-warning-md: $color-4-400;
+$others-info-warning-sg: $color-4-500;
+
+$others-info-error-lg: $color-5-10;
+$others-info-error-md: $color-5-400;
+$others-info-error-sg: $color-5-500;
+
+$others-info-info-lg: $color-6-50;
+$others-info-info-md: $color-6-400;
+$others-info-info-sg: $color-6-500;
+
+$others-info-highlight-lg: $color-7-50;
+$others-info-highlight-md: $color-7-400;
+$others-info-highlight-sg: $color-7-500;

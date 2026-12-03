@@ -12,11 +12,9 @@
 namespace Austral\DesignBundle\Twig\Components\Form;
 
 use Symfony\Component\OptionsResolver\OptionsResolver;
-use Symfony\UX\TwigComponent\Attribute\AsTwigComponent;
 use Symfony\UX\TwigComponent\Attribute\PostMount;
 use Symfony\UX\TwigComponent\Attribute\PreMount;
 
-#[AsTwigComponent('Austral:Form:Row', template: '@AustralDesign/Twig/Components/Form/row.html.twig')]
 final class Row extends Base
 {
   public string $tag = 'div';

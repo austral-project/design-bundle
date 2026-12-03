@@ -12,11 +12,9 @@
 namespace Austral\DesignBundle\Twig\Components\Form\Fields;
 
 use Symfony\Component\OptionsResolver\OptionsResolver;
-use Symfony\UX\TwigComponent\Attribute\AsTwigComponent;
 use Symfony\UX\TwigComponent\Attribute\PostMount;
 use Symfony\UX\TwigComponent\Attribute\PreMount;
 
-#[AsTwigComponent('Austral:Form:Fields:Select', template: '@AustralDesign/Twig/Components/Form/Fields/select.html.twig')]
 final class Select extends BaseField
 {
   /**

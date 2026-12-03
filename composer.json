@@ -33,14 +33,14 @@
     "symfony/twig-bundle": "^7.4",
     "symfony/ux-twig-component": "^2.0",
     "symfony/yaml": "^7.4",
+    "symfony/translation": "^7.4",
     "twig/twig": "^3.0"
   },
   "require-dev": {
     "friendsofphp/php-cs-fixer": "^3.64",
     "phpstan/phpstan": "^2.0",
     "phpstan/phpstan-symfony": "^2.0",
-    "phpunit/phpunit": "^11.5",
-    "symfony/translation": "^7.4"
+    "phpunit/phpunit": "^11.5"
   },
   "suggest": {
     "austral/admin-bundle": "Administration of Austral, styled by this bundle"

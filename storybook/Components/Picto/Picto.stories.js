@@ -32,10 +32,21 @@ const argTypes = {
       defaultValue: {summary: 'md'}
     }
   },
+  theme: {
+    name: 'Theme',
+    description: 'Theme value',
+    options: ['stroke', 'fill'],
+    control: {type: 'select', required: true},
+    table: {
+      type: {summary: 'string'},
+      defaultValue: {summary: 'fill'}
+    }
+  },
 };
 const args = {
   picto: "",
-  size: "md"
+  size: "md",
+  theme: "fill"
 };
 
 export default {
@@ -44,7 +55,7 @@ export default {
   render: (args) => ({
     tags: ['autodocs'],
     template: twig`
-      <twig:Austral:Picto name="{{ picto }}" size="{{ size }}" />
+      <twig:Austral:Picto name="{{ picto }}" size="{{ size }}" theme="{{ theme }}" />
     `
   })
 };

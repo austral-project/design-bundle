@@ -15,10 +15,10 @@ export default {
   render: (args) => ({
     template: twig`
       <ul class="storybook-card-container">
-        ${args.colors.map(color => 
+        ${args.colors.map(color =>
           `<li class="storybook-card-content" style="--tuile-width: calc((100% / 5) - (8rem / 5))">
             <span class="storybook-card-title">${color.entitled}</span>
-            <span class="color" style="--background: var(${color.css})" data-clipboard data-clipboard-value="${ color.hexa }" data-clipboard-message="Color hexa is copied !"></span>
+            <span class="color" style="--storybook-card-background: var(${color.css})" data-clipboard data-clipboard-value="${ color.hexa }" data-clipboard-message="Color hexa is copied !"></span>
             <ul class="storybook-card-bottom with-background">
               <li data-clipboard data-clipboard-value="${ color.css }" data-clipboard-message="Var CSS is copied !"><span class="keyname">CSS :</span><span class="value">${color.css}</span></li>
               <li data-clipboard data-clipboard-value="${ color.sass }" data-clipboard-message="Var SASS is copied !"><span class="keyname">SASS :</span><span class="value">${color.sass}</span></li>
@@ -43,7 +43,7 @@ export const Default = {
   tags:     ['autodocs', '!dev'],
   argTypes: argTypes,
   args: {
-    colors: ColorParser.gets("all", false, ["other", "base", "color-1", "color-2"])
+    colors: ColorParser.gets("all", false, ["other", "base", "color-1", "color-2", "color-3", "color-4", "color-5", "color-6", "color-7"])
   }
 };
 export const ColorBase = {
@@ -68,6 +68,46 @@ export const Color2 = {
   argTypes: argTypes,
   args: {
     colors: ColorParser.gets("color-2", false, ["color-2-opacity", "color-2-lg", "color-2-md", "color-2-sg"])
+  }
+};
+export const Color3 = {
+  viewMode: 'docs',
+  tags:     ['autodocs', '!dev'],
+  argTypes: argTypes,
+  args: {
+    colors: ColorParser.gets("color-3", false, ["color-3-opacity"])
+  }
+};
+export const Color4 = {
+  viewMode: 'docs',
+  tags:     ['autodocs', '!dev'],
+  argTypes: argTypes,
+  args: {
+    colors: ColorParser.gets("color-4", false, ["color-4-opacity"])
+  }
+};
+export const Color5 = {
+  viewMode: 'docs',
+  tags:     ['autodocs', '!dev'],
+  argTypes: argTypes,
+  args: {
+    colors: ColorParser.gets("color-5", false, ["color-5-opacity"])
+  }
+};
+export const Color6 = {
+  viewMode: 'docs',
+  tags:     ['autodocs', '!dev'],
+  argTypes: argTypes,
+  args: {
+    colors: ColorParser.gets("color-6", false, ["color-6-opacity"])
+  }
+};
+export const Color7 = {
+  viewMode: 'docs',
+  tags:     ['autodocs', '!dev'],
+  argTypes: argTypes,
+  args: {
+    colors: ColorParser.gets("color-7", false, ["color-7-opacity"])
   }
 };
 export const Other = {

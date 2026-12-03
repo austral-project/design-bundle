@@ -1,4 +1,14 @@
 export const baseFieldArgTypes = {
+  sectionTheme: {
+    name: 'Section color theme',
+    description: 'Change the area color',
+    options: ['section-theme-primary', 'section-theme-secondary'],
+    control: {type: 'select', required: true},
+    table: {
+      type: {summary: 'string'},
+      defaultValue: {summary: 'section-theme-primary'}
+    }
+  },
   id: {
     name: 'ID',
     description: 'Field ID',

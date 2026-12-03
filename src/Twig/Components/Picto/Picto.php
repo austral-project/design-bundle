@@ -12,11 +12,9 @@
 namespace Austral\DesignBundle\Twig\Components\Picto;
 
 use Symfony\Component\OptionsResolver\OptionsResolver;
-use Symfony\UX\TwigComponent\Attribute\AsTwigComponent;
 use Symfony\UX\TwigComponent\Attribute\PostMount;
 use Symfony\UX\TwigComponent\Attribute\PreMount;
 
-#[AsTwigComponent('Austral:Picto', template: '@AustralDesign/Twig/Components/Picto/picto.html.twig')]
 final class Picto
 {
   public ?string $name = null;
@@ -33,9 +31,8 @@ final class Picto
   /**
    * @param array{path: list<string>, formats: list<string>, default: string} $componentPictoParameters
    */
-  public function __construct(
-    array $componentPictoParameters,
-  ) {
+  public function __construct(array $componentPictoParameters)
+  {
     $this->componentPictoParameters = $componentPictoParameters;
   }
 
@@ -76,6 +73,10 @@ final class Picto
   #[PostMount]
   public function postMount(array $data): array
   {
+    if(str_contains($this->name, 'austral-picto'))
+    {
+      $this->theme = 'fill';
+    }
     if (!$this->value)
     {
       foreach ($this->componentPictoParameters['path'] as $path)

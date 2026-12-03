@@ -9,7 +9,7 @@ import * as Introduction from './Introduction.stories';
 }} />
 
 <center>
-  ![Austral - Design System](/images/logo-2023.svg)
+  ![Austral - Design System](/bundles/australdesign/images/storybook.png)
 </center>
 
 <br/><br/>
@@ -42,26 +42,18 @@ composer require austral/design-bundle
 php bin/console assets:install
 ```
 
-The bundle ships a compiled build. Include it in your layout:
-
-```twig
-{{ austral_design_styles('austral-design') }}
-{{ austral_design_scripts('austral-design') }}
-```
-
-The administration uses the entry `austral-design-admin`.
+The bundle ships no compiled build: the project builds the design system. The administration is built by
+admin-bundle from the `webpack.config.mjs` of the project (`configureAustralAdmin()`), in the entry `austral-admin`.
 
 ### Configuration Webpack
 
-To build the design system in your project (to extend it or override its theme), install its dependencies and
-configure Encore with the helper of the bundle:
-
-```bash
-npm install ./vendor/austral/design-bundle
-```
+To use the design system on the front (or to extend it), install the libraries of the components you use (optional
+`peerDependencies` of the bundle) with Encore, webpack, Babel, `sass` and `sass-loader`, and configure Encore with the
+helper of the bundle:
 
 ```js
 // webpack.config.mjs
+import path from "node:path";
 import Encore from "@symfony/webpack-encore";
 import configureAustralDesign from "./vendor/austral/design-bundle/encore.mjs";
 
@@ -71,7 +63,11 @@ configureAustralDesign(Encore, { debugContext: false })
   .addEntry("app", "./assets/app.js")
   .enableSingleRuntimeChunk();
 
-export default Encore.getWebpackConfig();
+const config = await Encore.getWebpackConfig();
+// the packages imported by the bundle are installed in the node_modules of the project
+config.resolve.modules = [path.resolve("node_modules"), "node_modules"];
+
+export default config;
 ```
 
 __Debug context__

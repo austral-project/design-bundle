@@ -13,11 +13,9 @@ namespace Austral\DesignBundle\Twig\Components\Picture;
 
 use Austral\ToolsBundle\AustralTools;
 use Symfony\Component\OptionsResolver\OptionsResolver;
-use Symfony\UX\TwigComponent\Attribute\AsTwigComponent;
 use Symfony\UX\TwigComponent\Attribute\PostMount;
 use Symfony\UX\TwigComponent\Attribute\PreMount;
 
-#[AsTwigComponent('Austral:Picture', template: '@AustralDesign/Twig/Components/Picture/picture.html.twig')]
 final class Picture
 {
   public bool $lazyLoading = false;

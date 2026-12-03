@@ -16,7 +16,8 @@ Design system of Austral: Twig components, form theme, styles and JavaScript of 
 - Symfony 7.4
 - symfony/ux-twig-component 2
 
-Node.js is only needed to build the design system yourself (see [Building the design system](#building-the-design-system)).
+The bundle ships no compiled build: the project builds the design system with Node.js 22.18 or higher (see
+[Building the design system](#building-the-design-system)).
 
 ## Installation
 
@@ -39,21 +40,13 @@ return [
 
 ### Styles and scripts
 
-The bundle ships its compiled build in `src/Resources/public/build`. Two entries are available:
+The bundle is a library: it ships the sources of the design system (`assets/`), not a build.
 
-| Entry | Content |
-|-------|---------|
-| `austral-design` | Styles and components of the front |
-| `austral-design-admin` | The same, plus the styles and components of the administration |
-
-```twig
-<head>
-  {{ austral_design_styles('austral-design') }}
-  {{ austral_design_scripts('austral-design') }}
-</head>
-```
-
-`austral_design_scripts()` renders deferred `<script>` tags; give other attributes as second argument (`{defer: false, type: 'module'}`). A file shared by two entries is rendered once per page.
+- **Administration**: admin-bundle builds the design system with the styles and scripts of the admin, in the entry
+  `austral-admin`, from the `webpack.config.mjs` of the project (installed by the recipe of admin-bundle), and
+  includes it with `austral_admin_styles()` / `austral_admin_scripts()`.
+- **Front**: the project builds its own entries with `encore.mjs` (see
+  [Building the design system](#building-the-design-system)) and includes them as usual.
 
 The scripts need no inline code: the texts come from the attributes written by Twig. For example, a form of the administration asks for a confirmation before it is sent:
 
@@ -71,16 +64,27 @@ The scripts need no inline code: the texts come from the attributes written by T
 
 Components: `Austral:Button`, `Austral:Buttons`, `Austral:Link`, `Austral:Modal`, `Austral:Pagination`, `Austral:Picto`, `Austral:Picture`, `Austral:Spacer`, `Austral:Text`, `Austral:Title`, `Austral:Form` and its fields (`Austral:Form:Row`, `Austral:Form:Label`, `Austral:Form:Fields:*`).
 
-The pictos are the SVG files of `src/Resources/public/austral-picto`. To add folders, override the parameter `austral_design.picto`:
+The templates of the components follow the folders of `src/Twig/Components/`, in lowercase and kebab-case, one folder
+per component: `Austral:Button` is `@AustralDesign/components/button/button.html.twig`, `Austral:Buttons` is
+`@AustralDesign/components/button/buttons.html.twig`, `Austral:Form:Fields:ChoiceList` is
+`@AustralDesign/components/form/fields/choice-list.html.twig`. To override one, copy it into
+`templates/bundles/AustralDesignBundle/` of the project, with the same path (`components/button/button.html.twig`).
+
+The pictos are SVG files, named by their path without extension in a folder of pictos:
+`<twig:Austral:Picto name="austral-picto/check" />` renders `assets/svg/austral-picto/check.svg` of the bundle,
+`name="loader/spinner"` its loader. The project adds its own folders, searched **before** the pictos of the bundle:
+a file of the project replaces the picto of the bundle with the same name (`austral-picto/check.svg`), and the
+pictos of the bundle are always available.
 
 ```yaml
-# config/services.yaml
-parameters:
-  austral_design.picto:
-    path: ['%kernel.project_dir%/assets/pictos', '%kernel.project_dir%/vendor/austral/design-bundle/src/Resources/public/austral-picto']
-    formats: ['svg']
-    default: 'circle-help'
+# config/packages/austral_design.yaml
+austral_design:
+  picto:
+    paths: ['%kernel.project_dir%/assets/svg']   # name="my-folder/my-picto" → assets/svg/my-folder/my-picto.svg
+    default: austral-picto/circle-help            # picto rendered without name (default value)
 ```
+
+Only SVG files are read: the component writes the file into the page.
 
 The default values of the components (sizes, themes, colors) are the parameter `austral_design.component_default_value`.
 
@@ -91,23 +95,23 @@ The form theme renders the forms of [austral/form-bundle](https://github.com/aus
 ```yaml
 # config/packages/twig.yaml
 twig:
-  form_themes: ['@AustralDesign/Form/austral_layout.html.twig']
+  form_themes: ['@AustralDesign/form/austral-layout.html.twig']
 ```
 
 ## Building the design system
 
-To change the sources (`src/Resources/assets`) of the bundle, rebuild the compiled build and commit it with your change: the CI checks that the build matches the sources.
+The design system is built by the project, never in the bundle: there is no compiled file to update in the
+repository after a change of the sources.
 
-```bash
-npm ci
-npm run build     # src/Resources/public/build
-npm run icons     # after a change of the pictos used by the editor
-```
+**For the administration**, nothing to add here: the `webpack.config.mjs` of the project calls
+`configureAustralAdmin()` of admin-bundle, which calls `configureAustralDesign()` and installs the libraries of the
+components (SunEditor, Cropper.js, choices.js…). Add the entries of the project to the same configuration.
 
-A project can also build the sources itself, to extend the components or override the theme, with the helper `encore.mjs`:
+**On the front**, call `configureAustralDesign()` of `encore.mjs`:
 
 ```js
 // webpack.config.mjs of the project
+import path from "node:path";
 import Encore from "@symfony/webpack-encore";
 import configureAustralDesign from "./vendor/austral/design-bundle/encore.mjs";
 
@@ -117,7 +121,11 @@ configureAustralDesign(Encore, { debugContext: false })
   .addEntry("app", "./assets/app.js")
   .enableSingleRuntimeChunk();
 
-export default Encore.getWebpackConfig();
+const config = await Encore.getWebpackConfig();
+// the packages imported by the bundle are installed in the node_modules of the project
+config.resolve.modules = [path.resolve("node_modules"), "node_modules"];
+
+export default config;
 ```
 
 ```js
@@ -128,87 +136,30 @@ import { Loader } from "@austral/design";
 window.addEventListener("DOMContentLoaded", () => Loader.initialize());
 ```
 
-The dependencies of the design system (`package.json` of the bundle) must be installed in the project: `npm install ./vendor/austral/design-bundle`. A file of `assets/theme` replaces the file of the same path in `src/Resources/assets/styles/theme`.
+The libraries used by the components are optional `peerDependencies` of `@austral/design` (`package.json` of the
+bundle): the project installs those of the components it uses, with Encore, webpack, Babel, `sass` and `sass-loader`.
 
-## Customize the administration in a project
+A file of `assets/theme` in the project replaces the file of the same path in `assets/styles/theme` of the bundle
+(colors of the light and dark modes); change the folder with the option `themePath`.
 
-The administration (admin-bundle) loads the entry `austral-design-admin` of the build read by
-`austral_design_styles()` and `austral_design_scripts()`: the build of the bundle by default. To add components,
-scripts or styles, or to change the theme, the project builds the design system itself with its own additions, and
-gives its build to the bundle. There is then one design system in the page: the components of the project extend
-`abstractComponent`, use `Config` and the hooks.
+After a change of the pictos used by the wysiwyg editor, regenerate its icons in the bundle:
 
-1. Install the sources of the bundle as a local npm package, with their dependencies. `install-links=true` makes npm
-   install it as a package (a linked folder would not get its dependencies: SunEditor, choices.js, SweetAlert2…):
+```bash
+npm run icons     # assets/components/form/fields/textarea/wysiwyg/icons.js
+```
 
-   ```ini
-   # .npmrc of the project
-   install-links=true
-   ```
+## Structure
 
-   ```json
-   // package.json of the project
-   "devDependencies": {
-     "@austral/design": "file:vendor/austral/design-bundle",
-     "@symfony/webpack-encore": "^7.2.0",
-     "sass": "^1.80.0",
-     "sass-loader": "^17.0.0"
-   }
-   ```
+The bundle follows the structure recommended by Symfony, at the root of the package:
 
-2. Write the entry of the administration: the one of the bundle, then the files of the project.
-
-   ```js
-   // assets/admin.js
-   import "@austral/design/entries/admin";   // styles and components of the administration
-   import "./admin/preview";                  // components of the project
-   import "./admin/admin.scss";               // styles of the project
-   ```
-
-   ```js
-   // assets/admin/preview.js
-   import { DomEventManager } from "@austral/design";
-   import abstractComponent from "@austral/design/core/abstract/abstractComponent";
-
-   export default class Preview extends abstractComponent {
-     static initComponent() {
-       super.initComponent("preview");   // elements with data-preview
-     }
-     create() {}
-   }
-   DomEventManager.addListener("component::initialize", () => Preview.initComponent());
-   ```
-
-   A component of the page is reached with `Config.getComponentByElement("toggle", element)` or
-   `Config.getComponentsByType("toast")`.
-
-3. Build it with the helper `encore.mjs`, under the name `austral-design-admin`. A file of `assets/theme` overrides
-   the file of the same name of `styles/theme` (colors of the light and dark modes).
-
-   ```js
-   // webpack.config.mjs
-   import Encore from "@symfony/webpack-encore";
-   import configureAustralDesign from "@austral/design/encore";
-
-   configureAustralDesign(Encore)
-     .setOutputPath("public/build/")
-     .setPublicPath("/build")
-     .addEntry("austral-design-admin", "./assets/admin.js")
-     .enableSingleRuntimeChunk();
-
-   export default Encore.getWebpackConfig();
-   ```
-
-4. Give the build to the bundle:
-
-   ```yaml
-   # config/packages/austral_design.yaml
-   austral_design:
-     build: '%kernel.project_dir%/public/build/entrypoints.json'
-   ```
-
-> **After an update of austral/design-bundle, build again** (`npm install && npm run build`): the build of the
-> project contains the sources of the version it was built with.
+| Folder | Content |
+|--------|---------|
+| `assets/` | Sources of the design system (JavaScript, SCSS, SVG pictos), package `@austral/design` |
+| `config/` | Services (Twig components) |
+| `public/` | Images, copied into `public/bundles/australdesign/` by `assets:install` |
+| `src/` | PHP classes (bundle, Twig components) |
+| `templates/` | Templates of the components (one folder per component) and form theme, namespace `@AustralDesign`, in lowercase and kebab-case |
+| `translations/` | Translations, domain `austral` |
 
 ## Documentation
 

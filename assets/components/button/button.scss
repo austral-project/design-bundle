@@ -1,0 +1,613 @@
+/*!
+ * This file is part of the Austral Design Bundle package.
+ *
+ * (c) Austral <support@austral.dev>
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+
+@use "sass:map";
+@use "sass:meta";
+@use "./../../styles/mixin/global" as global;
+@use "./../../styles/mixin/flex" as flex;
+@use "./../../styles/config/config" as config;
+@use "./../../styles/config/font" as font;
+@use './../../styles/config/variables/austral' as austral;
+
+
+// -------------------------------------------------------------------
+// Colors of the buttons
+// -------------------------------------------------------------------
+// A button has a theme (solid, soft, outline, ghost, link), a color (primary, secondary, tertiary) and a state
+// (default, hover, disable). Each of its color properties reads first an optional variable of the theme:
+//
+//   --button-<theme>-<color>-<property>          default state
+//   --button-<theme>-<color>-<property>-hover    hover and current
+//   --button-<theme>-<color>-<property>-disable  disabled
+//
+// then its default value, built below from $button-colors. A theme declares only what it changes, e.g. in
+// assets/theme/section/secondary.scss of a project: $button-ghost-primary-entitled-color-hover: var(--color-2-300);
+//
+// Properties: background-color, border-size, border-color, entitled-color, additional-color, icon-color, opacity
+// (disable), and for the theme link: underline-color, underline-offset, underline-thickness.
+
+// Colors of the buttons: for each color, the variable of the section used in each case (theme/section/*.scss)
+//   solid / solid-hover        background of the solid button, and on hover
+//   solid-additional           additional text on the solid button
+//   outline / outline-hover    border of the outline button, picto and additional text of the light buttons
+//                              (soft, outline, ghost, link), and on hover
+//   soft / soft-hover          background of the soft button (and of the ghost button on hover), and on hover
+$button-colors: (
+  primary: (
+    solid:         var(--section-color-1-md),
+    solid-hover:   var(--section-color-1-sg),
+    solid-additional:        var(--section-color-1-lg),
+    outline:       var(--section-color-1-md),
+    outline-hover: var(--section-color-1-sg),
+    soft:       var(--color-1-10),
+    soft-hover: var(--color-1-50),
+  ),
+  secondary: (
+    solid:         var(--section-color-2-md),
+    solid-hover:   var(--section-color-2-sg),
+    solid-additional:        var(--section-color-2-lg),
+    outline:       var(--section-color-2-md),
+    outline-hover: var(--section-color-2-sg),
+    soft:       var(--color-2-10),
+    soft-hover: var(--color-2-50),
+  ),
+  tertiary: (
+    solid:         var(--section-neutral-dark),
+    solid-hover:   var(--section-neutral-dark),
+    solid-additional:        var(--section-base-lg),
+    outline:       var(--section-base-sg),
+    outline-hover: var(--section-neutral-dark),
+    soft:       var(--base-10),
+    soft-hover: var(--base-50),
+  ),
+);
+
+// Default values of each theme: a key of $button-colors (solid, outline, soft...) or a CSS value
+$button-themes: (
+  solid: (
+    default: (background-color: solid, border-size: 0px, border-color: solid-hover, entitled-color: var(--section-neutral-light), additional-color: solid-additional, icon-color: var(--section-neutral-light)),
+    hover:   (background-color: solid-hover, border-size: 0px, border-color: solid-hover, entitled-color: var(--section-neutral-light), additional-color: solid-additional, icon-color: var(--section-neutral-light)),
+    disable: (background-color: var(--section-base-lg), border-size: 0px, border-color: var(--section-base-lg), entitled-color: var(--section-neutral-light), additional-color: var(--section-neutral-light), icon-color: var(--section-neutral-light), opacity: var(--opacity-lg)),
+  ),
+  soft: (
+    default: (background-color: soft, border-size: 1px, border-color: soft-hover, entitled-color: var(--section-neutral-dark), additional-color: outline, icon-color: outline),
+    hover:   (background-color: soft-hover, border-size: 1px, border-color: soft-hover, entitled-color: var(--section-neutral-dark), additional-color: outline-hover, icon-color: outline-hover),
+    disable: (background-color: var(--base-50), border-size: 0px, border-color: var(--base-50), entitled-color: var(--section-base-md), additional-color: var(--section-base-md), icon-color: var(--section-base-md), opacity: var(--opacity-lg)),
+  ),
+  outline: (
+    default: (background-color: var(--others-neutral-light-opacity-0), border-size: 1px, border-color: outline, entitled-color: var(--section-neutral-dark), additional-color: outline, icon-color: outline),
+    hover:   (background-color: var(--others-neutral-light-opacity-0), border-size: 1px, border-color: outline-hover, entitled-color: var(--section-neutral-dark), additional-color: outline, icon-color: outline-hover),
+    disable: (background-color: var(--others-neutral-light-opacity-0), border-size: 1px, border-color: var(--section-base-lg), entitled-color: var(--section-base-md), additional-color: var(--section-base-md), icon-color: var(--section-base-md), opacity: var(--opacity-lg)),
+  ),
+  ghost: (
+    default: (background-color: var(--others-neutral-light-opacity-0), border-size: 0px, border-color: var(--others-neutral-light-opacity-0), entitled-color: var(--section-neutral-dark), additional-color: outline, icon-color: outline),
+    hover:   (background-color: soft, border-size: 0px, border-color: var(--others-neutral-light-opacity-0), entitled-color: var(--section-neutral-dark), additional-color: outline-hover, icon-color: outline-hover),
+    disable: (background-color: var(--others-neutral-light-opacity-0), border-size: 0px, border-color: var(--others-neutral-light-opacity-0), entitled-color: var(--section-base-md), additional-color: var(--section-base-md), icon-color: var(--section-base-md), opacity: var(--opacity-lg)),
+  ),
+  link: (
+    default: (background-color: transparent, border-size: 0px, border-color: transparent, entitled-color: var(--section-neutral-dark), additional-color: outline, icon-color: outline, underline-color: transparent, underline-offset: 1px, underline-thickness: 1px),
+    hover:   (background-color: transparent, border-size: 0px, border-color: transparent, entitled-color: var(--section-neutral-dark), additional-color: outline, icon-color: outline-hover, underline-color: var(--section-neutral-dark), underline-offset: 4.5px),
+    disable: (background-color: transparent, border-size: 0px, border-color: transparent, entitled-color: var(--section-base-md), additional-color: var(--section-base-md), icon-color: var(--section-base-md), opacity: var(--opacity-lg)),
+  ),
+);
+
+// Values of a color that differ from the default values of the theme
+$button-color-exceptions: (
+  secondary: (
+    link: (
+      default: (underline-color: var(--section-neutral-dark), underline-offset: 4.5px),
+      hover:   (underline-color: transparent, underline-offset: 1px),
+    ),
+  ),
+  tertiary: (
+    soft: (
+      default: (additional-color: var(--section-base-md), icon-color: var(--section-base-md)),
+      hover:   (additional-color: var(--section-base-sg), icon-color: var(--section-base-sg)),
+    ),
+    outline: (default: (additional-color: var(--section-base-md)), hover: (additional-color: var(--section-base-md))),
+    ghost:   (default: (additional-color: var(--section-base-md)), hover: (additional-color: var(--section-base-md))),
+    link: (
+      default: (additional-color: var(--section-base-md), underline-color: var(--section-neutral-dark)),
+      hover:   (additional-color: var(--section-base-md)),
+    ),
+  ),
+);
+
+/// button-value
+///
+/// Returns the variable of the section for a key of $button-colors, or the value itself when it is not a key.
+///
+/// @param {Map} $tones  Entry of $button-colors for the color.
+/// @param {*}   $value  Key of $button-colors or CSS value.
+/// @return {*}
+@function button-value($tones, $value)
+{
+  @if meta.type-of($value) == "string" and map.has-key($tones, $value)
+  {
+    @return map.get($tones, $value);
+  }
+  @return $value;
+}
+
+/// button-colors
+///
+/// Declares the color properties of a state: --button-<property>, read from the optional variable of the theme
+/// --button-<theme>-<color>-<property>[-<state>], else from its default value.
+///
+/// @param {String} $theme
+/// @param {String} $color
+/// @param {String} $state       default, hover or disable.
+/// @param {Map}    $properties  Default values of the state.
+/// @param {Map}    $tones       Entry of $button-colors for the color.
+@mixin button-colors($theme, $color, $state, $properties, $tones)
+{
+  $suffix: "";
+  @if $state != default
+  {
+    $suffix: "-#{$state}";
+  }
+  @each $property, $value in $properties
+  {
+    --button-#{$property}: var(--button-#{$theme}-#{$color}-#{$property}#{$suffix}, #{button-value($tones, $value)});
+  }
+}
+
+
+// -------------------------------------------------------------------
+// Sizes of the buttons
+// -------------------------------------------------------------------
+// Each size property reads first an optional variable of the theme, --button-<size>-<property> (e.g. $button-lg-height
+// in assets/theme/atoms/desktop.scss or mobile.scss of a project), then its default value below.
+//
+// Properties: min-width, height, external-margin (padding of the button), internal-margin (gap between the picto and
+// the entitled), radius, picto-size, and the font of the entitled and of the additional text: font-family, font-size,
+// font-weight, font-line-height, font-letter-spacing (e.g. $button-lg-font-weight: 600;).
+
+// Default values (desktop)
+$button-sizes: (
+  lg: (
+    min-width: 12rem, height: 6rem, external-margin: var(--margin-md), internal-margin: var(--margin-xs), radius: 0,
+    picto-size: 2rem,
+    font-family: var(--fonts-font-1-family), font-size: var(--fonts-font-1-lg-size),
+    font-weight: var(--fonts-font-1-weight-md), font-line-height: var(--fonts-font-1-md-line-height),
+    font-letter-spacing: var(--fonts-font-1-letter-spacing-md),
+  ),
+  md: (
+    min-width: 10rem, height: 4.8rem, external-margin: var(--margin-md), internal-margin: var(--margin-xs), radius: 0,
+    picto-size: 1.8rem,
+    font-family: var(--fonts-font-1-family), font-size: var(--fonts-font-1-md-size),
+    font-weight: var(--fonts-font-1-weight-md), font-line-height: var(--fonts-font-1-md-line-height),
+    font-letter-spacing: var(--fonts-font-1-letter-spacing-md),
+  ),
+  sm: (
+    min-width: 9rem, height: 3.6rem, external-margin: var(--margin-xs), internal-margin: var(--margin-xs), radius: 0,
+    picto-size: 1.4rem,
+    font-family: var(--fonts-font-1-family), font-size: var(--fonts-font-1-xs-size),
+    font-weight: var(--fonts-font-1-weight-md), font-line-height: var(--fonts-font-1-xs-line-height),
+    font-letter-spacing: var(--fonts-font-1-letter-spacing-md),
+  ),
+  xs: (
+    min-width: 7rem, height: 2.8rem, external-margin: var(--margin-2xs), internal-margin: var(--margin-3xs), radius: 0,
+    picto-size: 1.2rem,
+    font-family: var(--fonts-font-1-family), font-size: var(--fonts-font-1-xs-size),
+    font-weight: var(--fonts-font-1-xs-weight), font-line-height: var(--fonts-font-1-xs-line-height),
+    font-letter-spacing: var(--fonts-font-1-xs-letter-spacing),
+  ),
+);
+
+// Values that change on mobile (screen up to the breakpoint lg)
+$button-sizes-mobile: (
+  lg: (
+    min-width: 6rem, external-margin: var(--margin-sm), radius: var(--radius-md),
+    font-size: var(--fonts-font-1-xs-size), font-line-height: var(--fonts-font-1-xs-line-height),
+  ),
+  md: (min-width: 6rem, external-margin: var(--margin-sm), radius: var(--radius-md)),
+  sm: (
+    min-width: 6rem, external-margin: var(--margin-sm), internal-margin: var(--margin-2xs), radius: var(--radius-md),
+    font-size: var(--fonts-font-1-sm-size), font-line-height: var(--fonts-font-1-sm-line-height),
+  ),
+  xs: (min-width: 5rem, external-margin: var(--margin-xs), radius: var(--radius-md)),
+);
+
+/// button-size
+///
+/// Declares the size properties: --button-<property>, read from the optional variable of the theme
+/// --button-<size>-<property>, else from its default value.
+///
+/// @param {String} $size        lg, md, sm or xs.
+/// @param {Map}    $properties  Default values.
+@mixin button-size($size, $properties)
+{
+  @each $property, $value in $properties
+  {
+    --button-#{$property}: var(--button-#{$size}-#{$property}, #{$value});
+  }
+}
+
+.block-button {
+  @include flex.display();
+  @include flex.justify-content(flex-start);
+  &.layout-center {
+    @include flex.justify-content(center);
+  }
+  &.layout-right {
+    @include flex.justify-content(flex-end);
+  }
+  &.layout-full {
+    @include flex.justify-content(flex-start);
+    .buttons-area {
+      .buttons-content {
+        @include flex.display();
+        --button-min-width: 100%;
+      }
+    }
+  }
+}
+
+.buttons-area {
+  @include flex.display();
+  @include flex.justify-content(flex-start);
+  .buttons-content {
+    @include flex.display(inline-flex);
+    @include flex.direction(column);
+    @include flex.align-items(stretch);
+    @include flex.align-content(stretch);
+    @include flex.justify-content(stretch);
+    gap: var(--margin-2xs);
+  }
+  &.list,
+  &.full {
+    .buttons-content {
+      @include flex.display();
+      width: 100%;
+      .button {
+        width: 100%;
+      }
+    }
+  }
+  &.center {
+    .buttons-content {
+      @include flex.justify-content(center);
+      width: 100%;
+    }
+  }
+  &.side {
+    .buttons-content {
+      @include flex.direction(row);
+      width: 100%;
+    }
+    width: 100%;
+  }
+  .button {
+    @include flex.display(flex);
+    width: 100%;
+  }
+  &.list {
+    .buttons-content {
+      gap: 0;
+    }
+    &.small {
+      .button {
+        --button-height: var(--button-sm-height, #{map.get($button-sizes, sm, height)});
+      }
+    }
+    .button {
+      --button-height: var(--button-lg-height, #{map.get($button-sizes, lg, height)});
+      border-top: 1px solid transparent;
+      padding: 0;
+    }
+  }
+  &.auto {
+    .button {
+      width: auto;
+    }
+  }
+}
+
+.button {
+  --button-opacity: var(--opacity-full);
+
+  --button-outline-color: transparent;
+  --button-outline-internal-color: transparent;
+  --button-outline-size: var(--highlight-size);
+  --button-outline-internal-size: var(--highlight-internal-size);
+
+  --button-picto-size: 2rem;
+
+  &:focus {
+    --button-outline-color: var(--section-highlight-color) !important;
+    --button-outline-internal-color: var(--section-neutral-light) !important;
+  }
+
+  &.theme-link {
+    --button-md-min-width: auto;
+    --button-lg-external-margin: 0.5rem;
+    --button-md-external-margin: 0.5rem;
+    --button-sm-external-margin: 0.5rem;
+
+    --button-lg-internal-margin: 2.5rem;
+    --button-md-internal-margin: 2rem;
+    --button-sm-internal-margin: 1.5rem;
+
+    &.current,
+    &:hover {
+      .master-content .picto {
+        &::before {
+          height: calc(var(--picto-height) * var(--button-hover-picto-coef));
+          width: calc(var(--picto-width) * var(--button-hover-picto-coef));
+          opacity: 1;
+        }
+      }
+    }
+  }
+
+  // Colors: one rule per theme and color (see $button-themes)
+  @each $theme, $states in $button-themes {
+    @each $color, $tones in $button-colors {
+      $values: map.deep-merge($states, map.get($button-color-exceptions, $color, $theme) or ());
+      &.theme-#{$theme}.color-#{$color} {
+        @include button-colors($theme, $color, default, map.get($values, default), $tones);
+        &.current,
+        &:hover {
+          @include button-colors($theme, $color, hover, map.get($values, hover), $tones);
+        }
+        &:disabled {
+          @include button-colors($theme, $color, disable, map.get($values, disable), $tones);
+        }
+      }
+    }
+  }
+
+  // Sizes: one rule per size (see $button-sizes)
+  @each $size, $properties in $button-sizes {
+    &.size-#{$size} {
+      @include button-size($size, $properties);
+      @media #{config.$media-desktop-max} {
+        @include button-size($size, map.get($button-sizes-mobile, $size));
+      }
+    }
+  }
+}
+
+
+.button {
+  @include flex.display(inline-flex);
+  @include flex.align-items(center);
+  @include flex.align-content(center);
+  @include flex.justify-content(center);
+  &:not(.theme-link)
+  {
+    @include global.transition-default(all, 300ms);
+  }
+  &.theme-link {
+    -webkit-transition: text-underline-offset 300ms cubic-bezier(0.5, 0, 0.05, 1), text-decoration-color 300ms cubic-bezier(0.5, 0, 0.05, 1);
+    -moz-transition: text-underline-offset 300ms cubic-bezier(0.5, 0, 0.05, 1), text-decoration-color 300ms cubic-bezier(0.5, 0, 0.05, 1);
+    -ms-transition: text-underline-offset 300ms cubic-bezier(0.5, 0, 0.05, 1), text-decoration-color 300ms cubic-bezier(0.5, 0, 0.05, 1);
+    -o-transition: text-underline-offset 300ms cubic-bezier(0.5, 0, 0.05, 1), text-decoration-color 300ms cubic-bezier(0.5, 0, 0.05, 1);
+    transition: text-underline-offset 300ms cubic-bezier(0.5, 0, 0.05, 1), text-decoration-color 300ms cubic-bezier(0.5, 0, 0.05, 1);
+    text-decoration-color: var(--button-underline-color);
+    text-underline-offset: var(--button-underline-offset);
+    text-decoration-line: underline;
+    text-decoration-style: solid;
+    text-decoration-thickness: var(--button-underline-thickness);
+    height: auto;
+
+    .master-content .picto {
+      --button-hover-picto-coef: 2.2;
+      position: relative;
+      &::before {
+        @include global.position-middle();
+        @include global.transition-default();
+        content: "";
+        z-index: 1;
+        position: absolute;
+        height: calc(var(--picto-height));
+        width: calc(var(--picto-width));
+        background-color: var(--color-2-10);
+        border-radius: 100%;
+        opacity: 0;
+      }
+      svg {
+        position: relative;
+        z-index: 2;
+      }
+    }
+
+
+  }
+
+
+  will-change: opacity, transform;
+  min-width: var(--button-min-width);
+  padding: 0 var(--button-external-margin);
+  border-radius: var(--button-radius);
+  border: var(--button-border-size) solid var(--button-border-color) !important;
+  outline: none;
+  height: var(--button-height);
+  background: var(--button-background-color);
+  color: var(--button-entitled-color);
+  text-decoration: none;
+  cursor: pointer;
+
+  &.current {
+    cursor: default;
+  }
+
+  box-shadow: 0 0 0 calc(var(--button-outline-internal-size)) var(--button-outline-internal-color),
+  0 0 0 calc(var(--button-outline-size)) var(--button-outline-color);
+
+  .button-content,
+  .button-content-duplicate {
+    @include flex.display(flex);
+    @include flex.align-items(center);
+    @include flex.align-content(center);
+    @include flex.justify-content(center);
+    gap: var(--button-internal-margin);
+    width: 100%;
+  }
+  .button-content-duplicate {
+    @include global.position-middle();
+    position:absolute;
+    padding: 0 var(--button-external-margin);
+    .char-animate {
+      top: calc(var(--button-height) / 2.5);
+      opacity: 0;
+    }
+    .additional-content {
+      display:none;
+    }
+  }
+
+  &[data-button-animate] {
+    overflow: hidden;
+  }
+
+
+  &.align-extended {
+    .button-content,
+    .button-content-duplicate {
+      @include flex.justify-content(space-between);
+    }
+  }
+  // Font of the size (see $button-sizes)
+  .additional,
+  .entitled {
+    @extend .font;
+    font-optical-sizing: auto;
+    --font-family: var(--button-font-family);
+    --font-size: var(--button-font-size);
+    --font-weight: var(--button-font-weight);
+    --font-line-height: var(--button-font-line-height);
+    --font-letter-spacing: var(--button-font-letter-spacing);
+  }
+  &.full {
+    @include flex.display();
+    width: 100%;
+  }
+
+  &.hide-entitled {
+    aspect-ratio: 1/1;
+    min-width: auto;
+    gap: 0;
+    padding: 0;
+    .entitled {
+      display: none;
+    }
+    &.has-picto-left {
+      &.has-picto-right {
+        padding: var(--button-internal-margin);
+      }
+    }
+  }
+  .master-content,
+  .additional-content {
+    @include flex.display(flex);
+    @include flex.justify-content(center);
+    @include flex.align-items(center);
+    gap: var(--button-internal-margin);
+    position:relative;
+  }
+  .additional,
+  .entitled {
+    @include global.transition-default(all, 300ms);
+    opacity: var(--button-opacity);
+    text-transform: uppercase;
+    text-wrap: nowrap;
+  }
+  .additional {
+    --font-color: var(--button-additional-color);
+  }
+  .entitled {
+    --font-color: var(--button-entitled-color);
+  }
+  .picto {
+    @include global.transition-default(all, 300ms);
+    --picto-svg-color: var(--button-icon-color);
+    --picto-height: var(--button-picto-size);
+    --picto-width: var(--button-picto-size);
+    opacity: var(--button-opacity);
+    color: var(--button-icon-color);
+    display:inherit;
+  }
+  &[disabled] {
+    cursor: not-allowed;
+  }
+}
+
+.button-loading {
+  position:relative;
+  &.load {
+    opacity: 1;
+    .picto {
+      opacity: 0;
+    }
+    .picto + .picto-loading {
+      opacity: 1;
+      animation: picto-spin-center 1200ms linear infinite normal forwards;
+    }
+    .entitled {
+      opacity: 0.5;
+      margin-right: 2.8rem;
+    }
+    .entitled + .picto-loading {
+      opacity: 0.5;
+      animation: picto-spin 1200ms linear infinite normal forwards;
+    }
+  }
+  .entitled + .picto-loading {
+    transform: translate(0%, -50%);
+    -webkit-transform: translate(0%, -50%);
+    -moz-transform: translate(0%, -50%);
+    -o-transform: translate(0%, -50%);
+    -ms-transform: translate(0%, -50%);
+    right: 0;
+    left: auto;
+  }
+}
+
+.picto-loading {
+  @include global.transition-default(opacity);
+  background: var(--button-icon-color);
+  mask-image: url('./../../svg/loader/spinner.svg');
+  mask-repeat: no-repeat;
+  mask-position: center;
+  mask-size: contain;
+  height: var(--button-picto-size);
+  width: var(--button-picto-size);
+  display:block;
+  position:absolute;
+  opacity: 0;
+  top:50%;
+  left:50%;
+  transform: translate(-50%, -50%);
+  -webkit-transform: translate(-50%, -50%);
+  -moz-transform: translate(-50%, -50%);
+  -o-transform: translate(-50%, -50%);
+  -ms-transform: translate(-50%, -50%);
+}
+
+@keyframes picto-spin-center {
+  0% {
+    transform: translate(-50%, -50%) rotate(0deg);
+    animation-timing-function: cubic-bezier(0.42, 0, 0.58, 1)
+  }
+  100% {
+    transform: translate(-50%, -50%) rotate(720deg)
+  }
+}
+
+@keyframes picto-spin {
+  0% {
+    transform: translate(0%, -50%) rotate(0deg);
+    animation-timing-function: cubic-bezier(0.42, 0, 0.58, 1)
+  }
+  100% {
+    transform: translate(0%, -50%) rotate(720deg)
+  }
+}

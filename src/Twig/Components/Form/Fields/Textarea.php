@@ -12,11 +12,9 @@
 namespace Austral\DesignBundle\Twig\Components\Form\Fields;
 
 use Symfony\Component\OptionsResolver\OptionsResolver;
-use Symfony\UX\TwigComponent\Attribute\AsTwigComponent;
 use Symfony\UX\TwigComponent\Attribute\PostMount;
 use Symfony\UX\TwigComponent\Attribute\PreMount;
 
-#[AsTwigComponent('Austral:Form:Fields:Textarea', template: '@AustralDesign/Twig/Components/Form/Fields/textarea.html.twig')]
 final class Textarea extends BaseField
 {
   /**

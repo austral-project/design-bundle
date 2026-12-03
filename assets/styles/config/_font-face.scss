@@ -1,0 +1,31 @@
+/*!
+ * This file is part of the Austral Design Bundle package.
+ *
+ * (c) Austral <support@austral.dev>
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+
+// Poppins, served by the build of the project (no external font service: strict Content Security Policy, no
+// request to a third party). Files: assets/fonts/poppins (SIL Open Font License 1.1, see OFL.txt), from
+// @fontsource/poppins 5.3.0. The latin-ext subset is downloaded only when the page uses one of its characters.
+
+$weights: (400, 500, 600);
+$subsets: (
+  "latin": "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD",
+  "latin-ext": "U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF",
+);
+
+@each $weight in $weights {
+  @each $subset, $range in $subsets {
+    @font-face {
+      font-family: "Poppins";
+      font-style: normal;
+      font-display: swap;
+      font-weight: $weight;
+      src: url("../../fonts/poppins/poppins-#{$subset}-#{$weight}-normal.woff2") format("woff2");
+      unicode-range: #{$range};
+    }
+  }
+}

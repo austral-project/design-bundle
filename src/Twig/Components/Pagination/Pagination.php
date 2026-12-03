@@ -13,11 +13,9 @@ namespace Austral\DesignBundle\Twig\Components\Pagination;
 
 use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Symfony\UX\TwigComponent\Attribute\AsTwigComponent;
 use Symfony\UX\TwigComponent\Attribute\PostMount;
 use Symfony\UX\TwigComponent\Attribute\PreMount;
 
-#[AsTwigComponent('Austral:Pagination', template: '@AustralDesign/Twig/Components/Pagination/pagination.html.twig')]
 final class Pagination
 {
   public string $name = 'pagination';
@@ -46,7 +44,7 @@ final class Pagination
   private array $prevButtonDefault = [
     'entitled' => 'pager.button.prev',
     'hideEntitled' => false,
-    'picto' => 'arrow-left',
+    'picto' => 'austral-picto/arrow-left',
     'path' => '',
     'pathParameters' => [],
   ];
@@ -61,7 +59,7 @@ final class Pagination
   private array $nextButtonDefault = [
     'entitled' => 'pager.button.next',
     'hideEntitled' => false,
-    'picto' => 'arrow-right',
+    'picto' => 'austral-picto/arrow-right',
     'path' => '',
     'pathParameters' => [],
   ];
@@ -120,7 +118,7 @@ final class Pagination
           [
             'entitled' => 'pager.button.prev',
             'hideEntitled' => false,
-            'picto' => 'arrow-left',
+            'picto' => 'austral-picto/arrow-left',
             'path' => '',
             'pathParameters' => [],
           ]
@@ -138,7 +136,7 @@ final class Pagination
           [
             'entitled' => 'pager.button.next',
             'hideEntitled' => false,
-            'picto' => 'arrow-right',
+            'picto' => 'austral-picto/arrow-right',
             'path' => '',
             'pathParameters' => [],
           ]

@@ -1,0 +1,35 @@
+/*!
+ * This file is part of the Austral Design Bundle package.
+ *
+ * (c) Austral <support@austral.dev>
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+
+/* ⚛️ Atoms - Generic */
+// Fonts of the Austral administration 3.1: Poppins (assets/fonts/poppins, declared in styles/config/_font-face.scss)
+// for the texts and the titles; 3.1 uses 500 and 600 only, 400 is kept for the long texts.
+$fonts-font-1-family: "Poppins", sans-serif;
+$fonts-font-1-weight-lg: 300;
+$fonts-font-1-weight-rg: 400;
+$fonts-font-1-weight-md: 500;
+$fonts-font-1-weight-sb: 600;
+$fonts-font-1-weight-bd: 700;
+$fonts-font-1-letter-spacing-lg: -0.01em;
+$fonts-font-1-letter-spacing-md: normal;
+
+$icon-stroke: 1.1px;
+
+$radius-full: 999.9rem;
+$radius-lg: .6rem;
+$radius-md: .5rem;
+$radius-sm: .2rem;
+$radius-xs: .1rem;
+
+$opacity-full: 1;
+$opacity-sg: 0.75;
+$opacity-md: 0.5;
+$opacity-lg: 0.25;
+$opacity-sf: 0.1;
+$opacity-0: 0;

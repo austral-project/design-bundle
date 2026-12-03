@@ -12,11 +12,9 @@
 namespace Austral\DesignBundle\Twig\Components\Spacer;
 
 use Symfony\Component\OptionsResolver\OptionsResolver;
-use Symfony\UX\TwigComponent\Attribute\AsTwigComponent;
 use Symfony\UX\TwigComponent\Attribute\PostMount;
 use Symfony\UX\TwigComponent\Attribute\PreMount;
 
-#[AsTwigComponent('Austral:Spacer', template: '@AustralDesign/Twig/Components/Spacer/spacer.html.twig')]
 final class Spacer
 {
   public string $size = 'lg';

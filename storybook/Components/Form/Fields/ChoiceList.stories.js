@@ -41,6 +41,7 @@ const argTypes = {
 };
 
 const args = {
+  sectionTheme: "section-theme-primary",
   id: "choice_list_checkbox_demo",
   name: "choice_list_checkbox_demo",
   type: "checkbox",
@@ -78,15 +79,17 @@ export default {
   tags: ['autodocs'],
   render: (args) => ({
     template: twig`
-      <twig:Austral:Form:Row tag="div" name="{{ name }}" typeField="choice-list" errorValue="{{ errorValue }}">
-        ${args.labelPosition === "external" ? '<twig:block name="label_external"><twig:Austral:Form:Label tag="label" entitled="{{ label }}" for="{{ id }}"/></twig:block>' : ''}
-        <twig:block name="field">
-          <twig:Austral:Form:Fields:ChoiceList choices="{{ choices }}" id="{{ id }}" name="{{ name }}" type="{{ type }}" />
-        </twig:block>
-        ${args.after ? '<twig:block name="after">'+args.after+'</twig:block>' : ''}
-        ${args.before ? '<twig:block name="before">'+args.before+'</twig:block>' : ''}
-        ${args.helper ? '<twig:block name="helper">'+args.helper+'</twig:block>' : ''}
-      </twig:Austral:Form:Row>`
+      <div class="area-container area-storybook-demo {{ sectionTheme }}">
+        <twig:Austral:Form:Row tag="div" name="{{ name }}" typeField="choice-list" errorValue="{{ errorValue }}">
+          ${args.labelPosition === "external" ? '<twig:block name="label_external"><twig:Austral:Form:Label tag="label" entitled="{{ label }}" for="{{ id }}"/></twig:block>' : ''}
+          <twig:block name="field">
+            <twig:Austral:Form:Fields:ChoiceList choices="{{ choices }}" id="{{ id }}" name="{{ name }}" type="{{ type }}" />
+          </twig:block>
+          ${args.after ? '<twig:block name="after">'+args.after+'</twig:block>' : ''}
+          ${args.before ? '<twig:block name="before">'+args.before+'</twig:block>' : ''}
+          ${args.helper ? '<twig:block name="helper">'+args.helper+'</twig:block>' : ''}
+        </twig:Austral:Form:Row>
+      </div>`
   })
 };
 
@@ -98,6 +101,7 @@ export const Demo = {
 };
 
 const argsDefault = {
+  sectionTheme: "section-theme-primary",
   id: "choice_list_checkbox",
   name: "choice_list_checkbox",
   type: "checkbox",
@@ -137,6 +141,7 @@ export const Default = {
 };
 
 const argsChoiceListCheckboxWithDisabled = {
+  sectionTheme: "section-theme-primary",
   id: "choice_list_checkbox_with_disabled",
   name: "choice_list_checkbox_with_disabled",
   type: "checkbox",
@@ -175,6 +180,7 @@ export const ChoiceListCheckboxWithDisabled = {
 };
 
 const argsChoiceListCheckboxWithError = {
+  sectionTheme: "section-theme-primary",
   id: "choice_list_checkbox_with_error",
   name: "choice_list_checkbox_with_error",
   type: "checkbox",
@@ -212,6 +218,7 @@ export const ChoiceListCheckboxWithError = {
 };
 
 const argsChoiceListRadio = {
+  sectionTheme: "section-theme-primary",
   id: "choice_list_radio",
   name: "choice_list_radio",
   label: "Choice List Radio",
@@ -249,6 +256,7 @@ export const ChoiceListRadio = {
 };
 
 const argsChoiceListRadioWithDisabled = {
+  sectionTheme: "section-theme-primary",
   id: "choice_list_radio_with_disabled",
   name: "choice_list_radio_with_disabled",
   label: "Choice List Radio With Disabled",
@@ -287,6 +295,7 @@ export const ChoiceListRadioWithDisabled = {
 };
 
 const argsChoiceListRadioWithError = {
+  sectionTheme: "section-theme-primary",
   id: "choice_list_radio_with_error",
   name: "choice_list_radio_with_error",
   label: "Choice List Radio With Error",

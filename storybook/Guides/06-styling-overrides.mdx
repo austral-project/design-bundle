@@ -11,7 +11,7 @@ import * as Introduction from './../Introduction.stories';
 # Styling & Overrides
 
 The bundle ships its styles under
-`src/Resources/assets/styles`, imported through `@austral/design/styles/app.scss`.
+`assets/styles`, imported through `@austral/design/styles/app.scss`.
 When your project builds the design system with `encore.mjs`, the theme can be
 **overridden by your project** without editing vendor files.
 
@@ -24,7 +24,7 @@ Webpack tries them in order and uses the **first one that exists**:
 Encore.addAliases({
   '@austral/design/styles/theme': [
     path.resolve(process.cwd(), 'assets/theme'),                     // 1. your project
-    path.resolve(bundleDir, 'src/Resources/assets/styles/theme'),    // 2. vendor fallback
+    path.resolve(bundleDir, 'assets/styles/theme'),    // 2. vendor fallback
   ],
 });
 ```
@@ -46,7 +46,7 @@ the other files still come from the vendor.
     <tr>
       <td><code>@austral/design/styles/theme</code></td>
       <td><code>assets/theme</code></td>
-      <td><code>src/Resources/assets/styles/theme</code></td>
+      <td><code>assets/styles/theme</code></td>
     </tr>
   </tbody>
 </table>
@@ -62,7 +62,7 @@ To override, say, the theme:
 
 1. Create `assets/theme/` in your project.
 2. Copy the vendor file you want to change from
-   `vendor/austral/design-bundle/src/Resources/assets/styles/theme/` into it,
+   `vendor/austral/design-bundle/assets/styles/theme/` into it,
    keeping the same relative path/name.
 3. Edit your copy. Rebuild — Webpack resolves your file first.
 

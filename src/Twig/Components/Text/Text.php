@@ -12,11 +12,9 @@
 namespace Austral\DesignBundle\Twig\Components\Text;
 
 use Symfony\Component\OptionsResolver\OptionsResolver;
-use Symfony\UX\TwigComponent\Attribute\AsTwigComponent;
 use Symfony\UX\TwigComponent\Attribute\PostMount;
 use Symfony\UX\TwigComponent\Attribute\PreMount;
 
-#[AsTwigComponent('Austral:Text', template: '@AustralDesign/Twig/Components/Text/text.html.twig')]
 final class Text
 {
   public bool $wysiwyg = false;

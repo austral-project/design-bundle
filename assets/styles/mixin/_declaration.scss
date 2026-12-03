@@ -1,0 +1,114 @@
+/*!
+ * This file is part of the Austral Design Bundle package.
+ *
+ * (c) Austral <support@austral.dev>
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+@use "sass:map";
+@use "./../config/config" as config;
+
+// -------------------------------------------------------------------
+// Declaration of a component
+// -------------------------------------------------------------------
+// A component is declared by a map of its variants, each variant a map of properties:
+//
+//   $spacer: (
+//     default: (padding: 0, height: 1px, background: transparent),
+//     lg:      (padding: var(--margin-lg)),
+//   );
+//   .spacer-area {
+//     @include declaration.declaration(spacer, $spacer, (lg: "&.size-lg"));
+//   }
+//
+// For each property, the variable of the component --<component>-<property> reads first the variable of the theme
+// --<component>-<variant>-<property>, then the value of the declaration: --spacer-padding: var(--spacer-lg-padding,
+// var(--margin-lg)). A variant declares only what changes from default.
+//
+// A property listed in $extends is not a variable: its value is the class of a font, extended by an element of the
+// component (e.g. $extends: (value-font: ".value") and value-font: font-1-3xl give .value { @extend .font-1-3xl; }).
+// An extend can not be declared in a media query: the values for mobile can not contain these properties.
+// (The buttons and the form fields have their own mixins, for their colors and their states.)
+
+/// declaration-properties
+///
+/// Declares the variables of a variant.
+///
+/// @param {String} $component   Name of the component.
+/// @param {String} $variant     Name of the variant (default, lg, center...).
+/// @param {Map}    $properties  Values of the variant.
+/// @param {Map}    $extends     Properties which are a class of font, with the selector of the element which extends it.
+@mixin declaration-properties($component, $variant, $properties, $extends: ())
+{
+  @each $property, $value in $properties
+  {
+    @if not map.has-key($extends, $property)
+    {
+      --#{$component}-#{$property}: var(--#{$component}-#{$variant}-#{$property}, #{$value});
+    }
+  }
+  @each $property, $element in $extends
+  {
+    @if map.has-key($properties, $property)
+    {
+      #{$element} { @extend .#{map.get($properties, $property)}; }
+    }
+  }
+}
+
+/// declaration-mobile
+///
+/// Declares the values of a variant that change on mobile.
+///
+/// @param {String} $component   Name of the component.
+/// @param {String} $variant     Name of the variant.
+/// @param {Map}    $properties  Values of the variant on mobile.
+/// @param {Map}    $extends     Properties which are a class of font (forbidden on mobile).
+@mixin declaration-mobile($component, $variant, $properties, $extends)
+{
+  @each $property, $element in $extends
+  {
+    @if map.has-key($properties, $property)
+    {
+      @error "#{$component}: the property #{$property} of the variant #{$variant} can not change on mobile (@extend in a media query).";
+    }
+  }
+  @media #{config.$media-desktop-max} { @include declaration-properties($component, $variant, $properties); }
+}
+
+/// declaration
+///
+/// Declares the variables of a component and of its variants, inside the rule of the component.
+///
+/// @param {String} $component    Name of the component.
+/// @param {Map}    $declaration  Variants of the component: default, then the others.
+/// @param {Map}    $selectors    Selector of each variant, relative to the component (default: "&.<variant>").
+/// @param {Map}    $mobile       Values that change on mobile, by variant.
+/// @param {Map}    $extends      Properties which are a class of font, with the selector of the element which extends it.
+@mixin declaration($component, $declaration, $selectors: (), $mobile: (), $extends: ())
+{
+  @each $variant, $properties in $declaration
+  {
+    @if $variant == default
+    {
+      @include declaration-properties($component, default, $properties, $extends);
+      @if map.get($mobile, default)
+      {
+        @include declaration-mobile($component, default, map.get($mobile, default), $extends);
+      }
+    }
+    @else
+    {
+      $selector: map.get($selectors, $variant) or "&.#{$variant}";
+      #{$selector}
+      {
+        @include declaration-properties($component, $variant, $properties, $extends);
+        @if map.get($mobile, $variant)
+        {
+          @include declaration-mobile($component, $variant, map.get($mobile, $variant), $extends);
+        }
+      }
+    }
+  }
+}

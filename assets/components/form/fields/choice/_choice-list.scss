@@ -1,0 +1,146 @@
+/*!
+ * This file is part of the Austral Design Bundle package.
+ *
+ * (c) Austral <support@austral.dev>
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+@use "./../../../../styles/mixin/global" as global;
+@use "./../../../../styles/mixin/flex" as flex;
+@use "./../../../../styles/config/config" as config;
+@use "./../../../../styles/config/font" as font;
+@use './../../../../styles/config/variables/austral' as austral;
+@use './../field';
+
+
+// -------------------------------------------------------------------
+// Declaration of the choice list (list of checkboxes or radios)
+// -------------------------------------------------------------------
+// Box of the list (--field-*, read by _field.scss) and its items (--choice-list-*). The checkboxes and radios of
+// the list have the declaration $choice (_choice.scss), changed here on hover of an item and when disabled.
+// Variables of the theme: --form-choice-list-<property>[-<state>].
+
+$choice-list: (
+  default: (
+    background-color:       var(--section-neutral-light),
+    border-size:            1px,
+    border-color:           var(--base-200),
+    radius:                 0,
+    height:                 4.8rem,
+    padding:                1.2rem,
+    gap:                    .8rem,
+    outline-color:          transparent,
+    outline-internal-color: transparent,
+    opacity:                1,
+  ),
+  error: (
+    border-color:           var(--others-info-error-md),
+  ),
+  disable: (
+    opacity:                1,
+  ),
+);
+
+$choice-list-mobile: (
+  default: (
+    radius: var(--radius-md),
+    gap:    .6rem,
+  ),
+);
+
+// Items of the list
+$choice-list-items: (
+  default: (
+    separator-color:                       var(--base-200),
+    item-background-color:                 transparent,
+    item-disable-background-color:         var(--base-50),
+    item-outline-color:                    var(--section-highlight-color),
+    label-hover-color:                     var(--content-interactive-active),
+    label-focus-color:                     var(--content-interactive-active),
+    choice-hover-background-color:         var(--others-info-highlight-lg),
+    choice-hover-border-color:             var(--section-color-2-lg),
+    choice-checked-hover-background-color: var(--content-interactive-active),
+    choice-checked-hover-border-color:     var(--content-interactive-active-hover),
+    choice-disable-background-color:       var(--base-50),
+    choice-disable-border-color:           var(--base-200),
+  ),
+);
+
+@include field.field-declaration(choice-list, "&.field-row-choice-list", $choice-list, field, $choice-list-mobile);
+@include field.field-declaration(choice-list, "&.field-row-choice-list", $choice-list-items, choice-list);
+
+.field-container {
+  &.field-container-type-choice-list {
+    overflow: hidden;
+    padding: 0;
+    --choice-list-item-background: var(--choice-list-item-background-color);
+
+    .choice-item {
+      @include global.transition-default();
+      border-bottom: var(--field-border-size) solid var(--choice-list-separator-color);
+      .choice-item-content {
+          box-shadow: 0 0 0 var(--highlight-size) var(--choice-list-item-outline, transparent);
+      }
+
+      &:last-child {
+        border-bottom: 0;
+      }
+      &.field-is-checked {
+        &:hover {
+          .field-radio,
+          .field-checkbox {
+            --field-choice-background-color: var(--choice-list-choice-checked-hover-background-color);
+            --field-choice-border-color: var(--choice-list-choice-checked-hover-border-color);
+          }
+        }
+      }
+      &.focus {
+        --choice-list-item-outline: var(--choice-list-item-outline-color);
+        --field-label-color: var(--choice-list-label-focus-color);
+      }
+      &:hover {
+        --field-label-color: var(--choice-list-label-hover-color);
+        .field-radio,
+        .field-checkbox {
+          --field-choice-background-color: var(--choice-list-choice-hover-background-color);
+          --field-choice-border-color: var(--choice-list-choice-hover-border-color);
+        }
+      }
+      &.disabled {
+        --choice-list-item-background: var(--choice-list-item-disable-background-color);
+        .field-radio,
+        .field-checkbox {
+          --field-choice-border-color: var(--choice-list-choice-disable-border-color) !important;
+          --field-choice-background-color: var(--choice-list-choice-disable-background-color) !important;
+          .picto {
+            --picto-svg-color: var(--choice-list-choice-disable-border-color);
+          }
+        }
+        .choice-item-content {
+          opacity: var(--opacity-md);
+          cursor: not-allowed;
+        }
+        cursor: not-allowed;
+        * {
+          cursor: not-allowed;
+        }
+      }
+      .choice-item-content {
+        @include global.transition-default();
+        @include flex.display();
+        @include flex.justify-content(flex-start);
+        @include flex.align-content(center);
+        @include flex.align-items(center);
+        cursor:pointer;
+        min-height: var(--field-height);
+        padding: var(--field-gap) var(--field-padding);
+        gap: var(--field-padding);
+        background: var(--choice-list-item-background);
+        .field {
+          flex: unset;
+        }
+      }
+    }
+  }
+}
