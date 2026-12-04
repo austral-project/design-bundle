@@ -52,14 +52,14 @@ export default {
             />
           </twig:block>
           <twig:block name="after">
-            <twig:Austral:Button htmlTag="button" type="button" hideEntitled="{{ true }}" size="sm" theme="ghost" entitled="Incrémenter la valeur" data-number-add="">
+            <twig:Austral:Button htmlTag="button" type="button" hideEntitled="{{ true }}" size="sm" theme="link" entitled="Incrémenter la valeur" data-number-add="">
               <twig:block name="picto">
                 <twig:Austral:Picto name="austral-picto/plus"></twig:Austral:Picto>
               </twig:block>
             </twig:Austral:Button>
           </twig:block>
           <twig:block name="before">
-            <twig:Austral:Button htmlTag="button" type="button" hideEntitled="{{ true }}" size="sm" theme="ghost" entitled="Décrémenter la valeur" data-number-subtract="">
+            <twig:Austral:Button htmlTag="button" type="button" hideEntitled="{{ true }}" size="sm" theme="link" entitled="Décrémenter la valeur" data-number-subtract="">
               <twig:block name="picto">
                 <twig:Austral:Picto name="austral-picto/minus"></twig:Austral:Picto>
               </twig:block>

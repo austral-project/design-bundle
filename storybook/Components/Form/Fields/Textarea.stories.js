@@ -52,7 +52,7 @@ export default {
           ${args.before ? '<twig:block name="before">'+args.before+'</twig:block>' : ''}
           ${args.helper ? '<twig:block name="helper">'+args.helper+'</twig:block>' : ''}
         </twig:Austral:Form:Row>
-      </div>>`
+      </div>`
   })
 };
 

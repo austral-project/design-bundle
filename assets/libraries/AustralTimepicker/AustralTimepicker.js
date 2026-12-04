@@ -175,6 +175,7 @@ export default class AustralTimepicker {
     if (this.australButtonTimepicker === null && this.options.parent !== null && this.options.parent.querySelector(".field-container")) {
       const australButtonTimepicker = new Button({
         type: "button",
+        theme: "link",
         title: this.translations.buttons.timepickerOpen,
         pictoLeftName: "austral-picto/clock",
       });

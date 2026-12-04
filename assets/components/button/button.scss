@@ -159,28 +159,28 @@ $button-color-exceptions: (
 // Default values (desktop)
 $button-sizes: (
   lg: (
-    min-width: 12rem, height: 6rem, external-margin: var(--margin-md), internal-margin: var(--margin-xs), radius: 0,
+    min-width: 12rem, height: 6rem, external-margin: var(--margin-md), internal-margin: var(--margin-xs), radius: var(--radius-md),
     picto-size: 2rem,
     font-family: var(--fonts-font-1-family), font-size: var(--fonts-font-1-lg-size),
     font-weight: var(--fonts-font-1-weight-md), font-line-height: var(--fonts-font-1-md-line-height),
     font-letter-spacing: var(--fonts-font-1-letter-spacing-md),
   ),
   md: (
-    min-width: 10rem, height: 4.8rem, external-margin: var(--margin-md), internal-margin: var(--margin-xs), radius: 0,
+    min-width: 10rem, height: 4.8rem, external-margin: var(--margin-md), internal-margin: var(--margin-xs), radius: var(--radius-md),
     picto-size: 1.8rem,
     font-family: var(--fonts-font-1-family), font-size: var(--fonts-font-1-md-size),
     font-weight: var(--fonts-font-1-weight-md), font-line-height: var(--fonts-font-1-md-line-height),
     font-letter-spacing: var(--fonts-font-1-letter-spacing-md),
   ),
   sm: (
-    min-width: 9rem, height: 3.6rem, external-margin: var(--margin-xs), internal-margin: var(--margin-xs), radius: 0,
+    min-width: 9rem, height: 3.6rem, external-margin: var(--margin-xs), internal-margin: var(--margin-xs), radius: var(--radius-md),
     picto-size: 1.4rem,
     font-family: var(--fonts-font-1-family), font-size: var(--fonts-font-1-xs-size),
     font-weight: var(--fonts-font-1-weight-md), font-line-height: var(--fonts-font-1-xs-line-height),
     font-letter-spacing: var(--fonts-font-1-letter-spacing-md),
   ),
   xs: (
-    min-width: 7rem, height: 2.8rem, external-margin: var(--margin-2xs), internal-margin: var(--margin-3xs), radius: 0,
+    min-width: 7rem, height: 2.8rem, external-margin: var(--margin-2xs), internal-margin: var(--margin-3xs), radius: var(--radius-md),
     picto-size: 1.2rem,
     font-family: var(--fonts-font-1-family), font-size: var(--fonts-font-1-xs-size),
     font-weight: var(--fonts-font-1-xs-weight), font-line-height: var(--fonts-font-1-xs-line-height),
@@ -301,6 +301,8 @@ $button-sizes-mobile: (
   }
 
   &.theme-link {
+    --button-outline-internal-size: calc(var(--highlight-internal-size) - 1px);
+    --button-outline-color: transparent !important;
     --button-md-min-width: auto;
     --button-lg-external-margin: 0.5rem;
     --button-md-external-margin: 0.5rem;
@@ -309,6 +311,21 @@ $button-sizes-mobile: (
     --button-lg-internal-margin: 2.5rem;
     --button-md-internal-margin: 2rem;
     --button-sm-internal-margin: 1.5rem;
+
+    &.size-lg {
+      --button-height: 3.2rem;
+    }
+    &.size-md {
+      --button-height: 2.8rem;
+    }
+    &.size-sm {
+      --button-height: 2.4rem;
+    }
+    &.size-xs {
+      --button-height: 1.5rem;
+    }
+
+
 
     &.current,
     &:hover {
@@ -371,7 +388,6 @@ $button-sizes-mobile: (
     text-decoration-line: underline;
     text-decoration-style: solid;
     text-decoration-thickness: var(--button-underline-thickness);
-    height: auto;
 
     .master-content .picto {
       --button-hover-picto-coef: 2.2;

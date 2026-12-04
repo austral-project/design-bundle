@@ -224,7 +224,7 @@ export const Password = {
           </twig:block>
           ${args.before ? '<twig:block name="before">'+args.before+'</twig:block>' : ''}
           <twig:block name="after">
-            <twig:Austral:Button htmlTag="button" type="button" class="password-toggle" hideEntitled="{{ true }}" theme="ghost" data-password-toggle="#{{ id }}">
+            <twig:Austral:Button htmlTag="button" type="button" class="password-toggle" hideEntitled="{{ true }}" theme="link" data-password-toggle="#{{ id }}">
               <twig:block name="picto">
                 <twig:Austral:Picto class="show" name="austral-picto/eye"></twig:Austral:Picto>
                 <twig:Austral:Picto class="hide" name="austral-picto/eyenot"></twig:Austral:Picto>

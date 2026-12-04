@@ -82,7 +82,7 @@ class TimePicker {
 
     const bottom = new ElementHtml({
       tag: "div",
-      classes: ["bottom", "buttons-area", "side"],
+      classes: ["bottom", "buttons-area", "row"],
       children: [
         buttonContent.get(),
       ]

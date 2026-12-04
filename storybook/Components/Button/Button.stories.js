@@ -488,7 +488,7 @@ export const ThemeLinkDefault = {
     disabled: false,
     full: false,
     hideEntitled: false,
-    picto: "",
+    picto: "austral-picto/check",
     pictoRight: "",
   }
 };
@@ -509,7 +509,7 @@ export const ThemeLinkSecondary = {
     disabled: false,
     full: false,
     hideEntitled: false,
-    picto: "",
+    picto: "austral-picto/check",
     pictoRight: "",
   }
 };
@@ -530,7 +530,7 @@ export const ThemeLinkTertiary = {
     disabled: false,
     full: false,
     hideEntitled: false,
-    picto: "",
+    picto: "austral-picto/check",
     pictoRight: "",
   }
 };

@@ -25,7 +25,7 @@ $choice: (
     background-color: var(--section-neutral-light),
     border-color:     var(--base-200),
     border-size:      1px,
-    radius:           0,
+    radius:           var(--radius-lg),
     size:             2.4rem,
     check-color:      var(--neutral-light),
   ),

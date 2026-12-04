@@ -210,24 +210,6 @@
     @include flex.align-content(center);
     @include global.transition-default();
 
-    .button {
-      @extend .font;
-      --font-color: var(--field-interactive-color);
-      --field-button-outline-color: transparent;
-      --field-button-outline-internal-color: transparent;
-      --field-button-outline-size: var(--highlight-size);
-      --field-button-outline-internal-size: var(--highlight-internal-size);
-      &:focus,
-      &:focus-visible {
-        --field-button-outline-color: var(--section-highlight-color) !important;
-        --field-button-outline-internal-color: var(--field-background-color) !important;
-      }
-      box-shadow: inset 0 0 0 calc(var(--field-button-outline-internal-size)) var(--field-button-outline-internal-color),
-      0 0 0 calc(var(--field-button-outline-size)) var(--field-button-outline-color);
-      height: 100%;
-      outline: none;
-    }
-
     .picto {
       display:block;
       height: 1.4rem;

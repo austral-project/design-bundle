@@ -265,6 +265,7 @@ export default class AustralDatepicker {
     {
       const australButtonDatepicker = new Button({
         type: "button",
+        theme: "link",
         title: this.translations.buttons.datepickerOpen,
         pictoLeftName: "austral-picto/calendar",
       });

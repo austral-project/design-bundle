@@ -71,13 +71,12 @@ export default class Button {
 
     if(this.pictoLeftName)
     {
-      console.log(this.pictoLeftName);
       const pictoLeftContent = IconRegistry.get(this.pictoLeftName)?.source;
       if(pictoLeftContent)
       {
         const pictoLeft = document.createElement("span");
         pictoLeft.classList.add("picto");
-        pictoLeft.classList.add("stroke");
+        pictoLeft.classList.add("fill");
         pictoLeft.innerHTML = pictoLeftContent;
         masterContent.appendChild(pictoLeft);
       }
@@ -105,7 +104,7 @@ export default class Button {
 
         const pictoRight = document.createElement("span");
         pictoRight.classList.add("picto");
-        pictoRight.classList.add("stroke");
+        pictoRight.classList.add("fill");
         pictoRight.innerHTML = pictoRightContent;
         additionalContent.appendChild(pictoRight);
         buttonContent.appendChild(additionalContent);
