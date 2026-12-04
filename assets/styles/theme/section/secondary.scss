@@ -78,6 +78,7 @@ $content-border-color-active: var(--section-color-1-md);
 /** BUTTON THEME **/
 // The colors of the buttons are built by components/button/button.scss from the variables of the section above.
 // Declare here only a value to change, e.g. $button-ghost-primary-entitled-color-hover: var(--color-1-300);
+$button-link-primary-picto-background-hover: var(--base-10);
 
 /** FORM **/
 // Each type of field has its own declaration in components/form/fields (input, textarea, choice, select...).

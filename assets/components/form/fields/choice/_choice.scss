@@ -163,6 +163,8 @@ $toggle: (
       @include flex.align-items(center);
       @include flex.justify-content(flex-start);
       gap: var(--field-padding);
+      min-height: auto;
+      padding: 0;
       position: relative;
       flex: 1;
     }

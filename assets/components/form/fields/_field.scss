@@ -151,15 +151,25 @@ $field-states-with-items: map.merge($field-states, (
     @include flex.align-items(center);
     @include flex.align-content(center);
     @include global.transition-default();
-    gap: var(--field-padding);
+    gap: 0;
     min-height: var(--field-height);
     border-radius: var(--field-radius);
     border: var(--field-border-size) solid var(--field-border-color);
-    box-shadow: inset 0 0 0 var(--highlight-internal-size) var(--field-outline-internal-color),
-    0 0 0 var(--highlight-size) var(--field-outline-color);
-    background: var(--field-background-color);
-    padding: 0 var(--field-padding);
+    box-shadow: 0 0 0 var(--highlight-size) var(--field-outline-color);
     opacity: var(--field-opacity, 1);
+    .field-content {
+      @include flex.display();
+      @include flex.justify-content(flex-start);
+      @include flex.align-items(center);
+      @include flex.align-content(center);
+      @include global.transition-default();
+      border-radius: var(--field-radius);
+      padding: 0 var(--field-padding);
+      min-height: var(--field-height);
+      box-shadow: inset 0 0 0 var(--highlight-internal-size) var(--field-outline-internal-color);
+      background: var(--field-background-color);
+    }
+
   }
   .field-before {
     &.background {
