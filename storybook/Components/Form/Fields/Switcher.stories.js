@@ -73,12 +73,26 @@ const args = {
       name:     "form[switcher_demo][value1]",
       id:       "form_switcher_demo_value1",
       label:    "Value 1",
+      datas:     {
+        "data-choice-options": {
+          "backgroundHighlight": "var(--color-3-100)",
+          "colorHover": "var(--color-3-900)",
+          "colorChecked": "var(--color-3-900)"
+        }
+      }
     },
     {
       value:    "value2",
       name:     "form[switcher_demo][value2]",
       id:       "form_switcher_demo_value2",
       label:    "Value 2",
+      datas:     {
+        "data-choice-options": {
+          "backgroundHighlight": "var(--color-5-100)",
+          "colorHover": "var(--color-5-900)",
+          "colorChecked": "var(--color-5-900)"
+        }
+      }
     },
     {
       value:    "value3",

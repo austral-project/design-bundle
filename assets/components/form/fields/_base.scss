@@ -28,7 +28,7 @@
     }
     &.iti__search-input {
       height: 4rem;
-      padding: 0;
+      padding: 0 0 0 3rem;
       border-bottom: var(--field-border-size) solid var(--field-border-color);
     }
   }
@@ -205,7 +205,7 @@
   .field-before,
   .field-after {
     @include flex.display();
-    @include flex.justify-content(flex-start);
+    @include flex.justify-content(center);
     @include flex.align-items(center);
     @include flex.align-content(center);
     @include global.transition-default();

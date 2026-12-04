@@ -114,7 +114,7 @@ abstract class BaseField extends Base
 
     foreach ($this->datas as $key => $value)
     {
-      $data[$key] = $value;
+      $data[$key] = is_array($value) ? json_encode($value) : $value;
     }
 
     foreach ($this->deleteAttributes as $attribute)

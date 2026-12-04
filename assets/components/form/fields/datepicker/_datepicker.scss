@@ -72,13 +72,8 @@ $datepicker-mobile: (
 // Panel
 $datepicker-panel: (
   default: (
-    border-color:              var(--base-200),
-    background-color:          var(--section-neutral-light),
-    value-color:               var(--section-neutral-dark),
-    label-color:               var(--section-neutral-dark),
-    radius:                    0,
-    selected-color:            var(--section-neutral-light),
-    selected-background-color: var(--content-interactive-active),
+    border-color:     var(--base-200),
+    background-color: var(--section-neutral-light),
   ),
 );
 
@@ -182,11 +177,6 @@ $datepicker-panel: (
   background: var(--datepicker-panel-background-color);
   box-shadow: 0 5px 20px 0 var(--content-shadow-color, rgba(0, 0, 0, 0.10));
 
-  --field-button-outline-color: transparent;
-  --field-button-outline-internal-color: transparent;
-  --field-button-outline-size: var(--highlight-size);
-  --field-button-outline-internal-size: var(--highlight-internal-size);
-
   .austral-datepicker-container {
     @include flex.display();
     @include flex.justify-content(center);
@@ -255,10 +245,10 @@ $datepicker-panel: (
 
     .month-year {
       @include flex.display();
-      gap: 0.5rem;
+      gap: 1rem;
       .button {
         min-width: auto;
-        padding: 0 0.1rem;
+        padding: 0 0.4rem;
       }
     }
     .weekdays {
@@ -282,32 +272,11 @@ $datepicker-panel: (
     .year,
     .day {
       aspect-ratio: 1;
-      button,
-      .button-day {
-        @extend .font;
-        --font-family: var(--field-row-value-family);
-        --font-size: var(--field-row-value-size);
-        --font-weight: var(--field-row-value-weight);
-        --font-line-height: var(--field-row-value-line-height);
-        --font-letter-spacing: var(--field-row-value-letter-spacing);
-        --font-color: var(--datepicker-panel-value-color);
-
-        @include flex.display();
-        @include flex.justify-content(center);
-        @include flex.align-items(center);
-        @include flex.align-content(center);
-        height: 100%;
-        width: 100%;
-        &.next,
-        &.disabled,
-        &.prev {
-          opacity: var(--opacity-md);
-        }
-        &.selected {
-          --font-color: var(--datepicker-panel-selected-color);
-          border-radius: var(--datepicker-panel-radius);
-          background: var(--datepicker-panel-selected-background-color);
-        }
+      height: 3rem;
+      .button {
+        padding: 0;
+        --button-min-width: 100%;
+        --button-height: 100%;
       }
     }
     .month,
@@ -315,32 +284,6 @@ $datepicker-panel: (
       aspect-ratio: 2/1;
     }
 
-    .year,
-    .weekday,
-    .day {
-      @extend .font;
-      --font-family: var(--field-row-label-family);
-      --font-size: var(--field-row-label-size);
-      --font-weight: var(--field-row-label-weight);
-      --font-line-height: var(--field-row-label-line-height);
-      --font-letter-spacing: var(--field-row-label-letter-spacing);
-      --font-color: var(--datepicker-panel-label-color);
-      > * {
-        color: var(--datepicker-panel-label-color);
-      }
-    }
-
-  }
-
-  button {
-    &:focus,
-    &:focus-visible {
-      --field-button-outline-color: var(--section-highlight-color) !important;
-      --field-button-outline-internal-color: var(--datepicker-panel-background-color) !important;
-    }
-    border-radius: var(--radius-lg);
-    box-shadow: inset 0 0 0 calc(var(--field-button-outline-internal-size)) var(--field-button-outline-internal-color),
-    0 0 0 calc(var(--field-button-outline-size)) var(--field-button-outline-color);
   }
 
   .close-container {

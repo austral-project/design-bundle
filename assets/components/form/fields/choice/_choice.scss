@@ -57,8 +57,7 @@ $choice-mobile: (
   ),
 );
 
-// In a choice list, the hover, the focus and the error are not those of the row: each item has its own
-// (_choice-list.scss), as in 3.1.
+// In a choice list, the hover, the focus and the error are not those of the row: each item has its own (below).
 $choice-states: map.merge(field.$field-states, (
   error: ".field-row.error:where(:not(.field-row-choice-list))",
   hover: ".field-row:hover:where(:not(.field-row-choice-list))",
@@ -67,6 +66,19 @@ $choice-states: map.merge(field.$field-states, (
 
 @include field.field-declaration(choice, ".field-container .field-checkbox", $choice, field-choice, $choice-mobile, $states: $choice-states);
 @include field.field-declaration(choice, ".field-container .field-radio", $choice, field-choice, $choice-mobile, $states: $choice-states);
+
+// In a choice list, the checkboxes and radios have the same declaration, with the states of their item (hover, focus,
+// disabled) and the error of the row. Same priority as above (:where()): the checked state wins, as for a checkbox alone.
+$choice-item-states: (
+  error:   ".field-row.error:where(.field-row-choice-list)",
+  hover:   ":where(.field-row-choice-list) .choice-item:hover",
+  focus:   ":where(.field-row-choice-list) .choice-item.focus",
+  disable: ":where(.field-row-choice-list) .choice-item.disabled",
+);
+$choice-item: map.remove($choice, default, checked);
+
+@include field.field-declaration(choice, ".field-checkbox", $choice-item, field-choice, $states: $choice-item-states);
+@include field.field-declaration(choice, ".field-radio", $choice-item, field-choice, $states: $choice-item-states);
 
 // -------------------------------------------------------------------
 // Declaration of the toggle

@@ -41,6 +41,15 @@ export default class Phone extends abstractField {
 
     await iti.promise;
 
+    const countryContainer = this.fieldRow.querySelector(".iti__country-container");
+    let before = this.fieldRow.querySelector(".field-container > .field-before");
+    if (!before) {
+      before = document.createElement("div");
+      before.className = "field-before background";
+      this.fieldRow.querySelector(".field-container").prepend(before);
+    }
+    before.appendChild(countryContainer);
+
     phoneFull.value = iti.getNumber();
     phoneCountry.value = iti.getSelectedCountryData().iso2;
 

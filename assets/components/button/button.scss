@@ -295,7 +295,8 @@ $button-sizes-mobile: (
   --button-outline-internal-size: calc(var(--highlight-internal-size) + 2px);
   --button-picto-size: 2rem;
 
-  &:focus {
+  // A disabled button (attribute disabled) has no hover and no focus. :where(), so that the priority does not change.
+  &:focus:where(:not([disabled])) {
     --button-outline-color: var(--section-neutral-light) !important;
     --button-outline-internal-color: var(--section-highlight-color) !important;
   }
@@ -328,7 +329,7 @@ $button-sizes-mobile: (
 
 
     &.current,
-    &:hover {
+    &:hover:where(:not([disabled])) {
       .master-content .picto {
         &::before {
           height: calc(var(--picto-height) * var(--button-hover-picto-coef));
@@ -346,10 +347,10 @@ $button-sizes-mobile: (
       &.theme-#{$theme}.color-#{$color} {
         @include button-colors($theme, $color, default, map.get($values, default), $tones);
         &.current,
-        &:hover {
+        &:hover:where(:not([disabled])) {
           @include button-colors($theme, $color, hover, map.get($values, hover), $tones);
         }
-        &:disabled {
+        &[disabled] {
           @include button-colors($theme, $color, disable, map.get($values, disable), $tones);
         }
       }

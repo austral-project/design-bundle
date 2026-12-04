@@ -18,7 +18,7 @@
 // Declaration of the choice list (list of checkboxes or radios)
 // -------------------------------------------------------------------
 // Box of the list (--field-*, read by _field.scss) and its items (--choice-list-*). The checkboxes and radios of
-// the list have the declaration $choice (_choice.scss), changed here on hover of an item and when disabled.
+// the list have the declaration $choice (_choice.scss), with the states of their item.
 // Variables of the theme: --form-choice-list-<property>[-<state>].
 
 $choice-list: (
@@ -58,12 +58,6 @@ $choice-list-items: (
     item-outline-color:                    var(--section-highlight-color),
     label-hover-color:                     var(--content-interactive-active),
     label-focus-color:                     var(--content-interactive-active),
-    choice-hover-background-color:         var(--others-info-highlight-lg),
-    choice-hover-border-color:             var(--section-color-2-lg),
-    choice-checked-hover-background-color: var(--others-info-highlight-lg),
-    choice-checked-hover-border-color:     var(--others-info-highlight-lg),
-    choice-disable-background-color:       var(--base-50),
-    choice-disable-border-color:           var(--base-200),
   ),
 );
 
@@ -99,37 +93,15 @@ $choice-list-items: (
       &:last-child {
         border-bottom: 0;
       }
-      &.field-is-checked {
-        &:hover {
-          .field-radio,
-          .field-checkbox {
-            --field-choice-background-color: var(--choice-list-choice-checked-hover-background-color);
-            --field-choice-border-color: var(--choice-list-choice-checked-hover-border-color);
-          }
-        }
-      }
       &.focus {
         --choice-list-item-outline: var(--choice-list-item-outline-color);
         --field-label-color: var(--choice-list-label-focus-color);
       }
       &:hover {
         --field-label-color: var(--choice-list-label-hover-color);
-        .field-radio,
-        .field-checkbox {
-          --field-choice-background-color: var(--choice-list-choice-hover-background-color);
-          --field-choice-border-color: var(--choice-list-choice-hover-border-color);
-        }
       }
       &.disabled {
         --choice-list-item-background: var(--choice-list-item-disable-background-color);
-        .field-radio,
-        .field-checkbox {
-          --field-choice-border-color: var(--choice-list-choice-disable-border-color) !important;
-          --field-choice-background-color: var(--choice-list-choice-disable-background-color) !important;
-          .picto {
-            --picto-svg-color: var(--choice-list-choice-disable-border-color);
-          }
-        }
         .choice-item-content {
           opacity: var(--opacity-md);
           cursor: not-allowed;

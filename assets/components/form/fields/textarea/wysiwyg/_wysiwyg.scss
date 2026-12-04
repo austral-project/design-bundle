@@ -1,0 +1,198 @@
+/*!
+ * This file is part of the Austral Design Bundle package.
+ *
+ * (c) Austral <support@austral.dev>
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+@use "./../../../../../styles/mixin/global" as global;
+@use "./../../../../../styles/mixin/flex" as flex;
+@use "./../../../../../styles/config/font" as font;
+@use "./../../../../../styles/mixin/declaration";
+
+// -------------------------------------------------------------------
+// Styles of the editor SunEditor (theme wysiwyg of the textarea)
+// -------------------------------------------------------------------
+// Rendering of the administration 3.1, on the classes of SunEditor 3 (se-dialog → se-modal, se-resizing-bar →
+// se-status-bar). The box of the field is the declaration $wysiwyg (_textarea.scss).
+//
+// Declared on .sun-editor: the modals of SunEditor are in a .sun-editor added at the end of the body, outside of the
+// row of the field. Variables of the theme: --wysiwyg-editor-default-<property>
+// (e.g. $wysiwyg-editor-default-button-color: var(--base-500);).
+
+$wysiwyg-editor: (
+  default: (
+    text-color:               var(--section-neutral-dark),
+    toolbar-background-color: var(--section-neutral-light),
+    separator-color:          var(--color-2-10),
+    button-color:             var(--base-400),
+    button-active-color:      var(--section-neutral-dark),
+    button-disable-color:     var(--base-700),
+    tag-background-color:     var(--color-2-10),
+    modal-background-color:   var(--section-neutral-light),
+    modal-shadow-color:       var(--base-400),
+    navigation-color:         var(--base-400),
+    counter-background-color: var(--color-2-10),
+    counter-color:            var(--section-neutral-dark),
+  ),
+);
+
+.sun-editor {
+  @include declaration.declaration(wysiwyg-editor, $wysiwyg-editor);
+  border:none;
+  color: var(--wysiwyg-editor-text-color);
+  background-color: transparent;
+  width: 100% !important;
+  min-width: 50rem;
+
+  del {
+    text-decoration: line-through;
+  }
+  *[data-tag-value] {
+    @include global.box-shadow-arguments("0px 0px 0px .2rem var(--wysiwyg-editor-tag-background-color)");
+    background: var(--wysiwyg-editor-tag-background-color);
+  }
+
+  button {
+    color: var(--wysiwyg-editor-button-color);
+    &:disabled {
+      color: var(--wysiwyg-editor-button-disable-color);
+    }
+  }
+  .se-modal {
+    z-index: 101000;
+    .se-modal-back {
+      opacity: 0;
+    }
+    .se-modal-inner {
+      .se-modal-content {
+        @include global.translate(0, -50%);
+        @include global.radius(0);
+        @include global.box-shadow(0, .3rem, .9rem, 0, var(--wysiwyg-editor-modal-shadow-color));
+        top: 50%;
+        padding: 2rem;
+        max-width: 81rem;
+        flex: 1;
+        background-color: var(--wysiwyg-editor-modal-background-color);
+        .dark & {
+          box-shadow: initial;
+        }
+
+        input,
+        select,
+        textarea {
+          @include global.transition-default();
+          border-radius: 0;
+        }
+        label,
+        input {
+          color: currentColor;
+        }
+        select,
+        input {
+          @extend .font-1-md;
+        }
+      }
+    }
+  }
+  .se-container {
+    .sun-editor-editable {
+      padding: 1.5rem 1.5rem .5rem;
+      background-color: transparent;
+      color: var(--wysiwyg-editor-text-color);
+    }
+    .se-toolbar {
+      background-color: var(--wysiwyg-editor-toolbar-background-color);
+      outline: none;
+      border-bottom: 1px solid var(--wysiwyg-editor-separator-color);
+    }
+    .se-btn-tray {
+      @include flex.display();
+      @include flex.align-items(stretch);
+      @include flex.wrap(wrap);
+      padding: 0;
+      .se-btn-module-border {
+        border-radius: 0;
+        border: none;
+        .se-menu-list {
+          li {
+            @include flex.display();
+            @include flex.align-items(center);
+            &:after {
+              content: "";
+              display: inline-block;
+              width: 1px;
+              height: 1.2rem;
+              background-color: var(--wysiwyg-editor-separator-color);
+            }
+            &:last-child {
+              &:after {
+                display: none;
+              }
+            }
+            .se-btn {
+              @include global.transition-default(color);
+              border-radius: 0;
+              font-size: 1.6rem;
+              line-height: 1.6rem;
+              &:enabled {
+                &:hover,
+                &:focus {
+                  background-color: transparent;
+                  color: var(--wysiwyg-editor-button-active-color);
+                }
+                &:active {
+                  box-shadow: none;
+                  background-color: transparent;
+                }
+                &.active {
+                  color: var(--wysiwyg-editor-button-active-color);
+                }
+              }
+              &:disabled {
+                color: var(--wysiwyg-editor-button-disable-color);
+              }
+              .se-tooltip-text {
+                @extend .font-1-xs;
+                .se-shortcut {
+                  padding-top: .4rem;
+                }
+              }
+            }
+          }
+        }
+      }
+      .se-toolbar-separator-vertical {
+        margin: 0;
+        width: 1px;
+        background-color: var(--wysiwyg-editor-separator-color);
+        height: auto;
+      }
+    }
+  }
+  .se-status-bar {
+    background-color: transparent;
+    border: none;
+    padding: 0rem 1.5rem 1.5rem;
+    .se-navigation {
+      @extend .font-1-xs;
+      --font-color: var(--wysiwyg-editor-navigation-color);
+    }
+    .se-char-counter-wrapper {
+      padding-left: 1rem;
+      .se-char-counter {
+        @include flex.display(inline-flex);
+        @include flex.justify-content(center);
+        @include flex.align-items(center);
+        @include global.radius(var(--radius-sm));
+        @extend .font-1-sm;
+        --font-color: var(--wysiwyg-editor-counter-color);
+        background-color: var(--wysiwyg-editor-counter-background-color);
+        min-width: 3.2rem;
+        height: 2.2rem;
+        padding: .3rem .4rem;
+      }
+    }
+  }
+}

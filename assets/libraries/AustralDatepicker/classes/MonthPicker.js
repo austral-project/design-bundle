@@ -40,6 +40,7 @@ class MonthPicker {
 
     const goBackBtn = new Button({
       type: "button",
+      theme: "ghost",
       ariaLabel: this.translations.buttons.return,
       onClick: this.onGoBack,
       pictoLeftName: "austral-picto/cross",
@@ -55,15 +56,18 @@ class MonthPicker {
       monthContainer.classList.add("month");
       content.appendChild(monthContainer);
 
-      const monthBtn = document.createElement("button");
-      if (month.isSelected) monthBtn.classList.add("selected");
-      if (month.isToday) monthBtn.classList.add("today");
-      monthBtn.type = "button";
-
       let monthValue = month.month.toLocaleDateString(this.locale, { month: "long" });
-      monthBtn.textContent = utils.string.capitalizeFirstLetter(monthValue);
-      monthBtn.addEventListener("click", () => this.onSelectMonth(month.month));
-      monthContainer.appendChild(monthBtn);
+      const monthBtn = new Button({
+        type: "button",
+        theme: "ghost",
+        entitled: utils.string.capitalizeFirstLetter(monthValue),
+      });
+
+      if (month.isSelected) monthBtn.get().classList.add("selected");
+      if (month.isToday) monthBtn.get().classList.add("today");
+
+      monthBtn.get().addEventListener("click", () => this.onSelectMonth(month.month));
+      monthContainer.appendChild(monthBtn.get());
     });
 
     this.observer = new MutationObserver(() => {

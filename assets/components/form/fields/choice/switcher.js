@@ -22,6 +22,7 @@ export default class Switcher extends abstractField {
 
     this.switcherHighlight = this.element.querySelector(".switcher-highlight");
     this.switcherHighlightInitialyse = false;
+    this.switcherHighlightDefaultBackground = this.switcherHighlight.style.background;
 
     let inputChecked = this.element.querySelector("input:checked");
     if(!inputChecked)
@@ -29,8 +30,29 @@ export default class Switcher extends abstractField {
       this.toggleElementsView(null);
     }
 
+
     this.choiceList.forEach((choice) => {
       let input = choice.querySelector("input");
+
+      let choiceOptions = Object.assign({
+        background: null,
+      }, input.dataset.choiceOptions ? JSON.parse(input.dataset.choiceOptions) : {});
+
+      // Colors of the text of this choice: they replace the values of the theme (_switcher.scss)
+      if(choiceOptions.color)
+      {
+        choice.style.setProperty('--switcher-item-label-color', choiceOptions.color);
+      }
+      if(choiceOptions.colorHover)
+      {
+        choice.style.setProperty('--switcher-item-label-hover-color', choiceOptions.colorHover);
+      }
+      if(choiceOptions.colorChecked)
+      {
+        choice.style.setProperty('--switcher-item-label-checked-color', choiceOptions.colorChecked);
+      }
+
+
       DomEventManager.addListener("click", (event)=>{
         event.preventDefault();
         event.stopPropagation();
@@ -41,17 +63,18 @@ export default class Switcher extends abstractField {
         }
       }, choice);
 
-      DomEventManager.addListener("field::change", (event)=>{
-        this.selectSwitch(choice);
+      DomEventManager.addListener("field::change", ()=>{
+        this.selectSwitch(choice, choiceOptions);
       }, input);
 
-      DomEventManager.addListener("field::remove", (event)=>{
+      DomEventManager.addListener("field::remove", ()=>{
         this.removeChoice();
       }, element);
 
 
+
       if(input && input.checked)  {
-        this.selectSwitch(choice);
+        this.selectSwitch(choice, choiceOptions);
       }
 
       DomEventManager.addListener(["keyDown:enter", "keyDown:spacebar"], (event)=>{
@@ -60,7 +83,7 @@ export default class Switcher extends abstractField {
     });
   }
 
-  selectSwitch(choice) {
+  selectSwitch(choice, choiceOptions) {
     this.switcherHighlight.style.width = choice.offsetWidth+"px";
     if(!this.switcherHighlightInitialyse)
     {
@@ -70,6 +93,15 @@ export default class Switcher extends abstractField {
     else {
       this.gsap.to(this.switcherHighlight, {duration: 0.2, left: choice.offsetLeft+"px"});
     }
+    if(choiceOptions.backgroundHighlight)
+    {
+      this.switcherHighlight.style.background = choiceOptions.backgroundHighlight;
+    }
+    else
+    {
+      this.switcherHighlight.style.background = this.switcherHighlightDefaultBackground;
+    }
+
     let input = choice.querySelector("input");
     if(input) {
       this.toggleElementsView(input.value);
@@ -79,6 +111,7 @@ export default class Switcher extends abstractField {
   removeChoice() {
     this.switcherHighlight.style.width = "0px";
     this.switcherHighlight.style.left = "0px";
+    this.switcherHighlight.style.background = this.switcherHighlightDefaultBackground;
     this.switcherHighlightInitialyse = false;
     this.element.querySelectorAll("input").forEach((input)=>{
       input.removeAttribute("checked");

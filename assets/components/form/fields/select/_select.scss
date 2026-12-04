@@ -133,6 +133,7 @@ $select-mobile: (
         pointer-events: none;
         will-change: unset;
         display: none;
+        top: calc(100% + 1rem);
         .choices__list {
           @include flex.display();
           @include flex.direction(column);

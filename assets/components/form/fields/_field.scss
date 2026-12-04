@@ -185,7 +185,7 @@ $field-states-with-items: map.merge($field-states, (
   .field-after {
     gap: var(--field-gap);
     min-height: var(--field-height);
-    min-width: calc(2rem + var(--field-padding));
+    min-width: calc(2rem + var(--field-padding) + 2rem);
     &.background {
       background: var(--field-addon-background-color);
       padding: 0 var(--field-padding);
@@ -193,11 +193,11 @@ $field-states-with-items: map.merge($field-states, (
   }
   .field-before {
     border-radius: var(--field-radius) 0 0 var(--field-radius);
-    padding-left: var(--field-padding);
+    padding-left: calc(var(--field-padding));
   }
   .field-after {
     border-radius: 0 var(--field-radius) var(--field-radius) 0;
-    padding-right: var(--field-padding);
+    padding-right: calc(var(--field-padding));
   }
   .field-content {
     gap: var(--field-gap);

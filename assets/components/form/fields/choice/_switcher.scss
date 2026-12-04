@@ -20,9 +20,14 @@
 // Variables of the switcher
 // -------------------------------------------------------------------
 // Each variable reads first the variable of the theme, then its default value below:
-//   --form-switcher-<theme>-<property>   colors and shapes of a theme of switcher (solid, soft, underline)
-//   --form-switcher-label-color[-hover|-focus|-disable]   text of the items
-//   --form-switcher-radius, --form-switcher-container-background-color
+//   --form-switcher-<theme>-<property>   colors and shapes of a theme of switcher (solid, soft, underline), with the
+//                                        text of the items: item-label-color, item-label-hover-color (hover),
+//                                        item-label-checked-color (selected)
+//   --form-switcher-label-color-focus, --form-switcher-label-color-disable   text of the items, for all the themes
+//   --form-switcher-radius   radius of the frame of the switcher, themes solid and soft (default: radius-lg on desktop,
+//                            radius-md on mobile); the highlight and the items have their own radius in each theme
+//                            (highlight-border-radius, item-border-radius)
+//   --form-switcher-container-background-color   background behind the switcher
 // e.g. in assets/theme/section/primary.scss of a project: $form-switcher-soft-highlight-background-color: var(--base-10);
 
 $switcher-themes: (
@@ -32,10 +37,12 @@ $switcher-themes: (
     border-size:                1px,
     border-color:               var(--base-200),
     highlight-background-color: var(--content-interactive-active),
-    highlight-border-radius:    var(--switcher-radius),
+    highlight-border-radius:    var(--radius-md),
     highlight-border-color:     transparent,
     item-background-color:      transparent,
-    item-border-radius:         var(--switcher-radius),
+    item-border-radius:         var(--radius-md),
+    item-label-color:           var(--content-interactive),
+    item-label-hover-color:     var(--content-interactive-hover),
     item-label-checked-color:   var(--section-neutral-light),
   ),
   soft: (
@@ -44,10 +51,12 @@ $switcher-themes: (
     border-size:                1px,
     border-color:               var(--color-1-50),
     highlight-background-color: var(--section-neutral-light),
-    highlight-border-radius:    var(--switcher-radius),
+    highlight-border-radius:    var(--radius-md),
     highlight-border-color:     transparent,
     item-background-color:      transparent,
-    item-border-radius:         var(--switcher-radius),
+    item-border-radius:         var(--radius-md),
+    item-label-color:           var(--content-interactive),
+    item-label-hover-color:     var(--content-interactive-hover),
     item-label-checked-color:   var(--content-interactive-active),
   ),
   underline: (
@@ -60,6 +69,8 @@ $switcher-themes: (
     highlight-border-color:     var(--section-color-1-sg),
     item-background-color:      transparent,
     item-border-radius:         0,
+    item-label-color:           var(--content-interactive),
+    item-label-hover-color:     var(--content-interactive-hover),
     item-label-checked-color:   var(--content-interactive-active),
   ),
 );
@@ -69,7 +80,7 @@ $switcher-themes: (
 $switcher-box: (
   default: (
     border-size:            0,
-    radius:                 0,
+    radius:                 var(--radius-lg),
     padding:                0,
     outline-color:          transparent,
     outline-internal-color: transparent,
@@ -80,12 +91,10 @@ $switcher-box: (
 @include field.field-declaration(switcher, "&.field-row-switcher", $switcher-box);
 
 .field-container.field-container-type-switcher {
-  --switcher-radius: var(--form-switcher-radius, 0);
+  --switcher-radius: var(--form-switcher-radius, var(--radius-lg));
   @media #{config.$media-desktop-max} {
     --switcher-radius: var(--form-switcher-radius, var(--radius-md));
   }
-  --switcher-label-color: var(--form-switcher-label-color, var(--content-interactive));
-  --switcher-label-color-hover: var(--form-switcher-label-color-hover, var(--content-interactive-hover));
   --switcher-label-color-focus: var(--form-switcher-label-color-focus, var(--content-interactive-active));
   --switcher-label-color-disable: var(--form-switcher-label-color-disable, var(--field-row-info-color));
   --switcher-item-height: var(--form-switcher-item-height, auto);
@@ -106,7 +115,6 @@ $switcher-box: (
     padding: 0;
     position:relative;
     .field-switcher {
-      --field-label-color: var(--switcher-label-color);
 
       --switcher-outline-color: transparent;
       --switcher-outline-internal-color: transparent;
@@ -173,11 +181,14 @@ $switcher-box: (
       box-shadow: 0 0 0 var(--switcher-outline-internal-size) var(--switcher-outline-internal-color),
       0 0 0 var(--switcher-outline-size) var(--switcher-outline-color)
       ;
+      // Text of the item: declared on the item, so that the options of a choice (data-choice-options: color,
+      // colorHover, colorChecked, set on the item by switcher.js) replace the values of the theme
+      --field-label-color: var(--switcher-item-label-color);
       &:last-child {
         border-bottom: 0;
       }
       &:hover {
-        --field-label-color: var(--switcher-label-color-hover);
+        --field-label-color: var(--switcher-item-label-hover-color);
       }
       &.focus {
         --switcher-outline-color: var(--section-highlight-color) !important;

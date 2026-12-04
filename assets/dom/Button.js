@@ -10,6 +10,7 @@ import { DomEventManager, IconRegistry } from "@austral/design";
 
 export default class Button {
   constructor(data) {
+    this.htmlTag = data.htmlTag ?? "button";
     this.classes = data.classes ?? [];
     this.attr = data.attr ?? [];
     this.type = data.type ?? "button";
@@ -34,7 +35,7 @@ export default class Button {
   }
 
   create() {
-    const button = document.createElement("button");
+    const button = document.createElement(this.htmlTag);
     button.type = this.type ?? "button";
     button.classList.add("button");
     button.classList.add("theme-"+this.theme);

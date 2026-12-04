@@ -41,6 +41,7 @@ class DayPicker {
 
     const prevButton = new Button({
       type: "button",
+      theme: "ghost",
       ariaLabel: this.translations.buttons.monthPrev,
       pictoLeftName: "austral-picto/arrow-left",
       onClick: () => {
@@ -55,6 +56,7 @@ class DayPicker {
 
     const nextButton = new Button({
       type: "button",
+      theme: "ghost",
       ariaLabel: this.translations.buttons.monthNext,
       pictoLeftName: "austral-picto/arrow-right",
       onClick: () => {
@@ -115,6 +117,7 @@ class DayPicker {
     const month = this.dates.currentDate.toLocaleDateString(this.locale, { month: "long" });
     const monthButton = new Button({
       type: "button",
+      theme: "ghost",
       classes: ["choice-button-month"],
       entitled: utils.string.capitalizeFirstLetter(month),
       onClick: () => {
@@ -126,6 +129,7 @@ class DayPicker {
     const year = this.dates.currentDate.toLocaleDateString(this.locale, { year: "numeric" });
     const yearButton = new Button({
       type: "button",
+      theme: "ghost",
       classes: ["choice-button-year"],
       entitled: year,
       onClick: () => {
@@ -162,33 +166,39 @@ class DayPicker {
       day.classList.add("day");
       days.appendChild(day);
 
-      let button = null;
+      let htmlTag = null;
       if(date.isPrev || date.isNext || date.isDisabled)
       {
-        button = document.createElement("span");
+        htmlTag = "span";
       }
       else
       {
-        button = document.createElement("button");
+        htmlTag = "button";
       }
-      button.classList.add("button-day");
 
-      if (date.isPrev) button.classList.add("prev");
-      if (date.isCurrent) button.classList.add("current");
-      if (date.isToday) button.classList.add("today");
-      if (date.isSelected) button.classList.add("selected");
-      if (date.isNext) button.classList.add("next");
-      if (date.isDisabled) button.classList.add("disabled");
+      const button = new Button({
+        htmlTag: htmlTag,
+        type: "button",
+        theme: "ghost",
+        entitled: date.date.getDate(),
+        classes: ["button-day"]
+      });
+
+      console.log(date);
+      if (date.isPrev) button.get().classList.add("prev");
+      if (date.isToday) button.get().classList.add("today");
+      if (date.isSelected) button.get().classList.add("current");
+      if (date.isNext) button.get().classList.add("next");
       if(!date.isPrev && !date.isNext && !date.isDisabled)
       {
-        button.addEventListener("click", () => this.onSelectDate(date.date));
+        button.get().addEventListener("click", () => this.onSelectDate(date.date));
       }
-      day.appendChild(button);
-
-      const number = document.createElement("div");
-      number.classList.add("number");
-      number.textContent = date.date.getDate();
-      button.appendChild(number);
+      else
+      {
+        button.get().classList.add("disabled");
+        button.get().setAttribute("disabled", "");
+      }
+      day.appendChild(button.get());
     });
 
     return days;

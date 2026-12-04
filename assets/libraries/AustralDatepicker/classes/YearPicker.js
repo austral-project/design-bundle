@@ -55,15 +55,16 @@ class YearPicker {
       yearContainer.classList.add("year");
       content.appendChild(yearContainer);
 
-      const yearBtn = document.createElement("button");
-      if (year.isSelected) {
-        yearBtn.classList.add("selected");
-      }
-      if (year.isToday) yearBtn.classList.add("today");
-      yearBtn.type = "button";
-      yearBtn.textContent = year.year.getFullYear();
-      yearBtn.addEventListener("click", () => this.onSelectYear(year.year));
-      yearContainer.appendChild(yearBtn);
+      const yearBtn = new Button({
+        type: "button",
+        theme: "ghost",
+        entitled: year.year.getFullYear(),
+      });
+
+      if (year.isSelected) yearBtn.get().classList.add("selected");
+      if (year.isToday) yearBtn.get().classList.add("today");
+      yearBtn.get().addEventListener("click", () => this.onSelectYear(year.year));
+      yearContainer.appendChild(yearBtn.get());
     });
 
     this.observer = new MutationObserver(() => {
