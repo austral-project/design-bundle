@@ -15,6 +15,7 @@ namespace Austral\DesignBundle\Tests\Theme;
 
 use Austral\DesignBundle\Tests\Fixtures\DesignKernel;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
+use Symfony\Component\HttpKernel\KernelInterface;
 use Twig\Environment;
 
 /**
@@ -24,9 +25,15 @@ use Twig\Environment;
  */
 final class ListThemeTest extends KernelTestCase
 {
-  protected static function getKernelClass(): string
+  /**
+   * Without debug: in debug, the ErrorHandler of Symfony stays registered after the test (PHPUnit: risky test,
+   * "did not remove its own exception handlers").
+   *
+   * @param array<string, mixed> $options
+   */
+  protected static function createKernel(array $options = []): KernelInterface
   {
-    return DesignKernel::class;
+    return new DesignKernel('test', false);
   }
 
   public function testTheTableLayout(): void
