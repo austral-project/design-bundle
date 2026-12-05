@@ -1,20 +1,274 @@
-import { Canvas, Meta, Controls, ArgsTable } from '@storybook/addon-docs';
+import { Canvas, Meta, Controls } from '@storybook/addon-docs';
 
 import * as Textarea from './Textarea.stories';
 
-<Meta of={Textarea}  title="Components/Form/Fields/Textarea"/>
+<Meta of={Textarea} title="Components/Form/Fields/Textarea"/>
 
 # Textarea
+
+`Austral:Form:Fields:Textarea` in a row `typeField="textarea"`.
 
 ## Demo
 
 <Canvas of={Textarea.Demo} />
 <Controls of={Textarea.Demo} />
 
-## Exemples
+## Examples
 
 ### Default
 <Canvas of={Textarea.Default} />
 
+### With helper
+<Canvas of={Textarea.WithHelper} />
+
+### Disabled
+<Canvas of={Textarea.Disabled} />
+
 ### With error
 <Canvas of={Textarea.WithError} />
+
+## Twig component
+
+<code>Austral:Form:Fields:Textarea</code>: a <code>&lt;textarea&gt;</code> in <code>.field</code>, in a row <code>typeField=&quot;textarea&quot;</code>.
+
+<table>
+  <thead>
+    <tr>
+      <th>Prop</th>
+      <th>Type</th>
+      <th>Default</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>id</code></td>
+      <td><code>string</code></td>
+      <td><code>null</code></td>
+      <td>id of the input</td>
+    </tr>
+    <tr>
+      <td><code>name</code></td>
+      <td><code>string</code></td>
+      <td><code>null</code></td>
+      <td>name of the input</td>
+    </tr>
+    <tr>
+      <td><code>value</code></td>
+      <td><code>mixed</code></td>
+      <td><code>&#x27;&#x27;</code></td>
+      <td>value</td>
+    </tr>
+    <tr>
+      <td><code>required</code></td>
+      <td><code>bool</code></td>
+      <td><code>false</code></td>
+      <td>attribute <code>required</code></td>
+    </tr>
+    <tr>
+      <td><code>disabled</code></td>
+      <td><code>bool</code></td>
+      <td><code>false</code></td>
+      <td>attribute <code>disabled</code></td>
+    </tr>
+    <tr>
+      <td><code>hidden</code></td>
+      <td><code>bool</code></td>
+      <td><code>false</code></td>
+      <td>class <code>hidden</code> on the field</td>
+    </tr>
+    <tr>
+      <td><code>datas</code></td>
+      <td><code>array</code></td>
+      <td><code>[]</code></td>
+      <td>attributes added to the input (an array is given in JSON)</td>
+    </tr>
+    <tr>
+      <td><code>field</code></td>
+      <td><code>array</code></td>
+      <td><code>null</code></td>
+      <td><code>form.vars.austral</code> of form-bundle (<code>widget</code>: display data of the field)</td>
+    </tr>
+  </tbody>
+</table>
+
+Every other attribute is added to the input. The row (<code>Austral:Form:Row</code>: label, before / after, helper, error) and the options common to every field of form-bundle are described in <a href="/?path=/docs/components-form--documentation" target="_top">Form</a>.
+
+```twig
+<twig:Austral:Form:Row typeField="textarea" name="summary">
+  <twig:block name="label"><twig:Austral:Form:Label tag="label" entitled="Summary" for="summary"/></twig:block>
+  <twig:block name="field">
+    <twig:Austral:Form:Fields:Textarea id="summary" name="summary" value=""/>
+  </twig:block>
+</twig:Austral:Form:Row>
+```
+
+## form-bundle
+
+<code>TextareaField</code>: <code>TextareaType</code>.
+
+<table>
+  <thead>
+    <tr>
+      <th>Option</th>
+      <th>Type</th>
+      <th>Default</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>height</code></td>
+      <td><code>string</code></td>
+      <td><code>HEIGHT_MIDDLE</code></td>
+      <td>2nd argument of <code>create()</code>: <code>HEIGHT_AUTO</code> (<code>auto</code>), <code>HEIGHT_MIDDLE</code> (<code>middle</code>), <code>HEIGHT_BIG</code> (<code>big</code>): class of the textarea</td>
+    </tr>
+  </tbody>
+</table>
+
+```php
+$mapper->add(Field\TextareaField::create('summary', Field\TextareaField::HEIGHT_BIG, ['helper' => 'fields.summary.helper']));
+```
+
+## JavaScript
+
+<code>textarea.js</code> grows the height of every textarea with its content (autosize), except a <a href="/?path=/docs/components-form-fields-wysiwyg--documentation" target="_top">wysiwyg</a> (<code>[data-wysiwyg]</code>). Each change dispatches <code>component::form.change</code> on the form.
+
+## Theme variables
+
+Variables of the theme (<code>field-declaration</code>), to set on a section, a form or a row: <code>--form-&lt;type&gt;-&lt;property&gt;</code> for the default state, <code>-error</code>, <code>-hover</code>, <code>-focus</code>, <code>-disable</code> (and <code>-checked</code>) for the other states. The value given is the default.
+
+<table>
+  <thead>
+    <tr>
+      <th>Variable</th>
+      <th>default</th>
+      <th>-error</th>
+      <th>-hover</th>
+      <th>-focus</th>
+      <th>-disable</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>--form-textarea-background-color</code></td>
+      <td><code>var(--section-neutral-light)</code></td>
+      <td><code>var(--section-neutral-light)</code></td>
+      <td><code>var(--others-info-highlight-lg)</code></td>
+      <td><code>var(--others-info-highlight-lg)</code></td>
+      <td><code>var(--base-50)</code></td>
+    </tr>
+    <tr>
+      <td><code>--form-textarea-border-size</code></td>
+      <td><code>1px</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-textarea-border-color</code></td>
+      <td><code>var(--base-200)</code></td>
+      <td><code>var(--others-info-error-md)</code></td>
+      <td><code>var(--section-color-2-lg)</code></td>
+      <td><code>var(--section-color-2-lg)</code></td>
+      <td><code>var(--base-200)</code></td>
+    </tr>
+    <tr>
+      <td><code>--form-textarea-radius</code></td>
+      <td><code>var(--radius-lg)</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-textarea-height</code></td>
+      <td><code>4.8rem</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-textarea-padding</code></td>
+      <td><code>1.2rem</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-textarea-gap</code></td>
+      <td><code>.8rem</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-textarea-outline-color</code></td>
+      <td><code>transparent</code></td>
+      <td></td>
+      <td></td>
+      <td><code>var(--section-highlight-color)</code></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-textarea-outline-internal-color</code></td>
+      <td><code>var(--section-neutral-light)</code></td>
+      <td></td>
+      <td></td>
+      <td><code>var(--section-neutral-light)</code></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-textarea-value-color</code></td>
+      <td><code>var(--section-neutral-dark)</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-textarea-placeholder-color</code></td>
+      <td><code>var(--section-base-md)</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-textarea-addon-background-color</code></td>
+      <td><code>var(--base-10)</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td><code>var(--base-50)</code></td>
+    </tr>
+    <tr>
+      <td><code>--form-textarea-icon-color</code></td>
+      <td><code>var(--section-base-sg)</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-textarea-interactive-color</code></td>
+      <td><code>var(--section-color-1-md)</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-textarea-opacity</code></td>
+      <td><code>1</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td><code>var(--opacity-md)</code></td>
+    </tr>
+  </tbody>
+</table>

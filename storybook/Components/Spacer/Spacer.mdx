@@ -6,8 +6,147 @@ import * as Spacer from './Spacer.stories.js';
 
 # Spacer
 
+`Austral:Spacer`: a vertical space between two blocks, sizes from the theme (`--spacer-<size>-<property>`).
+
 <Primary />
 <Controls />
 
 ## Theme default
 <Canvas of={Spacer.Default} />
+
+## Twig component
+
+<code>Austral:Spacer</code>: a vertical space (<code>.spacer-area</code>), with a line in the middle for <code>visible</code>.
+
+<table>
+  <thead>
+    <tr>
+      <th>Prop</th>
+      <th>Type</th>
+      <th>Default</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>size</code></td>
+      <td><code>string</code></td>
+      <td><code>lg</code></td>
+      <td><code>3xl</code>, <code>2xl</code>, <code>xl</code>, <code>lg</code>, <code>md</code>; <code>default</code>: the configuration (<code>md</code>)</td>
+    </tr>
+    <tr>
+      <td><code>theme</code></td>
+      <td><code>string</code></td>
+      <td><code>transparent</code></td>
+      <td><code>transparent</code> or <code>visible</code> (a line)</td>
+    </tr>
+  </tbody>
+</table>
+
+```twig
+<twig:Austral:Spacer size="xl" theme="visible"/>
+```
+
+## Theme variables
+
+A theme of the project declares only what it changes, as a variable of <code>assets/theme</code> (e.g. <code>$title-lg-gap: 2rem;</code> in a section) or as a CSS variable on any parent (e.g. <code>--title-lg-gap: 2rem</code>). See <a href="/?path=/docs/guides-styling-overrides--documentation" target="_top">Styling &amp; Overrides</a>.
+
+<table>
+  <thead>
+    <tr>
+      <th>Variant</th>
+      <th>Selector</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>3xl</code></td>
+      <td><code>&amp;.size-3xl</code></td>
+    </tr>
+    <tr>
+      <td><code>2xl</code></td>
+      <td><code>&amp;.size-2xl</code></td>
+    </tr>
+    <tr>
+      <td><code>xl</code></td>
+      <td><code>&amp;.size-xl</code></td>
+    </tr>
+    <tr>
+      <td><code>lg</code></td>
+      <td><code>&amp;.size-lg</code></td>
+    </tr>
+    <tr>
+      <td><code>md</code></td>
+      <td><code>&amp;.size-md</code></td>
+    </tr>
+    <tr>
+      <td><code>sm</code></td>
+      <td><code>&amp;.size-sm</code></td>
+    </tr>
+    <tr>
+      <td><code>xs</code></td>
+      <td><code>&amp;.size-xs</code></td>
+    </tr>
+    <tr>
+      <td><code>visible</code></td>
+      <td><code>&amp;.theme-visible</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<table>
+  <thead>
+    <tr>
+      <th>Property</th>
+      <th>default</th>
+      <th>3xl</th>
+      <th>2xl</th>
+      <th>xl</th>
+      <th>lg</th>
+      <th>md</th>
+      <th>sm</th>
+      <th>xs</th>
+      <th>visible</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>padding</code></td>
+      <td><code>0</code></td>
+      <td><code>var(--margin-3xl)</code></td>
+      <td><code>var(--margin-2xl)</code></td>
+      <td><code>var(--margin-xl)</code></td>
+      <td><code>var(--margin-lg)</code></td>
+      <td><code>var(--margin-md)</code></td>
+      <td><code>var(--margin-sm)</code></td>
+      <td><code>var(--margin-xs)</code></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>height</code></td>
+      <td><code>1px</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>background</code></td>
+      <td><code>transparent</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td><code>var(--base-200)</code></td>
+    </tr>
+  </tbody>
+</table>
+
+Variable of the theme: <code>--spacer-&lt;variant&gt;-&lt;property&gt;</code> (<code>--spacer-default-&lt;property&gt;</code> for all, <code>--spacer-&lt;variant&gt;-&lt;property&gt;</code> for a variant), read as <code>--spacer-&lt;property&gt;</code> by the component.

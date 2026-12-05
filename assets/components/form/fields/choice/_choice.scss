@@ -98,11 +98,7 @@ $toggle: (
     border-color:     var(--others-info-error-md),
     indicator-color:  var(--others-info-error-md),
   ),
-  hover: (
-    background-color: var(--others-info-highlight-lg),
-    border-color:     var(--section-color-2-lg),
-    indicator-color:  var(--section-color-2-lg),
-  ),
+  // No hover state: on hover, only the indicator grows (below)
   focus: (
     background-color: var(--others-info-highlight-lg),
     border-color:     var(--section-color-2-lg),
@@ -121,6 +117,57 @@ $toggle: (
 );
 
 @include field.field-declaration(toggle, ".field-container .field-toggle", $toggle, toggle, (), ".tails");
+
+// Visual of a toggle: .toggle-button-content > .toggle-button > .indicator, in the variables --toggle-* (declared by
+// field-declaration for the field, by the list theme for the switch of a list). $checked: selector of the checked
+// state on the element (the indicator on the right).
+@mixin toggle-button($checked) {
+  &#{$checked} {
+    .toggle-button-content {
+      .toggle-button {
+        .indicator {
+          @include global.translate(-100%, -50%);
+          left: calc(100% - 0.2rem);
+          box-shadow: 0 1px 4px 0 var(--others-neutral-dark-opacity-lg, rgba(0, 0, 0, 0.25)),
+          0 6px 12px 0 var(--others-neutral-dark-opacity-sf, rgba(0, 0, 0, 0.10));
+        }
+      }
+    }
+  }
+  .toggle-button-content {
+    @include flex.display(flex);
+    @include flex.align-items(center);
+    @include flex.align-content(center);
+    @include flex.justify-content(flex-start);
+    cursor:pointer;
+    &:hover {
+      .toggle-button {
+        .indicator {
+          width: calc(var(--toggle-indicator-size) + 0.4rem);
+        }
+      }
+    }
+    .toggle-button {
+      @include global.transition-default();
+      @include global.radius(var(--toggle-indicator-size));
+      position:relative;
+      height: calc(var(--toggle-indicator-size) + var(--toggle-border-size) + 0.4rem);
+      width: calc(var(--toggle-indicator-size) + var(--toggle-border-size) + 2rem);
+      background: var(--toggle-background-color);
+      border: var(--toggle-border-size) solid var(--toggle-border-color);
+      .indicator {
+        @include global.position-middle-y;
+        @include global.radius(var(--toggle-indicator-size));
+        @include global.transition-default();
+        background: var(--toggle-indicator-color);
+        position:absolute;
+        height: var(--toggle-indicator-size);
+        width: var(--toggle-indicator-size);
+        left:0.2rem;
+      }
+    }
+  }
+}
 
 .field-row {
   &.field-row-toggle,
@@ -174,6 +221,7 @@ $toggle: (
       @include flex.align-content(center);
       @include flex.align-items(center);
       @include flex.justify-content(flex-start);
+      background: transparent;
       gap: var(--field-padding);
       min-height: auto;
       padding: 0;
@@ -186,8 +234,15 @@ $toggle: (
     }
   }
 
+  &.field-container-type-radio {
+    .field-content {
+      border-radius: 100%;
+    }
+  }
+
   .field-radio,
   .field-checkbox {
+    background: transparent;
     &.is-checked {
       .field-style {
         .check-picto {
@@ -259,57 +314,13 @@ $toggle: (
   }
 
   .field-toggle {
-    &.tails {
-      .toggle-button-content {
-        .toggle-button {
-          .indicator {
-            @include global.translate(-100%, -50%);
-            left: calc(100% - 0.2rem);
-            box-shadow: 0 1px 4px 0 var(--others-neutral-dark-opacity-lg, rgba(0, 0, 0, 0.25)),
-            0 6px 12px 0 var(--others-neutral-dark-opacity-sf, rgba(0, 0, 0, 0.10));
-          }
-        }
-      }
-    }
+    @include toggle-button(".tails");
     &.click {
       .toggle-button-content {
         .toggle-button {
           .indicator {
             width: calc(var(--toggle-indicator-size)) !important;
           }
-        }
-      }
-    }
-    .toggle-button-content {
-      @include flex.display(flex);
-      @include flex.align-items(center);
-      @include flex.align-content(center);
-      @include flex.justify-content(flex-start);
-      cursor:pointer;
-      &:hover {
-        .toggle-button {
-          .indicator {
-            width: calc(var(--toggle-indicator-size) + 0.4rem);
-          }
-        }
-      }
-      .toggle-button {
-        @include global.transition-default();
-        @include global.radius(var(--toggle-indicator-size));
-        position:relative;
-        height: calc(var(--toggle-indicator-size) + var(--toggle-border-size) + 0.4rem);
-        width: calc(var(--toggle-indicator-size) + var(--toggle-border-size) + 2rem);
-        background: var(--toggle-background-color);
-        border: var(--toggle-border-size) solid var(--toggle-border-color);
-        .indicator {
-          @include global.position-middle-y;
-          @include global.radius(var(--toggle-indicator-size));
-          @include global.transition-default();
-          background: var(--toggle-indicator-color);
-          position:absolute;
-          height: var(--toggle-indicator-size);
-          width: var(--toggle-indicator-size);
-          left:0.2rem;
         }
       }
     }

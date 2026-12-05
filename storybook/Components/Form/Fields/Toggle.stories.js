@@ -1,5 +1,5 @@
 /*
- * This file is part of the Austral Form Bundle package.
+ * This file is part of the Austral Design Bundle package.
  *
  * (c) Austral <support@austral.dev>
  *
@@ -7,33 +7,27 @@
  * file that was distributed with this source code.
  */
 
-// stories/Textarea.stories.js
+// Toggle: a checkbox shown as a switch (Austral:Form:Fields:Toggle), in a row typeField="checkbox".
 import { twig } from '@sensiolabs/storybook-symfony-webpack5';
-import { baseFieldArgTypes } from './BaseField';
+import { baseFieldArgTypes, baseFieldArgs, hidden, labelBlock } from './BaseField';
 
 const argTypes = {
   ...baseFieldArgTypes,
   reverse: {
     name: 'Reverse',
-    description: 'Reverse field',
+    description: 'Label before the toggle',
     control: {type: 'boolean'},
   },
+  ...hidden("labelPosition", "beforeValue", "beforeBackground", "afterValue", "afterBackground"),
 };
 
 const args = {
-  sectionTheme: "section-theme-primary",
-  id: "toggle_demo",
-  name: "toggle_demo",
-  labelPosition: "default",
+  ...baseFieldArgs,
+  id: "toggle",
+  name: "toggle",
   label: "Toggle",
-  disabled: false,
-  required: false,
+  labelPosition: "default",
   reverse: false,
-  value: "",
-  before: "",
-  after: "",
-  errorValue: "",
-  helper: "",
 };
 
 export default {
@@ -42,22 +36,11 @@ export default {
   render: (args) => ({
     template: twig`
       <div class="area-container area-storybook-demo {{ sectionTheme }}">
-        <twig:Austral:Form:Row tag="div" name="{{ name }}" typeField="checkbox" required="{{ required }}" disabled="{{ disabled }}" reverse="{{ reverse }}" errorValue="{{ errorValue }}">
-          ${args.labelPosition !== "external" ? '<twig:block name="label"><twig:Austral:Form:Label tag="label" entitled="{{ label }}" for="{{ id }}"/></twig:block>' : ''}
-          ${args.labelPosition === "external" ? '<twig:block name="label_external"><twig:Austral:Form:Label tag="label" entitled="{{ label }}" for="{{ id }}"/></twig:block>' : ''}
+        <twig:Austral:Form:Row tag="div" name="{{ name }}" typeField="checkbox" required="{{ required }}" disabled="{{ disabled }}" reverse="{{ reverse }}" errorValue="{{ errorValue }}" helperValue="{{ helperValue }}">
+          ${labelBlock(args)}
           <twig:block name="field">
-            <twig:Austral:Form:Fields:Toggle
-              id="{{ id }}"
-              name="{{ name }}"
-              type="checkbox"
-              required="{{ required }}"
-              disabled="{{ disabled }}"
-              value="{{ value }}"
-            />
+            <twig:Austral:Form:Fields:Toggle type="checkbox" id="{{ id }}" name="{{ name }}" required="{{ required }}" disabled="{{ disabled }}" value="{{ value }}"/>
           </twig:block>
-          ${args.after ? '<twig:block name="after">'+args.after+'</twig:block>' : ''}
-          ${args.before ? '<twig:block name="before">'+args.before+'</twig:block>' : ''}
-          ${args.helper ? '<twig:block name="helper">'+args.helper+'</twig:block>' : ''}
         </twig:Austral:Form:Row>
       </div>`
   })
@@ -67,49 +50,29 @@ export const Demo = {
   tags:     ['autodocs', '!dev'],
   viewMode: 'docs',
   argTypes: argTypes,
-  args:     args,
-};
-
-const argsDefault = {
-  sectionTheme: "section-theme-primary",
-  id: "toggle",
-  name: "toggle",
-  labelPosition: "default",
-  label: "Toggle",
-  disabled: false,
-  required: false,
-  reverse: false,
-  value: "",
-  before: "",
-  after: "",
-  errorValue: "",
-  helper: "",
+  args:     {...args, id: "toggle_demo", name: "toggle_demo"},
 };
 
 export const Default = {
   tags:     ['autodocs'],
   argTypes: argTypes,
-  args:     argsDefault
+  args:     args,
 };
 
-const argsWithError = {
-  sectionTheme: "section-theme-primary",
-  id: "toggle_error",
-  name: "toggle_error",
-  labelPosition: "default",
-  label: "Toggle",
-  disabled: false,
-  required: false,
-  reverse: false,
-  value: "",
-  helper: "",
-  errorValue: "Error message",
-  before: "",
-  after: "",
+export const Reverse = {
+  tags:     ['autodocs'],
+  argTypes: argTypes,
+  args:     {...args, id: "toggle_reverse", name: "toggle_reverse", reverse: true},
+};
+
+export const Disabled = {
+  tags:     ['autodocs'],
+  argTypes: argTypes,
+  args:     {...args, id: "toggle_disabled", name: "toggle_disabled", disabled: true},
 };
 
 export const WithError = {
   tags:     ['autodocs'],
   argTypes: argTypes,
-  args:     argsWithError
+  args:     {...args, id: "toggle_error", name: "toggle_error", errorValue: "Error message"},
 };

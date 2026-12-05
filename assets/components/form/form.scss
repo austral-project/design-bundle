@@ -11,8 +11,40 @@
 @use "./../../styles/config/config" as config;
 @use "./../../styles/config/font" as font;
 @use './../../styles/config/variables/austral' as austral;
+@use './../../styles/mixin/declaration';
 
 @forward "fields";
+@forward "group";
+
+// -------------------------------------------------------------------
+// Declaration of the fieldset (3.1: background main-10, padding 4rem, title sb-22)
+// Background: the one of the section of the fieldset (class section-theme-primary or section-theme-secondary on
+// .fieldset-content), the variables of the components inside are those of this section.
+// -------------------------------------------------------------------
+// Variables of the theme: --fieldset-<variant>-<property> (variants: default, primary: fieldset in a primary section).
+//   margin-top (between two fieldsets), gap (between the title and the fields), padding, radius, title-color, button-size, button-background-color, button-color (button of the collapse).
+
+$fieldset: (
+  default: (
+    margin-top:              0,
+    gap:                     2rem,
+    padding:                 4rem,
+    radius:                  0,
+    title-color:             var(--content-title-color),
+    button-size:             3.6rem,
+    button-background-color: var(--section-neutral-light),
+    button-color:            var(--section-neutral-dark),
+  ),
+  primary: (
+    button-background-color: var(--color-2-10),
+  ),
+);
+
+$fieldset-mobile: (
+  default: (
+    padding:                 2rem,
+  ),
+);
 
 form {
   &[data-reload-trigger] {
@@ -40,10 +72,16 @@ form {
     margin-top: var(--margin-xl);
   }
 }
-.fieldset-content {
+.fieldsets-container {
   @include flex.display();
   @include flex.direction(column);
   gap: var(--margin-lg);
+  @media #{config.$media-desktop-max} {
+    gap: var(--margin-sm);
+  }
+  + .button {
+    margin-top: var(--margin-xl);
+  }
 }
 .login-error {
   @extend .font;
@@ -56,13 +94,105 @@ form {
 }
 
 .fieldset {
-  margin: var(--margin-2xl) 0 0;
+  @include declaration.declaration(fieldset, $fieldset, (primary: "&:has(> .fieldset-content.section-theme-primary)"), $fieldset-mobile);
+  margin: var(--fieldset-margin-top) 0 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
   &:first-child {
     margin-top: 0;
   }
   &.fieldset-hidden {
-    display:none;
+    display: none;
+  }
+
+  .fieldset-content {
+    @include flex.display();
+    @include flex.direction(column);
+    gap: var(--fieldset-gap);
+    padding: var(--fieldset-padding);
+    border-radius: var(--fieldset-radius);
+  }
+
+  // Title, and the button of the collapse on its right
+  .fieldset-top {
+    @include flex.display();
+    @include flex.align-items(center);
+    @include flex.justify-content(space-between);
+    gap: var(--margin-sm);
+    .fieldset-title {
+      --title-color: var(--fieldset-title-color);
+    }
+  }
+
+  // Collapsible: closed by default, opened by the title or the button (collapse.js, class is-open)
+  &.collapsible {
+    .fieldset-title {
+      cursor: pointer;
+    }
+    .fieldset-collapse-button {
+      @include flex.display();
+      @include flex.align-items(center);
+      @include flex.justify-content(center);
+      flex-shrink: 0;
+      height: var(--fieldset-button-size);
+      width: var(--fieldset-button-size);
+      padding: 0;
+      border: 0;
+      border-radius: 100%;
+      background: var(--fieldset-button-background-color);
+      cursor: pointer;
+      .picto {
+        @include global.transition-default();
+        --picto-svg-color: var(--fieldset-button-color);
+        --picto-width: 1.6rem;
+        --picto-height: 1.6rem;
+      }
+      &:focus-visible {
+        outline: var(--highlight-size) solid var(--section-highlight-color);
+      }
+    }
+    // Height animated from 0 to the height of the fields: rows of a grid from 0fr to 1fr. The fields are cut
+    // (overflow: hidden) only while closed and while opening, so that their panels (select, datepicker...) overflow
+    // once open; closed, they are out of the tab order (visibility: hidden at the end of the closing).
+    .fieldset-content {
+      @include global.transition-default(gap);
+    }
+    .collapse-content {
+      display: grid;
+      grid-template-rows: 0fr;
+      visibility: hidden;
+      transition: grid-template-rows 300ms cubic-bezier(0.65, 0, 0.35, 1), visibility 0s 300ms;
+      > .fields-rows-container {
+        min-height: 0;
+        overflow: hidden;
+      }
+    }
+    &:not(.is-open) {
+      .fieldset-content {
+        gap: 0;
+      }
+    }
+    &.is-open {
+      .fieldset-collapse-button .picto {
+        transform: rotate(-180deg);
+      }
+      .collapse-content {
+        grid-template-rows: 1fr;
+        visibility: visible;
+        transition: grid-template-rows 300ms cubic-bezier(0.65, 0, 0.35, 1), visibility 0s;
+        > .fields-rows-container {
+          animation: fieldset-collapse-open 300ms;
+          overflow: visible;
+        }
+      }
+    }
   }
 }
 
-
+// While the fieldset opens, its fields stay cut (see .collapse-content)
+@keyframes fieldset-collapse-open {
+  from, to {
+    overflow: hidden;
+  }
+}

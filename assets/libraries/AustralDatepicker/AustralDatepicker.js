@@ -24,11 +24,14 @@ export default class AustralDatepicker {
     this.options = Object.assign({
       parent: null,
       visible: false,
-      language: "fr",
-      locale: "fr-FR",
+      language: "en",
+      locale: "en-EN",
       dateLimitMin: null,
       dateLimitMax: null,
       buttonDatepicker: null,
+      // Element in which the panel is placed (top: 100%, left: 0): by default the box of the field (.field-container of
+      // the parent), so that the padding and the height of the row (in a group) do not move it
+      anchor: null,
     }, options);
     this.translations = AustralDatepicker.locales[this.options.language];
     this.uuid = uuidv4();
@@ -36,6 +39,9 @@ export default class AustralDatepicker {
     this.fieldContent = this.input.parentNode;
     if(this.options.parent === null) {
       this.options.parent = this.input.closest(".field-row") ?? null;
+    }
+    if(this.options.anchor === null) {
+      this.options.anchor = this.options.parent?.querySelector(".field-container") ?? this.options.parent;
     }
 
     this.options.dateLimitMin = utils.date.parseDate(this.options.dateLimitMin);
@@ -116,7 +122,7 @@ export default class AustralDatepicker {
 
     this.panel = new Panel({
       uuid: this.uuid,
-      parent: this.options.parent,
+      parent: this.options.anchor,
       onOpen: () => {
         this.input.blur();
       },

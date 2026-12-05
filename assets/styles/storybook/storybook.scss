@@ -12,6 +12,15 @@
 @use "./../../styles/config/font" as font;
 @use './../../styles/config/variables/austral' as austral;
 
+// Colors of the helpers of the Storybook, from the theme of the design system: they follow the class dark of the body
+// (Theme switch of the toolbar).
+body {
+  --storybook-background: var(--neutral-light);
+  --storybook-color: var(--neutral-dark);
+  --storybook-muted-background: var(--base-10);
+  --storybook-border-color: color-mix(in srgb, var(--neutral-dark) 15%, transparent);
+}
+
 #story--area-header--default--primary-inner {
   height: 15rem;
 }
@@ -72,11 +81,73 @@
   }
 }
 
+// Layout of the demos of the scripts (toast, search, sortable, multi-user): out of the components
+.storybook-demo-center {
+  @include flex.display();
+  @include flex.justify-content(center);
+  padding: 8rem;
+}
+.storybook-demo-relative {
+  position: relative;
+}
+.storybook-demo-column {
+  @include flex.display();
+  @include flex.direction(column);
+  gap: 1rem;
+  max-width: 40rem;
+}
+.storybook-demo-item {
+  @include flex.display();
+  gap: 1rem;
+  padding: 1rem;
+  background: var(--storybook-muted-background);
+  cursor: grab;
+}
+.storybook-demo-end {
+  @include flex.display();
+  @include flex.justify-content(flex-end);
+  padding: 16rem 2rem 2rem;
+}
+
 .section-storybook-demo {
   padding: 2rem 4rem;
 }
+
+// ContextMenu: the zone of the right click
+.storybook-demo-context-zone {
+  @include flex.display();
+  @include flex.align-items(center);
+  @include flex.justify-content(center);
+  min-height: 20rem;
+  margin: 2rem;
+  border: 1px dashed var(--content-border-color);
+  border-radius: var(--radius-lg);
+  cursor: context-menu;
+}
+
+// Sticky: a page high enough to scroll past the headband
+.storybook-demo-sticky-page {
+  min-height: 150vh;
+}
+
+// Variants of a component side by side (e.g. the buttons of a theme): a header line, then a line by variant with its
+// name in the first column; --storybook-variants-columns: number of columns of variants (without the names)
+.storybook-variants {
+  display: grid;
+  grid-template-columns: max-content repeat(var(--storybook-variants-columns, 4), max-content);
+  align-items: center;
+  justify-items: start;
+  gap: 2rem 2.4rem;
+  > span {
+    font-size: 1.1rem;
+    font-weight: 500;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+    color: var(--section-base-md, #6b6b6b);
+  }
+}
 .innerZoomElementWrapper {
-  background: #fff;
+  background: var(--storybook-background);
 }
 .sb-show-main.sb-main-padded {
   padding: 0;
@@ -87,15 +158,39 @@
 .sb-show-main,
 #storybook-root,
 .sbdocs-preview {
-  background: #fff !important;
+  background: var(--storybook-background) !important;
 
   .spacer {
-    border: 1px dotted #000;
+    border: 1px dotted var(--storybook-color);
   }
   .section-container {
     .width-container {
       height: 100%;
     }
+  }
+}
+// Previews of the modals and of the asides in the docs: the height of the screen. The zoom wrapper of Storybook
+// (transform) is the containing block of these elements (position fixed): the chain of the story takes the whole
+// height, they open inside the preview.
+.sbdocs-preview:has(.modal-area, .aside-container) {
+  height: 100vh;
+  overflow: hidden;
+  .docs-story {
+    height: 100%;
+    > div:first-child {
+      flex: 1;
+      min-height: 0;
+      > div {
+        height: 100%;
+      }
+    }
+  }
+  .modal-area {
+    width: 100%;
+    height: 100%;
+  }
+  .aside-container {
+    height: 100%;
   }
 }
 .sbdocs.sbdocs-content {
@@ -106,6 +201,25 @@
   display: flex;
   flex-direction: column;
   min-height: 8rem;
+}
+.storybook-categories {
+  @include flex.display();
+  @include flex.direction(column);
+  gap: 4rem;
+  .storybook-category {
+    padding-top:4rem;
+    border-top: 2px solid var(--storybook-border-color);
+    &:first-child {
+      border-top: none;
+    }
+  }
+  .storybook-category-title {
+    margin: 0 0 1.6rem;
+    font-family: "Nunito Sans",-apple-system,".SFNSText-Regular","San Francisco",BlinkMacSystemFont,"Segoe UI","Helvetica Neue",Helvetica,Arial,sans-serif;
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--content-title-color);
+  }
 }
 .storybook-card-container {
   @include flex.display();
@@ -118,7 +232,7 @@
     --storybook-card-content-width: calc((100% / 6) - (2rem * 5 / 6));
     overflow: hidden;
     border-radius: 6px;
-    border: 1px solid hsla(203, 50%, 30%, 0.15);
+    border: 1px solid var(--storybook-border-color);
     box-shadow: rgba(0, 0, 0, 0.1) 0 1px 3px 0;
     width: var(--storybook-card-content-width);
   }
@@ -153,7 +267,7 @@
     @include flex.align-content(center);
     @include flex.justify-content(center);
     &.dark {
-      background: #000;
+      background: var(--color-2-200);
     }
     aspect-ratio: 1/1;
     padding: 1rem;
@@ -164,7 +278,7 @@
     }
   }
   .link {
-    border-top: 1px solid hsla(203, 50%, 30%, 0.15);
+    border-top: 1px solid var(--storybook-border-color);
     display:block;
     text-align: center;
     padding: 0.5rem;
@@ -174,13 +288,13 @@
     @include flex.align-items(center);
     @include flex.align-content(center);
     @include flex.justify-content(center);
-    background: #F7FAFC;
+    background: var(--storybook-muted-background);
     text-align: center;
     width: 100%;
     padding: 0.5rem 0.5rem 0.5rem;
-    color: #000;
+    color: var(--storybook-color);
     height: 4rem;
-    border-bottom: 1px solid hsla(203, 50%, 30%, 0.15);
+    border-bottom: 1px solid var(--storybook-border-color);
     font-weight: 400;
     font-size: 1.2rem;
     font-family: "Nunito Sans",-apple-system,".SFNSText-Regular","San Francisco",BlinkMacSystemFont,"Segoe UI","Helvetica Neue",Helvetica,Arial,sans-serif;
@@ -192,10 +306,10 @@
     @include flex.justify-content(flex-start);
     @include flex.direction(column);
     text-align: left;
-    color: #000;
+    color: var(--storybook-color);
     &.with-background {
-      border-top: 1px solid hsla(203, 50%, 30%, 0.15);
-      background: #F7FAFC;
+      border-top: 1px solid var(--storybook-border-color);
+      background: var(--storybook-muted-background);
       padding: 1rem 1rem 1rem;
     }
     li {
@@ -220,11 +334,11 @@
 
 .font-contexts {
   @include flex.display();
-  border-top: 1px solid hsla(203, 50%, 30%, 0.15);
-  background: #F7FAFC;
+  border-top: 1px solid var(--storybook-border-color);
+  background: var(--storybook-muted-background);
   .font-context {
     &:nth-child(odd) {
-      border-right: 1px solid hsla(203, 50%, 30%, 0.15);
+      border-right: 1px solid var(--storybook-border-color);
     }
     padding: 1rem 1rem 1rem;
     width: 50%;
@@ -235,7 +349,7 @@
       padding-bottom: 1rem;
       margin-bottom: 1rem;
       font-size: 1rem;
-      border-bottom: 1px solid hsla(203, 50%, 30%, 0.15);
+      border-bottom: 1px solid var(--storybook-border-color);
     }
   }
 }

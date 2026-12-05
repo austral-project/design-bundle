@@ -1,5 +1,5 @@
 <div class="avatar-area">
-  <div class="avatar {% if image is null %}without-logo{% endif %}">
+  <div class="avatar {% if image is null or image == "" %}without-image{% endif %} theme-{{ theme|default("light")  }} size-{{ size|default("md") }}" style="{% if  backgroundColor|default() %}--avatar-background-color: {{ backgroundColor }}{% endif %}">
     {% if image %}
       <twig:Austral:Picture original="{{ image }}" alt="{{ name }}" />
     {% else %}

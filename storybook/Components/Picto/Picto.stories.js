@@ -7,7 +7,7 @@
  * file that was distributed with this source code.
  */
 
-// stories/Picto.stories.js
+// Picto: Austral:Picto, an SVG of assets/svg (name: <folder>/<file>), its size and its color.
 import { twig } from '@sensiolabs/storybook-symfony-webpack5';
 import {PictoParser} from "../../_helper/PictoParser";
 

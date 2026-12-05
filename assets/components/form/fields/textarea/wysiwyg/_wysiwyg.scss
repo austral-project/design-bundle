@@ -20,25 +20,34 @@
 // Declared on .sun-editor: the modals of SunEditor are in a .sun-editor added at the end of the body, outside of the
 // row of the field. Variables of the theme: --wysiwyg-editor-default-<property>
 // (e.g. $wysiwyg-editor-default-button-color: var(--base-500);).
+//
+// :root raises the priority of each rule: SunEditor loads its own styles after ours (LibLoader), and a rule of the
+// same priority would lose against them (border and white background of .sun-editor, which hid the highlight of the
+// field, border of the status bar...).
 
 $wysiwyg-editor: (
   default: (
     text-color:               var(--section-neutral-dark),
     toolbar-background-color: var(--section-neutral-light),
-    separator-color:          var(--color-2-10),
+    separator-color:          var(--base-200),
     button-color:             var(--base-400),
     button-active-color:      var(--section-neutral-dark),
     button-disable-color:     var(--base-700),
+    button-tooltip-bg-color:  var(--color-2-10),
     tag-background-color:     var(--color-2-10),
     modal-background-color:   var(--section-neutral-light),
     modal-shadow-color:       var(--base-400),
     navigation-color:         var(--base-400),
     counter-background-color: var(--color-2-10),
     counter-color:            var(--section-neutral-dark),
+    // Fields of the modals (link, image...): ring on hover and on focus, as the fields of 3.1
+    modal-field-inner-color:  var(--section-neutral-light),
+    modal-field-hover-color:  var(--color-2-100),
+    modal-field-focus-color:  var(--color-2-300),
   ),
 );
 
-.sun-editor {
+:root .sun-editor {
   @include declaration.declaration(wysiwyg-editor, $wysiwyg-editor);
   border:none;
   color: var(--wysiwyg-editor-text-color);
@@ -75,9 +84,6 @@ $wysiwyg-editor: (
         max-width: 81rem;
         flex: 1;
         background-color: var(--wysiwyg-editor-modal-background-color);
-        .dark & {
-          box-shadow: initial;
-        }
 
         input,
         select,
@@ -92,6 +98,13 @@ $wysiwyg-editor: (
         select,
         input {
           @extend .font-1-md;
+          &:hover {
+            @include global.box-shadow-arguments("inset 0px 0px 0px .4rem var(--wysiwyg-editor-modal-field-inner-color), 0px 0px 0px .4rem var(--wysiwyg-editor-modal-field-hover-color)");
+          }
+          &:focus {
+            @include global.box-shadow-arguments("inset 0px 0px 0px .4rem var(--wysiwyg-editor-modal-field-inner-color), 0px 0px 0px .2rem var(--wysiwyg-editor-modal-field-focus-color)");
+            border: none;
+          }
         }
       }
     }
@@ -105,16 +118,23 @@ $wysiwyg-editor: (
     .se-toolbar {
       background-color: var(--wysiwyg-editor-toolbar-background-color);
       outline: none;
-      border-bottom: 1px solid var(--wysiwyg-editor-separator-color);
+      border-bottom: 5px solid var(--wysiwyg-editor-toolbar-background-color);
     }
     .se-btn-tray {
       @include flex.display();
       @include flex.align-items(stretch);
       @include flex.wrap(wrap);
+      @include global.transition-default();
       padding: 0;
+      border-top: 1px solid var(--field-border-color);
+      border-bottom: 1px solid var(--wysiwyg-editor-separator-color);
       .se-btn-module-border {
         border-radius: 0;
         border: none;
+        border-right: 1px solid var(--wysiwyg-editor-separator-color);
+        &:last-child {
+          border-right: none;
+        }
         .se-menu-list {
           li {
             @include flex.display();
@@ -155,6 +175,10 @@ $wysiwyg-editor: (
               }
               .se-tooltip-text {
                 @extend .font-1-xs;
+                background-color: var(--wysiwyg-editor-button-tooltip-bg-color);
+                &:after {
+                  border-color: transparent transparent var(--wysiwyg-editor-button-tooltip-bg-color) transparent;
+                }
                 .se-shortcut {
                   padding-top: .4rem;
                 }
@@ -195,4 +219,9 @@ $wysiwyg-editor: (
       }
     }
   }
+}
+
+// Dark theme (class dark on the body): no shadow around the modals
+:root .dark .sun-editor .se-modal .se-modal-inner .se-modal-content {
+  box-shadow: initial;
 }

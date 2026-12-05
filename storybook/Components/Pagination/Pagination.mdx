@@ -6,8 +6,133 @@ import * as Pagination from './Pagination.stories.js';
 
 # Pagination
 
+`Austral:Pagination`: the pages of a list, buttons previous and next and the choice of the page.
+
 <Primary />
 <Controls />
 
 ## Theme default
 <Canvas of={Pagination.Default} />
+
+## Twig component
+
+<code>Austral:Pagination</code>: buttons previous and next and a select of the pages. The buttons are disabled on the first and the last page.
+
+<table>
+  <thead>
+    <tr>
+      <th>Prop</th>
+      <th>Type</th>
+      <th>Default</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>currentPage</code></td>
+      <td><code>int</code></td>
+      <td><code>1</code></td>
+      <td>current page</td>
+    </tr>
+    <tr>
+      <td><code>totalPages</code></td>
+      <td><code>int</code></td>
+      <td><code>1</code></td>
+      <td>number of pages</td>
+    </tr>
+    <tr>
+      <td><code>path</code></td>
+      <td><code>string</code></td>
+      <td><code>&#x27;&#x27;</code></td>
+      <td>route of the pages (<code>page</code> is added to its parameters)</td>
+    </tr>
+    <tr>
+      <td><code>pathParameters</code></td>
+      <td><code>array</code></td>
+      <td><code>[]</code></td>
+      <td>parameters of the route</td>
+    </tr>
+    <tr>
+      <td><code>name</code></td>
+      <td><code>string</code></td>
+      <td><code>pagination</code></td>
+      <td>name of the select (<code>&lt;name&gt;-&lt;position&gt;</code>)</td>
+    </tr>
+    <tr>
+      <td><code>position</code></td>
+      <td><code>string</code></td>
+      <td><code>top</code></td>
+      <td>class of the <code>nav</code> (<code>top</code>, <code>bottom</code>): two paginations on a page</td>
+    </tr>
+    <tr>
+      <td><code>themeButton</code></td>
+      <td><code>string</code></td>
+      <td><code>outline</code></td>
+      <td>theme of the buttons previous and next</td>
+    </tr>
+    <tr>
+      <td><code>prevButton</code></td>
+      <td><code>array</code></td>
+      <td></td>
+      <td><code>entitled</code> (<code>pager.button.prev</code>), <code>hideEntitled</code> (<code>false</code>), <code>picto</code> (<code>austral-picto/arrow-left</code>), <code>path</code>, <code>pathParameters</code> (those of the pagination by default)</td>
+    </tr>
+    <tr>
+      <td><code>nextButton</code></td>
+      <td><code>array</code></td>
+      <td></td>
+      <td><code>entitled</code> (<code>pager.button.next</code>), <code>hideEntitled</code>, <code>picto</code> (<code>austral-picto/arrow-right</code>), <code>path</code>, <code>pathParameters</code></td>
+    </tr>
+    <tr>
+      <td><code>choiceEntitled</code></td>
+      <td><code>string</code></td>
+      <td><code>pager.choice.entitled</code></td>
+      <td>label of the select (domain <code>austral</code>)</td>
+    </tr>
+    <tr>
+      <td><code>choiceValue</code></td>
+      <td><code>string</code></td>
+      <td><code>pager.choice.value</code></td>
+      <td>label of a page, with <code>%numPage%</code> and <code>%totalPages%</code></td>
+    </tr>
+    <tr>
+      <td><code>paginationOptions</code></td>
+      <td><code>string</code></td>
+      <td><code>&#x27;&#x27;</code></td>
+      <td>options of ReloadTrigger (JSON) for the buttons and the select</td>
+    </tr>
+  </tbody>
+</table>
+
+```twig
+<twig:Austral:Pagination currentPage="{{ pager.page }}" totalPages="{{ pager.pages }}"
+  path="austral_admin_module_index" pathParameters="{{ {modulePath: 'page'} }}" position="bottom"/>
+```
+
+## JavaScript
+
+<code>pagination.js</code> (<code>[data-pagination]</code>, the select): the choice of a page loads <code>&lt;url&gt;?page=&lt;n&gt;</code> (or <code>&amp;page=&lt;n&gt;</code>) by ReloadTrigger (<code>reloadTrigger::send</code>), with the options <code>data-pagination-options</code>. The buttons are internal links loaded by ReloadTrigger.
+
+## Theme variables
+
+A theme of the project declares only what it changes, as a variable of <code>assets/theme</code> (e.g. <code>$title-lg-gap: 2rem;</code> in a section) or as a CSS variable on any parent (e.g. <code>--title-lg-gap: 2rem</code>). See <a href="/?path=/docs/guides-styling-overrides--documentation" target="_top">Styling &amp; Overrides</a>.
+
+<table>
+  <thead>
+    <tr>
+      <th>Property</th>
+      <th>default</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>margin</code></td>
+      <td><code>var(--margin-xl)</code></td>
+    </tr>
+    <tr>
+      <td><code>button-height</code></td>
+      <td><code>100%</code></td>
+    </tr>
+  </tbody>
+</table>
+
+Variable of the theme: <code>--pagination-&lt;variant&gt;-&lt;property&gt;</code> (<code>--pagination-default-&lt;property&gt;</code> for all, <code>--pagination-&lt;variant&gt;-&lt;property&gt;</code> for a variant), read as <code>--pagination-&lt;property&gt;</code> by the component.

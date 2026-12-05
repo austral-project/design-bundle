@@ -1,20 +1,462 @@
-import { Canvas, Meta, Controls, ArgsTable } from '@storybook/addon-docs';
+import { Canvas, Meta, Controls } from '@storybook/addon-docs';
 
 import * as Upload from './Upload.stories';
 
-<Meta of={Upload}  title="Components/Form/Fields/Upload"/>
+<Meta of={Upload} title="Components/Form/Fields/Upload"/>
 
 # Upload
+
+Zone of drop and preview (`Austral:Form:Fields:Upload`), in a row `typeField="file"`. `field` is `form.vars.austral` of an `UploadField` of form-bundle: its widget gives the accepted files (tooltip of informations) and the current file (preview, modal of edition).
 
 ## Demo
 
 <Canvas of={Upload.Demo} />
 <Controls of={Upload.Demo} />
 
-## Exemples
+## Examples
 
-### Default
+### Picture
 <Canvas of={Upload.Default} />
+
+### File
+<Canvas of={Upload.File} />
+
+### Without restriction
+<Canvas of={Upload.WithoutRestriction} />
 
 ### With error
 <Canvas of={Upload.WithError} />
+
+## Twig component
+
+<code>Austral:Form:Fields:Upload</code>: a zone to drop or choose a file, with its preview, in a row <code>typeField=&quot;upload&quot;</code>. The restrictions and the current file come from <code>field.widget</code> (<code>max_size</code>, <code>mime_types</code>, <code>extensions</code>, <code>image_sizes</code>, <code>file</code>).
+
+<table>
+  <thead>
+    <tr>
+      <th>Prop</th>
+      <th>Type</th>
+      <th>Default</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>id</code></td>
+      <td><code>string</code></td>
+      <td><code>null</code></td>
+      <td>id of the input</td>
+    </tr>
+    <tr>
+      <td><code>name</code></td>
+      <td><code>string</code></td>
+      <td><code>null</code></td>
+      <td>name of the input</td>
+    </tr>
+    <tr>
+      <td><code>value</code></td>
+      <td><code>mixed</code></td>
+      <td><code>&#x27;&#x27;</code></td>
+      <td>value</td>
+    </tr>
+    <tr>
+      <td><code>required</code></td>
+      <td><code>bool</code></td>
+      <td><code>false</code></td>
+      <td>attribute <code>required</code></td>
+    </tr>
+    <tr>
+      <td><code>disabled</code></td>
+      <td><code>bool</code></td>
+      <td><code>false</code></td>
+      <td>attribute <code>disabled</code></td>
+    </tr>
+    <tr>
+      <td><code>hidden</code></td>
+      <td><code>bool</code></td>
+      <td><code>false</code></td>
+      <td>class <code>hidden</code> on the field</td>
+    </tr>
+    <tr>
+      <td><code>datas</code></td>
+      <td><code>array</code></td>
+      <td><code>[]</code></td>
+      <td>attributes added to the input (an array is given in JSON)</td>
+    </tr>
+    <tr>
+      <td><code>field</code></td>
+      <td><code>array</code></td>
+      <td><code>null</code></td>
+      <td><code>form.vars.austral</code> of form-bundle (<code>widget</code>: display data of the field)</td>
+    </tr>
+    <tr>
+      <td><code>fieldname</code></td>
+      <td><code>string</code></td>
+      <td><code>&#x27;&#x27;</code></td>
+      <td>name of the field (label by field name, ids)</td>
+    </tr>
+    <tr>
+      <td><code>typeFile</code></td>
+      <td><code>string</code>, <code>null</code></td>
+      <td><code>null</code></td>
+      <td><code>file</code> or <code>picture</code>; <code>null</code>: from <code>field.widget.type_file</code></td>
+    </tr>
+    <tr>
+      <td><code>editModalId</code></td>
+      <td><code>string</code>, <code>null</code></td>
+      <td><code>null</code></td>
+      <td>id of the modal opened by the edit button (managed by the admin); <code>null</code>: the default modal</td>
+    </tr>
+  </tbody>
+</table>
+
+Every other attribute is added to the input. The row (<code>Austral:Form:Row</code>: label, before / after, helper, error) and the options common to every field of form-bundle are described in <a href="/?path=/docs/components-form--documentation" target="_top">Form</a>.
+
+```twig
+<twig:Austral:Form:Row typeField="upload" name="image">
+  <twig:block name="label_external"><twig:Austral:Form:Label tag="label" entitled="Image" for="image"/></twig:block>
+  <twig:block name="field">
+    <twig:Austral:Form:Fields:Upload field="{{ field }}" fieldname="image" type="file" id="image" name="image"/>
+  </twig:block>
+</twig:Austral:Form:Row>
+```
+
+## form-bundle
+
+<code>UploadField</code>: <code>FileType</code>; adds the constraints <code>File</code> (size, MIME types) and <code>Image</code> (when a size is limited).
+
+<table>
+  <thead>
+    <tr>
+      <th>Option</th>
+      <th>Type</th>
+      <th>Default</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>max_size</code></td>
+      <td><code>int</code>, <code>string</code>, <code>null</code></td>
+      <td><code>null</code></td>
+      <td>maximum size (bytes, or <code>2M</code>)</td>
+    </tr>
+    <tr>
+      <td><code>max_size_message</code></td>
+      <td><code>string</code>, <code>null</code></td>
+      <td><code>null</code></td>
+      <td>message of the size (<code>file.error.maxSize</code> when <code>null</code>)</td>
+    </tr>
+    <tr>
+      <td><code>mime_types</code></td>
+      <td><code>string[]</code></td>
+      <td><code>[]</code></td>
+      <td>MIME types accepted</td>
+    </tr>
+    <tr>
+      <td><code>mime_types_message</code></td>
+      <td><code>string</code>, <code>null</code></td>
+      <td><code>null</code></td>
+      <td>message of the type (<code>file.error.mimeTypes</code> when <code>null</code>)</td>
+    </tr>
+    <tr>
+      <td><code>image_sizes.min_width</code>, <code>.max_width</code>, <code>.min_height</code>, <code>.max_height</code></td>
+      <td><code>int</code>, <code>null</code></td>
+      <td><code>null</code></td>
+      <td>dimensions of a picture (px)</td>
+    </tr>
+    <tr>
+      <td><code>block_size</code></td>
+      <td><code>string</code></td>
+      <td><code>detail</code></td>
+      <td><code>BLOCK_SIZE_DETAIL</code> (<code>detail</code>), <code>BLOCK_SIZE_LIGHT</code> (<code>little</code>)</td>
+    </tr>
+    <tr>
+      <td><code>type_file</code></td>
+      <td><code>string</code>, <code>null</code></td>
+      <td><code>null</code></td>
+      <td><code>file</code>, <code>picture</code></td>
+    </tr>
+    <tr>
+      <td><code>cropper</code></td>
+      <td><code>array</code></td>
+      <td><code>[]</code></td>
+      <td>croppers of the picture</td>
+    </tr>
+    <tr>
+      <td><code>cropper_field_key</code></td>
+      <td><code>string</code>, <code>null</code></td>
+      <td><code>null</code></td>
+      <td>key of the croppers in the data</td>
+    </tr>
+    <tr>
+      <td><code>file</code></td>
+      <td><code>array</code></td>
+      <td></td>
+      <td>current file: <code>reel_filename</code>, <code>path</code> (<code>view</code>, <code>original</code>, <code>download</code>, <code>absolute</code>), <code>infos</code> (<code>mime_type</code>, <code>extension</code>, <code>size</code>, <code>size_human</code>, <code>image_size</code>, <code>aspect_ratio</code>, <code>image_dimension</code>)</td>
+    </tr>
+  </tbody>
+</table>
+
+```php
+$mapper->add(Field\UploadField::create('image', [
+    'type_file' => 'picture',
+    'max_size' => '2M',
+    'mime_types' => ['image/jpeg', 'image/png', 'image/webp'],
+    'image_sizes' => ['min_width' => 800],
+]));
+```
+
+## JavaScript
+
+`upload.js` on `[data-upload-file]`:
+
+- a click on the zone opens the file input (not the edit button), a file can be dropped on it;
+- the file is checked with `data-upload-file-options` (`mime-types`, `max-size`, `image-sizes`) and the messages
+  of `data-upload-file-messages`; refused, the errors are shown for 1.5s, then the field comes back to its file;
+- classes of the zone: `is-dragover`, `loader`, `has-error`, `edit` (there is a file);
+- several files dropped on an upload of a collection with one template: an entry is added for each other file;
+- the event `component::upload.change` with `{file}` on the zone gives it a file.
+
+## Theme variables
+
+Variables of the theme (<code>field-declaration</code>), to set on a section, a form or a row: <code>--form-&lt;type&gt;-&lt;property&gt;</code> for the default state, <code>-error</code>, <code>-hover</code>, <code>-focus</code>, <code>-disable</code> (and <code>-checked</code>) for the other states. The value given is the default.
+
+<table>
+  <thead>
+    <tr>
+      <th>Variable</th>
+      <th>default</th>
+      <th>-error</th>
+      <th>-hover</th>
+      <th>-focus</th>
+      <th>-disable</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>--form-upload-background-color</code></td>
+      <td><code>var(--section-neutral-light)</code></td>
+      <td></td>
+      <td><code>var(--others-info-highlight-lg)</code></td>
+      <td><code>var(--others-info-highlight-lg)</code></td>
+      <td><code>var(--base-50)</code></td>
+    </tr>
+    <tr>
+      <td><code>--form-upload-border-size</code></td>
+      <td><code>1px</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-upload-border-color</code></td>
+      <td><code>var(--base-200)</code></td>
+      <td><code>var(--others-info-error-md)</code></td>
+      <td><code>var(--section-color-2-lg)</code></td>
+      <td><code>var(--section-color-2-lg)</code></td>
+      <td><code>var(--base-200)</code></td>
+    </tr>
+    <tr>
+      <td><code>--form-upload-radius</code></td>
+      <td><code>var(--radius-lg)</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-upload-height</code></td>
+      <td><code>25rem</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-upload-padding</code></td>
+      <td><code>1.2rem</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-upload-gap</code></td>
+      <td><code>.8rem</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-upload-outline-color</code></td>
+      <td><code>transparent</code></td>
+      <td></td>
+      <td></td>
+      <td><code>var(--section-highlight-color)</code></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-upload-outline-internal-color</code></td>
+      <td><code>var(--section-neutral-light)</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-upload-value-color</code></td>
+      <td><code>var(--section-neutral-dark)</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-upload-placeholder-color</code></td>
+      <td><code>var(--section-base-md)</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-upload-addon-background-color</code></td>
+      <td><code>var(--base-10)</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td><code>var(--base-50)</code></td>
+    </tr>
+    <tr>
+      <td><code>--form-upload-opacity</code></td>
+      <td><code>1</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td><code>var(--opacity-md)</code></td>
+    </tr>
+    <tr>
+      <td><code>--form-upload-drop-border-color</code></td>
+      <td><code>var(--section-neutral-light)</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-upload-drop-background-color</code></td>
+      <td><code>var(--section-neutral-light)</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-upload-dragover-background-color</code></td>
+      <td><code>var(--color-6-100)</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-upload-drag-background-color</code></td>
+      <td><code>var(--color-6-50)</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-upload-label-opacity</code></td>
+      <td><code>.55</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-upload-picto-color</code></td>
+      <td><code>var(--section-neutral-dark)</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-upload-picto-sheet-color</code></td>
+      <td><code>var(--section-neutral-light)</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-upload-icon-color</code></td>
+      <td><code>var(--section-neutral-dark)</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-upload-icon-background-color</code></td>
+      <td><code>var(--section-neutral-light)</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-upload-loader-color</code></td>
+      <td><code>var(--section-neutral-light)</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-upload-error-background-color</code></td>
+      <td><code>var(--color-5-100)</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-upload-error-color</code></td>
+      <td><code>var(--color-5-500)</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-upload-info-background-color</code></td>
+      <td><code>var(--section-neutral-light)</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-upload-info-color</code></td>
+      <td><code>var(--section-neutral-dark)</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-upload-info-shadow-color</code></td>
+      <td><code>var(--content-shadow-color)</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+    </tr>
+  </tbody>
+</table>

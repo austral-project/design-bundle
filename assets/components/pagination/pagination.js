@@ -9,6 +9,8 @@ export default class Pagination extends abstractComponent {
   create() {
 
     let pathUrl = this.element.getAttribute("data-pagination");
+    // URL of each page (page 1 first) given by the template, e.g. for the view of a list: used instead of "page="
+    const urls = JSON.parse(this.element.getAttribute("data-pagination-urls") || "null");
     let options = this.element.getAttribute("data-pagination-options");
     DomEventManager.dispatch("reload-trigger::add", {
       element: this.element,
@@ -18,8 +20,17 @@ export default class Pagination extends abstractComponent {
 
     DomEventManager.addListener("choice", (event) => {
       let numPage = event.detail.choice.value;
-      const sep = pathUrl.includes('?') ? '&' : '?';
-      const pathUrlFinal = pathUrl + sep + 'page=' + numPage;
+      let pathUrlFinal;
+      if (Array.isArray(urls)) {
+        pathUrlFinal = urls[numPage - 1];
+        if (!pathUrlFinal) {
+          return;
+        }
+      }
+      else {
+        const sep = pathUrl.includes('?') ? '&' : '?';
+        pathUrlFinal = pathUrl + sep + 'page=' + numPage;
+      }
       DomEventManager.dispatch('reloadTrigger::send', {pathUrl: pathUrlFinal}, this.element);
     }, this.element);
 

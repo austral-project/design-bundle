@@ -81,8 +81,12 @@ $modal-mobile: (
   &.open {
     pointer-events: all;
   }
+  // The modal gets the focus at the opening (tabindex -1): no outline, its elements have theirs
+  &:focus {
+    outline: none;
+  }
   .modal-content {
-    overflow: scroll;
+    overflow: auto;
   }
   &.full {
     .modal-container {

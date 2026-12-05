@@ -1,17 +1,19 @@
-import { Canvas, Meta, Controls, ArgsTable } from '@storybook/addon-docs';
+import { Canvas, Meta, Controls } from '@storybook/addon-docs';
 
 import * as Input from './Input.stories';
 
-<Meta of={Input}  title="Components/Form/Fields/Input"/>
+<Meta of={Input} title="Components/Form/Fields/Input"/>
 
-# Input Text
+# Input
+
+`Austral:Form:Fields:Input` in a row. Text before / after the value (`beforeValue`, `afterValue`, with a background or not), helper, error. The other stories add the markup of a script.
 
 ## Demo
 
 <Canvas of={Input.Demo} />
 <Controls of={Input.Demo} />
 
-## Exemples
+## Examples
 
 ### Default
 <Canvas of={Input.Default} />
@@ -22,7 +24,7 @@ import * as Input from './Input.stories';
 ### Password
 <Canvas of={Input.Password} />
 
-### HTTP
+### Website
 <Canvas of={Input.HTTP} />
 
 ### Phone
@@ -34,5 +36,1240 @@ import * as Input from './Input.stories';
 ### Timepicker
 <Canvas of={Input.Timepicker} />
 
+### Colorpicker
+<Canvas of={Input.Colorpicker} />
+
+### Colorpicker with palette, opacity and input
+<Canvas of={Input.ColorpickerComplete} />
+
 ### With error
 <Canvas of={Input.WithError} />
+
+## Twig component
+
+<code>Austral:Form:Fields:Input</code>: an <code>&lt;input&gt;</code> in <code>.field</code>; for <code>checkbox</code> and <code>radio</code>, with its box (block <code>picto</code>).
+
+<table>
+  <thead>
+    <tr>
+      <th>Prop</th>
+      <th>Type</th>
+      <th>Default</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>id</code></td>
+      <td><code>string</code></td>
+      <td><code>null</code></td>
+      <td>id of the input</td>
+    </tr>
+    <tr>
+      <td><code>name</code></td>
+      <td><code>string</code></td>
+      <td><code>null</code></td>
+      <td>name of the input</td>
+    </tr>
+    <tr>
+      <td><code>value</code></td>
+      <td><code>mixed</code></td>
+      <td><code>&#x27;&#x27;</code></td>
+      <td>value</td>
+    </tr>
+    <tr>
+      <td><code>required</code></td>
+      <td><code>bool</code></td>
+      <td><code>false</code></td>
+      <td>attribute <code>required</code></td>
+    </tr>
+    <tr>
+      <td><code>disabled</code></td>
+      <td><code>bool</code></td>
+      <td><code>false</code></td>
+      <td>attribute <code>disabled</code></td>
+    </tr>
+    <tr>
+      <td><code>hidden</code></td>
+      <td><code>bool</code></td>
+      <td><code>false</code></td>
+      <td>class <code>hidden</code> on the field</td>
+    </tr>
+    <tr>
+      <td><code>datas</code></td>
+      <td><code>array</code></td>
+      <td><code>[]</code></td>
+      <td>attributes added to the input (an array is given in JSON)</td>
+    </tr>
+    <tr>
+      <td><code>field</code></td>
+      <td><code>array</code></td>
+      <td><code>null</code></td>
+      <td><code>form.vars.austral</code> of form-bundle (<code>widget</code>: display data of the field)</td>
+    </tr>
+    <tr>
+      <td><code>type</code></td>
+      <td><code>string</code></td>
+      <td><code>text</code></td>
+      <td>type of the input (<code>text</code>, <code>email</code>, <code>number</code>, <code>password</code>, <code>checkbox</code>, <code>radio</code>...)</td>
+    </tr>
+  </tbody>
+</table>
+
+Every other attribute is added to the input. The row (<code>Austral:Form:Row</code>: label, before / after, helper, error) and the options common to every field of form-bundle are described in <a href="/?path=/docs/components-form--documentation" target="_top">Form</a>.
+
+```twig
+<twig:Austral:Form:Row typeField="text" name="title" required="{{ true }}">
+  <twig:block name="label"><twig:Austral:Form:Label tag="label" entitled="Title" for="title"/></twig:block>
+  <twig:block name="field">
+    <twig:Austral:Form:Fields:Input type="text" id="title" name="title" required="{{ true }}" value="" placeholder="Title of the page"/>
+  </twig:block>
+</twig:Austral:Form:Row>
+```
+
+## form-bundle
+
+The fields below are rendered with this component by the theme <code>@AustralDesign/form/austral-layout.html.twig</code>. They are added to a <code>FormMapper</code> with <code>Field::create(name, options)</code>.
+
+### TextField
+
+<code>TextType</code>. No option of its own.
+
+```php
+$mapper->add(Field\TextField::create('title', ['placeholder' => 'fields.title.placeholder', 'helper' => 'fields.title.helper']));
+```
+
+### NumberField
+
+<code>NumberType</code>, or <code>IntegerType</code> with <code>integer</code>. See also the <a href="/?path=/docs/components-form-fields-counter--documentation" target="_top">Counter</a>.
+
+<table>
+  <thead>
+    <tr>
+      <th>Option</th>
+      <th>Type</th>
+      <th>Default</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>integer</code></td>
+      <td><code>bool</code></td>
+      <td><code>false</code></td>
+      <td><code>IntegerType</code> instead of <code>NumberType</code></td>
+    </tr>
+  </tbody>
+</table>
+
+```php
+$mapper->add(Field\NumberField::create('price', ['after' => '€']));
+```
+
+### PasswordField
+
+<code>RepeatedType</code> of <code>PasswordType</code> (two inputs, the second one to confirm), or the <code>type</code> alone without <code>repeat</code>. Adds a <code>Regex</code> constraint with <code>match</code>. The theme adds the button that shows the password.
+
+<table>
+  <thead>
+    <tr>
+      <th>Option</th>
+      <th>Type</th>
+      <th>Default</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>repeat</code></td>
+      <td><code>bool</code></td>
+      <td><code>true</code></td>
+      <td>two inputs that must match</td>
+    </tr>
+    <tr>
+      <td><code>type</code></td>
+      <td><code>string</code></td>
+      <td><code>PasswordType::class</code></td>
+      <td>Symfony type of the input(s)</td>
+    </tr>
+    <tr>
+      <td><code>match</code></td>
+      <td><code>string</code>, <code>null</code></td>
+      <td><code>MATCH_DEFAULT</code></td>
+      <td>regular expression of the password; <code>MATCH_DEFAULT</code>: 8 characters, a lowercase, an uppercase and a digit; <code>null</code>: no constraint</td>
+    </tr>
+  </tbody>
+</table>
+
+```php
+$mapper->add(Field\PasswordField::create('plainPassword', ['repeat' => false, 'match' => null]));
+```
+
+### DateField
+
+<code>DateType</code> in a single text input (<code>single_text</code>, not HTML5) with the datepicker (<code>data-datepicker</code>). Row <code>typeField=&quot;datepicker&quot;</code>, picto <code>austral-picto-calendar</code>.
+
+<table>
+  <thead>
+    <tr>
+      <th>Option</th>
+      <th>Type</th>
+      <th>Default</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>date_format</code></td>
+      <td><code>string</code></td>
+      <td><code>dd/MM/yyyy</code></td>
+      <td>format of the value: <code>dd/MM/yyyy</code> or <code>yyyy-MM-dd</code> (the formats read by the datepicker)</td>
+    </tr>
+    <tr>
+      <td><code>datepicker_options.language</code></td>
+      <td><code>string</code></td>
+      <td><code>en</code></td>
+      <td>language of the panel (<code>en</code>, <code>fr</code>)</td>
+    </tr>
+    <tr>
+      <td><code>datepicker_options.locale</code></td>
+      <td><code>string</code></td>
+      <td>from <code>date_format</code></td>
+      <td>locale of the date written in the input: <code>en-GB</code> for <code>dd/MM/yyyy</code>, <code>sv-SE</code> for <code>yyyy-MM-dd</code></td>
+    </tr>
+    <tr>
+      <td><code>datepicker_options.dateLimitMin</code></td>
+      <td><code>string</code>, <code>null</code></td>
+      <td><code>null</code></td>
+      <td>first date that can be chosen (<code>yyyy-mm-dd</code>)</td>
+    </tr>
+    <tr>
+      <td><code>datepicker_options.dateLimitMax</code></td>
+      <td><code>string</code>, <code>null</code></td>
+      <td><code>null</code></td>
+      <td>last date that can be chosen (<code>yyyy-mm-dd</code>)</td>
+    </tr>
+    <tr>
+      <td><code>datepicker_options.visible</code></td>
+      <td><code>bool</code></td>
+      <td><code>false</code></td>
+      <td>the panel is always open</td>
+    </tr>
+  </tbody>
+</table>
+
+```php
+$mapper->add(Field\DateField::create('publishedAt', [
+    'datepicker_options' => ['language' => 'fr', 'dateLimitMin' => '2026-01-01'],
+]));
+```
+
+### TimeField
+
+<code>TimeType</code> in a single text input with the timepicker (<code>data-timepicker</code>). Row <code>typeField=&quot;timepicker&quot;</code>, picto <code>austral-picto-clock</code>. <code>with_seconds</code> follows <code>choicesEnabled</code>.
+
+<table>
+  <thead>
+    <tr>
+      <th>Option</th>
+      <th>Type</th>
+      <th>Default</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>picker</code></td>
+      <td><code>bool</code></td>
+      <td><code>true</code></td>
+      <td>with the timepicker; <code>false</code>: a text input alone</td>
+    </tr>
+    <tr>
+      <td><code>timepicker_options.language</code></td>
+      <td><code>string</code></td>
+      <td><code>en</code></td>
+      <td>language of the panel</td>
+    </tr>
+    <tr>
+      <td><code>timepicker_options.choicesEnabled</code></td>
+      <td><code>string[]</code></td>
+      <td><code>[&#x27;hours&#x27;, &#x27;minutes&#x27;]</code></td>
+      <td>parts of the time: <code>hours</code>, <code>minutes</code>, <code>seconds</code></td>
+    </tr>
+    <tr>
+      <td><code>timepicker_options.visible</code></td>
+      <td><code>bool</code></td>
+      <td><code>false</code></td>
+      <td>the panel is always open</td>
+    </tr>
+  </tbody>
+</table>
+
+```php
+$mapper->add(Field\TimeField::create('openingAt', ['timepicker_options' => ['choicesEnabled' => ['hours', 'minutes', 'seconds']]]));
+```
+
+### ColorField
+
+<code>TextType</code> with the colorpicker (<code>data-colorpicker</code>, options in <code>data-colorpicker-options</code>). Row <code>typeField=&quot;color-picker&quot;</code>: the preview of the color is placed before the input. The value is the color in hexadecimal (<code>#0569F5</code>, <code>#0569F5CC</code> with the opacity). The options are those of <a href="https://github.com/simonwep/pickr#options" target="_blank" rel="noopener">Pickr</a>, in its shape:
+
+<table>
+  <thead>
+    <tr>
+      <th>Option</th>
+      <th>Type</th>
+      <th>Default</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>colorpicker_options.swatches</code></td>
+      <td><code>string[]</code>, <code>null</code></td>
+      <td>64 colors (palette of 3.1)</td>
+      <td>colors proposed under the picker; <code>null</code>: none</td>
+    </tr>
+    <tr>
+      <td><code>colorpicker_options.components.preview</code></td>
+      <td><code>bool</code></td>
+      <td><code>true</code></td>
+      <td>preview of the color chosen, beside the previous one</td>
+    </tr>
+    <tr>
+      <td><code>colorpicker_options.components.palette</code></td>
+      <td><code>bool</code></td>
+      <td><code>false</code></td>
+      <td>palette of shades (saturation / brightness)</td>
+    </tr>
+    <tr>
+      <td><code>colorpicker_options.components.opacity</code></td>
+      <td><code>bool</code></td>
+      <td><code>false</code></td>
+      <td>slider of the opacity</td>
+    </tr>
+    <tr>
+      <td><code>colorpicker_options.components.hue</code></td>
+      <td><code>bool</code></td>
+      <td><code>false</code></td>
+      <td>slider of the hue</td>
+    </tr>
+    <tr>
+      <td><code>colorpicker_options.components.interaction.hex</code></td>
+      <td><code>bool</code></td>
+      <td><code>false</code></td>
+      <td>button: value in HEXA in the input of the picker</td>
+    </tr>
+    <tr>
+      <td><code>colorpicker_options.components.interaction.rgba</code></td>
+      <td><code>bool</code></td>
+      <td><code>false</code></td>
+      <td>button: value in RGBA</td>
+    </tr>
+    <tr>
+      <td><code>colorpicker_options.components.interaction.hsla</code></td>
+      <td><code>bool</code></td>
+      <td><code>false</code></td>
+      <td>button: value in HSLA</td>
+    </tr>
+    <tr>
+      <td><code>colorpicker_options.components.interaction.hsva</code></td>
+      <td><code>bool</code></td>
+      <td><code>false</code></td>
+      <td>button: value in HSVA</td>
+    </tr>
+    <tr>
+      <td><code>colorpicker_options.components.interaction.cmyk</code></td>
+      <td><code>bool</code></td>
+      <td><code>false</code></td>
+      <td>button: value in CMYK</td>
+    </tr>
+    <tr>
+      <td><code>colorpicker_options.components.interaction.input</code></td>
+      <td><code>bool</code></td>
+      <td><code>false</code></td>
+      <td>input of the picker, to type a value</td>
+    </tr>
+    <tr>
+      <td><code>colorpicker_options.components.interaction.clear</code></td>
+      <td><code>bool</code></td>
+      <td><code>false</code></td>
+      <td>button that empties the field</td>
+    </tr>
+    <tr>
+      <td><code>colorpicker_options.components.interaction.save</code></td>
+      <td><code>bool</code></td>
+      <td><code>false</code></td>
+      <td>button that saves the color and closes the picker</td>
+    </tr>
+  </tbody>
+</table>
+
+An unknown key throws (<code>interaction</code> is inside <code>components</code>). Without palette nor hue, only the swatches can be chosen (default, as in 3.1).
+
+```php
+// Swatches only (default)
+$mapper->add(Field\ColorField::create('color'));
+
+// Free color: palette, hue, opacity, input and buttons, without swatches
+$mapper->add(Field\ColorField::create('background', [
+    'colorpicker_options' => [
+        'swatches' => null,
+        'components' => [
+            'palette' => true,
+            'opacity' => true,
+            'hue' => true,
+            'interaction' => ['hex' => true, 'rgba' => true, 'input' => true, 'clear' => true, 'save' => true],
+        ],
+    ],
+]));
+
+// Own swatches
+$mapper->add(Field\ColorField::create('brand', ['colorpicker_options' => ['swatches' => ['#0569F5', '#F5A905', '#1B1B1F']]]));
+```
+
+Rendered markup:
+
+```twig
+<twig:Austral:Form:Row typeField="color-picker" name="color">
+  <twig:block name="label"><twig:Austral:Form:Label tag="label" entitled="Color" for="color"/></twig:block>
+  <twig:block name="field">
+    <twig:Austral:Form:Fields:Input type="text" id="color" name="color" value="#0569F5" data-colorpicker="" data-colorpicker-options="{}"/>
+  </twig:block>
+</twig:Austral:Form:Row>
+```
+
+### RecaptchaField
+
+<code>RecaptchaField::create(options)</code>: <code>HiddenType</code> named <code>_g-recaptcha-response</code>, not mapped and without label, always validated (reCAPTCHA v3: score and action checked). The input has <code>data-recaptcha=&quot;&lt;public key&gt;&quot;</code>.
+
+<table>
+  <thead>
+    <tr>
+      <th>Option</th>
+      <th>Type</th>
+      <th>Default</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>public_key</code></td>
+      <td><code>string</code></td>
+      <td>required</td>
+      <td>key of the site</td>
+    </tr>
+    <tr>
+      <td><code>secret_key</code></td>
+      <td><code>string</code></td>
+      <td>required</td>
+      <td>secret key (never in clear in the code: an environment variable)</td>
+    </tr>
+    <tr>
+      <td><code>action</code></td>
+      <td><code>string</code></td>
+      <td><code>registry</code></td>
+      <td>action of the token, checked</td>
+    </tr>
+    <tr>
+      <td><code>score.limit</code></td>
+      <td><code>float</code></td>
+      <td><code>0.7</code></td>
+      <td>minimum score</td>
+    </tr>
+    <tr>
+      <td><code>score.message</code></td>
+      <td><code>string</code></td>
+      <td><code>bot-detected</code></td>
+      <td>message when the score is too low</td>
+    </tr>
+  </tbody>
+</table>
+
+```php
+$mapper->add(Field\RecaptchaField::create(['public_key' => $publicKey, 'secret_key' => $secretKey]));
+```
+
+## JavaScript
+
+### Password
+
+A button <code>[data-password-toggle=&quot;#id&quot;]</code> in the row shows and hides the password (<code>password-toggle.js</code>, class <code>password-show</code> on the button).
+
+### Phone
+
+<code>phone.js</code> creates intl-tel-input on <code>[data-phone=&quot;key&quot;]</code>: the selector of the country is placed before the field, the number is checked. Two hidden inputs of the row receive the international number (<code>[data-phone-full=&quot;key&quot;]</code>) and the code of the country (<code>[data-phone-country=&quot;key&quot;]</code>).
+
+### Datepicker and timepicker
+
+<code>datepicker.js</code> (<code>[data-datepicker]</code>) and <code>timepicker.js</code> (<code>[data-timepicker]</code>) add a button after the field and open a panel under the box of the field (at <code>--field-dropdown-gap</code>, above it when there is no room below). Options in JSON in <code>data-datepicker-options</code> / <code>data-timepicker-options</code>:
+
+<table>
+  <thead>
+    <tr>
+      <th>Option</th>
+      <th>Default</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>language</code></td>
+      <td><code>en</code></td>
+      <td>language of the texts (<code>en</code>, <code>fr</code>)</td>
+    </tr>
+    <tr>
+      <td><code>locale</code></td>
+      <td><code>en-GB</code></td>
+      <td>datepicker: locale of the date written in the input; read back in <code>dd/MM/yyyy</code> (<code>en-GB</code>, <code>fr-FR</code>) or <code>yyyy-MM-dd</code> (<code>sv-SE</code>)</td>
+    </tr>
+    <tr>
+      <td><code>dateLimitMin</code>, <code>dateLimitMax</code></td>
+      <td><code>null</code></td>
+      <td>datepicker: first and last dates that can be chosen</td>
+    </tr>
+    <tr>
+      <td><code>choicesEnabled</code></td>
+      <td><code>[&quot;hours&quot;, &quot;minutes&quot;]</code></td>
+      <td>timepicker: parts of the time (<code>hours</code>, <code>minutes</code>, <code>seconds</code>)</td>
+    </tr>
+    <tr>
+      <td><code>visible</code></td>
+      <td><code>false</code></td>
+      <td>the panel is always open</td>
+    </tr>
+    <tr>
+      <td><code>parent</code>, <code>anchor</code></td>
+      <td>the row, its <code>.field-container</code></td>
+      <td>element that receives the panel, element under which it opens</td>
+    </tr>
+  </tbody>
+</table>
+
+### Colorpicker
+
+<code>colorpicker.js</code> creates <a href="https://github.com/simonwep/pickr" target="_blank" rel="noopener">Pickr</a> (theme <code>classic</code>) on <code>[data-colorpicker]</code>:
+
+- the preview is the <code>[data-colorpicker-preview]</code> of the row (placed by <code>Austral:Form:Row typeField=&quot;color-picker&quot;</code>); without it, an element is added before the input. Pickr replaces it with its button, which opens the picker;
+
+- the options are read in JSON in <code>data-colorpicker-options</code> and merged with the defaults: <code>theme</code> <code>classic</code>, the 64 <code>swatches</code>, <code>components</code> (<code>preview: true</code>, the others <code>false</code>) and <code>components.interaction</code> (all <code>false</code>). Any other option of Pickr can be given (<code>lockOpacity</code>, <code>position</code>, <code>defaultRepresentation</code>...);
+
+- the value of the input is the initial color (<code>default</code> of Pickr);
+
+- a click on the input opens the picker; a color typed in the input is shown in the preview and in the picker;
+
+- a color chosen (swatch, palette, hue, opacity, input of the picker) is written in the input in HEXA; a swatch or the button save closes the picker; the button clear empties the input;
+
+- each change dispatches <code>component::form.change</code> on the form (<code>change</code>: the value differs from the initial one).
+
+The instance of Pickr is <code>this.pickr</code> of the component (<code>setColor()</code>, <code>show()</code>, <code>hide()</code>, <code>on()</code>...).
+
+### Other attributes of the input
+
+<table>
+  <thead>
+    <tr>
+      <th>Attribute</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>data-auto-select</code></td>
+      <td>the value is selected on click</td>
+    </tr>
+    <tr>
+      <td><code>data-maxlength-next-field=&quot;#id&quot;</code></td>
+      <td>at <code>maxlength</code>, the focus goes to the next field (and back with Backspace)</td>
+    </tr>
+    <tr>
+      <td><code>data-recaptcha=&quot;key&quot;</code></td>
+      <td>the value is the token reCAPTCHA v3 (<code>recaptcha:execute</code>)</td>
+    </tr>
+  </tbody>
+</table>
+
+Each change of an input dispatches <code>component::form.change</code> on the form.
+
+## Theme variables
+
+Variables of the theme (<code>field-declaration</code>), to set on a section, a form or a row: <code>--form-&lt;type&gt;-&lt;property&gt;</code> for the default state, <code>-error</code>, <code>-hover</code>, <code>-focus</code>, <code>-disable</code> (and <code>-checked</code>) for the other states. The value given is the default.
+
+### Input
+
+<table>
+  <thead>
+    <tr>
+      <th>Variable</th>
+      <th>default</th>
+      <th>-error</th>
+      <th>-hover</th>
+      <th>-focus</th>
+      <th>-disable</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>--form-input-background-color</code></td>
+      <td><code>var(--section-neutral-light)</code></td>
+      <td><code>var(--section-neutral-light)</code></td>
+      <td><code>var(--others-info-highlight-lg)</code></td>
+      <td><code>var(--others-info-highlight-lg)</code></td>
+      <td><code>var(--base-50)</code></td>
+    </tr>
+    <tr>
+      <td><code>--form-input-border-size</code></td>
+      <td><code>1px</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-input-border-color</code></td>
+      <td><code>var(--base-200)</code></td>
+      <td><code>var(--others-info-error-md)</code></td>
+      <td><code>var(--section-color-2-lg)</code></td>
+      <td><code>var(--section-color-2-lg)</code></td>
+      <td><code>var(--base-200)</code></td>
+    </tr>
+    <tr>
+      <td><code>--form-input-radius</code></td>
+      <td><code>var(--radius-lg)</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-input-height</code></td>
+      <td><code>4.8rem</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-input-padding</code></td>
+      <td><code>1.2rem</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-input-gap</code></td>
+      <td><code>.8rem</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-input-outline-color</code></td>
+      <td><code>transparent</code></td>
+      <td></td>
+      <td></td>
+      <td><code>var(--section-highlight-color)</code></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-input-outline-internal-color</code></td>
+      <td><code>var(--section-neutral-light)</code></td>
+      <td></td>
+      <td></td>
+      <td><code>var(--section-neutral-light)</code></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-input-value-color</code></td>
+      <td><code>var(--section-neutral-dark)</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-input-placeholder-color</code></td>
+      <td><code>var(--section-base-md)</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-input-before-background-color</code></td>
+      <td><code>var(--section-neutral-light)</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td><code>var(--base-50)</code></td>
+    </tr>
+    <tr>
+      <td><code>--form-input-after-background-color</code></td>
+      <td><code>var(--section-neutral-light)</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td><code>var(--base-50)</code></td>
+    </tr>
+    <tr>
+      <td><code>--form-input-addon-background-color</code></td>
+      <td><code>var(--base-10)</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td><code>var(--base-50)</code></td>
+    </tr>
+    <tr>
+      <td><code>--form-input-icon-color</code></td>
+      <td><code>var(--section-base-sg)</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-input-interactive-color</code></td>
+      <td><code>var(--section-color-1-md)</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-input-opacity</code></td>
+      <td><code>1</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td><code>var(--opacity-md)</code></td>
+    </tr>
+    <tr>
+      <td><code>--form-input-dropdown-gap</code></td>
+      <td><code>1rem</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-input-dropdown-border-color</code></td>
+      <td><code>var(--base-200)</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-input-dropdown-background-color</code></td>
+      <td><code>var(--section-neutral-light)</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-input-option-background-color</code></td>
+      <td><code>var(--section-neutral-light)</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-input-option-hover-background-color</code></td>
+      <td><code>var(--color-1-10)</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-input-option-color</code></td>
+      <td><code>var(--section-neutral-dark)</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-input-option-border-color</code></td>
+      <td><code>var(--base-200)</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-input-option-border-size</code></td>
+      <td><code>0</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-input-option-radius</code></td>
+      <td><code>0</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+    </tr>
+  </tbody>
+</table>
+
+### Datepicker: box
+
+<table>
+  <thead>
+    <tr>
+      <th>Variable</th>
+      <th>default</th>
+      <th>-error</th>
+      <th>-hover</th>
+      <th>-focus</th>
+      <th>-disable</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>--form-datepicker-background-color</code></td>
+      <td><code>var(--section-neutral-light)</code></td>
+      <td><code>var(--section-neutral-light)</code></td>
+      <td><code>var(--others-info-highlight-lg)</code></td>
+      <td><code>var(--others-info-highlight-lg)</code></td>
+      <td><code>var(--base-50)</code></td>
+    </tr>
+    <tr>
+      <td><code>--form-datepicker-border-size</code></td>
+      <td><code>1px</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-datepicker-border-color</code></td>
+      <td><code>var(--base-200)</code></td>
+      <td><code>var(--others-info-error-md)</code></td>
+      <td><code>var(--section-color-2-lg)</code></td>
+      <td><code>var(--section-color-2-lg)</code></td>
+      <td><code>var(--base-200)</code></td>
+    </tr>
+    <tr>
+      <td><code>--form-datepicker-radius</code></td>
+      <td><code>var(--radius-lg)</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-datepicker-height</code></td>
+      <td><code>4.8rem</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-datepicker-padding</code></td>
+      <td><code>1.2rem</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-datepicker-gap</code></td>
+      <td><code>.8rem</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-datepicker-outline-color</code></td>
+      <td><code>transparent</code></td>
+      <td></td>
+      <td></td>
+      <td><code>var(--section-highlight-color)</code></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-datepicker-outline-internal-color</code></td>
+      <td><code>var(--section-neutral-light)</code></td>
+      <td></td>
+      <td></td>
+      <td><code>var(--section-neutral-light)</code></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-datepicker-value-color</code></td>
+      <td><code>var(--section-neutral-dark)</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-datepicker-placeholder-color</code></td>
+      <td><code>var(--section-base-md)</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-datepicker-addon-background-color</code></td>
+      <td><code>var(--base-10)</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td><code>var(--base-50)</code></td>
+    </tr>
+    <tr>
+      <td><code>--form-datepicker-icon-color</code></td>
+      <td><code>var(--section-base-sg)</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-datepicker-interactive-color</code></td>
+      <td><code>var(--section-color-1-md)</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-datepicker-opacity</code></td>
+      <td><code>1</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td><code>var(--opacity-md)</code></td>
+    </tr>
+  </tbody>
+</table>
+
+### Datepicker: panel
+
+<table>
+  <thead>
+    <tr>
+      <th>Variable</th>
+      <th>default</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>--form-datepicker-panel-border-color</code></td>
+      <td><code>var(--base-200)</code></td>
+    </tr>
+    <tr>
+      <td><code>--form-datepicker-panel-background-color</code></td>
+      <td><code>var(--section-neutral-light)</code></td>
+    </tr>
+  </tbody>
+</table>
+
+### Timepicker: box
+
+<table>
+  <thead>
+    <tr>
+      <th>Variable</th>
+      <th>default</th>
+      <th>-error</th>
+      <th>-hover</th>
+      <th>-focus</th>
+      <th>-disable</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>--form-timepicker-background-color</code></td>
+      <td><code>var(--section-neutral-light)</code></td>
+      <td><code>var(--section-neutral-light)</code></td>
+      <td><code>var(--others-info-highlight-lg)</code></td>
+      <td><code>var(--others-info-highlight-lg)</code></td>
+      <td><code>var(--base-50)</code></td>
+    </tr>
+    <tr>
+      <td><code>--form-timepicker-border-size</code></td>
+      <td><code>1px</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-timepicker-border-color</code></td>
+      <td><code>var(--base-200)</code></td>
+      <td><code>var(--others-info-error-md)</code></td>
+      <td><code>var(--section-color-2-lg)</code></td>
+      <td><code>var(--section-color-2-lg)</code></td>
+      <td><code>var(--base-200)</code></td>
+    </tr>
+    <tr>
+      <td><code>--form-timepicker-radius</code></td>
+      <td><code>var(--radius-lg)</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-timepicker-height</code></td>
+      <td><code>4.8rem</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-timepicker-padding</code></td>
+      <td><code>1.2rem</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-timepicker-gap</code></td>
+      <td><code>.8rem</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-timepicker-outline-color</code></td>
+      <td><code>transparent</code></td>
+      <td></td>
+      <td></td>
+      <td><code>var(--section-highlight-color)</code></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-timepicker-outline-internal-color</code></td>
+      <td><code>var(--section-neutral-light)</code></td>
+      <td></td>
+      <td></td>
+      <td><code>var(--section-neutral-light)</code></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-timepicker-value-color</code></td>
+      <td><code>var(--section-neutral-dark)</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-timepicker-placeholder-color</code></td>
+      <td><code>var(--section-base-md)</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-timepicker-addon-background-color</code></td>
+      <td><code>var(--base-10)</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td><code>var(--base-50)</code></td>
+    </tr>
+    <tr>
+      <td><code>--form-timepicker-icon-color</code></td>
+      <td><code>var(--section-base-sg)</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-timepicker-interactive-color</code></td>
+      <td><code>var(--section-color-1-md)</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-timepicker-opacity</code></td>
+      <td><code>1</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td><code>var(--opacity-md)</code></td>
+    </tr>
+  </tbody>
+</table>
+
+### Timepicker: panel
+
+<table>
+  <thead>
+    <tr>
+      <th>Variable</th>
+      <th>default</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>--form-timepicker-panel-border-color</code></td>
+      <td><code>var(--base-200)</code></td>
+    </tr>
+    <tr>
+      <td><code>--form-timepicker-panel-background-color</code></td>
+      <td><code>var(--section-neutral-light)</code></td>
+    </tr>
+  </tbody>
+</table>
+
+### Colorpicker
+
+<table>
+  <thead>
+    <tr>
+      <th>Variable</th>
+      <th>default</th>
+      <th>-error</th>
+      <th>-hover</th>
+      <th>-focus</th>
+      <th>-disable</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>--form-colorpicker-background-color</code></td>
+      <td><code>var(--section-neutral-light)</code></td>
+      <td><code>var(--section-neutral-light)</code></td>
+      <td><code>var(--others-info-highlight-lg)</code></td>
+      <td><code>var(--others-info-highlight-lg)</code></td>
+      <td><code>var(--base-50)</code></td>
+    </tr>
+    <tr>
+      <td><code>--form-colorpicker-border-size</code></td>
+      <td><code>1px</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-colorpicker-border-color</code></td>
+      <td><code>var(--base-200)</code></td>
+      <td><code>var(--others-info-error-md)</code></td>
+      <td><code>var(--section-color-2-lg)</code></td>
+      <td><code>var(--section-color-2-lg)</code></td>
+      <td><code>var(--base-200)</code></td>
+    </tr>
+    <tr>
+      <td><code>--form-colorpicker-radius</code></td>
+      <td><code>var(--radius-lg)</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-colorpicker-height</code></td>
+      <td><code>4.8rem</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-colorpicker-padding</code></td>
+      <td><code>1.2rem</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-colorpicker-gap</code></td>
+      <td><code>.8rem</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-colorpicker-outline-color</code></td>
+      <td><code>transparent</code></td>
+      <td></td>
+      <td></td>
+      <td><code>var(--section-highlight-color)</code></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-colorpicker-outline-internal-color</code></td>
+      <td><code>var(--section-neutral-light)</code></td>
+      <td></td>
+      <td></td>
+      <td><code>var(--section-neutral-light)</code></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-colorpicker-value-color</code></td>
+      <td><code>var(--section-neutral-dark)</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-colorpicker-placeholder-color</code></td>
+      <td><code>var(--section-base-md)</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-colorpicker-addon-background-color</code></td>
+      <td><code>var(--base-10)</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td><code>var(--base-50)</code></td>
+    </tr>
+    <tr>
+      <td><code>--form-colorpicker-icon-color</code></td>
+      <td><code>var(--section-base-sg)</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-colorpicker-interactive-color</code></td>
+      <td><code>var(--section-color-1-md)</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-colorpicker-opacity</code></td>
+      <td><code>1</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td><code>var(--opacity-md)</code></td>
+    </tr>
+  </tbody>
+</table>
+
+The picker of Pickr (<code>.pcr-app</code>) is 19.6rem wide, its swatches 1.6rem; the button of Pickr fills the box before the input (<code>--field-height</code>, left corners at <code>--field-radius</code>).

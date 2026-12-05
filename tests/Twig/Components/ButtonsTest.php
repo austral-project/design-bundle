@@ -46,4 +46,13 @@ final class ButtonsTest extends TestCase
     self::assertSame('default', $data['children'][0]['size']);
     self::assertSame('button', $data['children'][1]['htmlTag']);
   }
+
+  public function testTheThemeAndTheDirectionHaveValidDefaults(): void
+  {
+    // Austral:Buttons without theme nor direction (an empty theme was refused by its own allowed values)
+    $data = new Buttons()->preMount([]);
+
+    self::assertSame('left', $data['theme']);
+    self::assertSame('row', $data['direction']);
+  }
 }

@@ -117,6 +117,22 @@ $field-row-mobile: (
     --font-letter-spacing: var(--field-row-label-letter-spacing);
     --font-color: var(--field-row-after-before-color);
   }
+
+  &.with-after {
+    .field-content {
+      border-top-right-radius: 0 !important;
+      border-bottom-right-radius: 0 !important;
+    }
+  }
+
+  &.field-row-phone,
+  &.with-before {
+    .field-content {
+      border-top-left-radius: 0 !important;
+      border-bottom-left-radius: 0 !important;
+    }
+  }
+
 }
 .field-error {
   @extend .font;

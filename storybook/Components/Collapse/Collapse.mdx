@@ -1,0 +1,109 @@
+import { Canvas, Meta } from '@storybook/addon-docs';
+
+import * as Collapse from './Collapse.stories.js';
+
+<Meta of={Collapse} title="Components/Collapse"/>
+
+# Collapse
+
+A block folded by its title (<code>[data-collapse]</code>, class <code>is-open</code>). The <a href="/?path=/docs/components-form-fieldset--documentation" target="_top">fieldsets</a> of the forms are collapses.
+
+## Examples
+
+### Default
+<Canvas of={Collapse.Default} />
+
+## Markup
+
+```twig
+<div data-collapse="faq-1">
+  <div class="collapse-top">
+    <h3 data-collapse-trigger="faq-1">How do I change my password?</h3>
+    <button type="button" class="collapse-button" data-collapse-trigger="faq-1" aria-controls="faq-1-content" aria-expanded="false">…</button>
+  </div>
+  <div id="faq-1-content" class="collapse-content">
+    <div>…</div>
+  </div>
+</div>
+```
+
+<code>.collapse-content</code> must have a single child: it is cut while the block is closed (the height is animated by a grid from <code>0fr</code> to <code>1fr</code>). Add <code>is-open</code> to open it at the loading.
+
+## JavaScript
+
+<table>
+  <thead>
+    <tr>
+      <th>Attribute</th>
+      <th>On</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>data-collapse=&quot;&lt;id&gt;&quot;</code></td>
+      <td>the block</td>
+      <td>the component; class <code>is-open</code> when open</td>
+    </tr>
+    <tr>
+      <td><code>data-collapse-trigger=&quot;&lt;id&gt;&quot;</code></td>
+      <td>its title, its button</td>
+      <td>opens and closes it; <code>aria-expanded</code> on the buttons</td>
+    </tr>
+  </tbody>
+</table>
+
+<table>
+  <thead>
+    <tr>
+      <th>Event</th>
+      <th>On</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>component::action.open</code>, <code>component::action.close</code></td>
+      <td>the block</td>
+      <td>dispatch it to open / close</td>
+    </tr>
+    <tr>
+      <td><code>component::action.open-close</code></td>
+      <td>the block</td>
+      <td>opens it and closes the other collapses</td>
+    </tr>
+  </tbody>
+</table>
+
+## Theme variables
+
+A theme of the project declares only what it changes, as a variable of <code>assets/theme</code> (e.g. <code>$title-lg-gap: 2rem;</code> in a section) or as a CSS variable on any parent (e.g. <code>--title-lg-gap: 2rem</code>). See <a href="/?path=/docs/guides-styling-overrides--documentation" target="_top">Styling &amp; Overrides</a>.
+
+<table>
+  <thead>
+    <tr>
+      <th>Property</th>
+      <th>default</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>duration</code></td>
+      <td><code>300ms</code></td>
+    </tr>
+    <tr>
+      <td><code>button-size</code></td>
+      <td><code>3.6rem</code></td>
+    </tr>
+    <tr>
+      <td><code>button-background-color</code></td>
+      <td><code>var(--section-neutral-light)</code></td>
+    </tr>
+    <tr>
+      <td><code>button-color</code></td>
+      <td><code>var(--section-neutral-dark)</code></td>
+    </tr>
+  </tbody>
+</table>
+
+Variable of the theme: <code>--collapse-&lt;variant&gt;-&lt;property&gt;</code> (<code>--collapse-default-&lt;property&gt;</code> for all, <code>--collapse-&lt;variant&gt;-&lt;property&gt;</code> for a variant), read as <code>--collapse-&lt;property&gt;</code> by the component.

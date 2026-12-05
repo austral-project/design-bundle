@@ -1,20 +1,204 @@
-import { Canvas, Meta, Controls, ArgsTable } from '@storybook/addon-docs';
+import { Canvas, Meta, Controls } from '@storybook/addon-docs';
 
 import * as Checkbox from './Checkbox.stories';
 
-<Meta of={Checkbox}  title="Components/Form/Fields/Checkbox"/>
+<Meta of={Checkbox} title="Components/Form/Fields/Checkbox"/>
 
-# Input Checkbox
+# Checkbox
+
+A checkbox and its label in a row (`Austral:Form:Row typeField="checkbox"`). `reverse` puts the label before the checkbox.
 
 ## Demo
 
 <Canvas of={Checkbox.Demo} />
 <Controls of={Checkbox.Demo} />
 
-## Exemples
+## Examples
 
 ### Default
 <Canvas of={Checkbox.Default} />
 
+### Reverse
+<Canvas of={Checkbox.Reverse} />
+
+### Disabled
+<Canvas of={Checkbox.Disabled} />
+
 ### With error
 <Canvas of={Checkbox.WithError} />
+
+## Twig component
+
+<code>Austral:Form:Fields:Input type=&quot;checkbox&quot;</code>, in a row <code>typeField=&quot;checkbox&quot;</code>: the box shows the picto of the block <code>picto</code> (<code>austral-picto/check</code> by default).
+
+<table>
+  <thead>
+    <tr>
+      <th>Prop</th>
+      <th>Type</th>
+      <th>Default</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>id</code></td>
+      <td><code>string</code></td>
+      <td><code>null</code></td>
+      <td>id of the input</td>
+    </tr>
+    <tr>
+      <td><code>name</code></td>
+      <td><code>string</code></td>
+      <td><code>null</code></td>
+      <td>name of the input</td>
+    </tr>
+    <tr>
+      <td><code>value</code></td>
+      <td><code>mixed</code></td>
+      <td><code>&#x27;&#x27;</code></td>
+      <td>value</td>
+    </tr>
+    <tr>
+      <td><code>required</code></td>
+      <td><code>bool</code></td>
+      <td><code>false</code></td>
+      <td>attribute <code>required</code></td>
+    </tr>
+    <tr>
+      <td><code>disabled</code></td>
+      <td><code>bool</code></td>
+      <td><code>false</code></td>
+      <td>attribute <code>disabled</code></td>
+    </tr>
+    <tr>
+      <td><code>hidden</code></td>
+      <td><code>bool</code></td>
+      <td><code>false</code></td>
+      <td>class <code>hidden</code> on the field</td>
+    </tr>
+    <tr>
+      <td><code>datas</code></td>
+      <td><code>array</code></td>
+      <td><code>[]</code></td>
+      <td>attributes added to the input (an array is given in JSON)</td>
+    </tr>
+    <tr>
+      <td><code>field</code></td>
+      <td><code>array</code></td>
+      <td><code>null</code></td>
+      <td><code>form.vars.austral</code> of form-bundle (<code>widget</code>: display data of the field)</td>
+    </tr>
+    <tr>
+      <td><code>type</code></td>
+      <td><code>string</code></td>
+      <td><code>text</code></td>
+      <td><code>checkbox</code></td>
+    </tr>
+    <tr>
+      <td><code>checked</code></td>
+      <td><code>bool</code></td>
+      <td><code>false</code></td>
+      <td>checked</td>
+    </tr>
+  </tbody>
+</table>
+
+Every other attribute is added to the input. The row (<code>Austral:Form:Row</code>: label, before / after, helper, error) and the options common to every field of form-bundle are described in <a href="/?path=/docs/components-form--documentation" target="_top">Form</a>.
+
+```twig
+<twig:Austral:Form:Row typeField="checkbox" name="newsletter">
+  <twig:block name="label_external"><twig:Austral:Form:Label tag="label" entitled="Newsletter" for="newsletter"/></twig:block>
+  <twig:block name="field">
+    <twig:Austral:Form:Fields:Input type="checkbox" id="newsletter" name="newsletter" value="1" checked="{{ true }}">
+      <twig:block name="picto"><twig:Austral:Picto name="austral-picto/check"/></twig:block>
+    </twig:Austral:Form:Fields:Input>
+  </twig:block>
+</twig:Austral:Form:Row>
+```
+
+## form-bundle
+
+A <code>SwitchField</code> with <code>appearance</code> <code>checkbox</code> is rendered as a checkbox; the checkboxes of a <code>ChoiceField</code> with <code>multiple</code> as a <a href="/?path=/docs/components-form-fields-choicelist--documentation" target="_top">choice list</a>. See the options of the <code>SwitchField</code> in <a href="/?path=/docs/components-form-fields-toggle--documentation" target="_top">Toggle</a>.
+
+```php
+$mapper->add(Field\SwitchField::create('newsletter', ['appearance' => Field\SwitchField::APPEARANCE_CHECKBOX]));
+```
+
+## JavaScript
+
+<code>choice.js</code> keeps the class <code>is-checked</code> of the field (<code>.field-checkbox</code>, <code>.field-radio</code>) and <code>field-is-checked</code> of its item up to date; for a radio, also those of the other radios of the same name. Each change dispatches <code>component::form.change</code> on the form.
+
+## Theme variables
+
+Variables of the theme (<code>field-declaration</code>), to set on a section, a form or a row: <code>--form-&lt;type&gt;-&lt;property&gt;</code> for the default state, <code>-error</code>, <code>-hover</code>, <code>-focus</code>, <code>-disable</code> (and <code>-checked</code>) for the other states. The value given is the default. Shared by the checkbox and the radio.
+
+<table>
+  <thead>
+    <tr>
+      <th>Variable</th>
+      <th>default</th>
+      <th>-error</th>
+      <th>-hover</th>
+      <th>-focus</th>
+      <th>-disable</th>
+      <th>-checked</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>--form-choice-background-color</code></td>
+      <td><code>var(--section-neutral-light)</code></td>
+      <td><code>var(--section-neutral-light)</code></td>
+      <td><code>var(--others-info-highlight-lg)</code></td>
+      <td><code>var(--others-info-highlight-lg)</code></td>
+      <td><code>var(--base-50)</code></td>
+      <td><code>var(--color-3-400)</code></td>
+    </tr>
+    <tr>
+      <td><code>--form-choice-border-color</code></td>
+      <td><code>var(--base-200)</code></td>
+      <td><code>var(--others-info-error-md)</code></td>
+      <td><code>var(--section-color-2-lg)</code></td>
+      <td><code>var(--section-color-2-lg)</code></td>
+      <td><code>var(--base-200)</code></td>
+      <td><code>var(--color-3-400)</code></td>
+    </tr>
+    <tr>
+      <td><code>--form-choice-border-size</code></td>
+      <td><code>1px</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-choice-radius</code></td>
+      <td><code>var(--radius-lg)</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-choice-size</code></td>
+      <td><code>2.4rem</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-choice-check-color</code></td>
+      <td><code>var(--neutral-light)</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+    </tr>
+  </tbody>
+</table>

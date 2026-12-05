@@ -7,161 +7,168 @@
  * file that was distributed with this source code.
  */
 /* 🌈 Colors - Darkmode */
-// Dark palette of the Austral administration 3.1: the scales are reversed (10 is the darkest), the main color takes
-// the dark values of 3.1 (comment "3.1 dark: ..."). The background (base-10) is a dark blue grey and the text
-// (base-900) an off-white: less contrast than pure black and white, easier on the eyes.
+// Dark palette of the Austral administration. It is not a reversed copy of the lightmode: each scale keeps the
+// hue of the lightmode but is rebuilt for a dark background (steps computed in OKLCH, with a smooth lightness curve).
+// - 10 is always the step closest to the background, 900 the closest to the text, as in lightmode.
+// - The background is a soft slate (never pure black) and the text an off-white (never pure white).
+// - Steps 10 to 300 are tinted surfaces (the hue mixed into the background), steps 400 to 900 the readable colors,
+//   desaturated so that they never glare on a dark background.
+// - The black of the lightmode (color-1) is not reversed to white: it becomes a soft periwinkle, so the main actions
+//   stay visible without a white block on a dark screen.
 
-// Base (greys), reversed: a dark blue grey (10) to an off-white (900), softer than pure black and white
-$base-10: rgba(27, 30, 36, 1.00);
-$base-50: rgba(34, 38, 45, 1.00);
-$base-100: rgba(43, 48, 56, 1.00);
-$base-200: rgba(54, 59, 68, 1.00);
-$base-300: rgba(74, 80, 90, 1.00);
-$base-400: rgba(143, 149, 160, 1.00);
-$base-500: rgba(163, 168, 177, 1.00);
-$base-600: rgba(188, 192, 199, 1.00);
-$base-700: rgba(213, 216, 221, 1.00);
-$base-800: rgba(231, 233, 236, 1.00);
-$base-900: rgba(241, 242, 244, 1.00);
 
-$base-opacity-0: rgba(143, 149, 160, 0.00);
-$base-opacity-sf: rgba(143, 149, 160, 0.10);
-$base-opacity-lg: rgba(143, 149, 160, 0.25);
-$base-opacity-md: rgba(143, 149, 160, 0.50);
-$base-opacity-sg: rgba(143, 149, 160, 0.75);
+// Base (greys): a slate with a hint of blue, from the background (10) to the off-white of the text (900)
+$base-10: rgba(25, 28, 33, 1.00);
+$base-50: rgba(31, 35, 41, 1.00);
+$base-100: rgba(40, 43, 50, 1.00);
+$base-200: rgba(58, 63, 71, 1.00);
+$base-300: rgba(76, 81, 90, 1.00);
+$base-400: rgba(127, 133, 143, 1.00);
+$base-500: rgba(153, 159, 168, 1.00);
+$base-600: rgba(179, 184, 192, 1.00);
+$base-700: rgba(203, 207, 215, 1.00);
+$base-800: rgba(220, 224, 230, 1.00);
+$base-900: rgba(231, 234, 239, 1.00);
 
-// Color 1 (off-white and its tints, reversed: the scale of the base). 3.1 dark: --color-black = 900
-$color-1-10: rgba(27, 30, 36, 1.00);
-$color-1-50: rgba(34, 38, 45, 1.00);
-$color-1-100: rgba(43, 48, 56, 1.00);
-$color-1-200: rgba(54, 59, 68, 1.00);
-$color-1-300: rgba(74, 80, 90, 1.00);
-$color-1-400: rgba(143, 149, 160, 1.00);
-$color-1-500: rgba(163, 168, 177, 1.00);
-$color-1-600: rgba(188, 192, 199, 1.00);
-$color-1-700: rgba(213, 216, 221, 1.00);
-$color-1-800: rgba(231, 233, 236, 1.00);
-$color-1-900: rgba(241, 242, 244, 1.00);
+$base-opacity-0: rgba(127, 133, 143, 0.00);
+$base-opacity-sf: rgba(127, 133, 143, 0.10);
+$base-opacity-lg: rgba(127, 133, 143, 0.25);
+$base-opacity-md: rgba(127, 133, 143, 0.50);
+$base-opacity-sg: rgba(127, 133, 143, 0.75);
 
-$color-1-opacity-0: rgba(241, 242, 244, 0.00);
-$color-1-opacity-sf: rgba(241, 242, 244, 0.10);
-$color-1-opacity-lg: rgba(241, 242, 244, 0.25);
-$color-1-opacity-md: rgba(241, 242, 244, 0.50);
-$color-1-opacity-sg: rgba(241, 242, 244, 0.75);
+// Color 1 (the black of the lightmode): a soft periwinkle, the color of the main actions and links
+$color-1-10: rgba(31, 35, 45, 1.00);
+$color-1-50: rgba(38, 43, 57, 1.00);
+$color-1-100: rgba(46, 53, 70, 1.00);
+$color-1-200: rgba(60, 68, 91, 1.00);
+$color-1-300: rgba(81, 93, 122, 1.00);
+$color-1-400: rgba(147, 164, 206, 1.00);
+$color-1-500: rgba(173, 189, 229, 1.00);
+$color-1-600: rgba(192, 205, 239, 1.00);
+$color-1-700: rgba(207, 218, 246, 1.00);
+$color-1-800: rgba(220, 228, 249, 1.00);
+$color-1-900: rgba(231, 237, 251, 1.00);
 
-// Color 2 (main of 3.1). 3.1 dark: main-10 = 10, main-20 = 200, main-40 = 400, main-90 = 700, main-100 = 900
-$color-2-10: rgba(36, 42, 51, 1.00);
-$color-2-50: rgba(49, 56, 69, 1.00);
-$color-2-100: rgba(63, 72, 89, 1.00);
-$color-2-200: rgba(86, 97, 115, 1.00);
-$color-2-300: rgba(115, 130, 154, 1.00);
-$color-2-400: rgba(143, 158, 179, 1.00);
-$color-2-500: rgba(169, 182, 200, 1.00);
-$color-2-600: rgba(192, 202, 216, 1.00);
-$color-2-700: rgba(212, 219, 230, 1.00);
-$color-2-800: rgba(223, 228, 237, 1.00);
-$color-2-900: rgba(233, 237, 243, 1.00);
+$color-1-opacity-0: rgba(147, 164, 206, 0.00);
+$color-1-opacity-sf: rgba(147, 164, 206, 0.10);
+$color-1-opacity-lg: rgba(147, 164, 206, 0.25);
+$color-1-opacity-md: rgba(147, 164, 206, 0.50);
+$color-1-opacity-sg: rgba(147, 164, 206, 0.75);
 
-$color-2-opacity-0: rgba(143, 158, 179, 0.00);
-$color-2-opacity-sf: rgba(143, 158, 179, 0.10);
-$color-2-opacity-lg: rgba(143, 158, 179, 0.25);
-$color-2-opacity-md: rgba(143, 158, 179, 0.50);
-$color-2-opacity-sg: rgba(143, 158, 179, 0.75);
+// Color 2 (main of 3.1): the blue of 3.1, softened. 10 is the background of the secondary section
+$color-2-10: rgba(28, 35, 44, 1.00);
+$color-2-50: rgba(33, 43, 56, 1.00);
+$color-2-100: rgba(38, 52, 69, 1.00);
+$color-2-200: rgba(47, 65, 87, 1.00);
+$color-2-300: rgba(62, 87, 118, 1.00);
+$color-2-400: rgba(122, 161, 211, 1.00);
+$color-2-500: rgba(151, 186, 231, 1.00);
+$color-2-600: rgba(177, 205, 242, 1.00);
+$color-2-700: rgba(196, 218, 245, 1.00);
+$color-2-800: rgba(213, 229, 249, 1.00);
+$color-2-900: rgba(226, 236, 249, 1.00);
 
-// Color 3 (green, success), reversed: the scale of lightmode read from 900 to 10 (10 is the darkest)
-$color-3-10: rgba(0, 52, 22, 1.00);
-$color-3-50: rgba(0, 76, 32, 1.00);
-$color-3-100: rgba(0, 103, 43, 1.00);
-$color-3-200: rgba(0, 127, 53, 1.00);
-$color-3-300: rgba(0, 153, 64, 1.00);
-$color-3-400: rgba(26, 184, 78, 1.00);
-$color-3-500: rgba(107, 214, 129, 1.00);
-$color-3-600: rgba(148, 225, 161, 1.00);
-$color-3-700: rgba(190, 236, 193, 1.00);
-$color-3-800: rgba(200, 240, 200, 1.00);
-$color-3-900: rgba(210, 245, 206, 1.00);
+$color-2-opacity-0: rgba(122, 161, 211, 0.00);
+$color-2-opacity-sf: rgba(122, 161, 211, 0.10);
+$color-2-opacity-lg: rgba(122, 161, 211, 0.25);
+$color-2-opacity-md: rgba(122, 161, 211, 0.50);
+$color-2-opacity-sg: rgba(122, 161, 211, 0.75);
 
-$color-3-opacity-0: rgba(26, 184, 78, 0.00);
-$color-3-opacity-sf: rgba(26, 184, 78, 0.10);
-$color-3-opacity-lg: rgba(26, 184, 78, 0.25);
-$color-3-opacity-md: rgba(26, 184, 78, 0.50);
-$color-3-opacity-sg: rgba(26, 184, 78, 0.75);
+// Color 3 (green, success)
+$color-3-10: rgba(28, 43, 30, 1.00);
+$color-3-50: rgba(32, 51, 34, 1.00);
+$color-3-100: rgba(37, 63, 41, 1.00);
+$color-3-200: rgba(46, 81, 51, 1.00);
+$color-3-300: rgba(63, 112, 71, 1.00);
+$color-3-400: rgba(121, 198, 133, 1.00);
+$color-3-500: rgba(154, 218, 163, 1.00);
+$color-3-600: rgba(180, 231, 186, 1.00);
+$color-3-700: rgba(201, 239, 205, 1.00);
+$color-3-800: rgba(216, 244, 219, 1.00);
+$color-3-900: rgba(229, 248, 231, 1.00);
 
-// Color 4 (yellow, warning), reversed: the scale of lightmode read from 900 to 10 (10 is the darkest)
-$color-4-10: rgba(76, 42, 0, 1.00);
-$color-4-50: rgba(112, 62, 0, 1.00);
-$color-4-100: rgba(150, 82, 0, 1.00);
-$color-4-200: rgba(186, 102, 0, 1.00);
-$color-4-300: rgba(224, 123, 0, 1.00);
-$color-4-400: rgba(240, 176, 0, 1.00);
-$color-4-500: rgba(250, 221, 105, 1.00);
-$color-4-600: rgba(251, 230, 126, 1.00);
-$color-4-700: rgba(252, 238, 146, 1.00);
-$color-4-800: rgba(254, 244, 168, 1.00);
-$color-4-900: rgba(255, 249, 191, 1.00);
+$color-3-opacity-0: rgba(121, 198, 133, 0.00);
+$color-3-opacity-sf: rgba(121, 198, 133, 0.10);
+$color-3-opacity-lg: rgba(121, 198, 133, 0.25);
+$color-3-opacity-md: rgba(121, 198, 133, 0.50);
+$color-3-opacity-sg: rgba(121, 198, 133, 0.75);
 
-$color-4-opacity-0: rgba(240, 176, 0, 0.00);
-$color-4-opacity-sf: rgba(240, 176, 0, 0.10);
-$color-4-opacity-lg: rgba(240, 176, 0, 0.25);
-$color-4-opacity-md: rgba(240, 176, 0, 0.50);
-$color-4-opacity-sg: rgba(240, 176, 0, 0.75);
+// Color 4 (yellow, warning)
+$color-4-10: rgba(46, 37, 19, 1.00);
+$color-4-50: rgba(57, 44, 18, 1.00);
+$color-4-100: rgba(70, 53, 19, 1.00);
+$color-4-200: rgba(90, 68, 20, 1.00);
+$color-4-300: rgba(125, 94, 28, 1.00);
+$color-4-400: rgba(231, 181, 81, 1.00);
+$color-4-500: rgba(245, 202, 122, 1.00);
+$color-4-600: rgba(252, 217, 153, 1.00);
+$color-4-700: rgba(255, 228, 180, 1.00);
+$color-4-800: rgba(255, 236, 202, 1.00);
+$color-4-900: rgba(255, 242, 218, 1.00);
 
-// Color 5 (red, error), reversed: the scale of lightmode read from 900 to 10 (10 is the darkest)
-$color-5-10: rgba(65, 12, 6, 1.00);
-$color-5-50: rgba(96, 18, 10, 1.00);
-$color-5-100: rgba(128, 24, 13, 1.00);
-$color-5-200: rgba(159, 30, 16, 1.00);
-$color-5-300: rgba(191, 36, 19, 1.00);
-$color-5-400: rgba(230, 58, 46, 1.00);
-$color-5-500: rgba(245, 162, 159, 1.00);
-$color-5-600: rgba(248, 188, 187, 1.00);
-$color-5-700: rgba(250, 215, 215, 1.00);
-$color-5-800: rgba(251, 221, 222, 1.00);
-$color-5-900: rgba(252, 227, 228, 1.00);
+$color-4-opacity-0: rgba(231, 181, 81, 0.00);
+$color-4-opacity-sf: rgba(231, 181, 81, 0.10);
+$color-4-opacity-lg: rgba(231, 181, 81, 0.25);
+$color-4-opacity-md: rgba(231, 181, 81, 0.50);
+$color-4-opacity-sg: rgba(231, 181, 81, 0.75);
 
-$color-5-opacity-0: rgba(230, 58, 46, 0.00);
-$color-5-opacity-sf: rgba(230, 58, 46, 0.10);
-$color-5-opacity-lg: rgba(230, 58, 46, 0.25);
-$color-5-opacity-md: rgba(230, 58, 46, 0.50);
-$color-5-opacity-sg: rgba(230, 58, 46, 0.75);
+// Color 5 (red, error): a coral rather than a pure red
+$color-5-10: rgba(52, 33, 30, 1.00);
+$color-5-50: rgba(64, 38, 34, 1.00);
+$color-5-100: rgba(79, 46, 41, 1.00);
+$color-5-200: rgba(102, 58, 51, 1.00);
+$color-5-300: rgba(141, 79, 71, 1.00);
+$color-5-400: rgba(244, 147, 133, 1.00);
+$color-5-500: rgba(255, 176, 164, 1.00);
+$color-5-600: rgba(255, 200, 192, 1.00);
+$color-5-700: rgba(255, 217, 210, 1.00);
+$color-5-800: rgba(255, 228, 224, 1.00);
+$color-5-900: rgba(255, 237, 234, 1.00);
 
-// Color 6 (blue, info), reversed: the scale of lightmode read from 900 to 10 (10 is the darkest)
-$color-6-10: rgba(0, 17, 69, 1.00);
-$color-6-50: rgba(0, 26, 102, 1.00);
-$color-6-100: rgba(0, 34, 137, 1.00);
-$color-6-200: rgba(0, 42, 169, 1.00);
-$color-6-300: rgba(0, 51, 204, 1.00);
-$color-6-400: rgba(5, 105, 245, 1.00);
-$color-6-500: rgba(134, 190, 247, 1.00);
-$color-6-600: rgba(162, 206, 248, 1.00);
-$color-6-700: rgba(190, 222, 250, 1.00);
-$color-6-800: rgba(217, 237, 250, 1.00);
-$color-6-900: rgba(239, 247, 255, 1.00);
+$color-5-opacity-0: rgba(244, 147, 133, 0.00);
+$color-5-opacity-sf: rgba(244, 147, 133, 0.10);
+$color-5-opacity-lg: rgba(244, 147, 133, 0.25);
+$color-5-opacity-md: rgba(244, 147, 133, 0.50);
+$color-5-opacity-sg: rgba(244, 147, 133, 0.75);
 
-$color-6-opacity-0: rgba(5, 105, 245, 0.00);
-$color-6-opacity-sf: rgba(5, 105, 245, 0.10);
-$color-6-opacity-lg: rgba(5, 105, 245, 0.25);
-$color-6-opacity-md: rgba(5, 105, 245, 0.50);
-$color-6-opacity-sg: rgba(5, 105, 245, 0.75);
+// Color 6 (blue, info)
+$color-6-10: rgba(30, 39, 53, 1.00);
+$color-6-50: rgba(34, 46, 66, 1.00);
+$color-6-100: rgba(40, 56, 82, 1.00);
+$color-6-200: rgba(51, 72, 107, 1.00);
+$color-6-300: rgba(70, 99, 148, 1.00);
+$color-6-400: rgba(132, 178, 253, 1.00);
+$color-6-500: rgba(167, 201, 255, 1.00);
+$color-6-600: rgba(193, 217, 255, 1.00);
+$color-6-700: rgba(211, 228, 255, 1.00);
+$color-6-800: rgba(224, 236, 255, 1.00);
+$color-6-900: rgba(234, 242, 255, 1.00);
 
-// Color 7 (purple, highlight), reversed: the scale of lightmode read from 900 to 10 (10 is the darkest)
-$color-7-10: rgba(29, 0, 44, 1.00);
-$color-7-50: rgba(42, 0, 64, 1.00);
-$color-7-100: rgba(57, 0, 86, 1.00);
-$color-7-200: rgba(71, 0, 106, 1.00);
-$color-7-300: rgba(85, 0, 128, 1.00);
-$color-7-400: rgba(139, 22, 217, 1.00);
-$color-7-500: rgba(194, 131, 242, 1.00);
-$color-7-600: rgba(208, 162, 247, 1.00);
-$color-7-700: rgba(222, 192, 252, 1.00);
-$color-7-800: rgba(235, 219, 255, 1.00);
-$color-7-900: rgba(249, 242, 255, 1.00);
+$color-6-opacity-0: rgba(132, 178, 253, 0.00);
+$color-6-opacity-sf: rgba(132, 178, 253, 0.10);
+$color-6-opacity-lg: rgba(132, 178, 253, 0.25);
+$color-6-opacity-md: rgba(132, 178, 253, 0.50);
+$color-6-opacity-sg: rgba(132, 178, 253, 0.75);
 
-$color-7-opacity-0: rgba(139, 22, 217, 0.00);
-$color-7-opacity-sf: rgba(139, 22, 217, 0.10);
-$color-7-opacity-lg: rgba(139, 22, 217, 0.25);
-$color-7-opacity-md: rgba(139, 22, 217, 0.50);
-$color-7-opacity-sg: rgba(139, 22, 217, 0.75);
+// Color 7 (purple, highlight)
+$color-7-10: rgba(42, 35, 50, 1.00);
+$color-7-50: rgba(50, 41, 62, 1.00);
+$color-7-100: rgba(62, 49, 77, 1.00);
+$color-7-200: rgba(80, 62, 100, 1.00);
+$color-7-300: rgba(110, 86, 138, 1.00);
+$color-7-400: rgba(195, 157, 238, 1.00);
+$color-7-500: rgba(214, 183, 252, 1.00);
+$color-7-600: rgba(226, 204, 255, 1.00);
+$color-7-700: rgba(234, 219, 255, 1.00);
+$color-7-800: rgba(240, 230, 255, 1.00);
+$color-7-900: rgba(245, 238, 255, 1.00);
+
+$color-7-opacity-0: rgba(195, 157, 238, 0.00);
+$color-7-opacity-sf: rgba(195, 157, 238, 0.10);
+$color-7-opacity-lg: rgba(195, 157, 238, 0.25);
+$color-7-opacity-md: rgba(195, 157, 238, 0.50);
+$color-7-opacity-sg: rgba(195, 157, 238, 0.75);
+
 $neutral-light: $base-10;
 $neutral-dark: $base-900;
 
@@ -171,47 +178,55 @@ $others-neutral-light-opacity-lg: rgba(255, 255, 255, 0.25);
 $others-neutral-light-opacity-md: rgba(255, 255, 255, 0.50);
 $others-neutral-light-opacity-sg: rgba(255, 255, 255, 0.75);
 
+// Stronger than in lightmode: a black shadow or overlay hardly shows on a dark background.
 $others-neutral-dark-opacity-0: rgba(0, 0, 0, 0.00);
-$others-neutral-dark-opacity-sf: rgba(0, 0, 0, 0.10);
-$others-neutral-dark-opacity-lg: rgba(0, 0, 0, 0.25);
-$others-neutral-dark-opacity-md: rgba(0, 0, 0, 0.50);
-$others-neutral-dark-opacity-sg: rgba(0, 0, 0, 0.75);
+$others-neutral-dark-opacity-sf: rgba(0, 0, 0, 0.30);
+$others-neutral-dark-opacity-lg: rgba(0, 0, 0, 0.45);
+$others-neutral-dark-opacity-md: rgba(0, 0, 0, 0.65);
+$others-neutral-dark-opacity-sg: rgba(0, 0, 0, 0.80);
 
-$base-lg: $base-700;
+// Same steps as the lightmode: the scales keep their meaning (10 = background side, 900 = text side).
+$base-lg: $base-200;
 $base-md: $base-400;
-$base-sg: $base-300;
+$base-sg: $base-500;
 
-// The black (white in dark mode) is the end of the scale: 900.
+// Color 1: the periwinkle 400 replaces the black (900 of the lightmode), the hover is lighter (500).
 $color-1-lg: $color-1-100;
-$color-1-md: $color-1-900;
-$color-1-sg: $color-1-700;
+$color-1-md: $color-1-400;
+$color-1-sg: $color-1-500;
+
 
 $color-2-lg: $color-2-100;
 $color-2-md: $color-2-400;
 $color-2-sg: $color-2-500;
 
+
 $color-3-lg: $color-3-100;
 $color-3-md: $color-3-400;
 $color-3-sg: $color-3-500;
+
 
 $color-4-lg: $color-4-100;
 $color-4-md: $color-4-400;
 $color-4-sg: $color-4-500;
 
+
 $color-5-lg: $color-5-100;
 $color-5-md: $color-5-400;
 $color-5-sg: $color-5-500;
+
 
 $color-6-lg: $color-6-100;
 $color-6-md: $color-6-400;
 $color-6-sg: $color-6-500;
 
+
 $color-7-lg: $color-7-100;
 $color-7-md: $color-7-400;
 $color-7-sg: $color-7-500;
 
-// Information colors: steps of the scales color-3 to color-7 (lg: the lightest color of 3.1, md: the 90 of 3.1,
-// sg: the 100 of 3.1). In darkmode, the same steps of the reversed scales.
+
+// Information colors: lg is a tinted surface (10 or 50), md the readable color (400), sg its hover (500).
 $others-info-succes-lg: $color-3-10;
 $others-info-succes-md: $color-3-400;
 $others-info-succes-sg: $color-3-500;

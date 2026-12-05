@@ -7,123 +7,66 @@
  * file that was distributed with this source code.
  */
 
-// stories/Buttons.stories.js
+// Buttons: a group of buttons (Austral:Buttons), its alignment (theme) and its direction. The buttons are given by
+// children (the options of Austral:Button), or in the block buttons.
 import { twig } from '@sensiolabs/storybook-symfony-webpack5';
-
-export default {
-  viewMode: 'canvas',
-  tags: ['autodocs'],
-  render: (args) => ({
-    tags: ['autodocs'],
-    template: twig`
-      <twig:Austral:Buttons theme="{{ theme }}" direction="{{ direction }}">
-        <twig:block name="buttons">
-          <twig:Austral:Button
-            htmlTag="{{ buttons[0].htmlTag }}"
-            entitled="{{ buttons[0].entitled }}"
-            title="{{ buttons[0].title }}"
-            href="{{ buttons[0].href }}"
-            size="{{ buttons[0].size }}"
-            align="{{ buttons[0].align }}"
-            target="{{ buttons[0].target }}"
-            theme="{{ buttons[0].theme }}"
-            disabled="{{ buttons[0].disabled }}"
-            full="{{ buttons[0].full }}"
-            hideEntitled="{{ buttons[0].hideEntitled }}"
-            additional="{{ buttons[0].additional }}"
-          >
-            ${args.buttons[0].picto ? '<twig:block name="picto"><twig:Austral:Picto name="'+args.buttons[0].picto+'" /></twig:block>' : ''}
-            ${args.buttons[0].pictoRight ? '<twig:block name="pictoRight"><twig:Austral:Picto name="'+args.buttons[0].pictoRight+'"/></twig:block>' : ''}
-          </twig:Austral:Button>
-          <twig:Austral:Button
-            htmlTag="{{ buttons[1].htmlTag }}"
-            entitled="{{ buttons[1].entitled }}"
-            title="{{ buttons[1].title }}"
-            href="{{ buttons[1].href }}"
-            size="{{ buttons[1].size }}"
-            align="{{ buttons[1].align }}"
-            target="{{ buttons[1].target }}"
-            theme="{{ buttons[1].theme }}"
-            disabled="{{ buttons[1].disabled }}"
-            full="{{ buttons[1].full }}"
-            hideEntitled="{{ buttons[1].hideEntitled }}"
-            additional="{{ buttons[1].additional }}"
-          >
-            ${args.buttons[1].picto ? '<twig:block name="picto"><twig:Austral:Picto name="'+args.buttons[1].picto+'" /></twig:block>' : ''}
-            ${args.buttons[1].pictoRight ? '<twig:block name="pictoRight"><twig:Austral:Picto name="'+args.buttons[1].pictoRight+'"/></twig:block>' : ''}
-          </twig:Austral:Button>
-        </twig:block>
-      </twig:Austral:Buttons>
-    `
-  })
-};
 
 const argTypes = {
   theme: {
-    name: 'Theme buttons',
-    description: 'Theme value',
+    name: 'Alignment',
+    description: 'Alignment of the buttons',
     options: ['left', 'center', 'right', 'full'],
-    control: {type: 'select', required: true},
-    table: {
-      type: {summary: 'string'},
-      defaultValue: {summary: ''}
-    }
+    control: {type: 'select'},
+    table: {type: {summary: 'string'}, defaultValue: {summary: 'left'}},
   },
   direction: {
-    name: 'Direction buttons',
-    description: 'Direction value',
-    options: ["row", "columns"],
-    control: {type: 'select', required: true},
-    table: {
-      type: {summary: 'string'},
-      defaultValue: {summary: ''}
-    }
+    name: 'Direction',
+    description: 'row: side by side; columns: one under the other',
+    options: ['row', 'columns'],
+    control: {type: 'select'},
+    table: {type: {summary: 'string'}, defaultValue: {summary: 'row'}},
+  },
+  buttons: {
+    name: 'Buttons',
+    description: 'Options of each Austral:Button (htmlTag, entitled, theme, color, size...)',
+    control: {type: 'object'},
   },
 };
 
 const args = {
-  theme:  "left",
-  direction:  "row",
+  theme: "left",
+  direction: "row",
   buttons: [
-    {
-      htmlTag: "button",
-      entitled: "Button CTA",
-      additional: "",
-      title: "",
-      href: null,
-      size: "md",
-      align: "extended",
-      target: "",
-      theme: "solid",
-      color: "primary",
-      disabled: false,
-      full: false,
-      hideEntitled: false,
-      picto: "",
-      pictoRight: "",
-    },
-    {
-      htmlTag: "button",
-      entitled: "Button CTA 2",
-      additional: "",
-      title: "",
-      href: null,
-      size: "md",
-      align: "extended",
-      target: "",
-      theme: "solid",
-      color: "primary",
-      disabled: false,
-      full: false,
-      hideEntitled: false,
-      picto: "",
-      pictoRight: "",
-    }
-  ]
+    {htmlTag: "button", entitled: "Save", theme: "solid", color: "primary", size: "md"},
+    {htmlTag: "button", entitled: "Cancel", theme: "outline", color: "primary", size: "md"},
+  ],
+};
+
+export default {
+  viewMode: 'canvas',
+  tags: ['autodocs'],
+  render: () => ({
+    template: twig`
+      <div class="section-container section-storybook-demo">
+        <twig:Austral:Buttons theme="{{ theme }}" direction="{{ direction }}" children="{{ buttons }}"/>
+      </div>`
+  })
 };
 
 export const Default = {
   tags:     ['autodocs', '!dev'],
   argTypes: argTypes,
-  args: args
+  args:     args,
+};
+
+export const Center = {
+  tags:     ['autodocs'],
+  argTypes: argTypes,
+  args:     {...args, theme: "center"},
+};
+
+export const Columns = {
+  tags:     ['autodocs'],
+  argTypes: argTypes,
+  args:     {...args, direction: "columns"},
 };

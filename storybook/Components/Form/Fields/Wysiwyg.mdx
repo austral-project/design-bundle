@@ -1,20 +1,353 @@
-import { Canvas, Meta, Controls, ArgsTable } from '@storybook/addon-docs';
+import { Canvas, Meta, Controls } from '@storybook/addon-docs';
 
 import * as Wysiwyg from './Wysiwyg.stories';
 
-<Meta of={Wysiwyg}  title="Components/Form/Fields/Wysiwyg"/>
+<Meta of={Wysiwyg} title="Components/Form/Fields/Wysiwyg"/>
 
 # Wysiwyg
+
+A textarea with the editor SunEditor (`data-wysiwyg`), in a row `typeField="wysiwyg"`.
 
 ## Demo
 
 <Canvas of={Wysiwyg.Demo} />
 <Controls of={Wysiwyg.Demo} />
 
-## Exemples
+## Examples
 
 ### Default
 <Canvas of={Wysiwyg.Default} />
 
+### With helper
+<Canvas of={Wysiwyg.WithHelper} />
+
+### Disabled
+<Canvas of={Wysiwyg.Disabled} />
+
 ### With error
 <Canvas of={Wysiwyg.WithError} />
+
+## Twig component
+
+<code>Austral:Form:Fields:Textarea</code> with <code>data-wysiwyg</code>, in a row <code>typeField=&quot;wysiwyg&quot;</code>.
+
+<table>
+  <thead>
+    <tr>
+      <th>Prop</th>
+      <th>Type</th>
+      <th>Default</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>id</code></td>
+      <td><code>string</code></td>
+      <td><code>null</code></td>
+      <td>id of the input</td>
+    </tr>
+    <tr>
+      <td><code>name</code></td>
+      <td><code>string</code></td>
+      <td><code>null</code></td>
+      <td>name of the input</td>
+    </tr>
+    <tr>
+      <td><code>value</code></td>
+      <td><code>mixed</code></td>
+      <td><code>&#x27;&#x27;</code></td>
+      <td>value</td>
+    </tr>
+    <tr>
+      <td><code>required</code></td>
+      <td><code>bool</code></td>
+      <td><code>false</code></td>
+      <td>attribute <code>required</code></td>
+    </tr>
+    <tr>
+      <td><code>disabled</code></td>
+      <td><code>bool</code></td>
+      <td><code>false</code></td>
+      <td>attribute <code>disabled</code></td>
+    </tr>
+    <tr>
+      <td><code>hidden</code></td>
+      <td><code>bool</code></td>
+      <td><code>false</code></td>
+      <td>class <code>hidden</code> on the field</td>
+    </tr>
+    <tr>
+      <td><code>datas</code></td>
+      <td><code>array</code></td>
+      <td><code>[]</code></td>
+      <td>attributes added to the input (an array is given in JSON)</td>
+    </tr>
+    <tr>
+      <td><code>field</code></td>
+      <td><code>array</code></td>
+      <td><code>null</code></td>
+      <td><code>form.vars.austral</code> of form-bundle (<code>widget</code>: display data of the field)</td>
+    </tr>
+  </tbody>
+</table>
+
+Every other attribute is added to the input. The row (<code>Austral:Form:Row</code>: label, before / after, helper, error) and the options common to every field of form-bundle are described in <a href="/?path=/docs/components-form--documentation" target="_top">Form</a>.
+
+```twig
+<twig:Austral:Form:Row typeField="wysiwyg" name="content">
+  <twig:block name="label"><twig:Austral:Form:Label tag="label" entitled="Content" for="content"/></twig:block>
+  <twig:block name="field">
+    <twig:Austral:Form:Fields:Textarea id="content" name="content" value="" data-wysiwyg="" data-wysiwyg-options="{}"/>
+  </twig:block>
+</twig:Austral:Form:Row>
+```
+
+## form-bundle
+
+<code>WysiwygField</code>: <code>TextareaType</code> with <code>data-wysiwyg</code> and the options in <code>data-wysiwyg-options</code>.
+
+<table>
+  <thead>
+    <tr>
+      <th>Option</th>
+      <th>Type</th>
+      <th>Default</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>wysiwyg_options.minHeight</code></td>
+      <td><code>int</code>, <code>null</code></td>
+      <td><code>250</code></td>
+      <td>minimum height (px)</td>
+    </tr>
+    <tr>
+      <td><code>wysiwyg_options.toolbar</code></td>
+      <td><code>array</code></td>
+      <td>5 groups</td>
+      <td>groups of buttons <code>[name, [buttons]]</code>, see below</td>
+    </tr>
+    <tr>
+      <td><code>wysiwyg_options.icons</code></td>
+      <td><code>array</code></td>
+      <td>the pictos of Austral</td>
+      <td>button =&gt; class of the picto</td>
+    </tr>
+    <tr>
+      <td><code>wysiwyg_options.tagStyles</code></td>
+      <td><code>array</code></td>
+      <td><code>[]</code></td>
+      <td>CSS properties allowed by tag, joined with <code>|</code>: <code>[&#x27;p&#x27; =&gt; &#x27;padding-left&#x27;]</code></td>
+    </tr>
+    <tr>
+      <td><code>wysiwyg_options.popover</code></td>
+      <td><code>array</code></td>
+      <td><code>[&#x27;link&#x27; =&gt; [&#x27;austral-links&#x27;, &#x27;unlink&#x27;]]</code></td>
+      <td>buttons of the popover of a link (3.1); not read by the editor of design-bundle</td>
+    </tr>
+    <tr>
+      <td><code>wysiwyg_options.autoLink</code></td>
+      <td><code>bool</code></td>
+      <td><code>true</code></td>
+      <td>3.1; not read by the editor of design-bundle</td>
+    </tr>
+  </tbody>
+</table>
+
+Buttons of the toolbar: <code>undo</code>, <code>redo</code>, <code>bold</code>, <code>italic</code>, <code>underline</code>, <code>strikethrough</code>, <code>superscript</code>, <code>subscript</code>, <code>clear</code>, <code>ul</code>, <code>ol</code>, <code>paragraph</code> (alignment), <code>hr</code>, <code>link</code> (or <code>austral-links</code>), <code>codeview</code>, <code>fullscreen</code>, <code>showblocks</code>. <code>ul</code> and <code>ol</code> are one list each, without the menu of styles.
+
+```php
+$mapper->add(Field\WysiwygField::create('content', [
+    'wysiwyg_options' => [
+        'minHeight' => 400,
+        'toolbar' => [
+            ['actions', ['undo', 'redo']],
+            ['style', ['bold', 'italic']],
+            ['para', ['ul', 'ol']],
+            ['links', ['link']],
+        ],
+        'tagStyles' => ['p' => 'padding-left|text-align'],
+    ],
+]));
+```
+
+## JavaScript
+
+<code>wysiwyg.js</code> loads SunEditor (only on a page with a wysiwyg) and creates the editor on the textarea <code>[data-wysiwyg]</code>. Options in JSON in <code>data-wysiwyg-options</code>:
+
+<table>
+  <thead>
+    <tr>
+      <th>Option</th>
+      <th>Default</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>toolbar</code></td>
+      <td>all the buttons, in 5 groups</td>
+      <td><code>[[&quot;actions&quot;, [&quot;undo&quot;, &quot;redo&quot;]], [&quot;style&quot;, [&quot;bold&quot;, &quot;italic&quot;]], [&quot;para&quot;, [&quot;ul&quot;, &quot;ol&quot;]]]</code>: the name of a group is free, an unknown button is ignored</td>
+    </tr>
+    <tr>
+      <td><code>icons</code></td>
+      <td>the pictos of Austral</td>
+      <td>button =&gt; class of the picto</td>
+    </tr>
+    <tr>
+      <td><code>minHeight</code></td>
+      <td><code>150</code></td>
+      <td>minimum height (px)</td>
+    </tr>
+    <tr>
+      <td><code>tagStyles</code></td>
+      <td><code>&#123;&#125;</code></td>
+      <td>CSS properties allowed by tag: <code>&#123;&quot;p&quot;: &quot;padding-left&quot;&#125;</code></td>
+    </tr>
+  </tbody>
+</table>
+
+The pasted content keeps <code>p</code>, <code>ul</code>, <code>ol</code>, <code>li</code>, <code>br</code>, <code>b</code>, <code>i</code>, <code>u</code>, <code>strong</code>, <code>em</code> and <code>span</code>. The language is the one of <code>&lt;html lang&gt;</code>. Each change of the content is written in the textarea and dispatches <code>component::form.change</code> on the form.
+
+## Theme variables
+
+Variables of the theme (<code>field-declaration</code>), to set on a section, a form or a row: <code>--form-&lt;type&gt;-&lt;property&gt;</code> for the default state, <code>-error</code>, <code>-hover</code>, <code>-focus</code>, <code>-disable</code> (and <code>-checked</code>) for the other states. The value given is the default.
+
+### Box
+
+<table>
+  <thead>
+    <tr>
+      <th>Variable</th>
+      <th>default</th>
+      <th>-error</th>
+      <th>-hover</th>
+      <th>-focus</th>
+      <th>-disable</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>--form-wysiwyg-background-color</code></td>
+      <td><code>var(--section-neutral-light)</code></td>
+      <td><code>var(--section-neutral-light)</code></td>
+      <td><code>var(--others-info-highlight-lg)</code></td>
+      <td><code>var(--others-info-highlight-lg)</code></td>
+      <td><code>var(--base-50)</code></td>
+    </tr>
+    <tr>
+      <td><code>--form-wysiwyg-border-size</code></td>
+      <td><code>1px</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-wysiwyg-border-color</code></td>
+      <td><code>var(--base-200)</code></td>
+      <td><code>var(--others-info-error-md)</code></td>
+      <td><code>var(--section-color-2-lg)</code></td>
+      <td><code>var(--section-color-2-lg)</code></td>
+      <td><code>var(--base-200)</code></td>
+    </tr>
+    <tr>
+      <td><code>--form-wysiwyg-radius</code></td>
+      <td><code>0</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-wysiwyg-height</code></td>
+      <td><code>4.8rem</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-wysiwyg-padding</code></td>
+      <td><code>0rem</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-wysiwyg-gap</code></td>
+      <td><code>.8rem</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-wysiwyg-outline-color</code></td>
+      <td><code>transparent</code></td>
+      <td></td>
+      <td></td>
+      <td><code>var(--section-highlight-color)</code></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-wysiwyg-outline-internal-color</code></td>
+      <td><code>var(--section-neutral-light)</code></td>
+      <td></td>
+      <td></td>
+      <td><code>var(--section-neutral-light)</code></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-wysiwyg-value-color</code></td>
+      <td><code>var(--section-neutral-dark)</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-wysiwyg-placeholder-color</code></td>
+      <td><code>var(--section-base-md)</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-wysiwyg-addon-background-color</code></td>
+      <td><code>var(--base-10)</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td><code>var(--base-50)</code></td>
+    </tr>
+    <tr>
+      <td><code>--form-wysiwyg-icon-color</code></td>
+      <td><code>var(--section-base-sg)</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-wysiwyg-interactive-color</code></td>
+      <td><code>var(--section-color-1-md)</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-wysiwyg-opacity</code></td>
+      <td><code>1</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td><code>var(--opacity-md)</code></td>
+    </tr>
+  </tbody>
+</table>

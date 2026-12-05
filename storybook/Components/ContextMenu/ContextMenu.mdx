@@ -1,0 +1,82 @@
+import { Canvas, Meta } from '@storybook/addon-docs';
+
+import * as ContextMenu from './ContextMenu.stories.js';
+
+<Meta of={ContextMenu} title="Components/ContextMenu"/>
+
+# ContextMenu
+
+The context menu of the page (<code>#contextmenu-page</code>, a <a href="/?path=/docs/components-toast--documentation" target="_top">toast</a>): created on first use, filled with a copy of a template and placed at the cursor. Opened by a right click in an element <code>[data-context-menu]</code> (selector of its <code>&lt;template&gt;</code>), or from JavaScript.
+
+## Example
+
+<Canvas of={ContextMenu.RightClick} />
+
+## Markup
+
+```twig
+<tr data-context-menu="#row-12-actions">…</tr>
+<template id="row-12-actions">
+  <twig:Austral:Buttons direction="columns">…</twig:Austral:Buttons>
+</template>
+```
+
+The right click copies the content of the template into the menu and opens it at the cursor; the default menu of the browser is not shown.
+
+## JavaScript
+
+```js
+import { ContextMenu } from "@austral/design/components";
+
+element.addEventListener("contextmenu", (event) => {
+  event.preventDefault();
+  ContextMenu.initTemplate(document.querySelector("#row-actions-template"));
+  ContextMenu.open(event);
+});
+```
+
+<table>
+  <thead>
+    <tr>
+      <th>Method</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>initTemplate(template)</code></td>
+      <td>copies the content of the template into the menu and initialises its components</td>
+    </tr>
+    <tr>
+      <td><code>open(event)</code></td>
+      <td>places it at the cursor (above it when there is no room below, inside the window), class <code>is-open</code>, <code>overflow-hidden</code> on the body</td>
+    </tr>
+    <tr>
+      <td><code>close()</code></td>
+      <td>empties and hides it</td>
+    </tr>
+    <tr>
+      <td><code>isOpen()</code>, <code>getElement()</code></td>
+      <td></td>
+    </tr>
+  </tbody>
+</table>
+
+The module Page closes it on a click outside and on scroll.
+
+<table>
+  <thead>
+    <tr>
+      <th>Event</th>
+      <th>On</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>contextmenu.open</code> <code>&#123;event&#125;</code>, <code>contextmenu.close</code></td>
+      <td>document</td>
+      <td>opened / closed</td>
+    </tr>
+  </tbody>
+</table>

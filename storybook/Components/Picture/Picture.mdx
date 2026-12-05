@@ -6,5 +6,192 @@ import * as Picture from './Picture.stories.js';
 
 # Picture
 
+`Austral:Picture`: a picture, its sources by breakpoint, its size and its fit (cover, contain).
+
 <Primary />
 <Controls />
+
+## Twig component
+
+<code>Austral:Picture</code>: a <code>picture</code> in <code>.picture-area &lt;objectFit&gt; size-&lt;size&gt;</code>. With <code>size</code> <code>height_auto</code>, the aspect ratio is read from the file (in <code>public/</code>).
+
+<table>
+  <thead>
+    <tr>
+      <th>Prop</th>
+      <th>Type</th>
+      <th>Default</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>original</code></td>
+      <td><code>string</code></td>
+      <td><code>&#x27;&#x27;</code></td>
+      <td>path of the picture</td>
+    </tr>
+    <tr>
+      <td><code>alt</code></td>
+      <td><code>string</code></td>
+      <td><code>&#x27;&#x27;</code></td>
+      <td>alternative text</td>
+    </tr>
+    <tr>
+      <td><code>sources</code></td>
+      <td><code>array</code></td>
+      <td><code>[]</code></td>
+      <td><code>&lt;source&gt;</code>: <code>&#123;media, srcset&#125;</code></td>
+    </tr>
+    <tr>
+      <td><code>objectFit</code></td>
+      <td><code>string</code></td>
+      <td><code>cover</code></td>
+      <td><code>cover</code>, <code>contain</code>, <code>default</code> (the default of the configuration: <code>cover</code>)</td>
+    </tr>
+    <tr>
+      <td><code>size</code></td>
+      <td><code>string</code></td>
+      <td><code>default</code></td>
+      <td>class <code>size-&lt;size&gt;</code>; <code>default</code>: the configuration (<code>height_auto</code>: the aspect ratio of the file)</td>
+    </tr>
+    <tr>
+      <td><code>aspectRatio</code></td>
+      <td><code>string</code>, <code>float</code></td>
+      <td><code>&#x27;&#x27;</code></td>
+      <td>aspect ratio (<code>16 / 9</code>): <code>--picture-aspect-ratio</code></td>
+    </tr>
+    <tr>
+      <td><code>lazyLoading</code></td>
+      <td><code>bool</code></td>
+      <td><code>false</code></td>
+      <td>lazy loading: <code>miniature</code> first, then <code>original</code> (<code>data-lazy-load=&quot;image&quot;</code>)</td>
+    </tr>
+    <tr>
+      <td><code>lazyLoadingOffset</code></td>
+      <td><code>string</code></td>
+      <td><code>&#x27;&#x27;</code></td>
+      <td>distance before the viewport to load it (<code>data-lazy-load-offset</code>)</td>
+    </tr>
+    <tr>
+      <td><code>miniature</code></td>
+      <td><code>string</code></td>
+      <td><code>&#x27;&#x27;</code></td>
+      <td>small picture shown before the lazy loading</td>
+    </tr>
+    <tr>
+      <td><code>scrollAnimate</code></td>
+      <td><code>string</code></td>
+      <td><code>&#x27;&#x27;</code></td>
+      <td><code>data-scroll-animate</code> (not read by a script of design-bundle)</td>
+    </tr>
+  </tbody>
+</table>
+
+```twig
+<twig:Austral:Picture original="/uploads/page/cover.jpg" alt="Cover" aspectRatio="16 / 9"
+  sources="{{ [{media: '(max-width: 768px)', srcset: '/uploads/page/cover-mobile.jpg'}] }}"/>
+```
+
+## JavaScript
+
+The module LazyLoading loads <code>[data-lazy-load=&quot;image&quot;]</code> when it gets near the viewport (<code>data-src</code>, <code>data-srcset</code>).
+
+## Theme variables
+
+A theme of the project declares only what it changes, as a variable of <code>assets/theme</code> (e.g. <code>$title-lg-gap: 2rem;</code> in a section) or as a CSS variable on any parent (e.g. <code>--title-lg-gap: 2rem</code>). See <a href="/?path=/docs/guides-styling-overrides--documentation" target="_top">Styling &amp; Overrides</a>.
+
+<table>
+  <thead>
+    <tr>
+      <th>Variant</th>
+      <th>Selector</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>cover</code></td>
+      <td><code>&amp;.default, &amp;.cover</code></td>
+    </tr>
+    <tr>
+      <td><code>full-screen</code></td>
+      <td><code>.theme-full-screen &amp;</code></td>
+    </tr>
+    <tr>
+      <td><code>window</code></td>
+      <td><code>.block-image-container.layout-window &amp;</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<table>
+  <thead>
+    <tr>
+      <th>Property</th>
+      <th>default</th>
+      <th>cover</th>
+      <th>full-screen</th>
+      <th>window</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>object-fit</code></td>
+      <td><code>contain</code></td>
+      <td><code>cover</code></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>radius-tl</code></td>
+      <td><code>var(--radius-md)</code></td>
+      <td></td>
+      <td><code>0</code></td>
+      <td><code>0</code></td>
+    </tr>
+    <tr>
+      <td><code>radius-tr</code></td>
+      <td><code>var(--radius-md)</code></td>
+      <td></td>
+      <td><code>0</code></td>
+      <td><code>0</code></td>
+    </tr>
+    <tr>
+      <td><code>radius-bl</code></td>
+      <td><code>var(--radius-md)</code></td>
+      <td></td>
+      <td><code>0</code></td>
+      <td><code>0</code></td>
+    </tr>
+    <tr>
+      <td><code>radius-br</code></td>
+      <td><code>var(--radius-md)</code></td>
+      <td></td>
+      <td><code>0</code></td>
+      <td><code>0</code></td>
+    </tr>
+    <tr>
+      <td><code>aspect-ratio</code></td>
+      <td><code>var(--media-aspect-ratio)</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>width</code></td>
+      <td><code>var(--media-width)</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>height</code></td>
+      <td><code>var(--media-height)</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+    </tr>
+  </tbody>
+</table>
+
+Variable of the theme: <code>--picture-&lt;variant&gt;-&lt;property&gt;</code> (<code>--picture-default-&lt;property&gt;</code> for all, <code>--picture-&lt;variant&gt;-&lt;property&gt;</code> for a variant), read as <code>--picture-&lt;property&gt;</code> by the component.

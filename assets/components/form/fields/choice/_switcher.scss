@@ -111,9 +111,14 @@ $switcher-box: (
   &.field-container-type-switcher {
     border-radius: 0;
     border: 0;
-    background: var(--form-switcher-container-background-color, var(--section-neutral-light));
+    background: var(--form-switcher-container-background-color, transparent);
     padding: 0;
     position:relative;
+    .field-content{
+      border:0;
+      border-radius: 0;
+      background: transparent;
+    }
     .field-switcher {
 
       --switcher-outline-color: transparent;

@@ -110,13 +110,23 @@ $select-mobile: (
         }
       }
     }
+    // The select and its .choices fill the height of the box (stretched: height auto, the height: 100% of .field does
+    // not resolve in the row), so that the dropdown starts at the bottom of the box, as the panels of the datepicker and
+    // of the timepicker; the value (.choices__inner) is centered in it
+    @include flex.display();
+    align-self: stretch;
+    height: auto;
     .choices {
       @include flex.flex(1);
+      @include flex.display();
+      @include flex.align-items(center);
+      > .choices__inner {
+        @include flex.flex(1);
+      }
       @include global.transition-default(border);
       margin-bottom: 0 !important;
       overflow: visible;
       border:none;
-      height: 100%;
       .choices__item {
         padding: 0;
       }
@@ -127,13 +137,13 @@ $select-mobile: (
         box-shadow: 0 5px 20px 0 var(--content-shadow-color, rgba(0, 0, 0, 0.10));
         left: calc((var(--field-padding, 1.2rem) + var(--field-border-size, 1px))  * -1) !important;
         width: calc(100% + (var(--field-padding, 1.2rem) + var(--field-border-size, 1px)) * 2);
-        margin-top: 0.8rem;
+        margin-top: var(--field-dropdown-gap);
         z-index:10000;
         opacity: 0;
         pointer-events: none;
         will-change: unset;
         display: none;
-        top: calc(100% + 1rem);
+        top: calc(100% + var(--field-border-size, 1px));
         .choices__list {
           @include flex.display();
           @include flex.direction(column);
@@ -235,13 +245,15 @@ $select-mobile: (
 
         &.is-focused {
           .choices__inner {
-            background: var(--field-background-color, var(--section-neutral-light));
+            background: transparent;
           }
         }
         &.is-flipped {
           .choices__list--dropdown {
+            top: auto;
+            bottom: calc(100% + var(--field-border-size, 1px));
             margin-top: 0;
-            margin-bottom: 0.6rem;
+            margin-bottom: var(--field-dropdown-gap);
           }
         }
         &.is-open {

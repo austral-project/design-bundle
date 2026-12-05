@@ -1,0 +1,28 @@
+{#
+  Fieldset of a form: title (and button of the collapse) then the fields, in the block content (li.field-row,
+  li.groups-fields). Collapsible: data-collapse (collapse.js), the title and the button open and close it.
+#}
+{% set collapsible = this.collapsible %}
+{% set contentId = id ~ "-fields" %}
+{% set class = "fieldset" ~ (name ? " fieldset-" ~ name) ~ " fieldset-position-" ~ position ~ (collapsible ? " collapsible" ~ (open ? " is-open")) %}
+<fieldset {{ attributes.defaults({id: id, class: class}) }}{% if collapsible %} data-collapse="{{ id }}"{% endif %}>
+  <div class="fieldset-content section-theme-{{ theme }}">
+    {% if this.hasTitle %}
+      <div class="fieldset-top">
+        {% if collapsible %}
+          <twig:Austral:Title htmlTag="h2" size="lg" value="{{ label }}" class="fieldset-title" data-collapse-trigger="{{ id }}"/>
+          <button type="button" class="fieldset-collapse-button" data-collapse-trigger="{{ id }}" aria-controls="{{ contentId }}" aria-expanded="{{ open ? "true" : "false" }}" aria-label="{{ label }}">
+            <twig:Austral:Picto name="austral-picto/arrow-down"/>
+          </button>
+        {% else %}
+          <twig:Austral:Title htmlTag="h2" size="lg" value="{{ label }}" class="fieldset-title"/>
+        {% endif %}
+      </div>
+    {% endif %}
+    <div id="{{ contentId }}" class="fieldset-fields{{ collapsible ? " collapse-content" }}">
+      <ul class="fields-rows-container">
+        {%- block content %}{% endblock -%}
+      </ul>
+    </div>
+  </div>
+</fieldset>

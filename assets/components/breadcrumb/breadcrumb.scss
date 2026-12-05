@@ -1,0 +1,62 @@
+/*!
+ * This file is part of the Austral Admin Bundle package.
+ *
+ * (c) Austral <support@austral.dev>
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+@use "./../../styles/mixin/global" as global;
+@use "./../../styles/mixin/flex" as flex;
+@use "./../../styles/config/config" as config;
+@use "./../../styles/config/font" as font;
+@use './../../styles/config/variables/austral' as austral;
+@use './../../styles/mixin/declaration';
+
+// -------------------------------------------------------------------
+// Declaration of the breadcrumb
+// -------------------------------------------------------------------
+// Variables of the theme: --breadcrumb-default-<property>.
+
+$breadcrumb: (
+  default: (
+    gap:                 4rem,
+    item-padding:        0,
+  ),
+);
+
+.breadcrumb-container  {
+  @include declaration.declaration(breadcrumb, $breadcrumb);
+  .items-list {
+    @include flex.display();
+    @include flex.direction(row);
+    gap: var(--breadcrumb-gap);
+    .item-content {
+      &:last-child {
+        .item {
+          &:after {
+            display: none;
+          }
+        }
+      }
+    }
+    .item {
+      @include flex.display();
+      @include flex.justify-content(space-between);
+      padding: 0 var(--breadcrumb-item-padding);
+      &:after {
+        margin-left: var(--breadcrumb-gap);
+        content: '';
+        height: 2rem;
+        width: 2rem;
+        background-color: var(--breadcrumb-icon-color, var(--section-base-sg));
+        background-size: contain;
+        -webkit-mask-image: url("../../svg/austral-picto/simply-right.svg");
+        mask-image: url("../../svg/austral-picto/simply-right.svg");
+      }
+      > .button {
+        --button-min-width: auto;
+      }
+    }
+  }
+}

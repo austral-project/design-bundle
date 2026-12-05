@@ -1,0 +1,142 @@
+/*!
+ * This file is part of the Austral Design Bundle package.
+ *
+ * (c) Austral <support@austral.dev>
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+@use "./../../styles/mixin/flex" as flex;
+@use "./../../styles/mixin/declaration" as declaration;
+
+// -------------------------------------------------------------------
+// Groups of fields (Group of form-bundle, 3.1 rendering)
+// -------------------------------------------------------------------
+//   <li class="groups-fields <name> group-row|group-column <size> [card-content]">
+//     <h4 class="field-group-entitled">…</h4>
+//     <ul class="fields-rows-container"> fields (li.field-row) and groups (li.groups-fields) </ul>
+//   </li>
+//
+// group-row: the children side by side, group-column: the children one under the other.
+// Size of a child in a row: col--1 to col--12 (Group::size, option size of a field), else auto (the rest of the row).
+// Style card-content (Group::STYLE_CARD): each child on a card (background, padding), separated by a line.
+//
+// Variables of the theme: --group-<variant>-<property> (variants: default, card).
+//   separator-size, separator-color (line between the children), title-gap (between the title and the fields),
+//   column-gap (between the children of a column), row-padding (on each side of a child of a row),
+//   row-background-color (background of the children), row-item-background-color (background of a child),
+//   row-item-padding (padding of a child), row-item-margin (margin of a child).
+
+$group: (
+  default: (
+    separator-size:        0,
+    separator-color:       transparent,
+    title-gap:             .6rem,
+    column-gap:            2rem,
+    row-gap:               1rem,
+    row-padding:           0,
+    row-background-color:  transparent,
+    row-item-background-color: transparent,
+    row-item-padding:      0 var(--group-row-padding),
+    row-item-margin:       0,
+  ),
+  card: (
+    separator-size:        1px,
+    separator-color:       var(--section-background-color),
+    column-gap:            0,
+    row-gap:               0,
+    row-background-color:  transparent,
+    row-item-background-color: var(--color-1-10),
+    row-padding:           0,
+    row-item-padding:      3rem,
+    row-item-margin:       0,
+  ),
+);
+
+.groups-fields {
+  @include declaration.declaration(group, $group, (card: "&:is(.card-content)"));
+  @include flex.display();
+  @include flex.direction(column);
+  gap: var(--group-title-gap);
+  width: 100%;
+
+  // Row: children side by side, a vertical line (separator) between them
+  &.group-row {
+    > .fields-rows-container {
+      @include flex.direction(row);
+      @include flex.align-items(stretch);
+      gap: var(--group-row-gap);
+      margin: 0 calc(var(--group-row-padding) * -1);
+      border-bottom: var(--group-separator-size) solid var(--group-separator-color);
+      background: var(--group-row-background-color);
+      > * {
+        flex: 1 1 0;
+        min-width: 0;
+        background: var(--group-row-item-background-color);
+        margin: var(--group-row-item-margin);
+        padding: var(--group-row-item-padding);
+        border-left: var(--group-separator-size) solid var(--group-separator-color);
+        &:first-child {
+          border-left: 0;
+        }
+        // A size (col--N) is a fixed share of the row (flex-basis: the rows and the groups have a width of 100%)
+        @for $index from 1 through 12 {
+          &.col--#{$index} {
+            flex: 0 0 calc(100% / 12 * #{$index});
+          }
+        }
+      }
+    }
+    &.wrap {
+      > .fields-rows-container {
+        flex-wrap: wrap;
+        > .field-row {
+          flex: 0 0 auto;
+          width: 50%;
+        }
+      }
+    }
+  }
+
+  // Column: children one under the other, a horizontal line (separator) between them
+  &.group-column {
+    > .fields-rows-container {
+      @include flex.direction(column);
+      @include flex.justify-content(space-between);
+      gap: var(--group-column-gap);
+      border-bottom: var(--group-separator-size) solid var(--group-separator-color);
+      background: var(--group-row-background-color);
+      > * {
+        flex: 1 1 0;
+        min-width: 0;
+        background: var(--group-row-item-background-color);
+        margin: var(--group-row-item-margin);
+        padding: var(--group-row-item-padding);
+        border-bottom: var(--group-separator-size) solid var(--group-separator-color);
+        &:last-child {
+          border-bottom: 0;
+        }
+      }
+    }
+  }
+
+  &.no-gutter {
+    > .fields-rows-container {
+      gap: 0;
+    }
+  }
+
+  // Group in a group: it fills its place in the row, a textarea takes the free height
+  .groups-fields {
+    height: 100%;
+    > .fields-rows-container {
+      height: 100%;
+      > .field-row-textarea {
+        flex: 1;
+        > .field-container {
+          flex: 1;
+        }
+      }
+    }
+  }
+}

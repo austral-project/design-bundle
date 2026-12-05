@@ -1,34 +1,358 @@
-import { Canvas, Meta, Controls, ArgsTable } from '@storybook/addon-docs';
+import { Canvas, Meta, Controls } from '@storybook/addon-docs';
 
 import * as ChoiceList from './ChoiceList.stories';
 
-<Meta of={ChoiceList}  title="Components/Form/Fields/ChoiceList"/>
+<Meta of={ChoiceList} title="Components/Form/Fields/ChoiceList"/>
 
-# Choice List
+# Choice list
+
+Checkboxes or radios one under the other (`Austral:Form:Fields:ChoiceList`), in a row `typeField="choice-list"`. `choices`: `{value, name, id, label, disabled, checked}`; the radios share the `name` of the field.
 
 ## Demo
 
 <Canvas of={ChoiceList.Demo} />
 <Controls of={ChoiceList.Demo} />
 
-## Exemples
+## Examples
 
-### Default
+### Checkbox
 <Canvas of={ChoiceList.Default} />
 
-### With disabled
+### Checkbox with a disabled choice
 <Canvas of={ChoiceList.ChoiceListCheckboxWithDisabled} />
 
-### With error
+### Checkbox with error
 <Canvas of={ChoiceList.ChoiceListCheckboxWithError} />
 
-## Radio
-
-### Default
+### Radio
 <Canvas of={ChoiceList.ChoiceListRadio} />
 
-### With disabled
+### Radio with a disabled choice
 <Canvas of={ChoiceList.ChoiceListRadioWithDisabled} />
 
-### With error
+### Radio with error
 <Canvas of={ChoiceList.ChoiceListRadioWithError} />
+
+## Twig component
+
+<code>Austral:Form:Fields:ChoiceList</code>: a list of checkboxes or of radios (<code>[data-choice-list]</code>), in a row <code>typeField=&quot;choice-list&quot;</code>.
+
+<table>
+  <thead>
+    <tr>
+      <th>Prop</th>
+      <th>Type</th>
+      <th>Default</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>id</code></td>
+      <td><code>string</code></td>
+      <td><code>null</code></td>
+      <td>id of the input</td>
+    </tr>
+    <tr>
+      <td><code>name</code></td>
+      <td><code>string</code></td>
+      <td><code>null</code></td>
+      <td>name of the input</td>
+    </tr>
+    <tr>
+      <td><code>value</code></td>
+      <td><code>mixed</code></td>
+      <td><code>&#x27;&#x27;</code></td>
+      <td>value</td>
+    </tr>
+    <tr>
+      <td><code>required</code></td>
+      <td><code>bool</code></td>
+      <td><code>false</code></td>
+      <td>attribute <code>required</code></td>
+    </tr>
+    <tr>
+      <td><code>disabled</code></td>
+      <td><code>bool</code></td>
+      <td><code>false</code></td>
+      <td>attribute <code>disabled</code></td>
+    </tr>
+    <tr>
+      <td><code>hidden</code></td>
+      <td><code>bool</code></td>
+      <td><code>false</code></td>
+      <td>class <code>hidden</code> on the field</td>
+    </tr>
+    <tr>
+      <td><code>datas</code></td>
+      <td><code>array</code></td>
+      <td><code>[]</code></td>
+      <td>attributes added to the input (an array is given in JSON)</td>
+    </tr>
+    <tr>
+      <td><code>field</code></td>
+      <td><code>array</code></td>
+      <td><code>null</code></td>
+      <td><code>form.vars.austral</code> of form-bundle (<code>widget</code>: display data of the field)</td>
+    </tr>
+    <tr>
+      <td><code>type</code></td>
+      <td><code>string</code></td>
+      <td><code>checkbox</code></td>
+      <td><code>checkbox</code>, <code>radio</code></td>
+    </tr>
+    <tr>
+      <td><code>choices</code></td>
+      <td><code>array</code></td>
+      <td><code>[]</code></td>
+      <td><code>&#123;id, name, label, value, checked, disabled, reverse, required, datas&#125;</code>; the block <code>choices</code> replaces them</td>
+    </tr>
+  </tbody>
+</table>
+
+Every other attribute is added to the input. The row (<code>Austral:Form:Row</code>: label, before / after, helper, error) and the options common to every field of form-bundle are described in <a href="/?path=/docs/components-form--documentation" target="_top">Form</a>.
+
+```twig
+<twig:Austral:Form:Row typeField="choice-list" name="days">
+  <twig:block name="label_external"><twig:Austral:Form:Label tag="label" entitled="Days" for="days"/></twig:block>
+  <twig:block name="field">
+    <twig:Austral:Form:Fields:ChoiceList type="checkbox" choices="{{ [
+      {id: 'days_monday', name: 'days[]', label: 'Monday', value: 'monday', checked: true},
+      {id: 'days_tuesday', name: 'days[]', label: 'Tuesday', value: 'tuesday'}
+    ] }}"/>
+  </twig:block>
+</twig:Austral:Form:Row>
+```
+
+## form-bundle
+
+<code>ChoiceField::create(name, choices, options)</code> (<code>ChoiceType</code>, expanded): radios, or checkboxes with <code>multiple</code>; rendered as a choice list, or as a <a href="/?path=/docs/components-form-fields-switcher--documentation" target="_top">switcher</a> with <code>direction</code> <code>vertical</code>. A <code>SelectField</code> with <code>theme.name</code> <code>THEME_CHOICE_LIST</code> is also rendered as a choice list.
+
+<table>
+  <thead>
+    <tr>
+      <th>Option</th>
+      <th>Type</th>
+      <th>Default</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>choices</code></td>
+      <td><code>array</code></td>
+      <td><code>[]</code></td>
+      <td>2nd argument: label =&gt; value, or label =&gt; <code>[&#x27;value&#x27; =&gt; …, &#x27;colors&#x27; =&gt; […]]</code></td>
+    </tr>
+    <tr>
+      <td><code>multiple</code></td>
+      <td><code>bool</code></td>
+      <td><code>false</code></td>
+      <td>checkboxes</td>
+    </tr>
+    <tr>
+      <td><code>direction</code></td>
+      <td><code>string</code></td>
+      <td><code>horizontal</code></td>
+      <td><code>DIRECTION_HORIZONTAL</code> (choice list), <code>DIRECTION_VERTICAL</code> (switcher)</td>
+    </tr>
+    <tr>
+      <td><code>choices_colors</code></td>
+      <td><code>array</code></td>
+      <td>all <code>null</code></td>
+      <td>colors of the choices without their own <code>colors</code>, key by key</td>
+    </tr>
+  </tbody>
+</table>
+
+Colors of a choice (<code>ChoiceField::COLORS</code>): CSS colors, <code>null</code> for the color of the theme (default). They are given to the theme in <code>form.vars.austral.widget.colors</code> (by label, only the choices with colors):
+
+<table>
+  <thead>
+    <tr>
+      <th>Color</th>
+      <th>Switcher</th>
+      <th>Choice list</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>backgroundHighlight</code></td>
+      <td>background of the highlight when the choice is checked</td>
+      <td>background of the item checked</td>
+    </tr>
+    <tr>
+      <td><code>color</code></td>
+      <td>label</td>
+      <td>label</td>
+    </tr>
+    <tr>
+      <td><code>colorHover</code></td>
+      <td>label on hover</td>
+      <td>label on hover</td>
+    </tr>
+    <tr>
+      <td><code>colorChecked</code></td>
+      <td>label when the choice is checked</td>
+      <td>label when the item is checked</td>
+    </tr>
+  </tbody>
+</table>
+
+```php
+$mapper->add(Field\ChoiceField::create('status', [
+    'choices.draft' => 'draft',
+    'choices.published' => ['value' => 'published', 'colors' => ['backgroundHighlight' => 'var(--others-info-succes-lg)', 'colorChecked' => 'var(--others-info-succes-md)']],
+], ['choices_colors' => ['colorHover' => 'var(--section-color-1-md)']]));
+```
+
+## JavaScript
+
+<code>choice-list.js</code> and <code>choice.js</code> keep the classes <code>is-checked</code> and <code>field-is-checked</code> up to date; for radios, one choice at a time. Each change dispatches <code>component::form.change</code> on the form.
+
+## Theme variables
+
+Variables of the theme (<code>field-declaration</code>), to set on a section, a form or a row: <code>--form-&lt;type&gt;-&lt;property&gt;</code> for the default state, <code>-error</code>, <code>-hover</code>, <code>-focus</code>, <code>-disable</code> (and <code>-checked</code>) for the other states. The value given is the default.
+
+### Box
+
+<table>
+  <thead>
+    <tr>
+      <th>Variable</th>
+      <th>default</th>
+      <th>-error</th>
+      <th>-disable</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>--form-choice-list-background-color</code></td>
+      <td><code>var(--section-neutral-light)</code></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-choice-list-border-size</code></td>
+      <td><code>1px</code></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-choice-list-border-color</code></td>
+      <td><code>var(--base-200)</code></td>
+      <td><code>var(--others-info-error-md)</code></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-choice-list-radius</code></td>
+      <td><code>var(--radius-lg)</code></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-choice-list-height</code></td>
+      <td><code>4.8rem</code></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-choice-list-padding</code></td>
+      <td><code>1.2rem</code></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-choice-list-gap</code></td>
+      <td><code>.8rem</code></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-choice-list-outline-color</code></td>
+      <td><code>transparent</code></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-choice-list-outline-internal-color</code></td>
+      <td><code>transparent</code></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-choice-list-opacity</code></td>
+      <td><code>1</code></td>
+      <td></td>
+      <td><code>1</code></td>
+    </tr>
+  </tbody>
+</table>
+
+### Items
+
+<table>
+  <thead>
+    <tr>
+      <th>Variable</th>
+      <th>default</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>--form-choice-list-separator-color</code></td>
+      <td><code>var(--base-200)</code></td>
+    </tr>
+    <tr>
+      <td><code>--form-choice-list-item-background-color</code></td>
+      <td><code>transparent</code></td>
+    </tr>
+    <tr>
+      <td><code>--form-choice-list-item-disable-background-color</code></td>
+      <td><code>var(--base-50)</code></td>
+    </tr>
+    <tr>
+      <td><code>--form-choice-list-item-outline-color</code></td>
+      <td><code>var(--section-highlight-color)</code></td>
+    </tr>
+    <tr>
+      <td><code>--form-choice-list-label-hover-color</code></td>
+      <td><code>var(--content-interactive-active)</code></td>
+    </tr>
+    <tr>
+      <td><code>--form-choice-list-label-focus-color</code></td>
+      <td><code>var(--content-interactive-active)</code></td>
+    </tr>
+  </tbody>
+</table>
+
+### Colors of a choice
+
+Set on the item (<code>li.choice-item</code>) by the theme of the form, from the <code>colors</code> of a <code>ChoiceField</code>; without them, the colors of the theme:
+
+<table>
+  <thead>
+    <tr>
+      <th>Variable</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>--choice-item-label-color</code></td>
+      <td>label (<code>color</code>)</td>
+    </tr>
+    <tr>
+      <td><code>--choice-item-label-hover-color</code></td>
+      <td>label on hover (<code>colorHover</code>)</td>
+    </tr>
+    <tr>
+      <td><code>--choice-item-label-checked-color</code></td>
+      <td>label when checked (<code>colorChecked</code>)</td>
+    </tr>
+    <tr>
+      <td><code>--choice-item-background-checked</code></td>
+      <td>background when checked (<code>backgroundHighlight</code>)</td>
+    </tr>
+  </tbody>
+</table>

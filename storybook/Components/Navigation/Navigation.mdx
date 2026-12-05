@@ -6,8 +6,137 @@ import * as Navigation from './Navigation.stories.js';
 
 # Navigation
 
+`Austral:Navigation`: a menu of links (`Austral:Button` in a list).
+
 <Primary />
 <Controls />
 
 ## Theme default
 <Canvas of={Navigation.Default} />
+
+## Twig component
+
+<code>Austral:Navigation</code>: a menu of links (buttons <code>link</code>, size <code>sm</code>, full width) with sub menus. An item with children gets a button that opens its sub menu.
+
+<table>
+  <thead>
+    <tr>
+      <th>Prop</th>
+      <th>Type</th>
+      <th>Default</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>items</code></td>
+      <td><code>array</code></td>
+      <td><code>[]</code></td>
+      <td>the links: <code>&#123;entitled, url, picto, active, keyname, children&#125;</code></td>
+    </tr>
+    <tr>
+      <td><code>items[].entitled</code></td>
+      <td><code>string</code>, <code>null</code></td>
+      <td><code>null</code></td>
+      <td>label (translation key, domain <code>austral</code>)</td>
+    </tr>
+    <tr>
+      <td><code>items[].url</code></td>
+      <td><code>string</code>, <code>null</code></td>
+      <td><code>null</code></td>
+      <td>link</td>
+    </tr>
+    <tr>
+      <td><code>items[].picto</code></td>
+      <td><code>string</code>, <code>null</code></td>
+      <td><code>false</code></td>
+      <td>picto (<code>Austral:Picto</code>)</td>
+    </tr>
+    <tr>
+      <td><code>items[].active</code></td>
+      <td><code>bool</code>, <code>null</code></td>
+      <td><code>false</code></td>
+      <td>current page: class <code>is-active</code>, <code>aria-current=&quot;page&quot;</code></td>
+    </tr>
+    <tr>
+      <td><code>items[].keyname</code></td>
+      <td><code>string</code>, <code>null</code></td>
+      <td><code>null</code></td>
+      <td>key of the item: id of its sub menu (<code>sub-menu-&lt;keyname&gt;</code>)</td>
+    </tr>
+    <tr>
+      <td><code>items[].children</code></td>
+      <td><code>array</code>, <code>null</code></td>
+      <td><code>[]</code></td>
+      <td>sub menu, same keys</td>
+    </tr>
+    <tr>
+      <td><code>level</code></td>
+      <td><code>int</code></td>
+      <td><code>1</code></td>
+      <td>level of the list (<code>items-list level-&lt;level&gt;</code>); the <code>nav</code> is rendered at level 1</td>
+    </tr>
+    <tr>
+      <td><code>maxLevel</code></td>
+      <td><code>int</code></td>
+      <td><code>2</code></td>
+      <td>deepest level rendered</td>
+    </tr>
+    <tr>
+      <td><code>class</code></td>
+      <td><code>string</code></td>
+      <td></td>
+      <td>classes added to the <code>nav</code></td>
+    </tr>
+  </tbody>
+</table>
+
+```twig
+<twig:Austral:Navigation maxLevel="{{ 2 }}" items="{{ [
+  {keyname: 'homepage', entitled: 'Homepage', url: '/', picto: 'austral-picto/home', active: true},
+  {keyname: 'security', entitled: 'Security', url: '#', picto: 'austral-picto/user', children: [
+    {keyname: 'users', entitled: 'Users', url: '/users', picto: 'austral-picto/user'}
+  ]}
+] }}"/>
+```
+
+## JavaScript
+
+A sub menu is a <a href="/?path=/docs/components-toggle--documentation" target="_top">toggle</a>: its button <code>[data-toggle-container=&quot;#sub-menu-&lt;keyname&gt;&quot;]</code> opens and closes <code>#sub-menu-&lt;keyname&gt;</code> (<code>data-toggle</code>), with <code>aria-expanded</code> and <code>aria-controls</code>.
+
+## Theme variables
+
+A theme of the project declares only what it changes, as a variable of <code>assets/theme</code> (e.g. <code>$title-lg-gap: 2rem;</code> in a section) or as a CSS variable on any parent (e.g. <code>--title-lg-gap: 2rem</code>). See <a href="/?path=/docs/guides-styling-overrides--documentation" target="_top">Styling &amp; Overrides</a>.
+
+<table>
+  <thead>
+    <tr>
+      <th>Property</th>
+      <th>default</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>gap</code></td>
+      <td><code>1.8rem</code></td>
+    </tr>
+    <tr>
+      <td><code>item-padding</code></td>
+      <td><code>1.2rem</code></td>
+    </tr>
+    <tr>
+      <td><code>children-indent</code></td>
+      <td><code>1.2rem</code></td>
+    </tr>
+    <tr>
+      <td><code>children-padding</code></td>
+      <td><code>1rem</code></td>
+    </tr>
+    <tr>
+      <td><code>children-line-color</code></td>
+      <td><code>var(--content-border-color)</code></td>
+    </tr>
+  </tbody>
+</table>
+
+Variable of the theme: <code>--navigation-&lt;variant&gt;-&lt;property&gt;</code> (<code>--navigation-default-&lt;property&gt;</code> for all, <code>--navigation-&lt;variant&gt;-&lt;property&gt;</code> for a variant), read as <code>--navigation-&lt;property&gt;</code> by the component.

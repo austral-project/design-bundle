@@ -6,8 +6,90 @@ import * as Breadcrumb from './Breadcrumb.stories.js';
 
 # Breadcrumb
 
+`Austral:Breadcrumb`: the path to the current page, its links and the current page.
+
 <Primary />
 <Controls />
 
 ## Theme default
 <Canvas of={Breadcrumb.Default} />
+
+## Twig component
+
+<code>Austral:Breadcrumb</code>: a <code>nav</code> with the path to the current page. The first item is shown as the picto <code>austral-picto/home</code> (its label stays for the screen readers), the items are buttons <code>link</code> of size <code>sm</code>.
+
+<table>
+  <thead>
+    <tr>
+      <th>Prop</th>
+      <th>Type</th>
+      <th>Default</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>items</code></td>
+      <td><code>array</code></td>
+      <td><code>[]</code></td>
+      <td>the path, first to current page: <code>&#123;entitled, url, keyname&#125;</code></td>
+    </tr>
+    <tr>
+      <td><code>items[].entitled</code></td>
+      <td><code>string</code>, <code>null</code></td>
+      <td><code>null</code></td>
+      <td>label (translation key, domain <code>austral</code>)</td>
+    </tr>
+    <tr>
+      <td><code>items[].url</code></td>
+      <td><code>string</code>, <code>null</code></td>
+      <td><code>null</code></td>
+      <td>link of the item; the last item is the current page (<code>span</code>, <code>aria-current=&quot;page&quot;</code>)</td>
+    </tr>
+    <tr>
+      <td><code>items[].keyname</code></td>
+      <td><code>string</code>, <code>null</code></td>
+      <td><code>null</code></td>
+      <td>key of the item</td>
+    </tr>
+    <tr>
+      <td><code>class</code></td>
+      <td><code>string</code></td>
+      <td></td>
+      <td>classes added to the <code>nav</code></td>
+    </tr>
+  </tbody>
+</table>
+
+```twig
+<twig:Austral:Breadcrumb items="{{ [
+  {entitled: 'Home', url: path('austral_admin_index')},
+  {entitled: 'Pages', url: path('austral_admin_module_index', {modulePath: 'page'})},
+  {entitled: 'Edit the page'}
+] }}"/>
+```
+
+## Theme variables
+
+A theme of the project declares only what it changes, as a variable of <code>assets/theme</code> (e.g. <code>$title-lg-gap: 2rem;</code> in a section) or as a CSS variable on any parent (e.g. <code>--title-lg-gap: 2rem</code>). See <a href="/?path=/docs/guides-styling-overrides--documentation" target="_top">Styling &amp; Overrides</a>.
+
+<table>
+  <thead>
+    <tr>
+      <th>Property</th>
+      <th>default</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>gap</code></td>
+      <td><code>4rem</code></td>
+    </tr>
+    <tr>
+      <td><code>item-padding</code></td>
+      <td><code>0</code></td>
+    </tr>
+  </tbody>
+</table>
+
+Variable of the theme: <code>--breadcrumb-&lt;variant&gt;-&lt;property&gt;</code> (<code>--breadcrumb-default-&lt;property&gt;</code> for all, <code>--breadcrumb-&lt;variant&gt;-&lt;property&gt;</code> for a variant), read as <code>--breadcrumb-&lt;property&gt;</code> by the component.

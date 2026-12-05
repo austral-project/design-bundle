@@ -37,10 +37,23 @@ final class Avatar
     $resolver->setIgnoreUndefined(true);
     $resolver->setDefault('name', '')
       ->addAllowedTypes('name', ['string']);
+
+    $resolver->setDefault('theme', 'light')
+      ->setAllowedValues('theme', ['light', 'dark'])
+      ->addAllowedTypes('theme', ['string']);
+
+    $resolver->setDefault('size', 'md')
+      ->setAllowedValues('size', ['lg', 'md', 'sm', 'xs'])
+      ->addAllowedTypes('size', ['string']);
+
     $resolver->setDefault('initial', '')
       ->addAllowedTypes('initial', ['null', 'string']);
+
     $resolver->setDefault('image', null)
       ->addAllowedTypes('image', ['null', 'string']);
+
+    $resolver->setDefault('backgroundColor', null)
+      ->addAllowedTypes('backgroundColor', ['null', 'string']);
 
     return $resolver;
   }

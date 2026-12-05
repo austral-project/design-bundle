@@ -25,12 +25,23 @@ import abstractParser from "./abstract/abstractParser";
 export class IllustrationParser extends abstractParser {
 
   /**
-   * Retrieves the illustrations: objects {background, url} of assets/export/illustrations.json.
+   * Retrieves the illustrations: objects {category, background, url} of assets/export/illustrations.json, all of them
+   * or those of a category.
    *
-   * @returns {Array<{background: string, url: string}>}
+   * @param {string} [category="all"] - The category to filter the illustrations by, "all" for all of them.
+   * @returns {Array<{category: string, background: string, url: string}>}
    */
-  static getsAll = () => {
-    return Object.values(data.default);
+  static getsAll = (category = "all") => {
+    return Object.values(data.default).filter((illustration) => category === "all" || illustration.category === category);
+  };
+
+  /**
+   * Retrieves the categories of the illustrations, in the order of their first illustration.
+   *
+   * @returns {string[]}
+   */
+  static categories = () => {
+    return [...new Set(Object.values(data.default).map((illustration) => illustration.category))];
   };
 
   /**

@@ -7,7 +7,7 @@
  * file that was distributed with this source code.
  */
 
-// stories/Button.stories.js
+// Button: Austral:Button (a, span or button), its theme, color, size, pictos and texts.
 import { twig } from '@sensiolabs/storybook-symfony-webpack5';
 import { PictoParser } from '../../_helper/PictoParser';
 
@@ -32,6 +32,8 @@ export default {
           full="{{ full }}"
           hideEntitled="{{ hideEntitled }}"
           additional="{{ additional }}"
+          animate="{{ animate }}"
+          pictoLoad="{{ pictoLoad }}"
         >
           ${args.picto ? '<twig:block name="picto"><twig:Austral:Picto name="'+args.picto+'" /></twig:block>' : ''}
           ${args.pictoRight ? '<twig:block name="pictoRight"><twig:Austral:Picto name="'+args.pictoRight+'"/></twig:block>' : ''}
@@ -54,7 +56,7 @@ const argTypes = {
   },
   htmlTag: {
     name: 'Html Tag',
-    description: 'Html Tag value',
+    description: 'Tag of the button',
     options: ['a', 'span', 'button'],
     control: {type: 'select', required: true},
     table: {
@@ -64,42 +66,42 @@ const argTypes = {
   },
   theme: {
     name: 'Theme',
-    description: 'Theme element',
+    description: 'Theme of the button',
     options: ["solid", "soft", "outline", "ghost", "link"],
     control: {type: 'radio', required: true},
     table: {
       type: {summary: 'string'},
-      defaultValue: {summary: 'default'}
+      defaultValue: {summary: 'solid'}
     }
   },
   color: {
     name: 'Color',
-    description: 'Color element',
+    description: 'Color of the button',
     options: ['primary', 'secondary', "tertiary"],
     control: {type: 'radio', required: true},
     table: {
       type: {summary: 'string'},
-      defaultValue: {summary: 'default'}
+      defaultValue: {summary: 'primary'}
     }
   },
   size: {
     name: 'Size',
-    description: 'Size element',
-    options: ['lg', 'md', 'sm'],
+    description: 'Size of the button',
+    options: ['lg', 'md', 'sm', 'xs'],
     control: {type: 'radio', required: true},
     table: {
       type: {summary: 'string'},
-      defaultValue: {summary: 'large'}
+      defaultValue: {summary: 'md'}
     }
   },
   align: {
     name: 'Align',
-    description: 'Align element',
+    description: 'centered: content in the middle; extended: entitled and picto at both ends',
     options: ['centered', 'extended'],
     control: {type: 'radio', required: true },
     table: {
       type: {summary: 'string'},
-      defaultValue: {summary: 'center'}
+      defaultValue: {summary: 'centered'}
     }
   },
   entitled: {
@@ -112,8 +114,8 @@ const argTypes = {
     }
   },
   additional: {
-    name: 'Additional Text',
-    description: 'Entitled',
+    name: 'Additional text',
+    description: 'Text after the entitled',
     control: {type: 'text'},
     table: {
       type: {summary: 'string'},
@@ -122,7 +124,7 @@ const argTypes = {
   },
   title: {
     name: 'Title',
-    description: 'Title',
+    description: 'Attribute title',
     control: {type: 'text'},
     table: {
       type: {summary: 'string'},
@@ -145,12 +147,22 @@ const argTypes = {
   },
   full: {
     name: 'Full',
-    description: 'Is full button',
+    description: 'Width of its container',
     control: {type: 'boolean'},
   },
   hideEntitled: {
     name: 'Hide entitled',
-    description: 'Is full button',
+    description: 'Only the picto (the entitled stays for the screen readers)',
+    control: {type: 'boolean'},
+  },
+  animate: {
+    name: 'Animate',
+    description: 'Entitled animated on hover (data-button-animate)',
+    control: {type: 'boolean'},
+  },
+  pictoLoad: {
+    name: 'Loading',
+    description: 'Picto of loading, shown with the class load (button-loading)',
     control: {type: 'boolean'},
   },
   target: {
@@ -200,6 +212,8 @@ const args = {
   disabled: false,
   full: false,
   hideEntitled: false,
+  animate: false,
+  pictoLoad: false,
   picto: "",
   pictoRight: "",
 };
@@ -207,330 +221,95 @@ const args = {
 export const Default = {
   tags:     ['autodocs', '!dev'],
   argTypes: argTypes,
-  args: args
+  args:     args,
 };
 
-const argsTypeTheme = { ...argTypes };
-argsTypeTheme.theme = {
-  table: {
-    disable: true,
-  },
-};
-export const ThemeSolidDefault = {
-  argTypes: argsTypeTheme,
-  args: {
-    sectionTheme: "section-theme-primary",
-    htmlTag: "button",
-    entitled: "Button CTA",
-    additional: "",
-    title: "",
-    href: null,
-    size: "md",
-    align: "centered",
-    target: "",
-    theme: "solid",
-    color: "primary",
-    disabled: false,
-    full: false,
-    hideEntitled: false,
-    picto: "",
-    pictoRight: "",
-  }
-};
-export const ThemeSolidSecondary = {
-  argTypes: argsTypeTheme,
-  args: {
-    sectionTheme: "section-theme-primary",
-    htmlTag: "button",
-    entitled: "Button CTA",
-    additional: "",
-    title: "",
-    href: null,
-    size: "md",
-    align: "centered",
-    target: "",
-    theme: "solid",
-    color: "secondary",
-    disabled: false,
-    full: false,
-    hideEntitled: false,
-    picto: "",
-    pictoRight: "",
-  }
-};
-export const ThemeSolidTertiary = {
-  argTypes: argsTypeTheme,
-  args: {
-    sectionTheme: "section-theme-primary",
-    htmlTag: "button",
-    entitled: "Button CTA",
-    additional: "",
-    title: "",
-    href: null,
-    size: "md",
-    align: "centered",
-    target: "",
-    theme: "solid",
-    color: "tertiary",
-    disabled: false,
-    full: false,
-    hideEntitled: false,
-    picto: "",
-    pictoRight: "",
-  }
-};
+// One story by theme: a line by color, a column by option
+const colors = ["primary", "secondary", "tertiary"];
+const plus = '<twig:block name="picto"><twig:Austral:Picto name="austral-picto/plus"/></twig:block>';
+const arrow = '<twig:block name="pictoRight"><twig:Austral:Picto name="austral-picto/arrow-right"/></twig:block>';
 
-export const ThemeSoftDefault = {
-  argTypes: argsTypeTheme,
-  args: {
-    sectionTheme: "section-theme-primary",
-    htmlTag: "button",
-    entitled: "Button CTA",
-    additional: "",
-    title: "",
-    href: null,
-    size: "md",
-    align: "centered",
-    target: "",
-    theme: "soft",
-    color: "primary",
-    disabled: false,
-    full: false,
-    hideEntitled: false,
-    picto: "",
-    pictoRight: "",
-  }
-};
-export const ThemeSoftSecondary = {
-  argTypes: argsTypeTheme,
-  args: {
-    sectionTheme: "section-theme-primary",
-    htmlTag: "button",
-    entitled: "Button CTA",
-    additional: "",
-    title: "",
-    href: null,
-    size: "md",
-    align: "centered",
-    target: "",
-    theme: "soft",
-    color: "secondary",
-    disabled: false,
-    full: false,
-    hideEntitled: false,
-    picto: "",
-    pictoRight: "",
-  }
-};
-export const ThemeSoftTertiary = {
-  argTypes: argsTypeTheme,
-  args: {
-    sectionTheme: "section-theme-primary",
-    htmlTag: "button",
-    entitled: "Button CTA",
-    additional: "",
-    title: "",
-    href: null,
-    size: "md",
-    align: "centered",
-    target: "",
-    theme: "soft",
-    color: "tertiary",
-    disabled: false,
-    full: false,
-    hideEntitled: false,
-    picto: "",
-    pictoRight: "",
-  }
-};
+/**
+ * A grid of variants (Storybook only): a header line, then a line by variant with its name.
+ *
+ * @param {string[]} headers - Names of the columns.
+ * @param {Array<[string, string[]]>} lines - Name of the line and its cells.
+ * @return {string}
+ */
+const grid = (headers, lines) => `
+  <div class="section-storybook-demo storybook-variants {{ sectionTheme }}" style="--storybook-variants-columns: ${headers.length}">
+    <span></span>${headers.map((header) => `<span>${header}</span>`).join("")}
+    ${lines.map(([name, cells]) => `<span>${name}</span>${cells.join("")}`).join("\n")}
+  </div>`;
 
-export const ThemeOutlineDefault = {
-  argTypes: argsTypeTheme,
-  args: {
-    sectionTheme: "section-theme-primary",
-    htmlTag: "button",
-    entitled: "Button CTA",
-    additional: "",
-    title: "",
-    href: null,
-    size: "md",
-    align: "centered",
-    target: "",
-    theme: "outline",
-    color: "primary",
-    disabled: false,
-    full: false,
-    hideEntitled: false,
-    picto: "",
-    pictoRight: "",
-  }
-};
-export const ThemeOutlineSecondary = {
-  argTypes: argsTypeTheme,
-  args: {
-    sectionTheme: "section-theme-primary",
-    htmlTag: "button",
-    entitled: "Button CTA",
-    additional: "",
-    title: "",
-    href: null,
-    size: "md",
-    align: "centered",
-    target: "",
-    theme: "outline",
-    color: "secondary",
-    disabled: false,
-    full: false,
-    hideEntitled: false,
-    picto: "",
-    pictoRight: "",
-  }
-};
-export const ThemeOutlineTertiary = {
-  argTypes: argsTypeTheme,
-  args: {
-    sectionTheme: "section-theme-primary",
-    htmlTag: "button",
-    entitled: "Button CTA",
-    additional: "",
-    title: "",
-    href: null,
-    size: "md",
-    align: "centered",
-    target: "",
-    theme: "outline",
-    color: "tertiary",
-    disabled: false,
-    full: false,
-    hideEntitled: false,
-    picto: "",
-    pictoRight: "",
-  }
-};
+const button = (attributes, blocks = "") => `<twig:Austral:Button htmlTag="button" ${attributes}>${blocks}</twig:Austral:Button>`;
 
-export const ThemeGhostDefault = {
-  argTypes: argsTypeTheme,
-  args: {
-    sectionTheme: "section-theme-primary",
-    htmlTag: "button",
-    entitled: "Button CTA",
-    additional: "",
-    title: "",
-    href: null,
-    size: "md",
-    align: "centered",
-    target: "",
-    theme: "ghost",
-    color: "primary",
-    disabled: false,
-    full: false,
-    hideEntitled: false,
-    picto: "",
-    pictoRight: "",
-  }
-};
-export const ThemeGhostSecondary = {
-  argTypes: argsTypeTheme,
-  args: {
-    sectionTheme: "section-theme-primary",
-    htmlTag: "button",
-    entitled: "Button CTA",
-    additional: "",
-    title: "",
-    href: null,
-    size: "md",
-    align: "centered",
-    target: "",
-    theme: "ghost",
-    color: "secondary",
-    disabled: false,
-    full: false,
-    hideEntitled: false,
-    picto: "",
-    pictoRight: "",
-  }
-};
-export const ThemeGhostTertiary = {
-  argTypes: argsTypeTheme,
-  args: {
-    sectionTheme: "section-theme-primary",
-    htmlTag: "button",
-    entitled: "Button CTA",
-    additional: "",
-    title: "",
-    href: null,
-    size: "md",
-    align: "centered",
-    target: "",
-    theme: "ghost",
-    color: "tertiary",
-    disabled: false,
-    full: false,
-    hideEntitled: false,
-    picto: "",
-    pictoRight: "",
-  }
-};
-export const ThemeLinkDefault = {
-  argTypes: argsTypeTheme,
-  args: {
-    sectionTheme: "section-theme-primary",
-    htmlTag: "button",
-    entitled: "Button CTA",
-    additional: "",
-    title: "",
-    href: null,
-    size: "md",
-    align: "centered",
-    target: "",
-    theme: "link",
-    color: "primary",
-    disabled: false,
-    full: false,
-    hideEntitled: false,
-    picto: "austral-picto/check",
-    pictoRight: "",
-  }
-};
-export const ThemeLinkSecondary = {
-  argTypes: argsTypeTheme,
-  args: {
-    sectionTheme: "section-theme-primary",
-    htmlTag: "button",
-    entitled: "Button CTA",
-    additional: "",
-    title: "",
-    href: null,
-    size: "md",
-    align: "centered",
-    target: "",
-    theme: "link",
-    color: "secondary",
-    disabled: false,
-    full: false,
-    hideEntitled: false,
-    picto: "austral-picto/check",
-    pictoRight: "",
-  }
-};
-export const ThemeLinkTertiary = {
-  argTypes: argsTypeTheme,
-  args: {
-    sectionTheme: "section-theme-primary",
-    htmlTag: "button",
-    entitled: "Button CTA",
-    additional: "",
-    title: "",
-    href: null,
-    size: "md",
-    align: "centered",
-    target: "",
-    theme: "link",
-    color: "tertiary",
-    disabled: false,
-    full: false,
-    hideEntitled: false,
-    picto: "austral-picto/check",
-    pictoRight: "",
-  }
-};
+const theme = (name) => ({
+  argTypes: {sectionTheme: argTypes.sectionTheme, size: argTypes.size},
+  args:     {sectionTheme: "section-theme-primary", size: "md"},
+  render:   () => ({
+    template: twig`${grid(
+      ["Entitled", "Picto left", "Picto right", "Picto left and right", "Picto only", "Additional", "Loading", "Disabled"],
+      colors.map((color) => {
+        const base = `theme="${name}" color="${color}" size="{{ size }}"`;
+        return [color, [
+          button(`${base} entitled="Button"`),
+          button(`${base} entitled="Add"`, plus),
+          button(`${base} entitled="Next"`, arrow),
+          button(`${base} entitled="Add"`, plus + arrow),
+          button(`${base} entitled="Add" hideEntitled="{{ true }}"`, plus),
+          button(`${base} entitled="Cart" additional="(3)"`),
+          button(`${base} entitled="Save" pictoLoad="{{ true }}" class="load"`),
+          button(`${base} entitled="Button" disabled="{{ true }}"`),
+        ]];
+      })
+    )}`
+  }),
+});
+
+export const ThemeSolid = theme("solid");
+export const ThemeSoft = theme("soft");
+export const ThemeOutline = theme("outline");
+export const ThemeGhost = theme("ghost");
+export const ThemeLink = theme("link");
+
+// The other options, on the theme solid: sizes, alignment and width, tags, animation, current
+const option = (headers, lines) => ({
+  argTypes: {sectionTheme: argTypes.sectionTheme},
+  args:     {sectionTheme: "section-theme-primary"},
+  render:   () => ({template: twig`${grid(headers, lines)}`}),
+});
+
+export const Sizes = option(
+  ["Entitled", "Picto left", "Picto only"],
+  ["lg", "md", "sm", "xs"].map((size) => [size, [
+    button(`size="${size}" entitled="Button"`),
+    button(`size="${size}" entitled="Add"`, plus),
+    button(`size="${size}" entitled="Add" hideEntitled="{{ true }}"`, plus),
+  ]]),
+);
+
+export const AlignAndFull = option(
+  ["Full width"],
+  [
+    ["centered", [`<div style="width: 32rem">${button('align="centered" full="{{ true }}" entitled="Add"', plus + arrow)}</div>`]],
+    ["extended", [`<div style="width: 32rem">${button('align="extended" full="{{ true }}" entitled="Add"', plus + arrow)}</div>`]],
+  ],
+);
+
+export const Tags = option(
+  ["Tag"],
+  [
+    ["button", [button('entitled="Button"')]],
+    ["a", [`<twig:Austral:Button htmlTag="a" href="#" entitled="Link"/>`]],
+    ["span", [`<twig:Austral:Button htmlTag="span" entitled="Span"/>`]],
+  ],
+);
+
+export const States = option(
+  ["Solid", "Link"],
+  [
+    ["animate", [button('entitled="Hover me" animate="{{ true }}"'), button('theme="link" entitled="Hover me" animate="{{ true }}"')]],
+    ["current", [button('entitled="Current" class="current"'), button('theme="link" entitled="Current" class="current"', plus)]],
+  ],
+);

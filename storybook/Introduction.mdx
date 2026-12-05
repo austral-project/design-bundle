@@ -9,7 +9,7 @@ import * as Introduction from './Introduction.stories';
 }} />
 
 <center>
-  ![Austral - Design System](/bundles/australdesign/images/storybook.png)
+  ![Austral - Design System](/bundles/australdesign/images/logo-with-text.png)
 </center>
 
 <br/><br/>
@@ -35,153 +35,19 @@ This library gathers all brand identity elements and UX components, making devel
 
 This project uses [Storybook](https://storybook.js.org/) to showcase components and associated best practices.
 
-### Install Design System
+### Getting started
 
-```bash
-composer require austral/design-bundle
-php bin/console assets:install
-```
+The guides explain how to install the bundle and use the design system in a project:
 
-The bundle ships no compiled build: the project builds the design system. The administration is built by
-admin-bundle from the `webpack.config.mjs` of the project (`configureAustralAdmin()`), in the entry `austral-admin`.
+- **Getting started**: installation, configuration of Encore, `app.js`.
+- **Configuration**: modules and components that can be disabled, helpers of `Config`.
+- **Debug & Logging**: logs of the design system and their origin (`debugContext`).
+- **Hooks**: callbacks of the lifecycle of the page, of the requests and of the components.
+- **DOM Events**: events dispatched by the bundle and how to listen to them.
+- **Styling & Overrides**: variables of the theme and override of the styles.
 
-### Configuration Webpack
-
-To use the design system on the front (or to extend it), install the libraries of the components you use (optional
-`peerDependencies` of the bundle) with Encore, webpack, Babel, `sass` and `sass-loader`, and configure Encore with the
-helper of the bundle:
-
-```js
-// webpack.config.mjs
-import path from "node:path";
-import Encore from "@symfony/webpack-encore";
-import configureAustralDesign from "./vendor/austral/design-bundle/encore.mjs";
-
-configureAustralDesign(Encore, { debugContext: false })
-  .setOutputPath("public/build/")
-  .setPublicPath("/build")
-  .addEntry("app", "./assets/app.js")
-  .enableSingleRuntimeChunk();
-
-const config = await Encore.getWebpackConfig();
-// the packages imported by the bundle are installed in the node_modules of the project
-config.resolve.modules = [path.resolve("node_modules"), "node_modules"];
-
-export default config;
-```
-
-__Debug context__
-
-The `debugContext` option controls whether debug logs display their origin (the file and line they were called from) in the browser console.
-Set it to true during development to trace where each log comes from, and keep it to false in production to avoid unnecessary console output.
-```js
-configureAustralDesign(Encore, { debugContext: true });
-```
-*Note: the location shown points to the compiled bundle. To get readable source paths (file and line), build in development mode with source maps enabled.*
-
-
-__app.js__
-
-Your app.js should look like this:
-```js
-import { Loader } from "@austral/design";
-import '@austral/design/styles/app.scss';
-import './app.scss';
-
-let isLoading = false;
-window.addEventListener('DOMContentLoaded',  () => {
-  if(isLoading === false) {
-    isLoading = true;
-    Loader.initialize().then(()=>{});
-  }
-});
-```
-
-Disabled Modules :
-```js
-import { Loader, Config } from "@austral/design";
-import '@austral/design/styles/app.scss';
-import './app.scss';
-
-Config.disableModule("Mercure");
-
-let isLoading = false;
-window.addEventListener('DOMContentLoaded',  () => {
-  if(isLoading === false) {
-    isLoading = true;
-    Loader.initialize().then(()=>{});
-  }
-});
-```
-
-Disabled Components :
-```js
-import { Loader, Config } from "@austral/design";
-import '@austral/design/styles/app.scss';
-import './app.scss';
-
-Config.disableComponent("button-animate");
-
-let isLoading = false;
-window.addEventListener('DOMContentLoaded',  () => {
-  if(isLoading === false) {
-    isLoading = true;
-    Loader.initialize().then(()=>{});
-  }
-});
-```
-
-Add Hook in your App.js :
-```js
-import { Loader, Hook, RequestHook, ResponseHook } from "@austral/design";
-import '@austral/design/styles/app.scss';
-import './app.scss';
-
-Hook.register("name", ()=>{});
-RequestHook.register("name", ()=>{});
-ResponseHook.register("name", ()=>{});
-
-let isLoading = false;
-window.addEventListener('DOMContentLoaded',  () => {
-  if(isLoading === false) {
-    isLoading = true;
-    Loader.initialize().then(()=>{});
-  }
-});
-```
-
-__Example__
-```js
-import { Config, Loader, Hook, ResponseHook } from "@austral/design";
-Config.disableComponent("button-animate");
-Config.disableComponent("textarea");
-import '@austral/design/styles/app.scss';
-import './app.scss';
-import "./components";
-
-Hook.register("page.init.end", async (object) => {
-});
-
-ResponseHook.register("response.refresh", (object)=>{
-});
-
-Hook.register("reloadTrigger.button.finish", (object)=>{
-
-});
-if(window.STORYBOOK === undefined)
-{
-  Config.disableModule("AlertSwal");
-  Config.disableModule("Storybook");
-}
-
-let isLoading = false;
-window.addEventListener('DOMContentLoaded',  () => {
-  if(isLoading === false) {
-    isLoading = true;
-    Loader.initialize().then(()=>{});
-  }
-});
-```
+The **Guidelines** show the colors, fonts, pictos and illustrations of the theme, the **Components** the Twig
+components of the bundle, their options and their JavaScript.
 
 
 <center>

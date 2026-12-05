@@ -42,7 +42,7 @@
     <div class="field-before {{ beforeBackground|default(false) ? "background" : "" }}">{{ beforeValue|raw() }}</div>
   {% elseif typeField|default() == "color-picker" %}
     <div class="field-before background">
-      <div id="colorPicker-{{ name }}"></div>
+      <div class="colorpicker-preview" data-colorpicker-preview></div>
     </div>
   {% endif %}
   <div class="field-content">

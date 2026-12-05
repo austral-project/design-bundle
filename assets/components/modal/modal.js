@@ -11,7 +11,19 @@
 import {abstractComponent, DomEventManager, LibLoader, utils, Request, Config} from "@austral/design";
 import gsap from "gsap";
 
+/**
+ * Modal (Austral:Modal): opened by its buttons [data-modal-open="<modalId>"], closed by [data-modal-close] (its close
+ * button, the overlay) and by Escape.
+ *
+ * Accessibility: role dialog and aria-modal (template); at the opening, the focus goes to [data-modal-autofocus] (else
+ * the modal) and Tab stays in the modal; at the closing, it goes back to the element that had it.
+ * Events: modal::<modalId>::open / modal::<modalId>::close (document), modal::open / modal::close (on the element),
+ * modal::<modalId>::open.finish / modal::<modalId>::close.finish.
+ */
 export default class Modal extends abstractComponent {
+
+  // Elements that can get the focus in the modal (the focus stays among them while it is open)
+  static FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
   static initComponent() {
     super.initComponent("modal");
@@ -34,6 +46,11 @@ export default class Modal extends abstractComponent {
     this.buttonsOpen = document.querySelectorAll("*[data-modal-open='"+this.options.modalId+"']");
     this.buttonsClose = this.element.querySelectorAll("*[data-modal-close]");
     this.modalParentZIndex = this.element.closest("*[data-modal-z-index]");
+    this.lastFocus = null;
+    if (!this.element.hasAttribute("tabindex")) {
+      this.element.setAttribute("tabindex", "-1");
+    }
+    document.addEventListener("keydown", (event) => this.keydown(event));
 
     this.initButtonTrigger();
 
@@ -220,6 +237,10 @@ export default class Modal extends abstractComponent {
       {
         document.body.classList.remove("modal-open");
       }
+      if (this.lastFocus && document.contains(this.lastFocus)) {
+        this.lastFocus.focus({preventScroll: true});
+      }
+      this.lastFocus = null;
     }
   }
 
@@ -230,10 +251,59 @@ export default class Modal extends abstractComponent {
       {
         this.modalParentZIndex.classList.add("modal-parent-z-index");
       }
+      if (!this.element.classList.contains("open")) {
+        this.lastFocus = document.activeElement;
+      }
       this.element.classList.add("open");
       this.element.classList.add("view");
       document.body.classList.add("modal-open");
-      this.timeline.play();
+      this.timeline.timeScale(1).play();
+      (this.element.querySelector("[data-modal-autofocus]") ?? this.element).focus({preventScroll: true});
+    }
+  }
+
+  /**
+   * Is this modal the open modal on top (the last open one)?
+   *
+   * @return {boolean}
+   */
+  isOnTop() {
+    const open = document.querySelectorAll(".modal-area.open");
+    return open.length > 0 && open[open.length - 1] === this.element;
+  }
+
+  /**
+   * Escape closes the modal on top; Tab and Shift+Tab stay in it.
+   *
+   * @param {KeyboardEvent} event
+   * @return {void}
+   */
+  keydown(event) {
+    if (!this.element.classList.contains("open") || !this.isOnTop()) {
+      return;
+    }
+    if (event.key === "Escape") {
+      event.preventDefault();
+      this.close();
+      return;
+    }
+    if (event.key !== "Tab") {
+      return;
+    }
+    const focusable = [...this.element.querySelectorAll(Modal.FOCUSABLE)].filter((element) => element.offsetParent !== null);
+    if (focusable.length === 0) {
+      event.preventDefault();
+      this.element.focus({preventScroll: true});
+      return;
+    }
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    if (event.shiftKey && (document.activeElement === first || document.activeElement === this.element)) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
     }
   }
 

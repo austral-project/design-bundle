@@ -1,0 +1,74 @@
+import { Canvas, Meta } from '@storybook/addon-docs';
+
+import * as Confirm from './Confirm.stories.js';
+
+<Meta of={Confirm} title="Components/Confirm"/>
+
+# Confirm
+
+Asks a confirmation before a form is sent (delete, duplicate...), in the confirmation modal (a <a href="/?path=/docs/components-modal--documentation" target="_top">modal</a> <code>center</code>).
+
+## Examples
+
+### Default
+<Canvas of={Confirm.Default} />
+
+## Markup
+
+```twig
+<form method="post" action="{{ path('my_delete', {id: page.id}) }}" data-confirm="{{ 'delete.confirm'|trans }}" data-confirm-yes="{{ 'delete.yes'|trans }}" data-confirm-no="{{ 'delete.no'|trans }}">
+  <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ page.id) }}">
+  <button type="submit">Delete</button>
+</form>
+
+{# Once in the layout (the layout of admin-bundle includes it): the confirmation modal, with its default texts #}
+{{ include('@AustralDesign/components/modal/confirm.html.twig', {title: 'confirm.title'|trans, yes: 'confirm.yes'|trans, no: 'confirm.no'|trans}) }}
+```
+
+## JavaScript
+
+<table>
+  <thead>
+    <tr>
+      <th>Attribute</th>
+      <th>On</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>data-confirm</code></td>
+      <td>the form</td>
+      <td>question: title of the modal</td>
+    </tr>
+    <tr>
+      <td><code>data-confirm-yes</code></td>
+      <td>the form</td>
+      <td>label of the confirm button (else the one of the modal)</td>
+    </tr>
+    <tr>
+      <td><code>data-confirm-no</code></td>
+      <td>the form</td>
+      <td>label of the cancel button (else the one of the modal)</td>
+    </tr>
+  </tbody>
+</table>
+
+The submit is stopped and the modal <code>#modal-confirm</code> is opened (template <code>@AustralDesign/components/modal/confirm.html.twig</code>: <code>[data-confirm-title]</code>, <code>[data-confirm-yes]</code>, <code>[data-confirm-no]</code>). The cancel button has the focus; Escape, the overlay and the cancel button close it. The confirm button sends the form with <code>requestSubmit()</code> (validation, and the button that sent it). Without the modal on the page, the confirmation of the browser is used.
+
+The texts come from the template (no inline script, no injected style: compatible with a strict CSP). Without JavaScript the form is sent without confirmation: the action stays protected by POST and CSRF.
+
+<table>
+  <thead>
+    <tr>
+      <th>Variable</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>title</code>, <code>yes</code>, <code>no</code></td>
+      <td>default texts of the template (<code>Confirm?</code>, <code>Confirm</code>, <code>Cancel</code>), given to the <code>include</code></td>
+    </tr>
+  </tbody>
+</table>

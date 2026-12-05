@@ -1,20 +1,217 @@
-import { Canvas, Meta, Controls, ArgsTable } from '@storybook/addon-docs';
+import { Canvas, Meta, Controls } from '@storybook/addon-docs';
 
 import * as Toggle from './Toggle.stories';
 
-<Meta of={Toggle}  title="Components/Form/Fields/Toggle"/>
+<Meta of={Toggle} title="Components/Form/Fields/Toggle"/>
 
 # Toggle
+
+A checkbox shown as a switch (`Austral:Form:Fields:Toggle`), in a row `typeField="checkbox"`.
 
 ## Demo
 
 <Canvas of={Toggle.Demo} />
 <Controls of={Toggle.Demo} />
 
-## Exemples
+## Examples
 
 ### Default
 <Canvas of={Toggle.Default} />
 
+### Reverse
+<Canvas of={Toggle.Reverse} />
+
+### Disabled
+<Canvas of={Toggle.Disabled} />
+
 ### With error
 <Canvas of={Toggle.WithError} />
+
+## Twig component
+
+<code>Austral:Form:Fields:Toggle</code>: a checkbox shown as a switch, in a row <code>typeField=&quot;toggle&quot;</code> (<code>animateLabel</code> false). The <code>style</code> of <code>field.widget</code> (colors of a <code>SwitchField</code>) is set on <code>.field-toggle</code>.
+
+<table>
+  <thead>
+    <tr>
+      <th>Prop</th>
+      <th>Type</th>
+      <th>Default</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>id</code></td>
+      <td><code>string</code></td>
+      <td><code>null</code></td>
+      <td>id of the input</td>
+    </tr>
+    <tr>
+      <td><code>name</code></td>
+      <td><code>string</code></td>
+      <td><code>null</code></td>
+      <td>name of the input</td>
+    </tr>
+    <tr>
+      <td><code>value</code></td>
+      <td><code>mixed</code></td>
+      <td><code>&#x27;&#x27;</code></td>
+      <td>value</td>
+    </tr>
+    <tr>
+      <td><code>required</code></td>
+      <td><code>bool</code></td>
+      <td><code>false</code></td>
+      <td>attribute <code>required</code></td>
+    </tr>
+    <tr>
+      <td><code>disabled</code></td>
+      <td><code>bool</code></td>
+      <td><code>false</code></td>
+      <td>attribute <code>disabled</code></td>
+    </tr>
+    <tr>
+      <td><code>hidden</code></td>
+      <td><code>bool</code></td>
+      <td><code>false</code></td>
+      <td>class <code>hidden</code> on the field</td>
+    </tr>
+    <tr>
+      <td><code>datas</code></td>
+      <td><code>array</code></td>
+      <td><code>[]</code></td>
+      <td>attributes added to the input (an array is given in JSON)</td>
+    </tr>
+    <tr>
+      <td><code>field</code></td>
+      <td><code>array</code></td>
+      <td><code>null</code></td>
+      <td><code>form.vars.austral</code> of form-bundle (<code>widget</code>: display data of the field)</td>
+    </tr>
+    <tr>
+      <td><code>checked</code></td>
+      <td><code>bool</code></td>
+      <td><code>false</code></td>
+      <td>on</td>
+    </tr>
+  </tbody>
+</table>
+
+Every other attribute is added to the input. The row (<code>Austral:Form:Row</code>: label, before / after, helper, error) and the options common to every field of form-bundle are described in <a href="/?path=/docs/components-form--documentation" target="_top">Form</a>.
+
+```twig
+<twig:Austral:Form:Row typeField="toggle" name="isPublished" animateLabel="{{ false }}">
+  <twig:block name="label_external"><twig:Austral:Form:Label tag="label" entitled="Published" for="isPublished"/></twig:block>
+  <twig:block name="field">
+    <twig:Austral:Form:Fields:Toggle id="isPublished" name="isPublished" value="1" checked="{{ true }}"/>
+  </twig:block>
+</twig:Austral:Form:Row>
+```
+
+## form-bundle
+
+<code>SwitchField</code>: <code>CheckboxType</code> (<code>autocomplete</code> <code>off</code>).
+
+<table>
+  <thead>
+    <tr>
+      <th>Option</th>
+      <th>Type</th>
+      <th>Default</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>appearance</code></td>
+      <td><code>string</code></td>
+      <td><code>switch</code></td>
+      <td><code>APPEARANCE_SWITCH</code> (toggle) or <code>APPEARANCE_CHECKBOX</code> (checkbox)</td>
+    </tr>
+    <tr>
+      <td><code>button_colors.enabled</code>, <code>.disabled</code></td>
+      <td><code>string</code>, <code>null</code></td>
+      <td><code>null</code></td>
+      <td>color of the indicator when on / off: <code>--form-toggle-indicator-color-checked</code> / <code>--form-toggle-indicator-color</code></td>
+    </tr>
+    <tr>
+      <td><code>background_colors.enabled</code>, <code>.disabled</code></td>
+      <td><code>string</code>, <code>null</code></td>
+      <td><code>null</code></td>
+      <td>background when on / off: <code>--form-toggle-background-color-checked</code> / <code>--form-toggle-background-color</code></td>
+    </tr>
+  </tbody>
+</table>
+
+Without color, the colors of the theme. With <code>appearance</code> <code>checkbox</code>, the field is rendered as a <a href="/?path=/docs/components-form-fields-checkbox--documentation" target="_top">checkbox</a> (row <code>typeField=&quot;checkbox&quot;</code>).
+
+```php
+$mapper->add(Field\SwitchField::create('isPublished', [
+    'button_colors' => ['enabled' => 'var(--color-white-force)'],
+    'background_colors' => ['enabled' => 'var(--others-info-succes-md)', 'disabled' => 'var(--base-200)'],
+]));
+```
+
+## JavaScript
+
+<code>toggle.js</code> (<code>[data-field-toggle]</code>) sets the class <code>tails</code> (on) or <code>heads</code> (off) on <code>.field-toggle</code>; a click on the switch dispatches <code>component::toggle.change</code> on it (<code>toggleAction</code>: <code>tails</code> or <code>heads</code> to force a state). Each change dispatches <code>component::form.change</code> on the form.
+
+## Theme variables
+
+Variables of the theme (<code>field-declaration</code>), to set on a section, a form or a row: <code>--form-&lt;type&gt;-&lt;property&gt;</code> for the default state, <code>-error</code>, <code>-hover</code>, <code>-focus</code>, <code>-disable</code> (and <code>-checked</code>) for the other states. The value given is the default. <code>-checked</code>: the toggle is on (<code>.tails</code>). No <code>-hover</code>: on hover, only the indicator grows.
+
+<table>
+  <thead>
+    <tr>
+      <th>Variable</th>
+      <th>default</th>
+      <th>-error</th>
+      <th>-focus</th>
+      <th>-disable</th>
+      <th>-checked</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>--form-toggle-background-color</code></td>
+      <td><code>var(--section-neutral-light)</code></td>
+      <td><code>var(--section-neutral-light)</code></td>
+      <td><code>var(--others-info-highlight-lg)</code></td>
+      <td><code>var(--base-50)</code></td>
+      <td><code>var(--others-info-succes-md)</code></td>
+    </tr>
+    <tr>
+      <td><code>--form-toggle-border-color</code></td>
+      <td><code>var(--base-200)</code></td>
+      <td><code>var(--others-info-error-md)</code></td>
+      <td><code>var(--section-color-2-lg)</code></td>
+      <td><code>var(--base-200)</code></td>
+      <td><code>var(--others-info-succes-md)</code></td>
+    </tr>
+    <tr>
+      <td><code>--form-toggle-border-size</code></td>
+      <td><code>1px</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-toggle-indicator-color</code></td>
+      <td><code>var(--base-200)</code></td>
+      <td><code>var(--others-info-error-md)</code></td>
+      <td><code>var(--section-color-2-lg)</code></td>
+      <td><code>var(--base-200)</code></td>
+      <td><code>var(--section-neutral-light)</code></td>
+    </tr>
+    <tr>
+      <td><code>--form-toggle-indicator-size</code></td>
+      <td><code>2rem</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+    </tr>
+  </tbody>
+</table>

@@ -98,6 +98,25 @@ twig:
   form_themes: ['@AustralDesign/form/austral-layout.html.twig']
 ```
 
+### List and filter themes
+
+The list theme renders the view of a list, built by [austral/list-bundle](https://github.com/austral-project/list-bundle)
+(contract in its README): list-bundle builds the data, the markup is here, and this bundle does not depend on
+list-bundle. The filter theme renders the view of a group of [austral/filter-bundle](https://github.com/austral-project/filter-bundle).
+
+```twig
+{{ include('@AustralDesign/list/austral-list.html.twig', {list: view}) }}
+<twig:Austral:List list="{{ view }}"/>
+{{ include('@AustralDesign/filter/austral-filter.html.twig', {filter: views.default}) }}
+```
+
+A theme of the application extends them and overrides some blocks. The button of an action is the block
+`austral_list_action_button` (variables `action`, `label`, `place`: `toolbar`, `row` or `menu`, `tag`, `type`, `href`,
+`attr`): a theme wraps it in a form (class `austral-list-form`) for a POST action without writing the button again.
+The theme reuses the components: the actions are `Austral:Buttons`, the pagination is `Austral:Pagination` (props
+`urls`, `previousUrl`, `nextUrl`: the URLs of the view), the switch is drawn as the toggle of the forms (variables
+`--form-toggle-*`, also set by the colors of a `SwitchColumn`).
+
 ## Building the design system
 
 The design system is built by the project, never in the bundle: there is no compiled file to update in the

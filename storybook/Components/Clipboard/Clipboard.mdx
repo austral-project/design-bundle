@@ -1,0 +1,50 @@
+import { Canvas, Meta } from '@storybook/addon-docs';
+
+import * as Clipboard from './Clipboard.stories.js';
+
+<Meta of={Clipboard} title="Components/Clipboard"/>
+
+# Clipboard
+
+Copies a value in the clipboard on click (<code>[data-clipboard]</code>, ClipboardJS), then shows a message (module AlertSwal).
+
+## Examples
+
+### Default
+<Canvas of={Clipboard.Default} />
+
+## Markup
+
+```twig
+<button type="button" data-clipboard="" data-clipboard-value="{{ token }}" data-clipboard-message="{{ 'copied'|trans }}">Copy</button>
+<code data-clipboard="">https://example.com/page</code>
+```
+
+## JavaScript
+
+<table>
+  <thead>
+    <tr>
+      <th>Attribute</th>
+      <th>On</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>data-clipboard</code></td>
+      <td>the element</td>
+      <td>copies on click (cursor <code>copy</code>)</td>
+    </tr>
+    <tr>
+      <td><code>data-clipboard-value</code></td>
+      <td>the element</td>
+      <td>the value; its text when absent</td>
+    </tr>
+    <tr>
+      <td><code>data-clipboard-message</code></td>
+      <td>the element</td>
+      <td>message of the success (toast at the top)</td>
+    </tr>
+  </tbody>
+</table>

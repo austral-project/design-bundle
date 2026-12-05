@@ -1,0 +1,23 @@
+{#
+ # This file is part of the Austral Design Bundle package.
+ #
+ # (c) Austral <support@austral.dev>
+ #
+ # For the full copyright and license information, please view the LICENSE
+ # file that was distributed with this source code.
+ #}
+{#
+ # List theme of the design system: renders the view of a list (variable "list"), built by ListViewBuilder of
+ # austral/list-bundle. Blocks in blocks.html.twig; styles in assets/components/list.
+ #
+ #   {{ include('@AustralDesign/list/austral-list.html.twig', {list: view}) }}
+ #   <twig:Austral:List list="{{ view }}"/>
+ #
+ # A theme of the application extends this one and overrides some blocks (e.g. the admin: the POST actions are
+ # forms; the block austral_list_action_button renders the button of an action, a theme wraps it in a form):
+ #
+ #   {% extends '@AustralDesign/list/austral-list.html.twig' %}
+ #   {% block austral_list_cell_switch %}...{% endblock %}
+ #}
+{% use '@AustralDesign/list/blocks.html.twig' %}
+{{- block('austral_list') -}}

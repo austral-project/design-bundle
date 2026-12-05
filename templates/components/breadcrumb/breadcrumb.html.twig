@@ -1,0 +1,28 @@
+<nav class="breadcrumb-container {{ class|default }}">
+  <ul class="items-list">
+    {%- for item in items -%}
+      <li class="item-content {{ loop.last ? 'is-active' }}">
+        <div class="item">
+          <twig:Austral:Button
+            htmlTag="{{ loop.last ? "span" : "a" }}"
+            entitled="{{ item.entitled|trans({}, 'austral') }}"
+            href="{{ loop.last ? "" : item.url }}"
+            theme="link"
+            color="primary"
+            align="extended"
+            hideEntitled="{{ loop.first }}"
+            size="sm"
+            :class="loop.last ? 'current' : false"
+            :aria-current="loop.last ? 'page' : false"
+          >
+            <twig:block name="picto">
+              {% if loop.first %}
+                <twig:Austral:Picto name="austral-picto/home" theme="fill" size="sm"></twig:Austral:Picto>
+              {% endif %}
+            </twig:block>
+          </twig:Austral:Button>
+        </div>
+      </li>
+    {%- endfor -%}
+  </ul>
+</nav>

@@ -1,0 +1,88 @@
+import { Canvas, Meta } from '@storybook/addon-docs';
+
+import * as MultiUser from './MultiUser.stories.js';
+
+<Meta of={MultiUser} title="Components/MultiUser"/>
+
+# MultiUser
+
+Shows the other users editing the same page: a round button with their number opens a popup with their avatars.
+
+## Examples
+
+### Default
+<Canvas of={MultiUser.Default} />
+
+## Markup
+
+```twig
+<div class="notification-multi-user-container" data-multi-user="">
+  <div class="reduce-container"><span class="button-extend-container" data-nb-items="2">…</span></div>
+  <div class="popup-container">
+    <div class="content-button-close"><button type="button" class="button">…</button></div>
+    …
+    <div class="list-items">{# avatars #}</div>
+  </div>
+</div>
+```
+
+## JavaScript
+
+<code>multi-user.js</code> (<code>[data-multi-user]</code>): a click on <code>.reduce-container</code> adds <code>is-open</code>, the <code>.button</code> of <code>.content-button-close</code> removes it. <code>data-nb-items</code> is the number shown on the button.
+
+## Theme variables
+
+A theme of the project declares only what it changes, as a variable of <code>assets/theme</code> (e.g. <code>$title-lg-gap: 2rem;</code> in a section) or as a CSS variable on any parent (e.g. <code>--title-lg-gap: 2rem</code>). See <a href="/?path=/docs/guides-styling-overrides--documentation" target="_top">Styling &amp; Overrides</a>.
+
+<table>
+  <thead>
+    <tr>
+      <th>Property</th>
+      <th>default</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>background-color</code></td>
+      <td><code>var(--others-info-warning-lg)</code></td>
+    </tr>
+    <tr>
+      <td><code>border-color</code></td>
+      <td><code>var(--section-neutral-light)</code></td>
+    </tr>
+    <tr>
+      <td><code>count-background-color</code></td>
+      <td><code>var(--others-info-warning-md)</code></td>
+    </tr>
+    <tr>
+      <td><code>count-color</code></td>
+      <td><code>var(--neutral-light)</code></td>
+    </tr>
+    <tr>
+      <td><code>color</code></td>
+      <td><code>var(--neutral-dark)</code></td>
+    </tr>
+    <tr>
+      <td><code>shadow-color</code></td>
+      <td><code>var(--others-neutral-dark-opacity-sf)</code></td>
+    </tr>
+    <tr>
+      <td><code>button-size</code></td>
+      <td><code>4.3rem</code></td>
+    </tr>
+    <tr>
+      <td><code>popup-width</code></td>
+      <td><code>28rem</code></td>
+    </tr>
+    <tr>
+      <td><code>popup-padding</code></td>
+      <td><code>var(--margin-lg)</code></td>
+    </tr>
+    <tr>
+      <td><code>duration</code></td>
+      <td><code>.2s</code></td>
+    </tr>
+  </tbody>
+</table>
+
+Variable of the theme: <code>--multi-user-&lt;variant&gt;-&lt;property&gt;</code> (<code>--multi-user-default-&lt;property&gt;</code> for all, <code>--multi-user-&lt;variant&gt;-&lt;property&gt;</code> for a variant), read as <code>--multi-user-&lt;property&gt;</code> by the component.

@@ -1,0 +1,269 @@
+import { Canvas, Meta } from '@storybook/addon-docs';
+
+import * as Modal from './Modal.stories.js';
+
+<Meta of={Modal} title="Components/Modal"/>
+
+# Modal
+
+<code>Austral:Modal</code>: a modal (<code>.modal-area</code>) with its overlay, opened by the buttons <code>[data-modal-open=&quot;&lt;modalId&gt;&quot;]</code> and closed by <code>[data-modal-close]</code> (its close button, the overlay). Click a button to open the modal.
+
+## Examples
+
+### Center
+<Canvas of={Modal.Center} />
+
+### Left
+<Canvas of={Modal.Left} />
+
+### Right
+<Canvas of={Modal.Right} />
+
+### Full screen
+<Canvas of={Modal.Full} />
+
+## Twig component
+
+<table>
+  <thead>
+    <tr>
+      <th>Prop</th>
+      <th>Type</th>
+      <th>Default</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>modalId</code></td>
+      <td><code>string</code></td>
+      <td><code>modal-master</code></td>
+      <td>id of the modal, read by its buttons (<code>data-modal-open</code>)</td>
+    </tr>
+    <tr>
+      <td><code>theme</code></td>
+      <td><code>string</code></td>
+      <td><code>center</code></td>
+      <td><code>center</code>, <code>left</code>, <code>right</code> (panels), <code>full</code> (full screen)</td>
+    </tr>
+    <tr>
+      <td><code>close</code></td>
+      <td><code>bool</code></td>
+      <td><code>true</code></td>
+      <td>close button at the top right</td>
+    </tr>
+    <tr>
+      <td><code>returnUrl</code></td>
+      <td><code>string</code>, <code>null</code></td>
+      <td><code>null</code></td>
+      <td>return button at the top left</td>
+    </tr>
+    <tr>
+      <td><code>hasLoader</code></td>
+      <td><code>bool</code></td>
+      <td><code>true</code></td>
+      <td>loader shown while a content is loaded (<code>.picto-loading</code>)</td>
+    </tr>
+    <tr>
+      <td><code>classValue</code></td>
+      <td><code>string</code>, <code>null</code></td>
+      <td><code>null</code></td>
+      <td>classes added to <code>.modal-area</code></td>
+    </tr>
+  </tbody>
+</table>
+
+Blocks: <code>content</code> (in <code>.modal-content</code>), <code>top</code> (close and return buttons), <code>topBefore</code>, <code>topAfter</code>. A form of form-bundle renders a modal with <code>addModal(name, fieldname, options)</code> (see <a href="/?path=/docs/components-form--documentation" target="_top">Form</a>).
+
+```twig
+<twig:Austral:Button htmlTag="button" type="button" entitled="Edit" data-modal-open="modal-edit"/>
+<twig:Austral:Modal modalId="modal-edit" theme="right">
+  <twig:block name="content">…</twig:block>
+</twig:Austral:Modal>
+
+{# Content loaded from the server: the answer is {"status": "success", "templateHtml": "…"} #}
+<twig:Austral:Button htmlTag="button" type="button" entitled="Details" data-modal-open="modal-master" data-modal-url="{{ path('my_details') }}"/>
+```
+
+## JavaScript
+
+<code>modal.js</code> (<code>[data-modal]</code>, the options <code>&#123;modalId, theme&#125;</code> in JSON, written by the component) opens the modal (GSAP: fade, then slide for <code>left</code> / <code>right</code>, top for <code>center</code>, scale for <code>full</code>), with the class <code>open</code> on the modal and <code>modal-open</code> on the body.
+
+<table>
+  <thead>
+    <tr>
+      <th>Attribute</th>
+      <th>On</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>data-modal-open=&quot;&lt;modalId&gt;&quot;</code></td>
+      <td>a button of the page</td>
+      <td>opens the modal</td>
+    </tr>
+    <tr>
+      <td><code>data-modal-url=&quot;&lt;url&gt;&quot;</code></td>
+      <td>this button</td>
+      <td>loads the content (GET, JSON <code>&#123;status, templateHtml&#125;</code>), puts it in <code>.modal-content</code>, then opens it; the components of the content are initialised</td>
+    </tr>
+    <tr>
+      <td><code>data-modal-replaces=&#x27;&#123;&quot;&lt;selector&gt;&quot;: &quot;&lt;html&gt;&quot;&#125;&#x27;</code></td>
+      <td>this button</td>
+      <td>replaces elements of the modal before the opening (an <code>href</code> for <code>[data-modal-replaces-path]</code>)</td>
+    </tr>
+    <tr>
+      <td><code>data-modal-close</code></td>
+      <td>a button of the modal, the overlay</td>
+      <td>closes it</td>
+    </tr>
+    <tr>
+      <td><code>data-modal-close=&quot;&lt;modalId&gt;&quot;</code></td>
+      <td>a button opening a modal</td>
+      <td>also closes this other modal</td>
+    </tr>
+    <tr>
+      <td><code>data-modal-z-index</code></td>
+      <td>a parent</td>
+      <td>class <code>modal-parent-z-index</code> while the modal is open</td>
+    </tr>
+    <tr>
+      <td><code>data-modal-autofocus</code></td>
+      <td>an element of the modal</td>
+      <td>gets the focus at the opening (else the modal itself)</td>
+    </tr>
+  </tbody>
+</table>
+
+Accessibility: the modal has <code>role=&quot;dialog&quot;</code> and <code>aria-modal=&quot;true&quot;</code> (give it <code>aria-labelledby</code> or <code>aria-label</code>); at the opening the focus goes into it and Tab stays in it; Escape closes the modal on top; at the closing the focus goes back to the element that had it.
+
+<table>
+  <thead>
+    <tr>
+      <th>Event</th>
+      <th>On</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>modal::&lt;modalId&gt;::open</code>, <code>modal::&lt;modalId&gt;::close</code></td>
+      <td>document</td>
+      <td>dispatch it to open / close the modal</td>
+    </tr>
+    <tr>
+      <td><code>modal::open</code>, <code>modal::close</code></td>
+      <td>the modal</td>
+      <td>same, on the element</td>
+    </tr>
+    <tr>
+      <td><code>modal::&lt;modalId&gt;::open.finish</code>, <code>modal::&lt;modalId&gt;::close.finish</code></td>
+      <td>document</td>
+      <td>the animation is finished</td>
+    </tr>
+  </tbody>
+</table>
+
+The first field in error of a loaded content gets the focus.
+
+## Theme variables
+
+A theme of the project declares only what it changes, as a variable of <code>assets/theme</code> (e.g. <code>$title-lg-gap: 2rem;</code> in a section) or as a CSS variable on any parent (e.g. <code>--title-lg-gap: 2rem</code>). See <a href="/?path=/docs/guides-styling-overrides--documentation" target="_top">Styling &amp; Overrides</a>.
+
+<table>
+  <thead>
+    <tr>
+      <th>Variant</th>
+      <th>Selector</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>center</code></td>
+      <td><code>&amp;.center</code></td>
+    </tr>
+    <tr>
+      <td><code>left</code></td>
+      <td><code>&amp;.left</code></td>
+    </tr>
+    <tr>
+      <td><code>right</code></td>
+      <td><code>&amp;.right</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<table>
+  <thead>
+    <tr>
+      <th>Property</th>
+      <th>default</th>
+      <th>center</th>
+      <th>left</th>
+      <th>right</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>radius</code></td>
+      <td><code>var(--radius-lg)</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>height</code></td>
+      <td><code>100%</code></td>
+      <td><code>auto</code></td>
+      <td><code>100%</code></td>
+      <td><code>100%</code></td>
+    </tr>
+    <tr>
+      <td><code>width</code></td>
+      <td><code>100%</code></td>
+      <td><code>calc(100vw * var(--modal-width-center) / var(--size-referal-calc))</code></td>
+      <td><code>calc(100vw * var(--modal-width-left) / var(--size-referal-calc))</code></td>
+      <td><code>calc(100vw * var(--modal-width-right) / var(--size-referal-calc))</code></td>
+    </tr>
+    <tr>
+      <td><code>background-overlay</code></td>
+      <td><code>var(--others-neutral-dark-opacity-md)</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>background</code></td>
+      <td><code>var(--neutral-light)</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>width-center</code></td>
+      <td><code>364</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>width-left</code></td>
+      <td><code>455</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>width-right</code></td>
+      <td><code>455</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+    </tr>
+  </tbody>
+</table>
+
+Variable of the theme: <code>--modal-&lt;variant&gt;-&lt;property&gt;</code> (<code>--modal-default-&lt;property&gt;</code> for all, <code>--modal-&lt;variant&gt;-&lt;property&gt;</code> for a variant), read as <code>--modal-&lt;property&gt;</code> by the component.
+
+<code>width-center</code>, <code>width-left</code>, <code>width-right</code>: width on desktop, in pixels of the reference width; on mobile, <code>left</code> and <code>right</code> take the whole width.

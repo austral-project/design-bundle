@@ -7,7 +7,7 @@
  * file that was distributed with this source code.
  */
 
-// stories/Link.stories.js
+// Pagination: Austral:Pagination, the pages of a list (previous, next, choice of the page).
 import { twig } from '@sensiolabs/storybook-symfony-webpack5';
 
 const argTypes = {
@@ -58,7 +58,7 @@ export default {
             totalPages="{{ nbPages }}"
             currentPage="{{ currentPage }}"
             path=""
-            position="bottom"
+            position="top"
             pathParameters="{{ {'key': 'value'} }}"
           ></twig:Austral:Pagination>
       </div>

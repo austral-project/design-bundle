@@ -7,7 +7,7 @@
  * file that was distributed with this source code.
  */
 
-// stories/Link.stories.js
+// Breadcrumb: Austral:Breadcrumb, the path to the current page.
 import { twig } from '@sensiolabs/storybook-symfony-webpack5';
 
 const argTypes = {
@@ -21,30 +21,10 @@ const argTypes = {
       defaultValue: {summary: 'section-theme-primary'}
     }
   },
-  level: {
-    name: 'Level',
-    description: 'Level of navigation',
-    control: {type: 'number'},
-    table: {
-      type: {summary: 'integer'},
-      defaultValue: {summary: 1}
-    }
-  },
-  maxLevel: {
-    name: 'Max Level',
-    description: 'Max level of navigation',
-    control: {type: 'number'},
-    table: {
-      type: {summary: 'integer'},
-      defaultValue: {summary: 2}
-    }
-  },
 };
 
 const args = {
   sectionTheme: "section-theme-primary",
-  level: 1,
-  maxLevel: 2,
 };
 
 export default {
@@ -54,44 +34,25 @@ export default {
   render: (args) => ({
     template: twig`
       <div class="area-container area-storybook-demo {{ sectionTheme }}">
-        <twig:Austral:Navigation
-            level="{{ level }}"
-            maxLevel="{{ maxLevel }}"
-            items="{{ [
-              {
-                active: true,
-                keyname: 'homepage',
-                entitled: 'Homepage',
-                url: '#',
-                picto: 'austral-picto/home'
-              },
-              {
-                active: false,
-                keyname: 'security',
-                entitled: 'Security',
-                url: '#',
-                picto: 'austral-picto/user',
-                children: [
-                  {
-                    active: false,
-                    keyname: 'Group',
-                    entitled: 'Group',
-                    url: '#',
-                    picto: 'austral-picto/user'
-                  },
-                  {
-                    active: false,
-                    keyname: 'User',
-                    entitled: 'User',
-                    url: '#',
-                    picto: 'austral-picto/user'
-                  },
-                ]
-              }
-
-
-            ] }}"
-          ></twig:Austral:Navigation>
+        <twig:Austral:Breadcrumb
+          items="{{ [
+            {
+              keyname: 'homepage',
+              entitled: 'Homepage',
+              url: '#',
+            },
+            {
+              keyname: 'security',
+              entitled: 'Security',
+              url: '#',
+            },
+            {
+              keyname: 'User',
+              entitled: 'User',
+              url: '#',
+            },
+          ] }}"
+        ></twig:Austral:Breadcrumb>
       </div>
       `
   }),

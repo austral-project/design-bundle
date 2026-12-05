@@ -1,4 +1,4 @@
-import { Canvas, Meta, Controls, ArgsTable } from '@storybook/addon-docs';
+import { Canvas, Meta, Controls } from '@storybook/addon-docs';
 
 import * as Form from './Form.stories';
 
@@ -6,7 +6,368 @@ import * as Form from './Form.stories';
 
 # Form
 
+Form of an event with all the fields of the design system, in fieldsets (`Austral:Form:Fieldset`, secondary and
+primary, collapsible) and groups (row, column, sizes `col--N`, `card-content`): the markup rendered by
+`templates/form/austral-layout.html.twig` for a form of form-bundle.
+
 ## Demo
 
 <Canvas of={Form.Demo} />
 <Controls of={Form.Demo} />
+
+## Examples
+
+### Event
+<Canvas of={Form.Event} />
+
+## Row
+
+<code>Austral:Form:Row</code> places a field in its row: blocks <code>label</code> (inside the box), <code>label_external</code>, <code>before</code>, <code>field</code>, <code>after</code>, <code>helper</code>, <code>error</code>.
+
+<table>
+  <thead>
+    <tr>
+      <th>Prop</th>
+      <th>Type</th>
+      <th>Default</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>tag</code></td>
+      <td><code>string</code></td>
+      <td><code>div</code></td>
+      <td>tag of the row (<code>li</code> in a group of form-bundle)</td>
+    </tr>
+    <tr>
+      <td><code>typeField</code></td>
+      <td><code>string</code></td>
+      <td><code>null</code></td>
+      <td>type of the field: classes <code>field-row-&lt;type&gt;</code> and <code>field-container-type-&lt;type&gt;</code> (<code>text</code>, <code>password</code>, <code>number</code>, <code>textarea</code>, <code>wysiwyg</code>, <code>select</code>, <code>checkbox</code>, <code>radio</code>, <code>toggle</code>, <code>choice-list</code>, <code>switcher</code>, <code>upload</code>, <code>datepicker</code>, <code>timepicker</code>, <code>color-picker</code>...); <code>color-picker</code> adds the preview of the color before the field</td>
+    </tr>
+    <tr>
+      <td><code>name</code></td>
+      <td><code>string</code></td>
+      <td><code>fieldname</code></td>
+      <td>class <code>field-row-&lt;name&gt;</code>, <code>data-field=&quot;#&lt;name&gt;&quot;</code></td>
+    </tr>
+    <tr>
+      <td><code>fieldClassContainer</code></td>
+      <td><code>string</code></td>
+      <td><code>&#x27;&#x27;</code></td>
+      <td>classes of <code>.field-container</code></td>
+    </tr>
+    <tr>
+      <td><code>reverse</code></td>
+      <td><code>bool</code></td>
+      <td><code>false</code></td>
+      <td>class <code>reverse</code>: the label after the field (checkbox, radio, toggle)</td>
+    </tr>
+    <tr>
+      <td><code>required</code>, <code>disabled</code></td>
+      <td><code>bool</code></td>
+      <td><code>false</code></td>
+      <td>classes <code>required</code>, <code>disabled</code></td>
+    </tr>
+    <tr>
+      <td><code>labelPosition</code>, <code>animateLabel</code></td>
+      <td><code>string</code>, <code>bool</code>, <code>null</code></td>
+      <td><code>null</code></td>
+      <td>given by the theme of form-bundle; the label is inside the box (class <code>animate</code>) when it is in the block <code>label</code>, above it in the block <code>label_external</code></td>
+    </tr>
+    <tr>
+      <td><code>errorValue</code></td>
+      <td><code>string</code>, <code>null</code></td>
+      <td><code>null</code></td>
+      <td>error message (class <code>error</code>, also with the block <code>error</code>)</td>
+    </tr>
+    <tr>
+      <td><code>helperValue</code></td>
+      <td><code>string</code>, <code>null</code></td>
+      <td><code>null</code></td>
+      <td>helper under the box</td>
+    </tr>
+    <tr>
+      <td><code>beforeValue</code>, <code>afterValue</code></td>
+      <td><code>string</code>, <code>null</code></td>
+      <td><code>null</code></td>
+      <td>text before / after the value (<code>€</code>, <code>https://</code>), or the blocks <code>before</code> / <code>after</code>: classes <code>with-before</code>, <code>with-after</code></td>
+    </tr>
+    <tr>
+      <td><code>beforeBackground</code>, <code>afterBackground</code></td>
+      <td><code>bool</code></td>
+      <td><code>false</code></td>
+      <td>this text on a background</td>
+    </tr>
+  </tbody>
+</table>
+
+```twig
+<twig:Austral:Form:Row typeField="text" name="website" beforeValue="https://" beforeBackground="{{ true }}" helperValue="Address of the site">
+  <twig:block name="label_external"><twig:Austral:Form:Label tag="label" entitled="Website" for="website"/></twig:block>
+  <twig:block name="field">
+    <twig:Austral:Form:Fields:Input type="text" id="website" name="website" value=""/>
+  </twig:block>
+</twig:Austral:Form:Row>
+```
+
+<table>
+  <thead>
+    <tr>
+      <th>Variable</th>
+      <th>default</th>
+      <th>-focus</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>--form-row-gap</code></td>
+      <td><code>var(--margin-2xs)</code></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-row-label-color</code></td>
+      <td><code>var(--section-neutral-dark)</code></td>
+      <td><code>var(--section-neutral-dark)</code></td>
+    </tr>
+    <tr>
+      <td><code>--form-row-required-color</code></td>
+      <td><code>var(--section-color-1-md)</code></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-row-info-color</code></td>
+      <td><code>var(--section-base-md)</code></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-row-error-color</code></td>
+      <td><code>var(--others-info-error-md)</code></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-row-helper-color</code></td>
+      <td><code>var(--neutral-dark)</code></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-row-after-before-color</code></td>
+      <td><code>var(--section-base-sg)</code></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-row-link-color</code></td>
+      <td><code>var(--content-link)</code></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-row-label-family</code></td>
+      <td><code>var(--fonts-font-1-family)</code></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-row-label-size</code></td>
+      <td><code>var(--fonts-font-1-md-size)</code></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-row-label-weight</code></td>
+      <td><code>var(--fonts-font-1-weight-md)</code></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-row-label-line-height</code></td>
+      <td><code>var(--fonts-font-1-md-line-height)</code></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-row-label-letter-spacing</code></td>
+      <td><code>var(--fonts-font-1-letter-spacing-md)</code></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-row-value-family</code></td>
+      <td><code>var(--fonts-font-1-family)</code></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-row-value-size</code></td>
+      <td><code>var(--fonts-font-1-md-size)</code></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-row-value-weight</code></td>
+      <td><code>var(--fonts-font-1-weight-md)</code></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-row-value-line-height</code></td>
+      <td><code>var(--fonts-font-1-md-line-height)</code></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-row-value-letter-spacing</code></td>
+      <td><code>var(--fonts-font-1-letter-spacing-md)</code></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-row-info-family</code></td>
+      <td><code>var(--fonts-font-1-family)</code></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-row-info-size</code></td>
+      <td><code>var(--fonts-font-1-sm-size)</code></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-row-info-weight</code></td>
+      <td><code>var(--fonts-font-1-weight-md)</code></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-row-info-line-height</code></td>
+      <td><code>var(--fonts-font-1-sm-line-height)</code></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-row-info-letter-spacing</code></td>
+      <td><code>var(--fonts-font-1-letter-spacing-md)</code></td>
+      <td></td>
+    </tr>
+  </tbody>
+</table>
+
+## form-bundle
+
+A form of form-bundle is described by a <code>FormMapper</code> (fieldsets, groups, fields) and rendered with the theme <code>@AustralDesign/form/austral-layout.html.twig</code> (<code>twig.form_themes</code>). Each field is created with <code>Field::create(name, options)</code>; the options of each field are in its page.
+
+```php
+use Austral\FormBundle\Field;
+use Austral\FormBundle\Layout\Fieldset;
+use Austral\FormBundle\Mapper\FormMapper;
+
+$mapper = $mapperFactory->create('form_austral', Event::class, $event, function (FormMapper $mapper): void {
+    $mapper->addFieldset('fieldset.general')
+        ->add(Field\TextField::create('title', ['required' => true]))
+        ->add(Field\DateField::create('startAt', ['size' => 'col--6']))
+        ->add(Field\ColorField::create('color'));
+
+    $mapper->addFieldset('fieldset.publication', null, Fieldset::POSITION_RIGHT)
+        ->add(Field\SwitchField::create('isPublished'));
+});
+```
+
+### Options of every field
+
+<table>
+  <thead>
+    <tr>
+      <th>Option</th>
+      <th>Type</th>
+      <th>Default</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>label</code></td>
+      <td><code>string</code>, <code>false</code>, <code>null</code></td>
+      <td><code>fields.&lt;name&gt;.entitled</code></td>
+      <td>translation key; <code>false</code>: no label</td>
+    </tr>
+    <tr>
+      <td><code>required</code></td>
+      <td><code>bool</code></td>
+      <td><code>false</code></td>
+      <td>required (also with a <code>NotNull</code> constraint)</td>
+    </tr>
+    <tr>
+      <td><code>attr</code></td>
+      <td><code>array</code></td>
+      <td><code>[]</code></td>
+      <td>attributes of the input</td>
+    </tr>
+    <tr>
+      <td><code>constraints</code></td>
+      <td><code>Constraint[]</code></td>
+      <td><code>[]</code></td>
+      <td>constraints added to the automatic ones</td>
+    </tr>
+    <tr>
+      <td><code>mapped</code>, <code>getter</code>, <code>setter</code></td>
+      <td><code>bool</code>, <code>callable</code></td>
+      <td><code>true</code>, <code>null</code></td>
+      <td>access to the data</td>
+    </tr>
+    <tr>
+      <td><code>placeholder</code></td>
+      <td><code>string</code>, <code>null</code></td>
+      <td><code>null</code></td>
+      <td>placeholder</td>
+    </tr>
+    <tr>
+      <td><code>picto</code></td>
+      <td><code>string</code>, <code>null</code></td>
+      <td><code>null</code></td>
+      <td>picto of the field</td>
+    </tr>
+    <tr>
+      <td><code>helper</code></td>
+      <td><code>string</code>, <code>null</code></td>
+      <td><code>null</code></td>
+      <td>helper (translation key)</td>
+    </tr>
+    <tr>
+      <td><code>size</code></td>
+      <td><code>string</code>, <code>null</code></td>
+      <td><code>null</code></td>
+      <td>size in its group (<code>col--6</code>...)</td>
+    </tr>
+    <tr>
+      <td><code>class</code>, <code>container_class</code></td>
+      <td><code>string</code>, <code>null</code></td>
+      <td><code>null</code></td>
+      <td>classes of the field, of its container</td>
+    </tr>
+    <tr>
+      <td><code>label_position</code></td>
+      <td><code>string</code></td>
+      <td><code>external</code></td>
+      <td>position of the label</td>
+    </tr>
+    <tr>
+      <td><code>before</code>, <code>after</code></td>
+      <td><code>string</code>, <code>array</code>, <code>null</code></td>
+      <td><code>null</code></td>
+      <td>HTML, <code>[&#x27;template&#x27; =&gt; …]</code> or <code>[&#x27;component&#x27; =&gt; …, &#x27;parameters&#x27; =&gt; […]]</code></td>
+    </tr>
+    <tr>
+      <td><code>template</code>, <code>template_vars</code></td>
+      <td><code>string</code>, <code>array</code></td>
+      <td><code>null</code>, <code>[]</code></td>
+      <td>template of the row</td>
+    </tr>
+    <tr>
+      <td><code>visible</code></td>
+      <td><code>bool</code>, <code>callable</code>, <code>array</code></td>
+      <td><code>true</code></td>
+      <td>not visible: not added to the form</td>
+    </tr>
+    <tr>
+      <td><code>auto_constraints</code></td>
+      <td><code>bool</code></td>
+      <td><code>true</code></td>
+      <td>constraints deduced from the Doctrine mapping</td>
+    </tr>
+    <tr>
+      <td><code>form_options</code></td>
+      <td><code>array</code></td>
+      <td><code>[]</code></td>
+      <td>options given as they are to the Symfony type (they win over the shortcuts)</td>
+    </tr>
+  </tbody>
+</table>
+
+An unknown option throws. A field that is not visible, or inside a node that is not visible, is neither rendered nor submitted.

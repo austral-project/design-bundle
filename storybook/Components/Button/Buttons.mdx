@@ -1,11 +1,65 @@
-import { Canvas, Meta, Primary, Controls, Story, ArgsTable } from '@storybook/addon-docs';
+import { Canvas, Meta, Primary, Controls } from '@storybook/addon-docs';
 
 import * as Buttons from './Buttons.stories.js';
 
-<Meta of={Buttons}  title="Components/Buttons"/>
+<Meta of={Buttons} title="Components/Buttons"/>
 
 # Buttons
+
+A group of buttons (`Austral:Buttons`): alignment `left`, `center`, `right`, `full`, direction `row` or `columns`.
+The buttons are given by `children` (the options of `Austral:Button`) or in the block `buttons`.
 
 <Primary />
 <Controls />
 
+## Examples
+
+### Center
+<Canvas of={Buttons.Center} />
+
+### Columns
+<Canvas of={Buttons.Columns} />
+
+## Twig component
+
+<code>Austral:Buttons</code>: a group of buttons (<code>.buttons-area</code>). The block <code>buttons</code> replaces <code>children</code>: use it for buttons with a color, a picto or other attributes.
+
+<table>
+  <thead>
+    <tr>
+      <th>Prop</th>
+      <th>Type</th>
+      <th>Default</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>theme</code></td>
+      <td><code>string</code></td>
+      <td><code>&#x27;&#x27;</code></td>
+      <td>alignment: <code>left</code>, <code>center</code>, <code>right</code>, <code>full</code> (each button takes the same width)</td>
+    </tr>
+    <tr>
+      <td><code>direction</code></td>
+      <td><code>string</code></td>
+      <td><code>row</code></td>
+      <td><code>row</code> or <code>columns</code></td>
+    </tr>
+    <tr>
+      <td><code>children</code></td>
+      <td><code>array</code></td>
+      <td><code>[]</code></td>
+      <td>the buttons: <code>htmlTag</code>, <code>entitled</code>, <code>title</code>, <code>href</code>, <code>size</code>, <code>align</code>, <code>target</code>, <code>theme</code>, <code>disabled</code>, <code>full</code>, <code>hideEntitled</code>, <code>pictoLoad</code>, <code>additional</code> (props of <code>Austral:Button</code>)</td>
+    </tr>
+  </tbody>
+</table>
+
+```twig
+<twig:Austral:Buttons theme="right" direction="row">
+  <twig:block name="buttons">
+    <twig:Austral:Button htmlTag="button" type="button" entitled="Cancel" theme="ghost" data-modal-close=""/>
+    <twig:Austral:Button htmlTag="button" type="submit" entitled="Save"/>
+  </twig:block>
+</twig:Austral:Buttons>
+```

@@ -9,8 +9,11 @@
  * file that was distributed with this source code.
  */
 
+declare(strict_types=1);
+
 namespace Austral\DesignBundle\Twig\Components\Pagination;
 
+use Symfony\Component\OptionsResolver\Options;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Symfony\UX\TwigComponent\Attribute\PostMount;
@@ -30,6 +33,28 @@ final class Pagination
    */
   public array $pathParameters = [];
   public string $paginationOptions = '';
+
+  /**
+   * URLs given by the caller instead of the route "path" (e.g. the view of a list of list-bundle): the URL of each
+   * page, page 1 first. The select goes to the URL of the chosen page (data-pagination-urls).
+   *
+   * @var list<string|null>
+   */
+  public array $urls = [];
+
+  /**
+   * URL of the previous page, with "urls" (null on the first page).
+   *
+   * @var string|null
+   */
+  public ?string $previousUrl = null;
+
+  /**
+   * URL of the next page, with "urls" (null on the last page).
+   *
+   * @var string|null
+   */
+  public ?string $nextUrl = null;
 
   public string $themeButton = 'outline';
 
@@ -111,6 +136,16 @@ final class Pagination
 
     $resolver->setDefault('paginationOptions', '')
       ->addAllowedTypes('paginationOptions', ['string']);
+
+    $resolver->setDefault('urls', [])
+      ->addAllowedTypes('urls', ['array'])
+      ->setNormalizer('urls', static fn (Options $options, array $urls): array => array_values($urls));
+
+    $resolver->setDefault('previousUrl', null)
+      ->addAllowedTypes('previousUrl', ['null', 'string']);
+
+    $resolver->setDefault('nextUrl', null)
+      ->addAllowedTypes('nextUrl', ['null', 'string']);
 
     $resolver->setDefault('prevButton', function (OptionsResolver $subResolver) {
       $subResolver->setPrototype(true)
@@ -197,7 +232,7 @@ final class Pagination
     for ($page = 1; $page <= $this->totalPages; ++$page)
     {
       $this->choices[] = [
-        'entitled' => $this->translator->trans($this->choiceValue, ['%numPage%' => $page, '%totalPages%' => $this->totalPages]),
+        'entitled' => $this->translator->trans($this->choiceValue, ['%numPage%' => $page, '%totalPages%' => $this->totalPages], 'austral'),
         'value' => $page,
       ];
     }

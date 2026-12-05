@@ -35,7 +35,7 @@
   textarea  {
     resize: vertical;
     width: 100%;
-    min-height: 14rem;
+    min-height: 12rem;
   }
   input[type="checkbox"],
   input[type="radio"] {
@@ -52,32 +52,6 @@
   @include flex.display();
   @include flex.direction(column);
   gap: 2rem;
-}
-
-.groups-fields {
-  @include flex.display();
-  @include flex.direction(column);
-  gap: 0.6rem;
-  width: 100%;
-
-  &.group-row {
-    &.wrap {
-      > .fields-rows-container {
-        flex-wrap: wrap;
-        > .field-row {
-          width: 50%;
-        }
-      }
-    }
-    > .fields-rows-container {
-      @include flex.direction(row);
-    }
-  }
-  &.no-gutter {
-    > .fields-rows-container {
-      gap: 0;
-    }
-  }
 }
 
 .field-row {

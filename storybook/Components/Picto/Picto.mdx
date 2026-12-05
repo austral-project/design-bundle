@@ -6,5 +6,129 @@ import * as Picto from './Picto.stories.js';
 
 # Picto
 
+`Austral:Picto`: an SVG of `assets/svg`, named by its path without extension (`austral-picto/check`); the folders of the project (`austral_design.picto.paths`) are searched first. Size and color: `--picto-width`, `--picto-height`, `--picto-svg-color`.
+
 <Primary />
 <Controls />
+
+## Twig component
+
+<code>Austral:Picto</code>: an SVG inlined in a <code>span.picto</code> (so its color follows the CSS). The file is searched in the folders of the configuration <code>austral_design.picto.paths</code> of the project, then in <code>assets/svg</code> of the bundle (a picto of the project replaces the picto of the bundle with the same name).
+
+<table>
+  <thead>
+    <tr>
+      <th>Prop</th>
+      <th>Type</th>
+      <th>Default</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>name</code></td>
+      <td><code>string</code>, <code>null</code></td>
+      <td><code>null</code></td>
+      <td>path of the SVG without extension (<code>austral-picto/check</code>); none: the default picto of the configuration (<code>austral-picto/circle-help</code>)</td>
+    </tr>
+    <tr>
+      <td><code>theme</code></td>
+      <td><code>string</code></td>
+      <td><code>stroke</code></td>
+      <td><code>stroke</code>, <code>fill</code>, <code>all</code>: what the color applies to; always <code>fill</code> for <code>austral-picto/*</code></td>
+    </tr>
+    <tr>
+      <td><code>size</code></td>
+      <td><code>string</code></td>
+      <td><code>md</code></td>
+      <td><code>sm</code> (1.4rem), <code>md</code> (2rem), <code>lg</code> (2.6rem)</td>
+    </tr>
+    <tr>
+      <td><code>format</code></td>
+      <td><code>string</code></td>
+      <td><code>svg</code></td>
+      <td>format of the file</td>
+    </tr>
+    <tr>
+      <td><code>value</code></td>
+      <td><code>string</code>, <code>null</code></td>
+      <td><code>null</code></td>
+      <td>SVG given directly (no file read)</td>
+    </tr>
+  </tbody>
+</table>
+
+```yaml
+# config/packages/austral_design.yaml
+austral_design:
+  picto:
+    paths: ['%kernel.project_dir%/assets/svg']
+    default: 'austral-picto/circle-help'
+```
+
+```twig
+<twig:Austral:Picto name="austral-picto/check" size="sm"/>
+<twig:Austral:Picto name="my-project/logo" theme="all"/>
+```
+
+## Theme variables
+
+A theme of the project declares only what it changes, as a variable of <code>assets/theme</code> (e.g. <code>$title-lg-gap: 2rem;</code> in a section) or as a CSS variable on any parent (e.g. <code>--title-lg-gap: 2rem</code>). See <a href="/?path=/docs/guides-styling-overrides--documentation" target="_top">Styling &amp; Overrides</a>.
+
+<table>
+  <thead>
+    <tr>
+      <th>Variant</th>
+      <th>Selector</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>sm</code></td>
+      <td><code>&amp;.size-sm</code></td>
+    </tr>
+    <tr>
+      <td><code>lg</code></td>
+      <td><code>&amp;.size-lg</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<table>
+  <thead>
+    <tr>
+      <th>Property</th>
+      <th>default</th>
+      <th>sm</th>
+      <th>lg</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>svg-color</code></td>
+      <td><code>var(--section-neutral-dark)</code></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>svg-stroke-size</code></td>
+      <td><code>1.4px</code></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>width</code></td>
+      <td><code>2rem</code></td>
+      <td><code>1.4rem</code></td>
+      <td><code>2.6rem</code></td>
+    </tr>
+    <tr>
+      <td><code>height</code></td>
+      <td><code>2rem</code></td>
+      <td><code>1.4rem</code></td>
+      <td><code>2.6rem</code></td>
+    </tr>
+  </tbody>
+</table>
+
+Variable of the theme: <code>--picto-&lt;variant&gt;-&lt;property&gt;</code> (<code>--picto-default-&lt;property&gt;</code> for all, <code>--picto-&lt;variant&gt;-&lt;property&gt;</code> for a variant), read as <code>--picto-&lt;property&gt;</code> by the component.

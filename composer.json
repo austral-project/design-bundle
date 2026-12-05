@@ -40,7 +40,8 @@
     "friendsofphp/php-cs-fixer": "^3.64",
     "phpstan/phpstan": "^2.0",
     "phpstan/phpstan-symfony": "^2.0",
-    "phpunit/phpunit": "^11.5"
+    "phpunit/phpunit": "^11.5",
+    "symfony/framework-bundle": "^7.4"
   },
   "suggest": {
     "austral/admin-bundle": "Administration of Austral, styled by this bundle"

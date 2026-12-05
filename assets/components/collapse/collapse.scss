@@ -1,0 +1,91 @@
+/*!
+ * This file is part of the Austral Design Bundle package.
+ *
+ * (c) Austral <support@austral.dev>
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+
+@use "./../../styles/mixin/global" as global;
+@use "./../../styles/mixin/flex" as flex;
+@use "./../../styles/config/config" as config;
+@use "./../../styles/mixin/declaration";
+
+// -------------------------------------------------------------------
+// Declaration of the collapse (collapse.js: [data-collapse="<id>"], class is-open)
+// -------------------------------------------------------------------
+// Variables of the theme: --collapse-<variant>-<property> (e.g. $collapse-default-duration: .4s;).
+// duration: of the opening and of the closing; button-*: the round button of the picto (.collapse-button).
+// The fieldsets of the forms have their own declaration (components/form/form.scss).
+$collapse: (
+  default: (
+    duration:                300ms,
+    button-size:             3.6rem,
+    button-background-color: var(--section-neutral-light),
+    button-color:            var(--section-neutral-dark),
+  ),
+);
+
+// Height animated from 0 to the height of the content: rows of a grid from 0fr to 1fr (.collapse-content, its child
+// is cut). Closed, the content is out of the tab order (visibility: hidden at the end of the closing).
+*[data-collapse] {
+  @include declaration.declaration(collapse, $collapse);
+  position: relative;
+  *[data-collapse-trigger] {
+    cursor: pointer;
+  }
+  // Title and button of the collapse, side by side
+  .collapse-top {
+    @include flex.display();
+    @include flex.justify-content(space-between);
+    @include flex.align-items(center);
+    gap: var(--margin-sm);
+  }
+  .collapse-button {
+    @include flex.display();
+    @include flex.align-items(center);
+    @include flex.justify-content(center);
+    flex-shrink: 0;
+    height: var(--collapse-button-size);
+    width: var(--collapse-button-size);
+    padding: 0;
+    border: 0;
+    border-radius: 100%;
+    background: var(--collapse-button-background-color);
+    .picto {
+      @include global.transition-default();
+      --picto-svg-color: var(--collapse-button-color);
+    }
+    &:focus-visible {
+      outline: var(--highlight-size) solid var(--section-highlight-color);
+    }
+  }
+  .collapse-content {
+    display: grid;
+    grid-template-rows: 0fr;
+    visibility: hidden;
+    transition: grid-template-rows var(--collapse-duration) cubic-bezier(0.65, 0, 0.35, 1), visibility 0s var(--collapse-duration);
+    > * {
+      min-height: 0;
+      overflow: hidden;
+    }
+  }
+  &.is-open {
+    > .collapse-top .collapse-button .picto,
+    .collapse-button[aria-expanded="true"] .picto {
+      transform: rotate(-180deg);
+    }
+    .collapse-content {
+      grid-template-rows: 1fr;
+      visibility: visible;
+      transition: grid-template-rows var(--collapse-duration) cubic-bezier(0.65, 0, 0.35, 1), visibility 0s;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .collapse-content,
+    .collapse-button .picto {
+      transition: none;
+    }
+  }
+}

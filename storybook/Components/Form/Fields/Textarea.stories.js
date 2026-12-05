@@ -1,5 +1,5 @@
 /*
- * This file is part of the Austral Form Bundle package.
+ * This file is part of the Austral Design Bundle package.
  *
  * (c) Austral <support@austral.dev>
  *
@@ -7,27 +7,20 @@
  * file that was distributed with this source code.
  */
 
-// stories/Textarea.stories.js
+// Textarea: Austral:Form:Fields:Textarea in a row typeField="textarea".
 import { twig } from '@sensiolabs/storybook-symfony-webpack5';
-import { baseFieldArgTypes } from './BaseField';
+import { baseFieldArgTypes, baseFieldArgs, hidden, labelBlock } from './BaseField';
 
 const argTypes = {
   ...baseFieldArgTypes,
+  ...hidden("beforeValue", "beforeBackground", "afterValue", "afterBackground"),
 };
 
 const args = {
-  sectionTheme: "section-theme-primary",
-  id: "textarea_demo",
-  name: "textarea_demo",
-  labelPosition: "external",
+  ...baseFieldArgs,
+  id: "textarea",
+  name: "textarea",
   label: "Textarea",
-  disabled: false,
-  required: false,
-  value: "",
-  before: "",
-  after: "",
-  helper: "",
-  errorValue: "",
 };
 
 export default {
@@ -36,21 +29,11 @@ export default {
   render: (args) => ({
     template: twig`
       <div class="area-container area-storybook-demo {{ sectionTheme }}">
-        <twig:Austral:Form:Row tag="div" name="{{ name }}" typeField="textarea" required="{{ required }}" disabled="{{ disabled }}" errorValue="{{ errorValue }}">
-          ${args.labelPosition !== "external" ? '<twig:block name="label"><twig:Austral:Form:Label tag="label" entitled="{{ label }}" for="{{ id }}"/></twig:block>' : ''}
-          ${args.labelPosition === "external" ? '<twig:block name="label_external"><twig:Austral:Form:Label tag="label" entitled="{{ label }}" for="{{ id }}"/></twig:block>' : ''}
+        <twig:Austral:Form:Row tag="div" name="{{ name }}" typeField="textarea" required="{{ required }}" disabled="{{ disabled }}" errorValue="{{ errorValue }}" helperValue="{{ helperValue }}">
+          ${labelBlock(args)}
           <twig:block name="field">
-            <twig:Austral:Form:Fields:Textarea
-              id="{{ id }}"
-              name="{{ name }}"
-              required="{{ required }}"
-              disabled="{{ disabled }}"
-              value="{{ value }}"
-            />
+            <twig:Austral:Form:Fields:Textarea id="{{ id }}" name="{{ name }}" required="{{ required }}" disabled="{{ disabled }}" value="{{ value }}"/>
           </twig:block>
-          ${args.after ? '<twig:block name="after">'+args.after+'</twig:block>' : ''}
-          ${args.before ? '<twig:block name="before">'+args.before+'</twig:block>' : ''}
-          ${args.helper ? '<twig:block name="helper">'+args.helper+'</twig:block>' : ''}
         </twig:Austral:Form:Row>
       </div>`
   })
@@ -60,46 +43,29 @@ export const Demo = {
   tags:     ['autodocs', '!dev'],
   viewMode: 'docs',
   argTypes: argTypes,
-  args:     args,
-};
-
-const argsDefault = {
-  sectionTheme: "section-theme-primary",
-  id: "textarea",
-  name: "textarea",
-  labelPosition: "external",
-  label: "Textarea",
-  disabled: false,
-  required: false,
-  value: "",
-  before: "",
-  after: "",
-  helper: "",
-  errorValue: "",
+  args:     {...args, id: "textarea_demo", name: "textarea_demo"},
 };
 
 export const Default = {
   tags:     ['autodocs'],
   argTypes: argTypes,
-  args:     argsDefault
+  args:     args,
 };
 
-const argsWithError = {
-  sectionTheme: "section-theme-primary",
-  id: "textarea_error",
-  name: "textarea_error",
-  labelPosition: "external",
-  label: "Textarea",
-  disabled: false,
-  required: false,
-  reverse: false,
-  value: "",
-  helper: "",
-  errorValue: "Error message",
+export const WithHelper = {
+  tags:     ['autodocs'],
+  argTypes: argTypes,
+  args:     {...args, id: "textarea_helper", name: "textarea_helper", helperValue: "300 characters at most"},
+};
+
+export const Disabled = {
+  tags:     ['autodocs'],
+  argTypes: argTypes,
+  args:     {...args, id: "textarea_disabled", name: "textarea_disabled", disabled: true, value: "A text that can not be changed"},
 };
 
 export const WithError = {
   tags:     ['autodocs'],
   argTypes: argTypes,
-  args:     argsWithError
+  args:     {...args, id: "textarea_error", name: "textarea_error", errorValue: "Error message"},
 };

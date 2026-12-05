@@ -1,9 +1,13 @@
+{#- With "urls" (a URL by page, e.g. the view of a list), the buttons and the select use them instead of the route "path" -#}
+{%- set withUrls = urls is not empty -%}
+{#- Id of the select, computed here: in the blocks of Austral:Form:Row, "name" is the name of the row -#}
+{%- set fieldId = name ~ "-" ~ position -%}
 <nav class="pager-container {{ position }}" role="navigation">
   <ul class="pager-content">
     <li class="page-choice">
       <twig:Austral:Button
         htmlTag="{{ currentPage == 1 ? "span" : "a" }}"
-        href="{{ prevButton.path !== "" ? path(prevButton.path, prevButton.pathParameters) : "#" }}"
+        href="{{ withUrls ? previousUrl : (prevButton.path !== "" ? path(prevButton.path, prevButton.pathParameters) : "#") }}"
         data-reload-trigger=""
         data-reload-trigger-options="{{ paginationOptions }}"
         entitled="{{ prevButton.entitled|trans({}, 'austral') }}"
@@ -22,22 +26,23 @@
     <li class="page-choice">
       <div class="page-choices-content">
         <twig:Austral:Form:Row tag="div"
-          name="{{ name~"-"~position }}"
+          name="{{ fieldId }}"
           typeField="choice"
           required="{{ true }}"
           disabled="{{ false }}">
           <twig:block name="label_external">
-            <twig:Austral:Form:Label tag="label" entitled="{{ choiceEntitled|trans({}, 'austral') }}" for="{{ name~"-"~position }}"/>
+            <twig:Austral:Form:Label tag="label" entitled="{{ choiceEntitled|trans({}, 'austral') }}" for="{{ fieldId }}"/>
           </twig:block>
           <twig:block name="field">
             <twig:Austral:Form:Fields:Select
-              id="{{ name~"-"~position }}"
-              name="{{ name~"-"~position }}"
+              id="{{ fieldId }}"
+              name="{{ fieldId }}"
               required="{{ true }}"
               disabled="{{ false }}"
               value="{{ currentPage }}"
               choices="{{ choices }}"
-              data-pagination="{{ path ? path(path, pathParameters) : "" }}"
+              data-pagination="{{ not withUrls and path ? path(path, pathParameters) : "" }}"
+              data-pagination-urls="{{ withUrls ? urls|json_encode : false }}"
               data-pagination-options="{{ paginationOptions }}"
               autocomplete="off"
             />
@@ -49,7 +54,7 @@
     <li class="page-choice">
       <twig:Austral:Button
         htmlTag="{{ currentPage >= totalPages ? "span" : "a" }}"
-        href="{{ nextButton.path !== "" ? path(nextButton.path, nextButton.pathParameters) : "#" }}"
+        href="{{ withUrls ? nextUrl : (nextButton.path !== "" ? path(nextButton.path, nextButton.pathParameters) : "#") }}"
         data-reload-trigger=""
         data-reload-trigger-options="{{ paginationOptions }}"
         entitled="{{ nextButton.entitled|trans({}, 'austral') }}"

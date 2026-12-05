@@ -7,7 +7,7 @@
  * file that was distributed with this source code.
  */
 
-// stories/Homepage.stories.js
+// Introduction: the home page of the Storybook.
 import { twig } from '@sensiolabs/storybook-symfony-webpack5';
 import LibLoader from "@austral/design/core/LibLoader";
 

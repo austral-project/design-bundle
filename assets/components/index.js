@@ -23,7 +23,6 @@ import Toast from './toast';
 import Toggle from './toggle';
 import * as fields from './form';
 
-// components/guideline is not imported here: it imports CodeMirror and js-beautify statically.
 export {
   ButtonAnimate,
   Clipboard,

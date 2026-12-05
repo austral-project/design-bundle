@@ -7,9 +7,8 @@
       {% for choice in choices %}
         {%- if choice.children is defined -%}
           <optgroup label="{{ choice.entitled|default("Group Name") }}">
-            {% set options = choice %}
             {%- for choiceChild in choice.children -%}
-              <option value="{{ choiceChild.value|default("") }}" {{ choiceChild.disabled|default(false) ? "disabled" : ""}} {% if choiceChild.value == value|default("") %} selected="selected"{% endif %}>{{ labelChild.entitled|default("") }}</option>
+              <option value="{{ choiceChild.value|default("") }}" {{ choiceChild.disabled|default(false) ? "disabled" : ""}} {% if choiceChild.value == value|default("") %} selected="selected"{% endif %}>{{ choiceChild.entitled|default("") }}</option>
             {% endfor %}
           </optgroup>
         {%- else -%}

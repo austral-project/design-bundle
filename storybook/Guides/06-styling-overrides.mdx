@@ -68,3 +68,50 @@ To override, say, the theme:
 
 To fall back to the vendor default again, remove your project file so the alias
 resolves to the vendor path.
+
+## Variables of the components
+
+Most of the time, there is no file to copy: each component reads CSS variables of the theme, with its own value as
+fallback (`--button-padding: var(--button-solid-primary-padding, …)`). Declare a value in a file of the theme of the
+project (for example `assets/theme/section/primary.scss`, which replaces the vendor one: copy it first) or in any
+CSS of the project:
+
+<table>
+  <thead>
+    <tr>
+      <th>Component</th>
+      <th>Variables</th>
+      <th>Example</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Buttons</td>
+      <td><code>--button-&lt;theme&gt;-&lt;color&gt;-&lt;property&gt;[-&lt;state&gt;]</code></td>
+      <td><code>$button-ghost-primary-entitled-color-hover: var(--color-1-300);</code></td>
+    </tr>
+    <tr>
+      <td>Fields</td>
+      <td><code>--form-&lt;type&gt;-&lt;property&gt;[-&lt;state&gt;]</code></td>
+      <td><code>$form-choice-border-color-checked: var(--color-2-500);</code></td>
+    </tr>
+    <tr>
+      <td>Fieldsets</td>
+      <td><code>--fieldset-&lt;variant&gt;-&lt;property&gt;</code></td>
+      <td><code>--fieldset-default-padding: 3rem;</code></td>
+    </tr>
+    <tr>
+      <td>Groups of fields</td>
+      <td><code>--group-&lt;variant&gt;-&lt;property&gt;</code></td>
+      <td><code>--group-card-row-item-padding: 2rem;</code></td>
+    </tr>
+    <tr>
+      <td>Titles, texts, pictos, spacers...</td>
+      <td><code>--&lt;component&gt;-&lt;variant&gt;-&lt;property&gt;</code></td>
+      <td><code>--title-lg-gap: var(--margin-xs);</code></td>
+    </tr>
+  </tbody>
+</table>
+
+The states of the fields are `error`, `hover`, `focus`, `disable` and `checked`. The list of the properties of a
+component is at the top of its SCSS file (`assets/components/...`).

@@ -1,0 +1,314 @@
+{#
+ # This file is part of the Austral Design Bundle package.
+ #
+ # (c) Austral <support@austral.dev>
+ #
+ # For the full copyright and license information, please view the LICENSE
+ # file that was distributed with this source code.
+ #}
+{#
+ # Blocks of the list theme of the design system. They render the view of a list (variable "list"), the array built
+ # by ListViewBuilder of austral/list-bundle (contract in the README of list-bundle): design-bundle does not depend on
+ # list-bundle, any array of this shape is rendered. Used by austral-list.html.twig: a theme extends it and overrides
+ # the blocks it changes. Styles: assets/components/list.
+ #}
+
+{%- block austral_list -%}
+  {%- set domain = list.translation_domain ?? null -%}
+  <div id="{{ list.name }}" class="austral-list austral-list--{{ list.layout }}"{% with {attr: list.attr ?? {}} only %}{{ block('austral_list_attributes') }}{% endwith %}>
+    {%- if list.actions -%}
+      <div class="austral-list-toolbar">
+        {%- with {actions: list.actions, place: 'toolbar'} -%}{{ block('austral_list_actions') }}{%- endwith -%}
+      </div>
+    {%- endif -%}
+    {%- if list.rows is empty -%}
+      {%- if list.empty_message is not same as(false) -%}
+        <div class="austral-list-empty">
+          <twig:Austral:Picto name="austral-picto/inbox"/>
+          <twig:Austral:Text size="sm" value="{{ list.empty_message|trans({}, domain) }}"/>
+        </div>
+      {%- endif -%}
+    {%- elseif list.layout == 'list' -%}
+      {{- block('austral_list_list') -}}
+    {%- else -%}
+      <div class="austral-list-table-container">
+        {{- block('austral_list_table') -}}
+      </div>
+    {%- endif -%}
+    {%- if list.pagination and list.pagination.nb_pages > 1 -%}
+      {{- block('austral_list_pagination') -}}
+    {%- endif -%}
+  </div>
+{%- endblock austral_list -%}
+
+{# Attributes of an element, escaped: true renders the name only, false and null render nothing. Variable: attr. #}
+{%- block austral_list_attributes -%}
+  {%- for name, value in attr -%}
+    {%- if value is same as(true) %} {{ name|e('html_attr') }}
+    {%- elseif value is not same as(false) and value is not null %} {{ name|e('html_attr') }}="{{ (value is iterable ? value|json_encode : value)|e('html') }}"
+    {%- endif -%}
+  {%- endfor -%}
+{%- endblock austral_list_attributes -%}
+
+{# Layout "table" #}
+{%- block austral_list_table -%}
+  <table class="austral-list-table">
+    <thead>
+      <tr>
+        {%- for header in list.headers -%}
+          {{- block('austral_list_header') -}}
+        {%- endfor -%}
+        {%- if list.has_row_actions -%}
+          <th class="austral-list-actions"><span class="visually-hidden">{{ 'list.actions'|trans({}, domain) }}</span></th>
+        {%- endif -%}
+      </tr>
+    </thead>
+    <tbody>
+      {%- for row in list.rows -%}
+        {{- block('austral_list_table_row') -}}
+      {%- endfor -%}
+    </tbody>
+  </table>
+{%- endblock austral_list_table -%}
+
+{%- block austral_list_header -%}
+  {%- set classes = ['austral-list-header', 'austral-list-header--' ~ header.name|replace({'.': '-'}), header.size, header.align ? 'col--align-' ~ header.align, header.class]|filter(class => class) -%}
+  <th class="{{ classes|join(' ') }}"{% with {attr: header.attr} only %}{{ block('austral_list_attributes') }}{% endwith %}>
+    {%- if header.label is not same as(false) and header.label is not null -%}
+      {{- header.label|trans(header.label_parameters, domain) -}}
+    {%- endif -%}
+  </th>
+{%- endblock austral_list_header -%}
+
+{# Children are rendered as the next rows, with the class austral-list-row--depth-{depth} #}
+{%- block austral_list_table_row -%}
+  <tr id="{{ row.id }}" class="{{ block('austral_list_row_class') }}"{% with {attr: row.attr|merge(row.url ? {'data-url': row.url} : {})} only %}{{ block('austral_list_attributes') }}{% endwith %}>
+    {%- for cell in row.cells -%}
+      <td id="{{ cell.id }}" class="{{ block('austral_list_cell_class') }}"{% with {attr: cell.attr} only %}{{ block('austral_list_attributes') }}{% endwith %}>
+        {{- block('austral_list_cell') -}}
+      </td>
+    {%- endfor -%}
+    {%- if list.has_row_actions -%}
+      <td class="austral-list-actions">
+        {%- if row.actions -%}
+          {%- with {actions: row.actions, place: 'row'} -%}{{ block('austral_list_actions') }}{%- endwith -%}
+        {%- endif -%}
+      </td>
+    {%- endif -%}
+  </tr>
+  {%- for child in row.children -%}
+    {%- with {row: child} -%}{{ block('austral_list_table_row') }}{%- endwith -%}
+  {%- endfor -%}
+{%- endblock austral_list_table_row -%}
+
+{# Layout "list" #}
+{%- block austral_list_list -%}
+  <ol class="austral-list-items">
+    {%- for row in list.rows -%}
+      {{- block('austral_list_list_row') -}}
+    {%- endfor -%}
+  </ol>
+{%- endblock austral_list_list -%}
+
+{%- block austral_list_list_row -%}
+  <li id="{{ row.id }}" class="{{ block('austral_list_row_class') }}"{% with {attr: row.attr|merge(row.url ? {'data-url': row.url} : {})} only %}{{ block('austral_list_attributes') }}{% endwith %}>
+    <div class="austral-list-row-content">
+      {%- for cell in row.cells -%}
+        <div id="{{ cell.id }}" class="{{ block('austral_list_cell_class') }}"{% with {attr: cell.attr} only %}{{ block('austral_list_attributes') }}{% endwith %}>
+          {{- block('austral_list_cell') -}}
+        </div>
+      {%- endfor -%}
+      {%- if row.actions -%}
+        <div class="austral-list-actions">
+          {%- with {actions: row.actions, place: 'row'} -%}{{ block('austral_list_actions') }}{%- endwith -%}
+        </div>
+      {%- endif -%}
+    </div>
+    {%- if row.children -%}
+      <ol class="austral-list-children">
+        {%- for child in row.children -%}
+          {%- with {row: child} -%}{{ block('austral_list_list_row') }}{%- endwith -%}
+        {%- endfor -%}
+      </ol>
+    {%- endif -%}
+  </li>
+{%- endblock austral_list_list_row -%}
+
+{%- block austral_list_row_class -%}
+  {{- ['austral-list-row', 'austral-list-row--depth-' ~ row.depth, row.children ? 'has-children', row.url ? 'has-link', row.class]|filter(class => class)|join(' ') -}}
+{%- endblock austral_list_row_class -%}
+
+{%- block austral_list_cell_class -%}
+  {{- ['austral-list-cell', 'austral-list-cell--' ~ cell.widget, cell.size, cell.align ? 'col--align-' ~ cell.align, cell.class]|filter(class => class)|join(' ') -}}
+{%- endblock austral_list_cell_class -%}
+
+{# Cells: the template of the column when given, the block austral_list_cell_{widget} otherwise #}
+{%- block austral_list_cell -%}
+  {%- if cell.template -%}
+    {{- include(cell.template, cell.template_vars|merge({item: row.item, value: cell.value, cell: cell, row: row, list: list})) -}}
+  {%- elseif block('austral_list_cell_' ~ cell.widget) is defined -%}
+    {{- block('austral_list_cell_' ~ cell.widget) -}}
+  {%- else -%}
+    {{- block('austral_list_cell_value') -}}
+  {%- endif -%}
+{%- endblock austral_list_cell -%}
+
+{%- block austral_list_cell_value -%}
+  {%- set value = cell.value is iterable ? cell.value|join(', ') : cell.value -%}
+  {%- if cell.translate_value and value is not null and value != '' -%}
+    {{- value|trans({}, domain) -}}
+  {%- else -%}
+    {{- value -}}
+  {%- endif -%}
+{%- endblock austral_list_cell_value -%}
+
+{%- block austral_list_cell_date -%}
+  {%- if cell.vars.datetime -%}
+    <time datetime="{{ cell.vars.datetime }}">{{ cell.value }}</time>
+  {%- else -%}
+    {{- cell.value -}}
+  {%- endif -%}
+{%- endblock austral_list_cell_date -%}
+
+{%- block austral_list_cell_image -%}
+  {%- if cell.vars.src -%}
+    <img src="{{ cell.vars.src }}" alt="{{ cell.vars.alt }}"{% if cell.vars.width %} width="{{ cell.vars.width }}"{% endif %}{% if cell.vars.height %} height="{{ cell.vars.height }}"{% endif %}>
+  {%- elseif cell.vars.default_template -%}
+    {{- include(cell.vars.default_template, {item: row.item, cell: cell, row: row, list: list}) -}}
+  {%- endif -%}
+{%- endblock austral_list_cell_image -%}
+
+{# Choices: a link by choice when granted, the label of the current choice otherwise #}
+{%- block austral_list_cell_choices -%}
+  {%- if cell.vars.granted and cell.vars.choices|filter(choice => choice.url)|length > 0 -%}
+    <ul class="austral-list-choices">
+      {%- for choice in cell.vars.choices -%}
+        <li class="{{ ['austral-list-choice', choice.current ? 'is-current', choice.class]|filter(class => class)|join(' ') }}"{% if choice.style %} style="{{ choice.style }}"{% endif %}>
+          {%- if choice.url and not choice.current -%}
+            <a href="{{ choice.url }}">{{ block('austral_list_choice_label') }}</a>
+          {%- else -%}
+            <span{% if choice.current %} aria-current="true"{% endif %}>{{ block('austral_list_choice_label') }}</span>
+          {%- endif -%}
+        </li>
+      {%- endfor -%}
+    </ul>
+  {%- elseif cell.vars.current_label is not null -%}
+    {{- cell.vars.current_label|trans({}, domain) -}}
+  {%- endif -%}
+{%- endblock austral_list_cell_choices -%}
+
+{%- block austral_list_choice_label -%}
+  {%- if choice.picto -%}<twig:Austral:Picto name="{{ choice.picto }}" size="sm"/>{%- endif -%}
+  <span class="austral-list-choice-label">{{ choice.label|trans({}, domain) }}</span>
+{%- endblock austral_list_choice_label -%}
+
+{# Switch: a link to the other value when granted, drawn as the toggle of the forms (.toggle-button-content, variables
+ # --form-toggle-*, the colors of a SwitchColumn too) #}
+{%- block austral_list_cell_switch -%}
+  {%- set url = cell.vars.checked ? cell.vars.off_url : cell.vars.on_url -%}
+  {%- set label = (cell.vars.checked ? cell.vars.on_label : cell.vars.off_label)|trans({}, domain) -%}
+  {%- set attr = {
+    class: ['austral-list-switch', cell.vars.checked ? 'is-checked']|filter(class => class)|join(' '),
+    role: 'switch',
+    'aria-checked': cell.vars.checked ? 'true' : 'false',
+    'aria-disabled': url ? null : 'true',
+    title: cell.vars.title ? cell.vars.title|trans({}, domain) : null,
+    style: cell.vars.style,
+  } -%}
+  {%- if url -%}
+    <a href="{{ url }}"{{ block('austral_list_attributes') }}>{{ block('austral_list_switch_label') }}</a>
+  {%- else -%}
+    <span{{ block('austral_list_attributes') }}>{{ block('austral_list_switch_label') }}</span>
+  {%- endif -%}
+{%- endblock austral_list_cell_switch -%}
+
+{%- block austral_list_switch_label -%}
+  <span class="toggle-button-content" aria-hidden="true"><span class="toggle-button"><span class="indicator"></span></span></span>
+  {%- if cell.vars.show_label -%}
+    <span class="austral-list-switch-label">{{ label }}</span>
+  {%- else -%}
+    <span class="visually-hidden">{{ label }}</span>
+  {%- endif -%}
+{%- endblock austral_list_switch_label -%}
+
+{# Actions, in an Austral:Buttons: in the toolbar (place "toolbar": buttons with their label), on a row (pictos, the
+ # label for the screen readers) or in the menu of a group (place "menu": a column). The buttons are rendered before
+ # the component: its block does not see the blocks of the theme. #}
+{%- block austral_list_actions -%}
+  {%- set place = place|default('row') -%}
+  {%- set actions_html -%}
+    {%- for action in actions -%}{{ block('austral_list_action') }}{%- endfor -%}
+  {%- endset -%}
+  <twig:Austral:Buttons theme="{{ place == 'menu' ? 'full' : 'right' }}" direction="{{ place == 'menu' ? 'columns' : 'row' }}">
+    <twig:block name="buttons">{{ actions_html }}</twig:block>
+  </twig:Austral:Buttons>
+{%- endblock austral_list_actions -%}
+
+{# An action, or a group of actions: a button opening a toast with its actions #}
+{%- block austral_list_action -%}
+  {%- set label = action.label|trans(action.label_parameters, action.translation_domain ?? domain) -%}
+  {%- if action.actions -%}
+    {{- block('austral_list_action_group') -}}
+  {%- else -%}
+    {%- set tag = action.tag == 'a' and action.url ? 'a' : 'button' -%}
+    {%- set type = 'button' -%}
+    {%- set href = tag == 'a' ? action.url : null -%}
+    {%- set attr = action.attr|merge({class: ['austral-list-action', 'austral-list-action--' ~ action.name|replace({'.': '-'}), action.class, action.attr.class ?? null]|filter(class => class)|join(' ')}) -%}
+    {{- block('austral_list_action_button') -}}
+  {%- endif -%}
+{%- endblock austral_list_action -%}
+
+{# The button of an action. Variables: action, label, place, tag (a or button), type, href, attr #}
+{%- block austral_list_action_button -%}
+  {#- toolbar: the first action solid, the others outline; row: pictos only; menu (group): the full width.
+   # pictoLoad: a submit of the toolbar shows the loading picto; elsewhere false, so that Button generates no id
+   # (the same title on every row would give the same id) -#}
+  {%- set place = place|default('row') -%}
+  {%- set first = loop is defined and loop.first -%}
+  {% component 'Austral:Button' with attr|merge({
+    htmlTag: tag,
+    type: type,
+    href: href,
+    entitled: label,
+    title: label,
+    theme: place == 'toolbar' ? (first ? 'solid' : 'outline') : 'ghost',
+    size: place == 'toolbar' ? 'md' : 'sm',
+    align: place == 'menu' ? 'extended' : 'centered',
+    full: place == 'menu',
+    hideEntitled: place == 'row' and action.picto is not null,
+    pictoLoad: place == 'toolbar' ? null : false,
+  }) %}
+    {% block picto %}
+      {%- if action.picto -%}
+        <twig:Austral:Picto name="{{ action.picto }}"/>
+      {%- endif -%}
+    {% endblock %}
+  {% endcomponent %}
+{%- endblock austral_list_action_button -%}
+
+{# A group of actions: a button (its picto, the ellipsis by default) and a toast with the actions of the group #}
+{%- block austral_list_action_group -%}
+  {%- set group_id = (row is defined ? row.id : list.name) ~ '-' ~ action.name|replace({'.': '-'}) -%}
+  <div class="austral-list-action-group">
+    <twig:Austral:Button htmlTag="button" type="button" entitled="{{ label }}" theme="ghost" size="sm" hideEntitled="{{ true }}" data-toast-container="#{{ group_id }}">
+      <twig:block name="picto"><twig:Austral:Picto name="{{ action.picto ?: 'austral-picto/ellipsis-vertical' }}"/></twig:block>
+    </twig:Austral:Button>
+    <div id="{{ group_id }}" class="toast-container austral-list-action-menu" data-toast="" data-toast-position="bottom-left" data-toast-position-origin="self">
+      {%- with {actions: action.actions, place: 'menu'} -%}{{ block('austral_list_actions') }}{%- endwith -%}
+    </div>
+  </div>
+{%- endblock austral_list_action_group -%}
+
+{# Pagination: Austral:Pagination with the URLs of the view (a URL by page) #}
+{%- block austral_list_pagination -%}
+  {%- set pagination = list.pagination -%}
+  <twig:Austral:Pagination
+    name="{{ list.name ~ '-pagination' }}"
+    position="bottom"
+    currentPage="{{ pagination.page }}"
+    totalPages="{{ pagination.nb_pages }}"
+    previousUrl="{{ pagination.previous_url }}"
+    nextUrl="{{ pagination.next_url }}"
+    urls="{{ pagination.pages|map(page => page.url) }}"
+  />
+{%- endblock austral_list_pagination -%}

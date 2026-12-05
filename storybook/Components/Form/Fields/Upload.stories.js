@@ -1,5 +1,5 @@
 /*
- * This file is part of the Austral Form Bundle package.
+ * This file is part of the Austral Design Bundle package.
  *
  * (c) Austral <support@austral.dev>
  *
@@ -7,27 +7,52 @@
  * file that was distributed with this source code.
  */
 
-// stories/Upload.stories.js
+// Upload: zone of drop and preview (Austral:Form:Fields:Upload, upload.js), in a row typeField="file".
+// field: form.vars.austral of an UploadField (form-bundle); its widget gives the accepted files (shown in the tooltip
+// and checked by upload.js) and the current file.
 import { twig } from '@sensiolabs/storybook-symfony-webpack5';
-import { baseFieldArgTypes } from './BaseField';
+import { baseFieldArgTypes, baseFieldArgs, hidden, labelBlock } from './BaseField';
+
+const widget = (values) => ({
+  widget: {
+    type_file: null,
+    max_size: null,
+    mime_types: [],
+    extensions: [],
+    image_sizes: {min_width: null, max_width: null, min_height: null, max_height: null},
+    cropper: [],
+    file: null,
+    ...values,
+  },
+});
+
+const picture = widget({
+  type_file: "picture",
+  max_size: 2097152,
+  mime_types: ["image/jpeg", "image/png", "image/webp"],
+  extensions: ["jpg", "jpeg", "png", "webp"],
+  image_sizes: {min_width: 800, max_width: null, min_height: 600, max_height: null},
+});
+
+const file = widget({
+  type_file: "file",
+  max_size: 10485760,
+  mime_types: ["application/pdf"],
+  extensions: ["pdf"],
+});
 
 const argTypes = {
   ...baseFieldArgTypes,
+  ...hidden("field", "fieldname", "value", "labelPosition", "beforeValue", "beforeBackground", "afterValue", "afterBackground"),
 };
 
 const args = {
-  sectionTheme: "section-theme-primary",
-  id: "upload_demo",
-  name: "upload_demo",
-  labelPosition: "external",
-  label: "Upload",
-  disabled: false,
-  required: false,
-  value: "",
-  before: "",
-  after: "",
-  helper: "",
-  errorValue: "",
+  ...baseFieldArgs,
+  id: "upload",
+  name: "upload",
+  label: "Picture",
+  field: picture,
+  fieldname: "image",
 };
 
 export default {
@@ -36,6 +61,12 @@ export default {
   render: (args) => ({
     template: twig`
       <div class="area-container area-storybook-demo {{ sectionTheme }}">
+        <twig:Austral:Form:Row tag="div" name="{{ name }}" typeField="file" required="{{ required }}" disabled="{{ disabled }}" errorValue="{{ errorValue }}" helperValue="{{ helperValue }}">
+          ${labelBlock(args)}
+          <twig:block name="field">
+            <twig:Austral:Form:Fields:Upload field="{{ field }}" fieldname="{{ fieldname }}" type="file" id="{{ id }}" name="{{ name }}" required="{{ required }}" disabled="{{ disabled }}"/>
+          </twig:block>
+        </twig:Austral:Form:Row>
       </div>`
   })
 };
@@ -44,46 +75,29 @@ export const Demo = {
   tags:     ['autodocs', '!dev'],
   viewMode: 'docs',
   argTypes: argTypes,
-  args:     args,
-};
-
-const argsDefault = {
-  sectionTheme: "section-theme-primary",
-  id: "upload",
-  name: "upload",
-  labelPosition: "external",
-  label: "Upload",
-  disabled: false,
-  required: false,
-  value: "",
-  before: "",
-  after: "",
-  helper: "",
-  errorValue: "",
+  args:     {...args, id: "upload_demo", name: "upload_demo"},
 };
 
 export const Default = {
   tags:     ['autodocs'],
   argTypes: argTypes,
-  args:     argsDefault
+  args:     args,
 };
 
-const argsWithError = {
-  sectionTheme: "section-theme-primary",
-  id: "upload_error",
-  name: "upload_error",
-  labelPosition: "external",
-  label: "Upload",
-  disabled: false,
-  required: false,
-  reverse: false,
-  value: "",
-  helper: "",
-  errorValue: "Error message",
+export const File = {
+  tags:     ['autodocs'],
+  argTypes: argTypes,
+  args:     {...args, id: "upload_file", name: "upload_file", label: "Programme (PDF)", field: file, fieldname: "file"},
+};
+
+export const WithoutRestriction = {
+  tags:     ['autodocs'],
+  argTypes: argTypes,
+  args:     {...args, id: "upload_any", name: "upload_any", label: "Document", field: widget({}), fieldname: "document", helperValue: "Any file: no tooltip of informations"},
 };
 
 export const WithError = {
   tags:     ['autodocs'],
   argTypes: argTypes,
-  args:     argsWithError
+  args:     {...args, id: "upload_error", name: "upload_error", errorValue: "Error message"},
 };

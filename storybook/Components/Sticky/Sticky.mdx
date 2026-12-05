@@ -1,0 +1,50 @@
+import { Canvas, Meta } from '@storybook/addon-docs';
+
+import * as Sticky from './Sticky.stories.js';
+
+<Meta of={Sticky} title="Components/Sticky"/>
+
+# Sticky
+
+A bar that stays at the top of the window when the page is scrolled: the <a href="/?path=/docs/components-headband--documentation" target="_top">headband</a>. Only its part <code>[data-sticky-keep]</code> stays visible: the part above it goes above the window, so the page under the bar does not move.
+
+## Example
+
+Scroll this page: the bar gets the class <code>sticky</code> (its top hidden, a border and a shadow). The docs of Storybook hide the overflow of the stories, so the bar scrolls with the page here; in a page it stays at the top of the window.
+
+<Canvas of={Sticky.Scroll} />
+
+## Markup
+
+```twig
+<header class="headband" data-sticky-bandeau="">
+  <div class="headband-top">…</div>
+  <div class="headband-main" data-sticky-keep="">…</div>
+</header>
+```
+
+## JavaScript
+
+<table>
+  <thead>
+    <tr>
+      <th>Attribute</th>
+      <th>On</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>data-sticky-bandeau</code></td>
+      <td>the bar</td>
+      <td>sets <code>--sticky-offset</code> (position of <code>[data-sticky-keep]</code>, again on resize); the CSS uses it as <code>top: calc(-1 * var(--sticky-offset))</code></td>
+    </tr>
+    <tr>
+      <td><code>data-sticky-keep</code></td>
+      <td>the part that stays visible</td>
+      <td>without it, <code>--sticky-offset</code> is <code>0px</code>: the whole bar stays</td>
+    </tr>
+  </tbody>
+</table>
+
+When the bar reaches its top (stuck, or scrolled past when a parent hides the overflow), it gets the class <code>sticky</code> and the body <code>is-bandeau-sticky</code>.

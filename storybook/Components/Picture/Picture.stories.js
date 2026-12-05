@@ -1,3 +1,13 @@
+/*
+ * This file is part of the Austral Design Bundle package.
+ *
+ * (c) Austral <support@austral.dev>
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+
+// Picture: Austral:Picture, a picture with its sources by breakpoint, its size and its fit.
 import { twig } from '@sensiolabs/storybook-symfony-webpack5';
 import { useArgs, useEffect } from '@storybook/preview-api'; // SB 9 : 'storybook/preview-api'
 import { IllustrationParser } from "../../_helper/IllustrationParser";

@@ -1,0 +1,297 @@
+/*!
+ * This file is part of the Austral Design Bundle package.
+ *
+ * (c) Austral <support@austral.dev>
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+
+@use "sass:map";
+@use "./../../styles/mixin/global" as global;
+@use "./../../styles/mixin/flex" as flex;
+@use "./../../styles/config/config" as config;
+@use "./../../styles/mixin/declaration";
+@use "./../form/fields/choice/choice";
+
+// -------------------------------------------------------------------
+// Declaration of the list (theme @AustralDesign/list/austral-list.html.twig)
+// -------------------------------------------------------------------
+// Variables of the theme: --list-<variant>-<property> (e.g. $list-default-header-background-color: var(--color-1-10);).
+// gap: between the toolbar, the list and the pagination; header-*: the head of the table; cell-*: the cells;
+// row-*: the rows (hover: the row under the mouse); depth-indent: indentation of a child by level;
+// choice-*: the choices of a column (current: the value of the row). The switch of a column is the toggle of the
+// forms (variables --form-toggle-*), the pagination is Austral:Pagination, the actions are Austral:Buttons.
+$list: (
+  default: (
+    gap:                                var(--margin-md),
+    radius:                             var(--radius-lg),
+    border-color:                       var(--content-border-color),
+    background-color:                   var(--section-neutral-light),
+    header-background-color:            var(--base-10),
+    header-color:                       var(--section-base-md),
+    header-padding:                     1.6rem 1.5rem,
+    cell-padding:                       1.6rem 1.5rem,
+    cell-color:                         var(--section-neutral-dark),
+    row-border-color:                   var(--content-border-color),
+    row-hover-background-color:         var(--others-info-highlight-lg),
+    depth-indent:                       2.4rem,
+    image-size:                         4.8rem,
+    choice-background-color:            var(--base-10),
+    choice-color:                       var(--section-neutral-dark),
+    choice-background-color-current:    var(--color-1-10),
+    choice-color-current:               var(--section-color-1-md),
+    empty-color:                        var(--section-base-md),
+  ),
+);
+
+.austral-list {
+  @include declaration.declaration(list, $list);
+  @include flex.display();
+  @include flex.direction(column);
+  gap: var(--list-gap);
+
+  // Actions of the list (create, export...)
+  .austral-list-toolbar {
+    @include flex.display();
+    @include flex.justify-content(flex-end);
+  }
+  .austral-list-action-group {
+    position: relative;
+  }
+  .austral-list-action-menu {
+    --toast-padding: var(--margin-2xs);
+  }
+
+  // Nothing to display
+  .austral-list-empty {
+    @include flex.display();
+    @include flex.direction(column);
+    @include flex.align-items(center);
+    gap: var(--margin-xs);
+    padding: var(--margin-xl) var(--margin-md);
+    border: 1px dashed var(--list-border-color);
+    border-radius: var(--list-radius);
+    color: var(--list-empty-color);
+    text-align: center;
+    .picto {
+      --picto-svg-color: var(--list-empty-color);
+    }
+  }
+
+  // -------------------------------------------------------------------
+  // Layout "table"
+  // -------------------------------------------------------------------
+  .austral-list-table-container {
+    overflow-x: auto;
+    border: 1px solid var(--list-border-color);
+    border-radius: var(--list-radius);
+    background: var(--list-background-color);
+  }
+  .austral-list-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    th {
+      padding: var(--list-header-padding);
+      background: var(--list-header-background-color);
+      color: var(--list-header-color);
+      font-weight: var(--fonts-font-1-weight-sb, 600);
+      text-align: left;
+      vertical-align: middle;
+      white-space: nowrap;
+    }
+    td {
+      padding: var(--list-cell-padding);
+      border-top: 1px solid var(--list-row-border-color);
+      color: var(--list-cell-color);
+      vertical-align: middle;
+    }
+    .austral-list-row {
+      @include global.transition-default(background);
+      &:hover {
+        background: var(--list-row-hover-background-color);
+      }
+      &.has-link {
+        cursor: pointer;
+      }
+    }
+    // Children: the first cell is indented by level
+    @for $depth from 1 through 6 {
+      .austral-list-row--depth-#{$depth} > td:first-child {
+        padding-left: calc(1.5rem + var(--list-depth-indent) * #{$depth});
+      }
+    }
+    .austral-list-actions {
+      width: 1%;
+      white-space: nowrap;
+      text-align: right;
+    }
+  }
+
+  // The actions of a row, discreet until the row is hovered or has the focus
+  @media (hover: hover) {
+    .austral-list-row > .austral-list-actions > .buttons-area,
+    .austral-list-row-content > .austral-list-actions > .buttons-area {
+      @include global.transition-default(opacity);
+      opacity: .4;
+    }
+    .austral-list-row:hover,
+    .austral-list-row:focus-within,
+    .austral-list-row-content:hover,
+    .austral-list-row-content:focus-within {
+      > .austral-list-actions > .buttons-area {
+        opacity: 1;
+      }
+    }
+  }
+
+  // Alignment of a column
+  .col--align-left {
+    text-align: left;
+  }
+  .col--align-center {
+    text-align: center;
+  }
+  .col--align-right {
+    text-align: right;
+  }
+
+  // -------------------------------------------------------------------
+  // Layout "list"
+  // -------------------------------------------------------------------
+  .austral-list-items,
+  .austral-list-children {
+    @include flex.display();
+    @include flex.direction(column);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .austral-list-items {
+    overflow: hidden;
+    border: 1px solid var(--list-border-color);
+    border-radius: var(--list-radius);
+    background: var(--list-background-color);
+  }
+  .austral-list-row-content {
+    @include flex.display();
+    @include flex.align-items(center);
+    @include global.transition-default(background);
+    gap: var(--margin-sm);
+    padding: var(--list-cell-padding);
+    border-top: 1px solid var(--list-row-border-color);
+    color: var(--list-cell-color);
+    &:hover {
+      background: var(--list-row-hover-background-color);
+    }
+    .austral-list-cell {
+      flex: 1;
+      &--image {
+        flex: 0 0 auto;
+      }
+    }
+    .austral-list-actions {
+      flex: 0 0 auto;
+    }
+  }
+  .austral-list-items > .austral-list-row:first-child > .austral-list-row-content {
+    border-top: 0;
+  }
+  .austral-list-children {
+    margin-left: var(--list-depth-indent);
+    border-left: 1px solid var(--list-row-border-color);
+  }
+  .has-link > .austral-list-row-content {
+    cursor: pointer;
+  }
+
+  // -------------------------------------------------------------------
+  // Cells
+  // -------------------------------------------------------------------
+  .austral-list-cell--image {
+    img {
+      display: block;
+      width: var(--list-image-size);
+      height: var(--list-image-size);
+      border-radius: var(--radius-md);
+      object-fit: cover;
+    }
+  }
+
+  // Choices: a badge by choice, the value of the row highlighted
+  .austral-list-choices {
+    @include flex.display();
+    @include flex.wrap(wrap);
+    gap: var(--margin-3xs);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .austral-list-choice {
+    > a,
+    > span,
+    > form > button {
+      @include flex.display(inline-flex);
+      @include flex.align-items(center);
+      @include global.transition-default();
+      gap: var(--margin-3xs);
+      padding: .4rem 1rem;
+      border: 0;
+      border-radius: var(--radius-lg);
+      background: var(--list-choice-background-color);
+      color: var(--list-choice-color);
+      font: inherit;
+      text-decoration: none;
+      cursor: pointer;
+      &:hover {
+        background: var(--list-row-hover-background-color);
+      }
+    }
+    &.is-current > span {
+      background: var(--list-choice-background-color-current);
+      color: var(--list-choice-color-current);
+      cursor: default;
+    }
+  }
+
+  // A form wrapping an action, a switch or a choice (POST of a theme, e.g. the admin): no box of its own
+  .austral-list-form {
+    display: contents;
+  }
+
+  // Switch: a link or a button to the other value, drawn as the toggle of the forms: its variables --toggle-* read the
+  // variables of the theme --form-toggle-* (and the colors of a SwitchColumn), checked: .is-checked
+  .austral-list-switch {
+    @each $property, $value in map.get(choice.$toggle, default) {
+      --toggle-#{$property}: var(--form-toggle-#{$property}, #{$value});
+    }
+    @include choice.toggle-button(".is-checked");
+    @include flex.display(inline-flex);
+    @include flex.align-items(center);
+    gap: var(--margin-2xs);
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-decoration: none;
+    cursor: pointer;
+    &.is-checked {
+      @each $property, $value in map.get(choice.$toggle, checked) {
+        --toggle-#{$property}: var(--form-toggle-#{$property}-checked, #{$value});
+      }
+    }
+    &[aria-disabled="true"] {
+      opacity: var(--opacity-md);
+      cursor: not-allowed;
+      .toggle-button-content {
+        cursor: not-allowed;
+      }
+    }
+    &:focus-visible {
+      outline: var(--highlight-size) solid var(--section-highlight-color);
+      outline-offset: 2px;
+    }
+  }
+}

@@ -7,7 +7,7 @@
  * file that was distributed with this source code.
  */
 
-// stories/Colors.stories.js
+// Guidelines / Fonts: the fonts of the theme and their sizes.
 import { twig } from '@sensiolabs/storybook-symfony-webpack5';
 import { FontParser } from '../../_helper/FontParser';
 

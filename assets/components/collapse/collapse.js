@@ -19,7 +19,8 @@ export default class Collapse extends abstractComponent {
   create(element, elementEvent) {
     this.element = element;
     this.collapseId = this.element.dataset.collapse;
-    [].forEach.call(this.element.querySelectorAll("*[data-collapse-trigger='"+this.collapseId+"']"), (el) => {
+    this.triggers = this.element.querySelectorAll("*[data-collapse-trigger='"+this.collapseId+"']");
+    [].forEach.call(this.triggers, (el) => {
       DomEventManager.addListener("click", () => {
         this.openClose();
       }, el);
@@ -70,10 +71,26 @@ export default class Collapse extends abstractComponent {
 
   open() {
     this.element.classList.add('is-open');
+    this.setExpanded(true);
   }
 
   close() {
     this.element.classList.remove('is-open');
+    this.setExpanded(false);
+  }
+
+  /**
+   * aria-expanded of the triggers which are buttons.
+   *
+   * @param {boolean} expanded
+   * @return {void}
+   */
+  setExpanded(expanded) {
+    [].forEach.call(this.triggers, (el) => {
+      if (el.tagName === "BUTTON") {
+        el.setAttribute("aria-expanded", expanded ? "true" : "false");
+      }
+    });
   }
 
 }

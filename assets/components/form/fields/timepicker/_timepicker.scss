@@ -134,19 +134,21 @@ $timepicker-panel: (
   @include flex.justify-content(center);
   @include flex.align-items(center);
   @include flex.align-content(center);
-  margin-top: 1rem;
+  margin-top: var(--field-dropdown-gap);
   position:absolute;
-  top: 100%;
-  left: 0;
+  // In the box of the field (anchor of the panel): from its border, as the dropdown of the select
+  top: calc(100% + var(--field-border-size, 1px));
+  left: calc(var(--field-border-size, 1px) * -1);
   width: 100%;
   max-width: 22rem;
   z-index: 10000;
 
+  // Above the box of the field when there is no room below
   &.austral-timepicker--flip-up {
     margin-top: 0;
     top: auto;
-    bottom: 100%;
-    margin-bottom: -2rem;
+    bottom: calc(100% + var(--field-border-size, 1px));
+    margin-bottom: var(--field-dropdown-gap);
   }
   &.animate {
     @include global.transition-default();

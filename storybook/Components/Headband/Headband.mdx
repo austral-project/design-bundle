@@ -1,0 +1,153 @@
+import { Canvas, Meta } from '@storybook/addon-docs';
+
+import * as Headband from './Headband.stories.js';
+
+<Meta of={Headband} title="Components/Headband"/>
+
+# Headband
+
+The top bar of a page (<code>Austral:Headband</code>): its title, subtitle, picto or image and actions. The way back is the breadcrumb of the page. Sticky by default: when the page is scrolled, only its main line stays at the top of the window.
+
+## Examples
+
+### Complete
+<Canvas of={Headband.Complete} />
+
+### Title only
+<Canvas of={Headband.TitleOnly} />
+
+### With a line under it
+<Canvas of={Headband.WithBottom} />
+
+## Twig component
+
+```twig
+<twig:Austral:Headband title="Pages" subTitle="Content" picto="austral-picto/folder">
+  <twig:block name="actions">
+    <twig:Austral:Button href="/admin/pages/new" entitled="Create"/>
+  </twig:block>
+</twig:Austral:Headband>
+```
+
+<table>
+  <thead>
+    <tr>
+      <th>Prop</th>
+      <th>Default</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>title</code></td>
+      <td><code>''</code></td>
+      <td>the title, escaped (text, not HTML)</td>
+    </tr>
+    <tr>
+      <td><code>htmlTag</code></td>
+      <td><code>h1</code></td>
+      <td><code>h1</code> to <code>h6</code></td>
+    </tr>
+    <tr>
+      <td><code>subTitle</code></td>
+      <td><code>null</code></td>
+      <td>above the title, hidden when the bar is sticky</td>
+    </tr>
+    <tr>
+      <td><code>picto</code></td>
+      <td><code>null</code></td>
+      <td>name of a picto (<code>austral-picto/folder</code>), in a badge before the title</td>
+    </tr>
+    <tr>
+      <td><code>image</code></td>
+      <td><code>null</code></td>
+      <td>URL of an image, in place of the picto</td>
+    </tr>
+    <tr>
+      <td><code>sticky</code></td>
+      <td><code>true</code></td>
+      <td><code>data-sticky-bandeau</code>: stays at the top of the window (<a href="/?path=/docs/components-sticky--documentation" target="_top">Sticky</a>)</td>
+    </tr>
+  </tbody>
+</table>
+
+<table>
+  <thead>
+    <tr>
+      <th>Block</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>actions</code></td>
+      <td>buttons of the page, at the right of the title</td>
+    </tr>
+    <tr>
+      <td><code>bottom</code></td>
+      <td>a line under the bar (languages, filters...), still visible when the bar is sticky</td>
+    </tr>
+  </tbody>
+</table>
+
+Other attributes (<code>class</code>, <code>id</code>, <code>aria-*</code>) go on the <code>&lt;header&gt;</code>.
+
+## Theme variables
+
+<table>
+  <thead>
+    <tr>
+      <th>Property</th>
+      <th>default</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>padding</code></td>
+      <td><code>var(--margin-lg) 0 var(--margin-md)</code></td>
+    </tr>
+    <tr>
+      <td><code>gap</code></td>
+      <td><code>var(--margin-xs)</code></td>
+    </tr>
+    <tr>
+      <td><code>background-color</code></td>
+      <td><code>var(--section-neutral-light)</code></td>
+    </tr>
+    <tr>
+      <td><code>border-color</code></td>
+      <td><code>var(--content-border-color)</code></td>
+    </tr>
+    <tr>
+      <td><code>z-index</code></td>
+      <td><code>100</code></td>
+    </tr>
+    <tr>
+      <td><code>subtitle-color</code></td>
+      <td><code>var(--section-base-md)</code></td>
+    </tr>
+    <tr>
+      <td><code>visual-size</code></td>
+      <td><code>5rem</code></td>
+    </tr>
+    <tr>
+      <td><code>visual-radius</code></td>
+      <td><code>var(--radius-md)</code></td>
+    </tr>
+    <tr>
+      <td><code>visual-background-color</code></td>
+      <td><code>var(--color-1-10)</code></td>
+    </tr>
+    <tr>
+      <td><code>sticky-shadow-color</code></td>
+      <td><code>var(--others-neutral-dark-opacity-sf)</code></td>
+    </tr>
+    <tr>
+      <td><code>duration</code></td>
+      <td><code>.25s</code></td>
+    </tr>
+  </tbody>
+</table>
+
+Variable of the theme: <code>--headband-&lt;variant&gt;-&lt;property&gt;</code> (<code>--headband-default-&lt;property&gt;</code> for all, <code>--headband-&lt;variant&gt;-&lt;property&gt;</code> for a variant), read as <code>--headband-&lt;property&gt;</code> by the component.
+

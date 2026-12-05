@@ -11,16 +11,18 @@ import { DomEventManager } from "@austral/design";
 import abstractComponent from "@austral/design/core/abstract/abstractComponent";
 
 /**
- * Top bar reduced when the page is scrolled (the transitions are in styles/admin/components/_bandeau-top.scss).
+ * Bar stuck at the top of the window when the page is scrolled (Austral:Headband, styles in components/headband).
  *
- *   <div class="bandeau-top-container" data-sticky-bandeau="">…</div>
+ *   <header class="headband" data-sticky-bandeau="">
+ *     <div class="headband-top">…</div>
+ *     <div class="headband-main" data-sticky-keep="">…</div>
+ *   </header>
  *
- * Past THRESHOLD pixels of scroll, the element gets the class "sticky" and the body "is-bandeau-sticky"; the class
- * "has-button-return" is set when the bar has a return button.
+ * The CSS variable --sticky-offset of the element is the position of its part [data-sticky-keep]: with
+ * "top: calc(-1 * var(--sticky-offset))", only this part stays visible. The element gets the class "sticky" and the
+ * body "is-bandeau-sticky" when it reaches its top (stuck, or scrolled past when a parent hides the overflow).
  */
 export default class Sticky extends abstractComponent {
-
-  static THRESHOLD = 60;
 
   static initComponent() {
     super.initComponent("sticky-bandeau");
@@ -28,28 +30,46 @@ export default class Sticky extends abstractComponent {
 
   create() {
     this.ticking = false;
-    this.element.classList.toggle("has-button-return", this.element.querySelector(".button-return-top-container") !== null);
+    this.updateOffset();
     this.update();
   }
 
   addEventListener() {
     super.addEventListener();
-    window.addEventListener("scroll", () => {
-      if (!this.ticking) {
-        this.ticking = true;
-        window.requestAnimationFrame(() => {
-          this.update();
-          this.ticking = false;
-        });
-      }
+    window.addEventListener("scroll", () => this.requestUpdate(), {passive: true});
+    window.addEventListener("resize", () => {
+      this.updateOffset();
+      this.requestUpdate();
     }, {passive: true});
   }
 
   /**
    * @return {void}
    */
+  requestUpdate() {
+    if (!this.ticking) {
+      this.ticking = true;
+      window.requestAnimationFrame(() => {
+        this.update();
+        this.ticking = false;
+      });
+    }
+  }
+
+  /**
+   * @return {void}
+   */
+  updateOffset() {
+    const keep = this.element.querySelector("[data-sticky-keep]");
+    this.element.style.setProperty("--sticky-offset", (keep ? keep.offsetTop : 0)+"px");
+  }
+
+  /**
+   * @return {void}
+   */
   update() {
-    const sticky = window.scrollY > Sticky.THRESHOLD;
+    const top = parseFloat(window.getComputedStyle(this.element).top);
+    const sticky = window.scrollY > 0 && this.element.getBoundingClientRect().top <= (Number.isNaN(top) ? 0 : top) + 1;
     this.element.classList.toggle("sticky", sticky);
     document.body.classList.toggle("is-bandeau-sticky", sticky);
   }

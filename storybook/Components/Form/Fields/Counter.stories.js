@@ -1,5 +1,5 @@
 /*
- * This file is part of the Austral Form Bundle package.
+ * This file is part of the Austral Design Bundle package.
  *
  * (c) Austral <support@austral.dev>
  *
@@ -7,27 +7,36 @@
  * file that was distributed with this source code.
  */
 
-// stories/Input.stories.js
+// Counter: a numeric input (inputmode="numeric") with a button before ([data-number-subtract]) and after
+// ([data-number-add]); input.js bounds the value with data-number-min (0 by default) and data-number-max.
 import { twig } from '@sensiolabs/storybook-symfony-webpack5';
-import { baseFieldArgTypes } from './BaseField';
+import { baseFieldArgTypes, baseFieldArgs, hidden, labelBlock } from './BaseField';
 
 const argTypes = {
   ...baseFieldArgTypes,
+  min: {
+    name: 'Min',
+    description: 'Minimum value (data-number-min, 0 by default)',
+    control: {type: 'number'},
+    table: {type: {summary: 'number'}, defaultValue: {summary: 0}},
+  },
+  max: {
+    name: 'Max',
+    description: 'Maximum value (data-number-max), empty: no maximum',
+    control: {type: 'number'},
+    table: {type: {summary: 'number|null'}, defaultValue: {summary: 'null'}},
+  },
+  ...hidden("beforeValue", "beforeBackground", "afterValue", "afterBackground"),
 };
 
 const args = {
-  sectionTheme: "section-theme-primary",
-  id: "counter_demo",
-  name: "counter_demo",
-  labelPosition: "external",
-  label: "Label",
-  disabled: false,
-  required: true,
-  value: "",
-  before: "",
-  after: "",
-  helper: "",
-  errorValue: null,
+  ...baseFieldArgs,
+  id: "counter",
+  name: "counter",
+  label: "Places",
+  value: "1",
+  min: 1,
+  max: 10,
 };
 
 export default {
@@ -36,36 +45,21 @@ export default {
   render: (args) => ({
     template: twig`
       <div class="area-container area-storybook-demo {{ sectionTheme }}">
-        <twig:Austral:Form:Row tag="div" name="{{ name }}" typeField="number" required="{{ required }}" disabled="{{ disabled }}" errorValue="{{ errorValue }}">
-          ${args.labelPosition !== "external" ? '<twig:block name="label"><twig:Austral:Form:Label tag="label" entitled="{{ label }}" for="{{ id }}"/></twig:block>' : ''}
-          ${args.labelPosition === "external" ? '<twig:block name="label_external"><twig:Austral:Form:Label tag="label" entitled="{{ label }}" for="{{ id }}"/></twig:block>' : ''}
+        <twig:Austral:Form:Row tag="div" name="{{ name }}" typeField="number" required="{{ required }}" disabled="{{ disabled }}" errorValue="{{ errorValue }}" helperValue="{{ helperValue }}">
+          ${labelBlock(args)}
           <twig:block name="field">
-            <twig:Austral:Form:Fields:Input
-              type="text"
-              id="{{ id }}"
-              name="{{ name }}"
-              required="{{ required }}"
-              disabled="{{ disabled }}"
-              value="1"
-              data-number-min="1"
-              inputmode="numeric"
-            />
-          </twig:block>
-          <twig:block name="after">
-            <twig:Austral:Button htmlTag="button" type="button" hideEntitled="{{ true }}" size="sm" theme="link" entitled="Incrémenter la valeur" data-number-add="">
-              <twig:block name="picto">
-                <twig:Austral:Picto name="austral-picto/plus"></twig:Austral:Picto>
-              </twig:block>
-            </twig:Austral:Button>
+            <twig:Austral:Form:Fields:Input type="text" id="{{ id }}" name="{{ name }}" required="{{ required }}" disabled="{{ disabled }}" value="{{ value }}" inputmode="numeric" data-number-min="{{ min }}" data-number-max="{{ max }}"/>
           </twig:block>
           <twig:block name="before">
-            <twig:Austral:Button htmlTag="button" type="button" hideEntitled="{{ true }}" size="sm" theme="link" entitled="Décrémenter la valeur" data-number-subtract="">
-              <twig:block name="picto">
-                <twig:Austral:Picto name="austral-picto/minus"></twig:Austral:Picto>
-              </twig:block>
+            <twig:Austral:Button htmlTag="button" type="button" hideEntitled="{{ true }}" size="sm" theme="link" entitled="Decrease the value" data-number-subtract="">
+              <twig:block name="picto"><twig:Austral:Picto name="austral-picto/minus"/></twig:block>
             </twig:Austral:Button>
           </twig:block>
-          ${args.helper ? '<twig:block name="helper">'+args.helper+'</twig:block>' : ''}
+          <twig:block name="after">
+            <twig:Austral:Button htmlTag="button" type="button" hideEntitled="{{ true }}" size="sm" theme="link" entitled="Increase the value" data-number-add="">
+              <twig:block name="picto"><twig:Austral:Picto name="austral-picto/plus"/></twig:block>
+            </twig:Austral:Button>
+          </twig:block>
         </twig:Austral:Form:Row>
       </div>`
   })
@@ -75,46 +69,23 @@ export const Demo = {
   tags:     ['autodocs', '!dev'],
   viewMode: 'docs',
   argTypes: argTypes,
-  args: args,
-};
-
-const argsDefault = {
-  sectionTheme: "section-theme-primary",
-  id: "counter",
-  name: "counter",
-  labelPosition: "external",
-  label: "Label",
-  disabled: false,
-  required: true,
-  value: "",
-  before: "",
-  after: "",
-  helper: "",
-  errorValue: null,
+  args:     {...args, id: "counter_demo", name: "counter_demo"},
 };
 
 export const Default = {
   tags:     ['autodocs'],
   argTypes: argTypes,
-  args: argsDefault
+  args:     args,
 };
 
-const argsWithError = {
-  sectionTheme: "section-theme-primary",
-  id: "name",
-  name: "name",
-  labelPosition: "external",
-  label: "Label",
-  disabled: false,
-  required: false,
-  value: "",
-  before: "",
-  after: "",
-  errorValue: "Error message",
+export const WithoutMaximum = {
+  tags:     ['autodocs'],
+  argTypes: argTypes,
+  args:     {...args, id: "counter_no_max", name: "counter_no_max", value: "0", min: 0, max: null, helperValue: "From 0, without maximum"},
 };
 
 export const WithError = {
   tags:     ['autodocs'],
   argTypes: argTypes,
-  args:     argsWithError
+  args:     {...args, id: "counter_error", name: "counter_error", errorValue: "Error message"},
 };

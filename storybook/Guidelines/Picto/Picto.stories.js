@@ -7,7 +7,7 @@
  * file that was distributed with this source code.
  */
 
-// stories/Picto.stories.js
+// Guidelines / Picto: all the pictos of assets/svg.
 import { twig } from '@sensiolabs/storybook-symfony-webpack5';
 import { PictoParser } from '../../_helper/PictoParser';
 

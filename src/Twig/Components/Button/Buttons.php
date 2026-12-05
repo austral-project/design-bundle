@@ -9,6 +9,8 @@
  * file that was distributed with this source code.
  */
 
+declare(strict_types=1);
+
 namespace Austral\DesignBundle\Twig\Components\Button;
 
 use Symfony\Component\OptionsResolver\OptionsResolver;
@@ -20,12 +22,12 @@ final class Buttons
   /**
    * @var string
    */
-  public string $theme = '';
+  public string $theme = 'left';
 
   /**
    * @var string
    */
-  public string $direction = '';
+  public string $direction = 'row';
 
   /**
    * @var array<array-key, array<string, mixed>>
@@ -43,7 +45,7 @@ final class Buttons
   {
     $resolver->setIgnoreUndefined(true);
 
-    $resolver->setDefault('theme', '')
+    $resolver->setDefault('theme', 'left')
       ->setAllowedTypes('theme', ['string'])
       ->setAllowedValues('theme', ['left', 'center', 'right', 'full']);
 

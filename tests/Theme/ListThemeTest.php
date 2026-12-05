@@ -1,0 +1,274 @@
+<?php
+
+/*
+ * This file is part of the Austral Design Bundle package.
+ *
+ * (c) Austral <support@austral.dev>
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+
+declare(strict_types=1);
+
+namespace Austral\DesignBundle\Tests\Theme;
+
+use Austral\DesignBundle\Tests\Fixtures\DesignKernel;
+use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
+use Twig\Environment;
+
+/**
+ * The list theme of the design system (@AustralDesign/list/austral-list.html.twig) renders a view of the shape built
+ * by ListViewBuilder of austral/list-bundle (contract in its README), here written by hand: design-bundle does not
+ * depend on list-bundle.
+ */
+final class ListThemeTest extends KernelTestCase
+{
+  protected static function getKernelClass(): string
+  {
+    return DesignKernel::class;
+  }
+
+  public function testTheTableLayout(): void
+  {
+    $xpath = $this->render(self::view([
+      'headers' => [self::header('title', ['size' => 'col--6', 'align' => 'right', 'attr' => ['scope' => 'col']]), self::header('date', ['label' => false])],
+      'rows' => [self::row('1', [self::cell('title', 'Hello', ['size' => 'col--6', 'align' => 'right', 'class' => 'strong']), self::cell('date', '25/11/2026', ['widget' => 'date', 'vars' => ['datetime' => '2026-11-25']])], [
+        'url' => '/edit/1',
+        'actions' => [self::action('edit', ['url' => '/edit/1', 'picto' => 'austral-picto/edit'])],
+      ])],
+      'actions' => [self::action('create', ['url' => '/create', 'picto' => 'austral-picto/plus']), self::action('export', ['url' => '/export'])],
+      'has_row_actions' => true,
+    ]));
+
+    self::assertSame('austral-list austral-list--table', $this->attribute($xpath, '//div[@id="articles"]', 'class'));
+    self::assertSame(1, $xpath->query('//div[@class="austral-list-table-container"]/table[@class="austral-list-table"]')->length);
+    self::assertSame('fields.title.entitled', trim($xpath->evaluate('string(//thead/tr/th[1])')));
+    self::assertSame('austral-list-header austral-list-header--title col--6 col--align-right', $this->attribute($xpath, '//thead/tr/th[1]', 'class'));
+    self::assertSame('col', $this->attribute($xpath, '//thead/tr/th[1]', 'scope'));
+    self::assertSame('', trim($xpath->evaluate('string(//thead/tr/th[2])')));
+    self::assertSame('list.actions', trim($xpath->evaluate('string(//thead/tr/th[3]/span[@class="visually-hidden"])')), 'The column of the actions is named for the screen readers.');
+
+    $row = '//tbody/tr[@id="articles-row-1"]';
+    self::assertSame('austral-list-row austral-list-row--depth-0 has-link', $this->attribute($xpath, $row, 'class'));
+    self::assertSame('/edit/1', $this->attribute($xpath, $row, 'data-url'));
+    self::assertSame('austral-list-cell austral-list-cell--value col--6 col--align-right strong', $this->attribute($xpath, '//td[@id="articles-title-1"]', 'class'));
+    self::assertSame('Hello', trim($xpath->evaluate('string(//td[@id="articles-title-1"])')));
+    self::assertSame('2026-11-25', $this->attribute($xpath, '//td[@id="articles-date-1"]/time', 'datetime'));
+  }
+
+  public function testTheActionsAreButtonsOfTheDesignSystem(): void
+  {
+    $xpath = $this->render(self::view([
+      'rows' => [self::row('1', [self::cell('title', 'Hello')], ['actions' => [
+        self::action('edit', ['url' => '/edit/1', 'picto' => 'austral-picto/edit']),
+        self::action('more', ['url' => null, 'tag' => 'button', 'actions' => [self::action('delete', ['url' => '/delete/1'])]]),
+      ]])],
+      'actions' => [self::action('create', ['url' => '/create', 'picto' => 'austral-picto/plus']), self::action('export', ['url' => '/export'])],
+      'has_row_actions' => true,
+    ]));
+
+    // The actions are in an Austral:Buttons
+    $toolbar = '//div[@class="austral-list-toolbar"]/div[contains(@class, "buttons-area")]/div[@class="buttons-content"]';
+    self::assertStringContainsString('theme-solid', $this->attribute($xpath, $toolbar.'/a[@href="/create"]', 'class'), 'The first action of the toolbar is solid.');
+    self::assertStringContainsString('theme-outline', $this->attribute($xpath, $toolbar.'/a[@href="/export"]', 'class'));
+    self::assertSame(1, $xpath->query($toolbar.'/a[@href="/create"]//span[contains(@class, "picto")]/svg')->length, 'The picto of the action (austral-picto/plus).');
+
+    $actions = '//tr[@id="articles-row-1"]/td[@class="austral-list-actions"]/div[contains(@class, "buttons-area")]/div[@class="buttons-content"]';
+    $edit = $actions.'/a[@href="/edit/1"]';
+    self::assertStringContainsString('hide-entitled', $this->attribute($xpath, $edit, 'class'), 'On a row: the picto, the label for the screen readers.');
+    self::assertStringContainsString('austral-list-action--edit', $this->attribute($xpath, $edit, 'class'));
+    self::assertSame(0, $xpath->query($actions.'//a[@id] | '.$actions.'//button[@id]')->length, 'No id generated by Austral:Button on the rows.');
+
+    $group = $actions.'/div[@class="austral-list-action-group"]';
+    self::assertSame('#articles-row-1-more', $this->attribute($xpath, $group.'/button', 'data-toast-container'));
+    self::assertSame(1, $xpath->query($group.'/div[@id="articles-row-1-more"][contains(@class, "toast-container")]/div[contains(@class, "buttons-area")][contains(@class, "columns")]//a[@href="/delete/1"]')->length, 'The menu of the group: its actions in a column.');
+  }
+
+  public function testTheSwitchAndTheChoices(): void
+  {
+    $xpath = $this->render(self::view([
+      'rows' => [self::row('1', [
+        self::cell('enabled', 1, ['widget' => 'switch', 'vars' => [
+          'checked' => true, 'on_url' => '/enabled/1/1', 'off_url' => '/enabled/1/0', 'on_label' => 'switch.value.1', 'off_label' => 'switch.value.0',
+          'show_label' => false, 'title' => null, 'style' => '--form-toggle-indicator-color-checked: green;',
+        ]]),
+        self::cell('status', 'published', ['widget' => 'choices', 'vars' => ['granted' => true, 'current_label' => 'Published', 'choices' => [
+          ['value' => 'draft', 'label' => 'Draft', 'picto' => null, 'class' => null, 'style' => null, 'url' => '/status/1/draft', 'current' => false],
+          ['value' => 'published', 'label' => 'Published', 'picto' => 'austral-picto/check', 'class' => null, 'style' => null, 'url' => '/status/1/published', 'current' => true],
+        ]]]),
+      ])],
+    ]));
+
+    $switch = '//td[@id="articles-enabled-1"]/a';
+    self::assertSame('/enabled/1/0', $this->attribute($xpath, $switch, 'href'), 'A link to the other value.');
+    self::assertSame('austral-list-switch is-checked', $this->attribute($xpath, $switch, 'class'));
+    self::assertSame('true', $this->attribute($xpath, $switch, 'aria-checked'));
+    self::assertSame('--form-toggle-indicator-color-checked: green;', $this->attribute($xpath, $switch, 'style'));
+    self::assertSame(1, $xpath->query($switch.'/span[@class="toggle-button-content"]/span[@class="toggle-button"]/span[@class="indicator"]')->length, 'Drawn as the toggle of the forms.');
+    self::assertSame('switch.value.1', $xpath->evaluate('string('.$switch.'/span[@class="visually-hidden"])'));
+
+    self::assertSame('/status/1/draft', $this->attribute($xpath, '//td[@id="articles-status-1"]//li[@class="austral-list-choice"]/a', 'href'));
+    $current = '//td[@id="articles-status-1"]//li[@class="austral-list-choice is-current"]/span[@aria-current="true"]';
+    self::assertSame('Published', $xpath->evaluate('string('.$current.'/span[@class="austral-list-choice-label"])'));
+    self::assertSame(1, $xpath->query($current.'/span[contains(@class, "picto")]/svg')->length, 'The picto of the choice (austral-picto/check).');
+  }
+
+  public function testTheListLayoutWithChildren(): void
+  {
+    $child = self::row('2', [self::cell('title', 'Child', ['id' => 'articles-title-2'])], ['depth' => 1]);
+    $xpath = $this->render(self::view([
+      'layout' => 'list',
+      'rows' => [self::row('1', [self::cell('title', 'Parent')], ['children' => [$child]])],
+    ]));
+
+    self::assertSame('austral-list austral-list--list', $this->attribute($xpath, '//div[@id="articles"]', 'class'));
+    self::assertSame('austral-list-row austral-list-row--depth-0 has-children', $this->attribute($xpath, '//ol[@class="austral-list-items"]/li[@id="articles-row-1"]', 'class'));
+    self::assertSame('Child', trim($xpath->evaluate('string(//li[@id="articles-row-1"]/ol[@class="austral-list-children"]/li[@id="articles-row-2"]//div[@id="articles-title-2"])')));
+  }
+
+  public function testTheEmptyState(): void
+  {
+    $xpath = $this->render(self::view(['rows' => []]));
+
+    self::assertSame(1, $xpath->query('//div[@class="austral-list-empty"]/span[contains(@class, "picto")]/svg')->length);
+    self::assertStringContainsString('list.empty', $xpath->evaluate('string(//div[@class="austral-list-empty"])'));
+    self::assertSame(0, $xpath->query('//table')->length);
+    self::assertSame(0, $this->render(self::view(['rows' => [], 'empty_message' => false]))->query('//div[@class="austral-list-empty"]')->length);
+  }
+
+  public function testThePaginationIsAustralPagination(): void
+  {
+    $pages = array_map(static fn (int $page): array => ['number' => $page, 'url' => "/list?p={$page}", 'current' => 1 === $page], [1, 2, 3]);
+    $xpath = $this->render(self::view([
+      'rows' => [self::row('1', [self::cell('title', 'Hello')])],
+      'pagination' => ['page' => 1, 'per_page' => 1, 'total' => 3, 'nb_pages' => 3, 'first_url' => null, 'previous_url' => null, 'next_url' => '/list?p=2', 'last_url' => '/list?p=3', 'pages' => $pages],
+    ]));
+
+    $nav = '//nav[contains(@class, "pager-container")]';
+    self::assertSame(1, $xpath->query($nav.'//li[@class="page-choice"][1]/span[@aria-disabled]')->length, 'No previous page: a disabled span.');
+    self::assertSame(1, $xpath->query($nav.'//a[@href="/list?p=2"]')->length, 'The next page: the URL of the view.');
+    self::assertSame('["\/list?p=1","\/list?p=2","\/list?p=3"]', $this->attribute($xpath, $nav.'//select', 'data-pagination-urls'), 'The select goes to the URL of the chosen page.');
+    self::assertSame('articles-pagination-bottom', $this->attribute($xpath, $nav.'//select', 'id'));
+  }
+
+  public function testTheAttributesAreEscaped(): void
+  {
+    $xpath = $this->render(self::view([
+      'rows' => [self::row('1', [self::cell('title', '<b>Hello</b>')], ['attr' => [
+        'data-title' => '"quoted" <tag>',
+        'data-json' => ['a' => 1],
+        'hidden' => true,
+        'data-none' => null,
+        'data-off' => false,
+      ]])],
+    ]));
+
+    $row = '//tr[@id="articles-row-1"]';
+    self::assertSame('"quoted" <tag>', $this->attribute($xpath, $row, 'data-title'));
+    self::assertSame('{"a":1}', $this->attribute($xpath, $row, 'data-json'));
+    self::assertSame('', $this->attribute($xpath, $row, 'hidden'), 'true: the name only (null when the attribute is absent).');
+    self::assertNull($xpath->query($row)->item(0)?->attributes?->getNamedItem('data-none'));
+    self::assertNull($xpath->query($row)->item(0)?->attributes?->getNamedItem('data-off'));
+    self::assertSame('<b>Hello</b>', trim($xpath->evaluate('string(//td[@id="articles-title-1"])')), 'The values are escaped.');
+  }
+
+  public function testTheComponentRendersTheTheme(): void
+  {
+    $html = self::twig()->createTemplate("{{ component('Austral:List', {list: view}) }}")->render(['view' => self::view(['rows' => []])]);
+
+    self::assertStringContainsString('<div id="articles" class="austral-list austral-list--table"', $html);
+  }
+
+  /**
+   * @param array<string, mixed> $view
+   */
+  private function render(array $view): \DOMXPath
+  {
+    $html = self::twig()->render('@AustralDesign/list/austral-list.html.twig', ['list' => $view]);
+    $document = new \DOMDocument();
+    $document->loadHTML('<?xml encoding="utf-8"?><body>'.$html.'</body>', \LIBXML_NOERROR | \LIBXML_NOWARNING);
+
+    return new \DOMXPath($document);
+  }
+
+  private function attribute(\DOMXPath $xpath, string $query, string $name): ?string
+  {
+    $node = $xpath->query($query)->item(0);
+    self::assertInstanceOf(\DOMElement::class, $node, "No element {$query}.");
+
+    return $node->hasAttribute($name) ? $node->getAttribute($name) : null;
+  }
+
+  private static function twig(): Environment
+  {
+    $twig = self::getContainer()->get('twig');
+    self::assertInstanceOf(Environment::class, $twig);
+
+    return $twig;
+  }
+
+  /**
+   * @param array<string, mixed> $view
+   *
+   * @return array<string, mixed>
+   */
+  private static function view(array $view): array
+  {
+    return $view + [
+      'name' => 'articles',
+      'layout' => 'table',
+      'translation_domain' => null,
+      'attr' => [],
+      'empty_message' => 'list.empty',
+      'headers' => [self::header('title')],
+      'rows' => [],
+      'actions' => [],
+      'has_row_actions' => false,
+      'pagination' => null,
+    ];
+  }
+
+  /**
+   * @param array<string, mixed> $header
+   *
+   * @return array<string, mixed>
+   */
+  private static function header(string $name, array $header = []): array
+  {
+    return $header + ['name' => $name, 'widget' => 'value', 'label' => "fields.{$name}.entitled", 'label_parameters' => [], 'size' => null, 'align' => null, 'class' => null, 'attr' => []];
+  }
+
+  /**
+   * @param list<array<string, mixed>> $cells
+   * @param array<string, mixed>       $row
+   *
+   * @return array<string, mixed>
+   */
+  private static function row(string $key, array $cells, array $row = []): array
+  {
+    return $row + ['key' => $key, 'id' => "articles-row-{$key}", 'item' => ['id' => $key], 'depth' => 0, 'class' => null, 'attr' => [], 'url' => null, 'cells' => $cells, 'actions' => [], 'children' => []];
+  }
+
+  /**
+   * @param array<string, mixed> $cell
+   *
+   * @return array<string, mixed>
+   */
+  private static function cell(string $name, mixed $value, array $cell = []): array
+  {
+    return $cell + ['name' => $name, 'widget' => 'value', 'id' => "articles-{$name}-1", 'value' => $value, 'translate_value' => false, 'class' => null, 'size' => null, 'align' => null, 'attr' => [], 'template' => null, 'template_vars' => [], 'vars' => []];
+  }
+
+  /**
+   * @param array<string, mixed> $action
+   *
+   * @return array<string, mixed>
+   */
+  private static function action(string $name, array $action = []): array
+  {
+    $action += ['url' => null, 'picto' => null];
+
+    return $action + ['name' => $name, 'widget' => 'action', 'label' => "actions.{$name}", 'label_parameters' => [], 'translation_domain' => null, 'tag' => null === $action['url'] ? 'button' : 'a', 'class' => null, 'attr' => [], 'actions' => []];
+  }
+}

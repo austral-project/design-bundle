@@ -1,0 +1,98 @@
+import { Canvas, Meta } from '@storybook/addon-docs';
+
+import * as Sortable from './Sortable.stories.js';
+
+<Meta of={Sortable} title="Components/Sortable"/>
+
+# Sortable
+
+Sorts the children of an element by drag and drop (<code>[data-sortable]</code>, SortableJS). Used by the collections of the forms (entries sortable) and the lists of the administration.
+
+## Examples
+
+### Default
+<Canvas of={Sortable.Default} />
+
+## Markup
+
+```twig
+<ul data-sortable="" data-sortable-draggable="li" data-sortable-handle=".sortable-handle" data-sortable-update="{{ path('my_positions') }}">
+  <li data-row-id="12"><span class="sortable-handle">⋮</span> <span data-position-view="">1</span> Homepage
+    <input type="hidden" data-collection-sortabled="" value="1">
+  </li>
+  …
+</ul>
+```
+
+## JavaScript
+
+<table>
+  <thead>
+    <tr>
+      <th>Attribute</th>
+      <th>On</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>data-sortable</code></td>
+      <td>the list</td>
+      <td>the component</td>
+    </tr>
+    <tr>
+      <td><code>data-sortable-handle=&quot;&lt;selector&gt;&quot;</code></td>
+      <td>the list</td>
+      <td>only this element of a child moves it</td>
+    </tr>
+    <tr>
+      <td><code>data-sortable-draggable=&quot;&lt;selector&gt;&quot;</code></td>
+      <td>the list</td>
+      <td>the children that move</td>
+    </tr>
+    <tr>
+      <td><code>data-sortable-group=&quot;&lt;name&gt;&quot;</code></td>
+      <td>the list</td>
+      <td>the children move between the lists of the same group</td>
+    </tr>
+    <tr>
+      <td><code>data-sortable-update=&quot;&lt;url&gt;&quot;</code></td>
+      <td>the list</td>
+      <td>after a sort, sends <code>positions</code> (JSON position =&gt; <code>data-row-id</code>) in POST</td>
+    </tr>
+    <tr>
+      <td><code>data-sortable-input=&quot;&lt;selector&gt;&quot;</code></td>
+      <td>the list</td>
+      <td>inputs of the children that receive their position (1, 2...)</td>
+    </tr>
+    <tr>
+      <td><code>data-position-view</code></td>
+      <td>an element of a child</td>
+      <td>shows its position (the list needs <code>data-sortable-draggable</code>)</td>
+    </tr>
+    <tr>
+      <td><code>data-sortable-parent-id</code>, <code>data-collection-sortable-parent-id</code></td>
+      <td>a parent, an input</td>
+      <td>id of the parent of a moved child (nested lists)</td>
+    </tr>
+  </tbody>
+</table>
+
+Classes: <code>sortable-enabled</code> on the list while dragging, <code>hover</code> on a child under the mouse, <code>selected</code> (multi drag).
+
+<table>
+  <thead>
+    <tr>
+      <th>Event</th>
+      <th>On</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>component::sortable.refresh</code></td>
+      <td>the list</td>
+      <td>dispatch it after the children changed</td>
+    </tr>
+  </tbody>
+</table>

@@ -67,6 +67,10 @@ if (window.STORYBOOK === undefined) {
       <td>Lazy loading of images and deferred content.</td>
     </tr>
     <tr>
+      <td><code>Mercure</code></td>
+      <td>Real-time updates (Mercure), only when <code>body[data-mercure]</code> is present.</td>
+    </tr>
+    <tr>
       <td><code>Page</code></td>
       <td>Page lifecycle: init and unload phases.</td>
     </tr>
@@ -119,7 +123,7 @@ one by its identifier:
 
 ```js
 Config.disableComponent("button-animate");
-Config.disableComponent("textarea");
+Config.disableComponent("wysiwyg");
 ```
 
 ### Available components
@@ -133,44 +137,28 @@ Config.disableComponent("textarea");
   </thead>
   <tbody>
     <tr>
+      <td><code>address-autocomplete</code></td>
+      <td>Address autocomplete field.</td>
+    </tr>
+    <tr>
+      <td><code>aside</code></td>
+      <td>Side panel opened by a button (<code>data-aside-container</code>).</td>
+    </tr>
+    <tr>
       <td><code>button-animate</code></td>
-      <td>Animated buttons.</td>
+      <td>Animated buttons (<code>animate</code> of <code>Austral:Button</code>).</td>
+    </tr>
+    <tr>
+      <td><code>choice-list</code></td>
+      <td>Choice lists (checkboxes or radios).</td>
     </tr>
     <tr>
       <td><code>clipboard</code></td>
       <td>Copy-to-clipboard behavior.</td>
     </tr>
     <tr>
-      <td><code>modal</code></td>
-      <td>Modal dialogs.</td>
-    </tr>
-    <tr>
-      <td><code>form-ajax</code></td>
-      <td>Modal forms.</td>
-    </tr>
-    <tr>
-      <td><code>textarea</code></td>
-      <td>Auto-resizing textareas.</td>
-    </tr>
-    <tr>
-      <td><code>select</code></td>
-      <td>Custom select fields.</td>
-    </tr>
-    <tr>
-      <td><code>choice-list</code></td>
-      <td>Choice / option lists.</td>
-    </tr>
-    <tr>
-      <td><code>switcher</code></td>
-      <td>Toggle switchers.</td>
-    </tr>
-    <tr>
-      <td><code>field-toggle</code></td>
-      <td>Field visibility toggles.</td>
-    </tr>
-    <tr>
-      <td><code>password-toggle</code></td>
-      <td>Show / hide password.</td>
+      <td><code>collapse</code></td>
+      <td>Element folded by a trigger (<code>data-collapse</code>, <code>data-collapse-trigger</code>): collapsible fieldsets.</td>
     </tr>
     <tr>
       <td><code>collection</code></td>
@@ -178,34 +166,107 @@ Config.disableComponent("textarea");
     </tr>
     <tr>
       <td><code>colorpicker</code></td>
-      <td>Color picker field.</td>
+      <td>Color picker field (Pickr).</td>
+    </tr>
+    <tr>
+      <td><code>confirm</code></td>
+      <td>Confirmation of a form before it is sent (<code>data-confirm</code>).</td>
+    </tr>
+    <tr>
+      <td><code>counter</code></td>
+      <td>Counter of characters of a field.</td>
     </tr>
     <tr>
       <td><code>datepicker</code></td>
       <td>Date picker field.</td>
     </tr>
     <tr>
+      <td><code>field-toggle</code></td>
+      <td>Fields shown or hidden by the value of a choice.</td>
+    </tr>
+    <tr>
+      <td><code>form-ajax</code></td>
+      <td>Forms sent in ajax (modal forms).</td>
+    </tr>
+    <tr>
+      <td><code>modal</code></td>
+      <td>Modal dialogs.</td>
+    </tr>
+    <tr>
+      <td><code>multi-user</code></td>
+      <td>Notification of other users editing the same object.</td>
+    </tr>
+    <tr>
+      <td><code>pagination</code></td>
+      <td>Pagination of a list.</td>
+    </tr>
+    <tr>
+      <td><code>password-toggle</code></td>
+      <td>Show / hide password.</td>
+    </tr>
+    <tr>
+      <td><code>phone</code></td>
+      <td>Phone number field (intl-tel-input).</td>
+    </tr>
+    <tr>
+      <td><code>refresh-value-by</code></td>
+      <td>Value of a field refreshed from another field.</td>
+    </tr>
+    <tr>
+      <td><code>search</code></td>
+      <td>Filters elements of the page while typing (<code>data-search</code>).</td>
+    </tr>
+    <tr>
+      <td><code>select</code></td>
+      <td>Select fields (Choices.js).</td>
+    </tr>
+    <tr>
+      <td><code>sortable</code></td>
+      <td>Sortable lists (drag and drop).</td>
+    </tr>
+    <tr>
+      <td><code>sticky-bandeau</code></td>
+      <td>Top bar reduced when the page is scrolled.</td>
+    </tr>
+    <tr>
+      <td><code>switcher</code></td>
+      <td>Switchers (segmented controls).</td>
+    </tr>
+    <tr>
+      <td><code>tabs</code></td>
+      <td>Tabs (<code>data-tabs</code>).</td>
+    </tr>
+    <tr>
       <td><code>timepicker</code></td>
       <td>Time picker field.</td>
+    </tr>
+    <tr>
+      <td><code>toast</code></td>
+      <td>Bubble placed next to an element (menu of actions, help).</td>
+    </tr>
+    <tr>
+      <td><code>toggle</code></td>
+      <td>Element opened and closed by a button (<code>data-toggle-container</code>).</td>
     </tr>
     <tr>
       <td><code>upload-file</code></td>
       <td>File upload field.</td>
     </tr>
     <tr>
-      <td><code>phone</code></td>
-      <td>Phone number field.</td>
+      <td><code>view-by-choices</code></td>
+      <td>Elements shown by the value of a choice.</td>
     </tr>
     <tr>
-      <td><code>address-autocomplete</code></td>
-      <td>Address autocomplete field.</td>
+      <td><code>wysiwyg</code></td>
+      <td>Wysiwyg editor (SunEditor).</td>
     </tr>
   </tbody>
 </table>
 
 > The identifier is the string passed to `initComponent(...)` internally, and
-> also the `data-<identifier>` attribute the component looks for in the DOM
-> (except `textarea`, which targets the `<textarea>` tag directly).
+> also the `data-<identifier>` attribute the component looks for in the DOM.
+> The inputs (`input.js`: numbers, counters, reCAPTCHA...) are not a component that can be disabled: every input
+> except the dates, checkboxes and radios is handled.
 
 ## Other Config helpers
 

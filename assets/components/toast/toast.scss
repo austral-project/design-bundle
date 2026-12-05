@@ -1,0 +1,84 @@
+/*!
+ * This file is part of the Austral Design Bundle package.
+ *
+ * (c) Austral <support@austral.dev>
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+
+@use "./../../styles/mixin/global" as global;
+@use "./../../styles/mixin/flex" as flex;
+@use "./../../styles/config/config" as config;
+@use "./../../styles/mixin/declaration";
+
+// -------------------------------------------------------------------
+// Declaration of the toast (toast.js: [data-toast], class open and the position <side>-<alignment>)
+// -------------------------------------------------------------------
+// Variables of the theme: --toast-<variant>-<property> (e.g. $toast-default-width: 24rem;).
+// Variants: size-md, size-lg, size-full (width), error (colors of a toast in a row in error).
+// toast.js places the bubble at its offset (top / bottom / left / right): the transition moves it 15px.
+$toast: (
+  default: (
+    width:            20rem,
+    padding:          1.5rem,
+    radius:           var(--radius-md),
+    background-color: var(--section-neutral-light),
+    color:            var(--section-neutral-dark),
+    shadow-color:     var(--others-neutral-dark-opacity-sf),
+    duration:         .2s,
+  ),
+  size-md:   (width: 30rem),
+  size-lg:   (width: 40rem),
+  size-full: (width: 100%),
+  error: (
+    background-color: var(--others-info-error-lg),
+    color:            var(--others-info-error-md),
+  ),
+);
+
+.toast-container {
+  @include declaration.declaration(toast, $toast, (
+    size-md:   "&.toast-size-md, &.toast-size-m",
+    size-lg:   "&.toast-size-lg, &.toast-size-l",
+    size-full: "&.toast-size-full",
+    error:     ".error &",
+  ));
+  @include global.box-shadow-arguments(0 0 2rem 0 var(--toast-shadow-color));
+  position: absolute;
+  z-index: 1000;
+  width: var(--toast-width);
+  padding: var(--toast-padding);
+  border-radius: var(--toast-radius);
+  background: var(--toast-background-color);
+  color: var(--toast-color);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity var(--toast-duration) linear, top var(--toast-duration) linear, bottom var(--toast-duration) linear,
+    left var(--toast-duration) linear, right var(--toast-duration) linear, visibility 0s var(--toast-duration);
+  &.bottom-center,
+  &.top-center {
+    @include global.position-middle-x();
+  }
+  &.right-center,
+  &.left-center {
+    @include global.position-middle-y();
+  }
+  &.open,
+  &.is-open {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transition: opacity var(--toast-duration) linear, top var(--toast-duration) linear, bottom var(--toast-duration) linear,
+      left var(--toast-duration) linear, right var(--toast-duration) linear, visibility 0s;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+// Context menu of the page (components/context-menu): a toast placed at the cursor by its script
+#contextmenu-page {
+  --toast-width: 25rem;
+}

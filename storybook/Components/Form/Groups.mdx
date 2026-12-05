@@ -1,0 +1,185 @@
+import { Canvas, Meta, Controls } from '@storybook/addon-docs';
+
+import * as Groups from './Groups.stories';
+
+<Meta of={Groups}  title="Components/Form/Groups"/>
+
+# Groups
+
+Groups of fields of form-bundle (`$mapper->addGroup('name')`): `direction` (`group-row`, `group-column`), `size`
+(`col--1` to `col--12`, `auto`) and `style` (`card-content`: each child on a card, `Group::STYLE_CARD`). The size of a field in a row is its
+option `size`. Variables of the theme: `--group-<variant>-<property>`, see `assets/components/form/_group.scss`.
+
+## Demo
+
+<Canvas of={Groups.Demo} />
+<Controls of={Groups.Demo} />
+
+## Examples
+
+### Row
+<Canvas of={Groups.Row} />
+
+### Column
+<Canvas of={Groups.Column} />
+
+### Sizes
+<Canvas of={Groups.Sizes} />
+
+### Nested
+<Canvas of={Groups.Nested} />
+
+### Card content
+<Canvas of={Groups.CardContent} />
+
+### Card content column
+<Canvas of={Groups.CardContentColumn} />
+
+### Card content - Section secondary
+<Canvas of={Groups.CardContentSecondary} />
+
+### Card content column - Section secondary
+<Canvas of={Groups.CardContentColumnSecondary} />
+
+## Markup
+
+A group is rendered by the theme of the form (no Twig component): a <code>li.groups-fields</code> with its classes, its title (<code>Austral:Title h4</code>) and its rows.
+
+```twig
+<li id="form_austral-group-dates" class="groups-fields dates group-row col--6 card-content">
+  <h4 class="title-area field-group-entitled">…</h4>
+  <ul class="fields-rows-container">
+    <li class="field-row col--6">…</li>
+  </ul>
+</li>
+```
+
+## form-bundle
+
+<code>addGroup(name, label = null)</code> on the mapper, a fieldset or a group returns a <code>Group</code> (<code>Layout\Group</code>).
+
+<table>
+  <thead>
+    <tr>
+      <th>Method</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>setDirection(DIRECTION_ROW | DIRECTION_COLUMN)</code></td>
+      <td><code>group-row</code>: fields side by side, <code>group-column</code>: one under the other</td>
+    </tr>
+    <tr>
+      <td><code>setSize(SIZE_AUTO | SIZE_COL_1 … SIZE_COL_12)</code></td>
+      <td>width of the group in its parent (<code>auto</code>, <code>col--1</code> to <code>col--12</code>)</td>
+    </tr>
+    <tr>
+      <td><code>setStyle(STYLE_CARD | STYLE_NONE)</code></td>
+      <td><code>card-content</code>: each child on a card</td>
+    </tr>
+    <tr>
+      <td><code>setLabel()</code>, <code>setVisible()</code>, <code>setOrder()</code>, <code>setAttr()</code></td>
+      <td>common to every node</td>
+    </tr>
+    <tr>
+      <td><code>add(Field)</code>, <code>addGroup()</code>, <code>end()</code></td>
+      <td>its children</td>
+    </tr>
+  </tbody>
+</table>
+
+The width of a field in a group is its option <code>size</code> (<code>col--6</code>...).
+
+```php
+$mapper->addFieldset('fieldset.content')
+    ->addGroup('dates', 'group.dates')
+        ->setDirection(Group::DIRECTION_ROW)
+        ->setStyle(Group::STYLE_CARD)
+        ->add(Field\DateField::create('startAt', ['size' => 'col--6']))
+        ->add(Field\DateField::create('endAt', ['size' => 'col--6']))
+        ->end();
+```
+
+## Theme variables
+
+A theme of the project declares only what it changes, as a variable of <code>assets/theme</code> (e.g. <code>$title-lg-gap: 2rem;</code> in a section) or as a CSS variable on any parent (e.g. <code>--title-lg-gap: 2rem</code>). See <a href="/?path=/docs/guides-styling-overrides--documentation" target="_top">Styling &amp; Overrides</a>.
+
+<table>
+  <thead>
+    <tr>
+      <th>Variant</th>
+      <th>Selector</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>card</code></td>
+      <td><code>&amp;:is(.card-content)</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<table>
+  <thead>
+    <tr>
+      <th>Property</th>
+      <th>default</th>
+      <th>card</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>separator-size</code></td>
+      <td><code>0</code></td>
+      <td><code>1px</code></td>
+    </tr>
+    <tr>
+      <td><code>separator-color</code></td>
+      <td><code>transparent</code></td>
+      <td><code>var(--section-background-color)</code></td>
+    </tr>
+    <tr>
+      <td><code>title-gap</code></td>
+      <td><code>.6rem</code></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>column-gap</code></td>
+      <td><code>2rem</code></td>
+      <td><code>0</code></td>
+    </tr>
+    <tr>
+      <td><code>row-gap</code></td>
+      <td><code>1rem</code></td>
+      <td><code>0</code></td>
+    </tr>
+    <tr>
+      <td><code>row-padding</code></td>
+      <td><code>0</code></td>
+      <td><code>0</code></td>
+    </tr>
+    <tr>
+      <td><code>row-background-color</code></td>
+      <td><code>transparent</code></td>
+      <td><code>transparent</code></td>
+    </tr>
+    <tr>
+      <td><code>row-item-background-color</code></td>
+      <td><code>transparent</code></td>
+      <td><code>var(--color-1-10)</code></td>
+    </tr>
+    <tr>
+      <td><code>row-item-padding</code></td>
+      <td><code>0 var(--group-row-padding)</code></td>
+      <td><code>3rem</code></td>
+    </tr>
+    <tr>
+      <td><code>row-item-margin</code></td>
+      <td><code>0</code></td>
+      <td><code>0</code></td>
+    </tr>
+  </tbody>
+</table>
+
+Variable of the theme: <code>--group-&lt;variant&gt;-&lt;property&gt;</code> (<code>--group-default-&lt;property&gt;</code> for all, <code>--group-&lt;variant&gt;-&lt;property&gt;</code> for a variant), read as <code>--group-&lt;property&gt;</code> by the component.

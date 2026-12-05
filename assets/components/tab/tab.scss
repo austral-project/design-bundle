@@ -1,0 +1,86 @@
+/*!
+ * This file is part of the Austral Design Bundle package.
+ *
+ * (c) Austral <support@austral.dev>
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+
+@use "./../../styles/mixin/global" as global;
+@use "./../../styles/mixin/flex" as flex;
+@use "./../../styles/config/config" as config;
+@use "./../../styles/mixin/declaration";
+
+// -------------------------------------------------------------------
+// Declaration of the tabs (tab.js: [data-tabs], [data-tab-choice], [data-tab])
+// -------------------------------------------------------------------
+// Variables of the theme: --tabs-<variant>-<property> (e.g. $tabs-default-choice-active-color: var(--color-2-500);).
+// gap: between the choices and the panels; choice-*: the buttons of the tabs (the active one: class is-open,
+// aria-selected), border-color: the line under the choices.
+$tabs: (
+  default: (
+    gap:                          var(--margin-md),
+    choices-gap:                  var(--margin-sm),
+    border-color:                 var(--content-border-color),
+    choice-padding:               var(--margin-2xs) 0,
+    choice-color:                 var(--section-base-md),
+    choice-hover-color:           var(--section-neutral-dark),
+    choice-active-color:          var(--section-neutral-dark),
+    choice-active-border-color:   var(--section-color-1-md),
+    choice-active-border-size:    2px,
+  ),
+);
+
+*[data-tabs] {
+  @include declaration.declaration(tabs, $tabs);
+  @include flex.display();
+  @include flex.direction(column);
+  gap: var(--tabs-gap);
+  // The choices: the buttons with role tab (the first group of buttons of the tabs, .tabs-choices)
+  .tabs-choices {
+    @include flex.display();
+    @include flex.wrap(wrap);
+    gap: var(--tabs-choices-gap);
+    border-bottom: 1px solid var(--tabs-border-color);
+  }
+  *[data-tab-choice] {
+    @include global.transition-default();
+    position: relative;
+    padding: var(--tabs-choice-padding);
+    border: 0;
+    background: none;
+    color: var(--tabs-choice-color);
+    font: inherit;
+    cursor: pointer;
+    &::after {
+      @include global.transition-default();
+      content: "";
+      position: absolute;
+      left: 0;
+      bottom: -1px;
+      width: 100%;
+      height: var(--tabs-choice-active-border-size);
+      background: transparent;
+    }
+    &:hover {
+      color: var(--tabs-choice-hover-color);
+    }
+    &:focus-visible {
+      outline: var(--highlight-size) solid var(--section-highlight-color);
+    }
+    &.is-open {
+      color: var(--tabs-choice-active-color);
+      &::after {
+        background: var(--tabs-choice-active-border-color);
+      }
+    }
+  }
+  // The panels: hidden except the open one
+  *[data-tab] {
+    display: none;
+    &.open {
+      display: block;
+    }
+  }
+}

@@ -1,0 +1,135 @@
+import { Canvas, Meta } from '@storybook/addon-docs';
+
+import * as Tabs from './Tabs.stories.js';
+
+<Meta of={Tabs} title="Components/Tabs"/>
+
+# Tabs
+
+Tabs (<code>[data-tabs]</code>): buttons (<code>[data-tab-choice]</code>) and their panels (<code>[data-tab]</code>).
+
+## Examples
+
+### Default
+<Canvas of={Tabs.Default} />
+
+## Markup
+
+```twig
+<div data-tabs="">
+  <div class="tabs-choices">
+    <button type="button" data-tab-choice="general">General</button>
+    <button type="button" data-tab-choice="seo">SEO</button>
+  </div>
+  <div data-tab="general" class="open">…</div>
+  <div data-tab="seo">…</div>
+</div>
+```
+
+The parent of the choices is the <code>tablist</code> (<code>.tabs-choices</code>, its line). The panel with <code>open</code> is selected at the loading, else the first one.
+
+## JavaScript
+
+<table>
+  <thead>
+    <tr>
+      <th>Attribute</th>
+      <th>On</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>data-tabs</code></td>
+      <td>the container</td>
+      <td>the component</td>
+    </tr>
+    <tr>
+      <td><code>data-tab-choice=&quot;&lt;tabId&gt;&quot;</code></td>
+      <td>a button</td>
+      <td>selects its panel; role <code>tab</code>, <code>aria-selected</code>, <code>aria-controls</code>, class <code>is-open</code></td>
+    </tr>
+    <tr>
+      <td><code>data-tab=&quot;&lt;tabId&gt;&quot;</code></td>
+      <td>a panel</td>
+      <td>role <code>tabpanel</code>, <code>aria-labelledby</code>; class <code>open</code> when selected</td>
+    </tr>
+  </tbody>
+</table>
+
+Keyboard: the arrows, Home and End move between the tabs.
+
+<table>
+  <thead>
+    <tr>
+      <th>Event</th>
+      <th>On</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>component::action.open</code> <code>&#123;tabId&#125;</code>, <code>component::action.close</code> <code>&#123;tabId&#125;</code></td>
+      <td>the container</td>
+      <td>dispatch it to select / close a tab</td>
+    </tr>
+    <tr>
+      <td><code>component::open.finish</code>, <code>component::close.finish</code></td>
+      <td>document</td>
+      <td>selected / closed</td>
+    </tr>
+  </tbody>
+</table>
+
+## Theme variables
+
+A theme of the project declares only what it changes, as a variable of <code>assets/theme</code> (e.g. <code>$title-lg-gap: 2rem;</code> in a section) or as a CSS variable on any parent (e.g. <code>--title-lg-gap: 2rem</code>). See <a href="/?path=/docs/guides-styling-overrides--documentation" target="_top">Styling &amp; Overrides</a>.
+
+<table>
+  <thead>
+    <tr>
+      <th>Property</th>
+      <th>default</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>gap</code></td>
+      <td><code>var(--margin-md)</code></td>
+    </tr>
+    <tr>
+      <td><code>choices-gap</code></td>
+      <td><code>var(--margin-sm)</code></td>
+    </tr>
+    <tr>
+      <td><code>border-color</code></td>
+      <td><code>var(--content-border-color)</code></td>
+    </tr>
+    <tr>
+      <td><code>choice-padding</code></td>
+      <td><code>var(--margin-2xs) 0</code></td>
+    </tr>
+    <tr>
+      <td><code>choice-color</code></td>
+      <td><code>var(--section-base-md)</code></td>
+    </tr>
+    <tr>
+      <td><code>choice-hover-color</code></td>
+      <td><code>var(--section-neutral-dark)</code></td>
+    </tr>
+    <tr>
+      <td><code>choice-active-color</code></td>
+      <td><code>var(--section-neutral-dark)</code></td>
+    </tr>
+    <tr>
+      <td><code>choice-active-border-color</code></td>
+      <td><code>var(--section-color-1-md)</code></td>
+    </tr>
+    <tr>
+      <td><code>choice-active-border-size</code></td>
+      <td><code>2px</code></td>
+    </tr>
+  </tbody>
+</table>
+
+Variable of the theme: <code>--tabs-&lt;variant&gt;-&lt;property&gt;</code> (<code>--tabs-default-&lt;property&gt;</code> for all, <code>--tabs-&lt;variant&gt;-&lt;property&gt;</code> for a variant), read as <code>--tabs-&lt;property&gt;</code> by the component.

@@ -7,7 +7,7 @@
  * file that was distributed with this source code.
  */
 
-// stories/Colors.stories.js
+// Guidelines / Colors: the palette of the theme (lightmode and darkmode).
 import { twig } from '@sensiolabs/storybook-symfony-webpack5';
 import { ColorParser } from '../../_helper/ColorParser';
 

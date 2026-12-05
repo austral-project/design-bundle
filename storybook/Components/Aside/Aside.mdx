@@ -1,0 +1,198 @@
+import { Canvas, Meta } from '@storybook/addon-docs';
+
+import * as Aside from './Aside.stories.js';
+
+<Meta of={Aside} title="Components/Aside"/>
+
+# Aside
+
+A side panel (<code>.aside-container</code>, <code>[data-aside]</code>) that slides in from the left or the right (<code>right</code>).
+
+## Examples
+
+### Left
+<Canvas of={Aside.Left} />
+
+### Right
+<Canvas of={Aside.Right} />
+
+## Markup
+
+```twig
+<button type="button" data-aside-container="#filters-aside" data-aside-insert='{"#filters-aside .content": "…"}'>Filters</button>
+<div id="filters-aside" class="aside-container right" data-aside="">
+  <button type="button" class="aside-close" data-aside-close="">Close</button>
+  <div class="content">…</div>
+</div>
+```
+
+<table>
+  <thead>
+    <tr>
+      <th>Class</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>right</code></td>
+      <td>on the right side</td>
+    </tr>
+    <tr>
+      <td><code>size-md</code> (<code>filter-content</code>), <code>size-lg</code> (<code>w50</code>)</td>
+      <td>width</td>
+    </tr>
+    <tr>
+      <td><code>dark</code></td>
+      <td>dark colors</td>
+    </tr>
+  </tbody>
+</table>
+
+## JavaScript
+
+<table>
+  <thead>
+    <tr>
+      <th>Attribute</th>
+      <th>On</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>data-aside</code></td>
+      <td>the panel (with an <code>id</code>)</td>
+      <td>the component</td>
+    </tr>
+    <tr>
+      <td><code>data-aside-container=&quot;#&lt;id&gt;&quot;</code></td>
+      <td>a button</td>
+      <td>opens and closes it (<code>aria-expanded</code>, <code>aria-controls</code>, classes <code>open</code> / <code>is-click</code>)</td>
+    </tr>
+    <tr>
+      <td><code>data-aside-insert=&#x27;&#123;&quot;&lt;selector&gt;&quot;: &quot;&lt;html&gt;&quot;&#125;&#x27;</code></td>
+      <td>this button</td>
+      <td>fills elements of the page before the opening (HTML written by the server)</td>
+    </tr>
+    <tr>
+      <td><code>data-aside-close</code></td>
+      <td>a button of the panel</td>
+      <td>closes it</td>
+    </tr>
+  </tbody>
+</table>
+
+Escape and a click outside close it; the focus goes into the panel and back to its button.
+
+<table>
+  <thead>
+    <tr>
+      <th>Event</th>
+      <th>On</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>component::action.open</code> <code>&#123;button&#125;</code>, <code>component::action.close</code></td>
+      <td>the panel</td>
+      <td>dispatch it to open / close</td>
+    </tr>
+    <tr>
+      <td><code>component::aside.insert_finish</code></td>
+      <td>the panel</td>
+      <td>the elements are filled</td>
+    </tr>
+    <tr>
+      <td><code>component::open.finish</code>, <code>component::close.finish</code></td>
+      <td>document</td>
+      <td>opened / closed</td>
+    </tr>
+  </tbody>
+</table>
+
+## Theme variables
+
+A theme of the project declares only what it changes, as a variable of <code>assets/theme</code> (e.g. <code>$title-lg-gap: 2rem;</code> in a section) or as a CSS variable on any parent (e.g. <code>--title-lg-gap: 2rem</code>). See <a href="/?path=/docs/guides-styling-overrides--documentation" target="_top">Styling &amp; Overrides</a>.
+
+<table>
+  <thead>
+    <tr>
+      <th>Variant</th>
+      <th>Selector</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>size-md</code></td>
+      <td><code>&amp;.size-md, &amp;.filter-content</code></td>
+    </tr>
+    <tr>
+      <td><code>size-lg</code></td>
+      <td><code>&amp;.size-lg, &amp;.w50</code></td>
+    </tr>
+    <tr>
+      <td><code>dark</code></td>
+      <td><code>&amp;.dark</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<table>
+  <thead>
+    <tr>
+      <th>Property</th>
+      <th>default</th>
+      <th>size-md</th>
+      <th>size-lg</th>
+      <th>dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>width</code></td>
+      <td><code>30rem</code></td>
+      <td><code>50rem</code></td>
+      <td><code>50%</code></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>padding</code></td>
+      <td><code>var(--margin-lg) var(--margin-md)</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>background-color</code></td>
+      <td><code>var(--section-neutral-light)</code></td>
+      <td></td>
+      <td></td>
+      <td><code>var(--base-900)</code></td>
+    </tr>
+    <tr>
+      <td><code>color</code></td>
+      <td><code>var(--section-neutral-dark)</code></td>
+      <td></td>
+      <td></td>
+      <td><code>var(--neutral-light)</code></td>
+    </tr>
+    <tr>
+      <td><code>shadow-color</code></td>
+      <td><code>var(--others-neutral-dark-opacity-sf)</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>duration</code></td>
+      <td><code>.2s</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+    </tr>
+  </tbody>
+</table>
+
+Variable of the theme: <code>--aside-&lt;variant&gt;-&lt;property&gt;</code> (<code>--aside-default-&lt;property&gt;</code> for all, <code>--aside-&lt;variant&gt;-&lt;property&gt;</code> for a variant), read as <code>--aside-&lt;property&gt;</code> by the component.

@@ -1,0 +1,209 @@
+import { Canvas, Meta } from '@storybook/addon-docs';
+
+import * as Toast from './Toast.stories.js';
+
+<Meta of={Toast} title="Components/Toast"/>
+
+# Toast
+
+A bubble (<code>.toast-container</code>, <code>[data-toast]</code>) placed next to an element: a help, a menu of actions.
+
+## Examples
+
+### Bottom
+<Canvas of={Toast.Bottom} />
+
+### Top
+<Canvas of={Toast.Top} />
+
+### Right
+<Canvas of={Toast.Right} />
+
+### Left
+<Canvas of={Toast.Left} />
+
+## Markup
+
+```twig
+<div class="actions">
+  <button type="button" data-toast-container="#help">?</button>
+  <div id="help" class="toast-container toast-size-md" data-toast="" data-toast-position="bottom-center">…</div>
+</div>
+```
+
+<table>
+  <thead>
+    <tr>
+      <th>Class</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>toast-size-md</code>, <code>toast-size-lg</code>, <code>toast-size-full</code></td>
+      <td>width</td>
+    </tr>
+  </tbody>
+</table>
+
+## JavaScript
+
+<table>
+  <thead>
+    <tr>
+      <th>Attribute</th>
+      <th>On</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>data-toast</code></td>
+      <td>the bubble (with an <code>id</code>)</td>
+      <td>the component</td>
+    </tr>
+    <tr>
+      <td><code>data-toast-position=&quot;&lt;side&gt;-&lt;alignment&gt;&quot;</code></td>
+      <td>the bubble</td>
+      <td><code>bottom-center</code> (<code>left-center</code> when absent), <code>top-…</code>, <code>right-…</code>, <code>left-…</code>; the side is reversed when the bubble goes out of the screen</td>
+    </tr>
+    <tr>
+      <td><code>data-toast-position-origin</code></td>
+      <td>the bubble</td>
+      <td>element it is placed by: a selector, <code>self</code>; its parent by default</td>
+    </tr>
+    <tr>
+      <td><code>data-toast-container=&quot;#&lt;id&gt;&quot;</code></td>
+      <td>a button</td>
+      <td>opens and closes it (<code>aria-expanded</code>, <code>aria-controls</code>)</td>
+    </tr>
+  </tbody>
+</table>
+
+Escape and a click outside close it. The bubble is placed at 5px of its origin and moves 15px while it fades.
+
+<table>
+  <thead>
+    <tr>
+      <th>Event</th>
+      <th>On</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>component::action.open</code>, <code>component::action.close</code></td>
+      <td>the bubble</td>
+      <td>dispatch it to open / close</td>
+    </tr>
+    <tr>
+      <td><code>component::open.finish</code>, <code>component::close.finish</code></td>
+      <td>document</td>
+      <td>opened / closed</td>
+    </tr>
+  </tbody>
+</table>
+
+## Theme variables
+
+A theme of the project declares only what it changes, as a variable of <code>assets/theme</code> (e.g. <code>$title-lg-gap: 2rem;</code> in a section) or as a CSS variable on any parent (e.g. <code>--title-lg-gap: 2rem</code>). See <a href="/?path=/docs/guides-styling-overrides--documentation" target="_top">Styling &amp; Overrides</a>.
+
+<table>
+  <thead>
+    <tr>
+      <th>Variant</th>
+      <th>Selector</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>size-md</code></td>
+      <td><code>&amp;.toast-size-md, &amp;.toast-size-m</code></td>
+    </tr>
+    <tr>
+      <td><code>size-lg</code></td>
+      <td><code>&amp;.toast-size-lg, &amp;.toast-size-l</code></td>
+    </tr>
+    <tr>
+      <td><code>size-full</code></td>
+      <td><code>&amp;.toast-size-full</code></td>
+    </tr>
+    <tr>
+      <td><code>error</code></td>
+      <td><code>.error &amp;</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<table>
+  <thead>
+    <tr>
+      <th>Property</th>
+      <th>default</th>
+      <th>size-md</th>
+      <th>size-lg</th>
+      <th>size-full</th>
+      <th>error</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>width</code></td>
+      <td><code>20rem</code></td>
+      <td><code>30rem</code></td>
+      <td><code>40rem</code></td>
+      <td><code>100%</code></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>padding</code></td>
+      <td><code>1.5rem</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>radius</code></td>
+      <td><code>var(--radius-md)</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>background-color</code></td>
+      <td><code>var(--section-neutral-light)</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td><code>var(--others-info-error-lg)</code></td>
+    </tr>
+    <tr>
+      <td><code>color</code></td>
+      <td><code>var(--section-neutral-dark)</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td><code>var(--others-info-error-md)</code></td>
+    </tr>
+    <tr>
+      <td><code>shadow-color</code></td>
+      <td><code>var(--others-neutral-dark-opacity-sf)</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>duration</code></td>
+      <td><code>.2s</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+    </tr>
+  </tbody>
+</table>
+
+Variable of the theme: <code>--toast-&lt;variant&gt;-&lt;property&gt;</code> (<code>--toast-default-&lt;property&gt;</code> for all, <code>--toast-&lt;variant&gt;-&lt;property&gt;</code> for a variant), read as <code>--toast-&lt;property&gt;</code> by the component.

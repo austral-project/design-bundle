@@ -9,18 +9,26 @@
 
 import { twig } from '@sensiolabs/storybook-symfony-webpack5';
 import {IllustrationParser} from "../../_helper/IllustrationParser";
+// Guidelines / Illustrations: the illustrations of assets/export/illustrations.json, a title and a grid per category.
 export default {
   render: (args) => ({
     tags: ['autodocs'],
     template: twig`
-      <ul class="storybook-card-container">
-      ${args.illustrations.map(illustration =>
-        `<li class="storybook-card-content">
-            <div class="picture-content ${illustration.background}"><img src="${illustration.url}" alt="" ></div>
-            <a class="link" target="_blank" href="${illustration.url}">Download</a>
-          </li>`
-        ).join('')}
-      </ul>
+      <div class="storybook-categories">
+      ${IllustrationParser.categories().map(category =>
+        `<section class="storybook-category">
+          <h3 class="storybook-category-title">${category}</h3>
+          <ul class="storybook-card-container">
+          ${args.illustrations.filter(illustration => illustration.category === category).map(illustration =>
+            `<li class="storybook-card-content">
+                <div class="picture-content ${illustration.background}"><img src="${illustration.url}" alt="" loading="lazy"></div>
+                <a class="link" target="_blank" href="${illustration.url}">Download</a>
+              </li>`
+            ).join('')}
+          </ul>
+        </section>`
+      ).join('')}
+      </div>
     `
   })
 };

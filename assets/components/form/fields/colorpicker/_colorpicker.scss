@@ -89,9 +89,10 @@ body {
     padding-left: 0;
     .field-before {
       padding: 0;
+      border:none;
       .pickr {
         height: var(--field-height, 4.8rem);
-        width: var(--field-height, 4.8rem);
+        width: 100%;
         .pcr-button {
           height: 100%;
           width: 100%;

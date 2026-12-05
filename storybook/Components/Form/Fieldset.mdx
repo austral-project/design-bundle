@@ -1,0 +1,237 @@
+import { Canvas, Meta, Controls } from '@storybook/addon-docs';
+
+import * as Fieldset from './Fieldset.stories';
+
+<Meta of={Fieldset}  title="Components/Form/Fieldset"/>
+
+# Fieldset
+
+Fieldset of form-bundle (`$mapper->addFieldset('name', 'label')`), rendered by the component `Austral:Form:Fieldset`:
+title (`label`, `setShowLabel()`), `theme` (`setTheme()`: `secondary` by default or `primary`, the section of the
+fieldset), `collapse` (`setCollapse()`: folded by its title, closed by default) and the fields
+in the block `content`. Variables of the theme: `--fieldset-default-<property>`, see `assets/components/form/form.scss`.
+
+## Demo
+
+<Canvas of={Fieldset.Demo} />
+<Controls of={Fieldset.Demo} />
+
+## Examples
+
+### Default
+<Canvas of={Fieldset.Default} />
+
+### Primary
+<Canvas of={Fieldset.Primary} />
+
+### Without title
+<Canvas of={Fieldset.WithoutTitle} />
+
+### Collapse
+<Canvas of={Fieldset.Collapse} />
+
+### Collapse open
+<Canvas of={Fieldset.CollapseOpen} />
+
+### With a group
+<Canvas of={Fieldset.WithGroup} />
+
+### Several fieldsets
+<Canvas of={Fieldset.Several} />
+
+## Twig component
+
+<code>Austral:Form:Fieldset</code>: a block of the form with its title. Block <code>content</code>: the fields (or groups).
+
+<table>
+  <thead>
+    <tr>
+      <th>Prop</th>
+      <th>Type</th>
+      <th>Default</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>id</code></td>
+      <td><code>string</code></td>
+      <td>required</td>
+      <td>id of the fieldset (<code>&lt;id&gt;</code> on the element, <code>&lt;id&gt;-content</code>...)</td>
+    </tr>
+    <tr>
+      <td><code>name</code></td>
+      <td><code>string</code></td>
+      <td><code>&#x27;&#x27;</code></td>
+      <td>class <code>fieldset-&lt;name&gt;</code></td>
+    </tr>
+    <tr>
+      <td><code>label</code></td>
+      <td><code>string</code>, <code>null</code></td>
+      <td><code>null</code></td>
+      <td>title (already translated); none: no title, not collapsible</td>
+    </tr>
+    <tr>
+      <td><code>position</code></td>
+      <td><code>string</code></td>
+      <td><code>master</code></td>
+      <td>place in the page: <code>master</code>, <code>left</code>, <code>right</code>, <code>bottom</code>, <code>none</code></td>
+    </tr>
+    <tr>
+      <td><code>theme</code></td>
+      <td><code>string</code></td>
+      <td><code>secondary</code></td>
+      <td>section of the fieldset: <code>primary</code> or <code>secondary</code> (<code>section-theme-&lt;theme&gt;</code>)</td>
+    </tr>
+    <tr>
+      <td><code>collapse</code></td>
+      <td><code>bool</code></td>
+      <td><code>false</code></td>
+      <td>folded by its title</td>
+    </tr>
+    <tr>
+      <td><code>open</code></td>
+      <td><code>bool</code></td>
+      <td><code>false</code></td>
+      <td>a collapsible fieldset open at the loading</td>
+    </tr>
+  </tbody>
+</table>
+
+```twig
+{% component 'Austral:Form:Fieldset' with {id: 'general', name: 'general', label: 'General', theme: 'primary', collapse: true, open: true} %}
+  {% block content %}
+    <ul class="fields-rows-container">…</ul>
+  {% endblock %}
+{% endcomponent %}
+```
+
+## form-bundle
+
+<code>$mapper-&gt;addFieldset(name, label, position)</code> returns a <code>Fieldset</code> (<code>Layout\Fieldset</code>).
+
+<table>
+  <thead>
+    <tr>
+      <th>Method</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>addFieldset(name, label = null, position = POSITION_MASTER)</code></td>
+      <td>label: translation key (<code>false</code>: none); position: <code>POSITION_MASTER</code>, <code>POSITION_LEFT</code>, <code>POSITION_RIGHT</code>, <code>POSITION_BOTTOM</code>, <code>POSITION_NONE</code></td>
+    </tr>
+    <tr>
+      <td><code>setTheme(THEME_PRIMARY | THEME_SECONDARY)</code></td>
+      <td>section of the fieldset (<code>secondary</code> by default)</td>
+    </tr>
+    <tr>
+      <td><code>setCollapse(true)</code></td>
+      <td>folded by its title</td>
+    </tr>
+    <tr>
+      <td><code>setShowLabel(false)</code></td>
+      <td>the title is hidden</td>
+    </tr>
+    <tr>
+      <td><code>setLabelParameters([...])</code>, <code>setLabelParametersResolver(fn (Fieldset $fieldset, ?object $data): array)</code></td>
+      <td>parameters of the translation of the title, computed with the data</td>
+    </tr>
+    <tr>
+      <td><code>setVisible(bool | Closure)</code>, <code>setOrder(int)</code>, <code>setAttr([...])</code></td>
+      <td>common to every node</td>
+    </tr>
+    <tr>
+      <td><code>add(Field)</code>, <code>adds([...])</code>, <code>addGroup(name, label)</code>, <code>addModal(name, fieldname, options)</code>, <code>end()</code></td>
+      <td>its children</td>
+    </tr>
+  </tbody>
+</table>
+
+```php
+$mapper->addFieldset('fieldset.publication', null, Fieldset::POSITION_RIGHT)
+    ->setTheme(Fieldset::THEME_PRIMARY)
+    ->setCollapse()
+    ->add(Field\SwitchField::create('isPublished'))
+    ->add(Field\DateField::create('publishedAt'));
+```
+
+## JavaScript
+
+A collapsible fieldset uses <code>collapse.js</code>: <code>data-collapse=&quot;&lt;id&gt;&quot;</code> on the fieldset, <code>data-collapse-trigger=&quot;&lt;id&gt;&quot;</code> on its title and on its button. The class <code>is-open</code> opens it (the height is animated in CSS); <code>aria-expanded</code> of the button follows it. Events on the fieldset: <code>component::action.open</code>, <code>component::action.close</code>, <code>component::action.open-close</code> (opens it and closes the other collapses). See <a href="/?path=/docs/components-collapse--documentation" target="_top">Collapse</a>.
+
+## Theme variables
+
+A theme of the project declares only what it changes, as a variable of <code>assets/theme</code> (e.g. <code>$title-lg-gap: 2rem;</code> in a section) or as a CSS variable on any parent (e.g. <code>--title-lg-gap: 2rem</code>). See <a href="/?path=/docs/guides-styling-overrides--documentation" target="_top">Styling &amp; Overrides</a>.
+
+<table>
+  <thead>
+    <tr>
+      <th>Variant</th>
+      <th>Selector</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>primary</code></td>
+      <td><code>&amp;:has(&gt; .fieldset-content.section-theme-primary)</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<table>
+  <thead>
+    <tr>
+      <th>Property</th>
+      <th>default</th>
+      <th>primary</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>margin-top</code></td>
+      <td><code>0</code></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>gap</code></td>
+      <td><code>2rem</code></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>padding</code></td>
+      <td><code>4rem</code></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>radius</code></td>
+      <td><code>0</code></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>title-color</code></td>
+      <td><code>var(--content-title-color)</code></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>button-size</code></td>
+      <td><code>3.6rem</code></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>button-background-color</code></td>
+      <td><code>var(--section-neutral-light)</code></td>
+      <td><code>var(--color-2-10)</code></td>
+    </tr>
+    <tr>
+      <td><code>button-color</code></td>
+      <td><code>var(--section-neutral-dark)</code></td>
+      <td></td>
+    </tr>
+  </tbody>
+</table>
+
+Variable of the theme: <code>--fieldset-&lt;variant&gt;-&lt;property&gt;</code> (<code>--fieldset-default-&lt;property&gt;</code> for all, <code>--fieldset-&lt;variant&gt;-&lt;property&gt;</code> for a variant), read as <code>--fieldset-&lt;property&gt;</code> by the component.
+
+On mobile: <code>padding</code> <code>2rem</code>.

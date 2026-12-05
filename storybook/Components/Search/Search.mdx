@@ -1,0 +1,58 @@
+import { Canvas, Meta } from '@storybook/addon-docs';
+
+import * as Search from './Search.stories.js';
+
+<Meta of={Search} title="Components/Search"/>
+
+# Search
+
+Filters elements of the page while typing (<code>[data-search]</code>).
+
+## Examples
+
+### Default
+<Canvas of={Search.Default} />
+
+## Markup
+
+```twig
+<input type="search" data-search="modules">
+<p data-search-hidden="modules">Shown when the field is empty</p>
+<li data-search-element="modules" data-search-value="Pages News">…</li>
+```
+
+## JavaScript
+
+<table>
+  <thead>
+    <tr>
+      <th>Attribute</th>
+      <th>On</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>data-search=&quot;&lt;key&gt;&quot;</code></td>
+      <td>the field</td>
+      <td>the component</td>
+    </tr>
+    <tr>
+      <td><code>data-search-element=&quot;&lt;key&gt;&quot;</code></td>
+      <td>an element</td>
+      <td>shown (<code>display: flex</code>) when its value contains the text</td>
+    </tr>
+    <tr>
+      <td><code>data-search-value</code></td>
+      <td>this element</td>
+      <td>text searched, without case (as text, not as a regular expression)</td>
+    </tr>
+    <tr>
+      <td><code>data-search-hidden=&quot;&lt;key&gt;&quot;</code></td>
+      <td>an element</td>
+      <td>shown only while the field is empty</td>
+    </tr>
+  </tbody>
+</table>
+
+The search runs 400ms after the last key.

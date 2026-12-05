@@ -7,7 +7,7 @@
  * file that was distributed with this source code.
  */
 
-// stories/Link.stories.js
+// Spacer: Austral:Spacer, a vertical space (and its line) between two blocks.
 import { twig } from '@sensiolabs/storybook-symfony-webpack5';
 import { PictoParser } from '../../_helper/PictoParser';
 

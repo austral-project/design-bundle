@@ -1,0 +1,128 @@
+/*!
+ * This file is part of the Austral Design Bundle package.
+ *
+ * (c) Austral <support@austral.dev>
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+
+@use "./../../styles/mixin/global" as global;
+@use "./../../styles/mixin/flex" as flex;
+@use "./../../styles/config/config" as config;
+@use "./../../styles/mixin/declaration";
+
+// -------------------------------------------------------------------
+// Declaration of the multi-user notification (multi-user.js: [data-multi-user], class is-open)
+// -------------------------------------------------------------------
+// The other users on the same page: a round button with their number (.reduce-container, data-nb-items) opens a
+// popup with their avatars (.popup-container); its close button folds it back.
+// Variables of the theme: --multi-user-<variant>-<property> (e.g. $multi-user-default-background-color: var(--color-2-10);).
+$multi-user: (
+  default: (
+    background-color:       var(--others-info-warning-lg),
+    border-color:           var(--section-neutral-light),
+    count-background-color: var(--others-info-warning-md),
+    count-color:            var(--neutral-light),
+    color:                  var(--neutral-dark),
+    shadow-color:           var(--others-neutral-dark-opacity-sf),
+    button-size:            4.3rem,
+    popup-width:            28rem,
+    popup-padding:          var(--margin-lg),
+    duration:               .2s,
+  ),
+);
+
+.notification-multi-user-container {
+  @include declaration.declaration(multi-user, $multi-user);
+  position: relative;
+  // Folded: the button with the number of users
+  .reduce-container {
+    transition: transform var(--multi-user-duration), opacity var(--multi-user-duration);
+    .button-extend-container {
+      @include flex.display();
+      @include flex.justify-content(center);
+      @include flex.align-items(center);
+      @include global.box-shadow-arguments(0 0 2rem 0 var(--multi-user-shadow-color));
+      position: relative;
+      width: var(--multi-user-button-size);
+      aspect-ratio: 1;
+      margin: .4rem .4rem 0 0;
+      border: .2rem solid var(--multi-user-border-color);
+      border-radius: 100%;
+      background: var(--multi-user-background-color);
+      cursor: pointer;
+      &::before {
+        @include flex.display(inline-flex);
+        @include flex.justify-content(center);
+        @include flex.align-items(center);
+        content: attr(data-nb-items);
+        position: absolute;
+        top: -.4rem;
+        right: -.4rem;
+        height: 1.6rem;
+        aspect-ratio: 1;
+        border-radius: 100%;
+        background: var(--multi-user-count-background-color);
+        color: var(--multi-user-count-color);
+        font-size: 1rem;
+      }
+    }
+  }
+  // Open: the popup with the users
+  .popup-container {
+    @include global.box-shadow-arguments(0 0 2rem 0 var(--multi-user-shadow-color));
+    position: absolute;
+    bottom: 0;
+    right: 0;
+    z-index: 1000;
+    width: var(--multi-user-popup-width);
+    padding: var(--multi-user-popup-padding);
+    border: 1rem solid var(--multi-user-border-color);
+    background: var(--multi-user-background-color);
+    color: var(--multi-user-color);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: scale(0.2);
+    transform-origin: right bottom;
+    transition: transform var(--multi-user-duration), right var(--multi-user-duration), opacity var(--multi-user-duration), visibility 0s var(--multi-user-duration);
+    .content-button-close {
+      @include flex.display();
+      @include flex.justify-content(center);
+      @include flex.align-items(center);
+      position: absolute;
+      top: -1rem;
+      right: -1rem;
+      width: 4rem;
+      aspect-ratio: 1;
+      background: var(--multi-user-border-color);
+    }
+  }
+  .list-items {
+    @include flex.display();
+    @include flex.align-items(center);
+    gap: .4rem;
+    padding-top: var(--margin-2xs);
+  }
+  &.is-open {
+    .popup-container {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      right: calc(var(--multi-user-button-size) + 3rem);
+      transform: scale(1);
+      transition: transform var(--multi-user-duration), right var(--multi-user-duration), opacity var(--multi-user-duration), visibility 0s;
+    }
+    .reduce-container {
+      opacity: 0;
+      transform: scale(0.5);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .reduce-container,
+    .popup-container {
+      transition: none;
+    }
+  }
+}

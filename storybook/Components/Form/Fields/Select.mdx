@@ -1,23 +1,510 @@
-import { Canvas, Meta, Controls, ArgsTable } from '@storybook/addon-docs';
+import { Canvas, Meta, Controls } from '@storybook/addon-docs';
 
 import * as Select from './Select.stories';
 
-<Meta of={Select}  title="Components/Form/Fields/Select"/>
+<Meta of={Select} title="Components/Form/Fields/Select"/>
 
 # Select
+
+A select enhanced by Choices.js (`Austral:Form:Fields:Select`), in a row `typeField="choice"`. `choices`: `{value, entitled, disabled}`, or `{entitled, children}` for a group of options.
 
 ## Demo
 
 <Canvas of={Select.Demo} />
 <Controls of={Select.Demo} />
 
-## Select
+## Examples
 
 ### Default
 <Canvas of={Select.Default} />
+
+### Multiple
+<Canvas of={Select.Multiple} />
+
+### With groups
+<Canvas of={Select.WithGroups} />
 
 ### Disabled
 <Canvas of={Select.WithDisabled} />
 
 ### With error
 <Canvas of={Select.WithError} />
+
+## Twig component
+
+<code>Austral:Form:Fields:Select</code>: a <code>&lt;select&gt;</code> with Choices.js, in a row <code>typeField=&quot;select&quot;</code>. The block <code>choices</code> replaces the options. An empty option is added when the select is not required.
+
+<table>
+  <thead>
+    <tr>
+      <th>Prop</th>
+      <th>Type</th>
+      <th>Default</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>id</code></td>
+      <td><code>string</code></td>
+      <td><code>null</code></td>
+      <td>id of the input</td>
+    </tr>
+    <tr>
+      <td><code>name</code></td>
+      <td><code>string</code></td>
+      <td><code>null</code></td>
+      <td>name of the input</td>
+    </tr>
+    <tr>
+      <td><code>value</code></td>
+      <td><code>mixed</code></td>
+      <td><code>&#x27;&#x27;</code></td>
+      <td>value</td>
+    </tr>
+    <tr>
+      <td><code>required</code></td>
+      <td><code>bool</code></td>
+      <td><code>false</code></td>
+      <td>attribute <code>required</code></td>
+    </tr>
+    <tr>
+      <td><code>disabled</code></td>
+      <td><code>bool</code></td>
+      <td><code>false</code></td>
+      <td>attribute <code>disabled</code></td>
+    </tr>
+    <tr>
+      <td><code>hidden</code></td>
+      <td><code>bool</code></td>
+      <td><code>false</code></td>
+      <td>class <code>hidden</code> on the field</td>
+    </tr>
+    <tr>
+      <td><code>datas</code></td>
+      <td><code>array</code></td>
+      <td><code>[]</code></td>
+      <td>attributes added to the input (an array is given in JSON)</td>
+    </tr>
+    <tr>
+      <td><code>field</code></td>
+      <td><code>array</code></td>
+      <td><code>null</code></td>
+      <td><code>form.vars.austral</code> of form-bundle (<code>widget</code>: display data of the field)</td>
+    </tr>
+    <tr>
+      <td><code>choices</code></td>
+      <td><code>array</code></td>
+      <td><code>[]</code></td>
+      <td><code>&#123;value, entitled, disabled&#125;</code>, or <code>&#123;entitled, children: [...]&#125;</code> for a group (<code>optgroup</code>)</td>
+    </tr>
+    <tr>
+      <td><code>multiple</code></td>
+      <td><code>bool</code></td>
+      <td><code>false</code></td>
+      <td>several values</td>
+    </tr>
+  </tbody>
+</table>
+
+Every other attribute is added to the input. The row (<code>Austral:Form:Row</code>: label, before / after, helper, error) and the options common to every field of form-bundle are described in <a href="/?path=/docs/components-form--documentation" target="_top">Form</a>.
+
+```twig
+<twig:Austral:Form:Row typeField="select" name="category">
+  <twig:block name="label"><twig:Austral:Form:Label tag="label" entitled="Category" for="category"/></twig:block>
+  <twig:block name="field">
+    <twig:Austral:Form:Fields:Select id="category" name="category" value="news" choices="{{ [{value: 'news', entitled: 'News'}, {value: 'event', entitled: 'Event'}] }}"/>
+  </twig:block>
+</twig:Austral:Form:Row>
+```
+
+## form-bundle
+
+<code>SelectField</code> (<code>ChoiceType</code>, <code>EnumType</code> with <code>enum</code>) and <code>EntityField</code> (<code>EntityType</code>).
+
+<table>
+  <thead>
+    <tr>
+      <th>Option</th>
+      <th>Type</th>
+      <th>Default</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>choices</code></td>
+      <td><code>array</code></td>
+      <td><code>[]</code></td>
+      <td>2nd argument of <code>SelectField::create()</code>: label =&gt; value</td>
+    </tr>
+    <tr>
+      <td><code>enum</code></td>
+      <td><code>string</code>, <code>null</code></td>
+      <td><code>null</code></td>
+      <td>class of a backed enum: <code>EnumType</code> (<code>SelectField</code>)</td>
+    </tr>
+    <tr>
+      <td><code>tag_choices</code></td>
+      <td><code>Closure</code>, <code>null</code></td>
+      <td><code>null</code></td>
+      <td>select of tags: returns the choices of the values submitted (<code>SelectField</code>)</td>
+    </tr>
+    <tr>
+      <td><code>entity_class</code></td>
+      <td><code>string</code></td>
+      <td>required</td>
+      <td>class of the entity (<code>EntityField</code>, 2nd argument of <code>create()</code>)</td>
+    </tr>
+    <tr>
+      <td><code>query_builder</code></td>
+      <td><code>callable</code>, <code>QueryBuilder</code>, <code>null</code></td>
+      <td><code>null</code></td>
+      <td><code>EntityField</code></td>
+    </tr>
+    <tr>
+      <td><code>choice_label</code></td>
+      <td><code>string</code>, <code>callable</code>, <code>null</code></td>
+      <td><code>null</code></td>
+      <td><code>EntityField</code></td>
+    </tr>
+    <tr>
+      <td><code>multiple</code></td>
+      <td><code>bool</code></td>
+      <td><code>false</code></td>
+      <td>several values</td>
+    </tr>
+    <tr>
+      <td><code>null_value</code></td>
+      <td><code>bool</code></td>
+      <td><code>false</code></td>
+      <td>an empty choice also when required (<code>data-value-null</code>)</td>
+    </tr>
+    <tr>
+      <td><code>theme.name</code></td>
+      <td><code>string</code></td>
+      <td><code>default</code></td>
+      <td><code>THEME_DEFAULT</code> (select), <code>THEME_CHOICE_LIST</code> (<a href="/?path=/docs/components-form-fields-choicelist--documentation" target="_top">choice list</a>), <code>THEME_CHOICE_ELEMENT</code> (<a href="/?path=/docs/components-form-fields-switcher--documentation" target="_top">switcher</a>)</td>
+    </tr>
+    <tr>
+      <td><code>theme.direction</code></td>
+      <td><code>string</code>, <code>null</code></td>
+      <td><code>null</code></td>
+      <td><code>vertical</code>, <code>horizontal</code></td>
+    </tr>
+    <tr>
+      <td><code>select_options.enabled</code></td>
+      <td><code>bool</code></td>
+      <td><code>true</code></td>
+      <td>Choices.js on the select</td>
+    </tr>
+    <tr>
+      <td><code>select_options.tag</code></td>
+      <td><code>bool</code></td>
+      <td><code>false</code></td>
+      <td>select of tags (the search is always shown)</td>
+    </tr>
+    <tr>
+      <td><code>select_options.addItems</code>, <code>.editItems</code>, <code>.removeItems</code></td>
+      <td><code>bool</code></td>
+      <td><code>true</code></td>
+      <td>options of Choices.js</td>
+    </tr>
+    <tr>
+      <td><code>select_options.searchEnabled</code></td>
+      <td><code>bool</code></td>
+      <td><code>true</code></td>
+      <td>search (shown from 20 options)</td>
+    </tr>
+    <tr>
+      <td><code>select_options.searchResultLimit</code></td>
+      <td><code>int</code></td>
+      <td><code>10</code></td>
+      <td>results of the search</td>
+    </tr>
+    <tr>
+      <td><code>select_options.placeholder</code>, <code>.placeholderValue</code></td>
+      <td><code>bool</code>, <code>string</code></td>
+      <td><code>true</code>, <code>null</code></td>
+      <td>placeholder of the select</td>
+    </tr>
+    <tr>
+      <td><code>select_options.searchPlaceholderValue</code></td>
+      <td><code>string</code>, <code>null</code></td>
+      <td><code>null</code></td>
+      <td>placeholder of the search</td>
+    </tr>
+    <tr>
+      <td><code>select_options.delimiter</code></td>
+      <td><code>string</code></td>
+      <td><code>, </code></td>
+      <td>delimiter of the tags</td>
+    </tr>
+    <tr>
+      <td><code>select_options.duplicateItemsAllowed</code></td>
+      <td><code>bool</code></td>
+      <td><code>false</code></td>
+      <td>a value can be chosen twice</td>
+    </tr>
+    <tr>
+      <td><code>select_options.shouldSort</code></td>
+      <td><code>bool</code></td>
+      <td><code>false</code></td>
+      <td>the choices are sorted</td>
+    </tr>
+  </tbody>
+</table>
+
+```php
+$mapper->add(Field\SelectField::create('category', ['choices.news' => 'news', 'choices.event' => 'event']));
+$mapper->add(Field\SelectField::create('status', [], ['enum' => Status::class]));
+$mapper->add(Field\EntityField::create('tags', Tag::class, ['multiple' => true, 'choice_label' => 'name']));
+```
+
+## JavaScript
+
+`select.js` creates Choices.js on the select. Options of Choices.js in JSON in `data-select-options` (the component
+gives `searchEnabled`, `searchResultLimit`, `placeholder`, `placeholderValue`, `shouldSort`...):
+
+- the search is shown only from 20 options (except for a select of tags, `tag: true`);
+- an empty option is added when the select is not required, or with `data-value-null`; its label: `data-select-null-label`;
+- the event `select:choice` with `{value}` on the select selects a value;
+- each change dispatches `component::form.change` on the form.
+
+The dropdown opens at `--field-dropdown-gap` (1rem) under the box of the field, as the panels of the datepicker and of
+the timepicker.
+
+## Theme variables
+
+Variables of the theme (<code>field-declaration</code>), to set on a section, a form or a row: <code>--form-&lt;type&gt;-&lt;property&gt;</code> for the default state, <code>-error</code>, <code>-hover</code>, <code>-focus</code>, <code>-disable</code> (and <code>-checked</code>) for the other states. The value given is the default.
+
+<table>
+  <thead>
+    <tr>
+      <th>Variable</th>
+      <th>default</th>
+      <th>-error</th>
+      <th>-hover</th>
+      <th>-focus</th>
+      <th>-disable</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>--form-select-background-color</code></td>
+      <td><code>var(--section-neutral-light)</code></td>
+      <td><code>var(--section-neutral-light)</code></td>
+      <td><code>var(--others-info-highlight-lg)</code></td>
+      <td><code>var(--others-info-highlight-lg)</code></td>
+      <td><code>var(--base-50)</code></td>
+    </tr>
+    <tr>
+      <td><code>--form-select-border-size</code></td>
+      <td><code>1px</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-select-border-color</code></td>
+      <td><code>var(--base-200)</code></td>
+      <td><code>var(--others-info-error-md)</code></td>
+      <td><code>var(--section-color-2-lg)</code></td>
+      <td><code>var(--section-color-2-lg)</code></td>
+      <td><code>var(--base-200)</code></td>
+    </tr>
+    <tr>
+      <td><code>--form-select-radius</code></td>
+      <td><code>var(--radius-lg)</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-select-height</code></td>
+      <td><code>4.8rem</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-select-padding</code></td>
+      <td><code>1.2rem</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-select-gap</code></td>
+      <td><code>.8rem</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-select-outline-color</code></td>
+      <td><code>transparent</code></td>
+      <td></td>
+      <td></td>
+      <td><code>var(--section-highlight-color)</code></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-select-outline-internal-color</code></td>
+      <td><code>var(--section-neutral-light)</code></td>
+      <td></td>
+      <td></td>
+      <td><code>var(--section-neutral-light)</code></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-select-value-color</code></td>
+      <td><code>var(--section-neutral-dark)</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-select-placeholder-color</code></td>
+      <td><code>var(--section-base-md)</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-select-addon-background-color</code></td>
+      <td><code>var(--base-10)</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td><code>var(--base-50)</code></td>
+    </tr>
+    <tr>
+      <td><code>--form-select-icon-color</code></td>
+      <td><code>var(--section-base-sg)</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-select-interactive-color</code></td>
+      <td><code>var(--section-color-1-md)</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-select-opacity</code></td>
+      <td><code>1</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td><code>var(--opacity-md)</code></td>
+    </tr>
+    <tr>
+      <td><code>--form-select-dropdown-border-color</code></td>
+      <td><code>var(--base-200)</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-select-dropdown-background-color</code></td>
+      <td><code>var(--section-neutral-light)</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-select-dropdown-disable-background-color</code></td>
+      <td><code>var(--base-50)</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-select-option-background-color</code></td>
+      <td><code>var(--section-neutral-light)</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-select-option-hover-background-color</code></td>
+      <td><code>var(--color-1-10)</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-select-option-disable-background-color</code></td>
+      <td><code>var(--base-50)</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-select-option-color</code></td>
+      <td><code>var(--section-neutral-dark)</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-select-option-border-color</code></td>
+      <td><code>var(--base-200)</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-select-option-border-size</code></td>
+      <td><code>0</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-select-option-radius</code></td>
+      <td><code>0</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-select-tag-background-color</code></td>
+      <td><code>var(--section-neutral-dark)</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-select-tag-color</code></td>
+      <td><code>var(--section-neutral-light)</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+    </tr>
+  </tbody>
+</table>

@@ -7,101 +7,58 @@
  * file that was distributed with this source code.
  */
 
-// stories/Switcher.stories.js
+// Switcher: radios shown side by side as a segmented control (Austral:Form:Fields:Switcher), in a row
+// typeField="switcher". Themes solid, soft, underline; sizes full (the width of the row) or compact.
+// The colors of a choice: data-choice-options (backgroundHighlight, colorHover, colorChecked), see switcher.js.
 import { twig } from '@sensiolabs/storybook-symfony-webpack5';
-import { baseFieldArgTypes } from './BaseField';
+import { baseFieldArgTypes, baseFieldArgs, choices, hidden, labelBlock } from './BaseField';
+
+const labels = ["Value 1", "Value 2", "Value 3"];
 
 const argTypes = {
   ...baseFieldArgTypes,
   theme: {
-    name: 'Theme Switcher',
-    description: 'Choice theme for switcher',
-    options: ['solid', 'soft', "underline"],
-    control: {type: 'select', required: true},
-    table: {
-      type: {summary: 'string'},
-      defaultValue: {summary: 'solid'}
-    }
+    name: 'Theme',
+    description: 'Theme of the switcher',
+    options: ['solid', 'soft', 'underline'],
+    control: {type: 'select'},
+    table: {type: {summary: 'string'}, defaultValue: {summary: 'solid'}},
   },
   size: {
-    name: 'Size Switcher',
-    description: 'Choice size for switcher',
+    name: 'Size',
+    description: 'full: the width of the row; compact: the width of the choices',
     options: ['full', 'compact'],
-    control: {type: 'select', required: true},
-    table: {
-      type: {summary: 'string'},
-      defaultValue: {summary: 'full'}
-    }
+    control: {type: 'select'},
+    table: {type: {summary: 'string'}, defaultValue: {summary: 'full'}},
   },
-  labelPosition: {
-    table: {
-      disable: true,
-    },
-  },
-  value: {
-    table: {
-      disable: true,
-    },
-  },
-  disabled: {
-    table: {
-      disable: true,
-    },
-  },
-  required: {
-    table: {
-      disable: true,
-    },
-  },
+  ...hidden("choices", "labelPosition", "value", "disabled", "required", "beforeValue", "beforeBackground", "afterValue", "afterBackground"),
 };
 
 const args = {
-  sectionTheme: "section-theme-primary",
-  id: "switcher_demo",
-  name: "switcher_demo",
+  ...baseFieldArgs,
+  id: "switcher",
+  name: "switcher",
+  label: "Switcher",
   theme: "solid",
   size: "full",
-  label: "Switcher",
-  labelPosition: "external",
-  before: "",
-  after: "",
-  errorValue: "",
-  helper: "",
-  choices: [
-    {
-      value:    "value1",
-      name:     "form[switcher_demo][value1]",
-      id:       "form_switcher_demo_value1",
-      label:    "Value 1",
-      datas:     {
-        "data-choice-options": {
-          "backgroundHighlight": "var(--color-3-100)",
-          "colorHover": "var(--color-3-900)",
-          "colorChecked": "var(--color-3-900)"
-        }
-      }
-    },
-    {
-      value:    "value2",
-      name:     "form[switcher_demo][value2]",
-      id:       "form_switcher_demo_value2",
-      label:    "Value 2",
-      datas:     {
-        "data-choice-options": {
-          "backgroundHighlight": "var(--color-5-100)",
-          "colorHover": "var(--color-5-900)",
-          "colorChecked": "var(--color-5-900)"
-        }
-      }
-    },
-    {
-      value:    "value3",
-      name:     "form[switcher_demo][value3]",
-      id:       "form_switcher_demo_value3",
-      label:    "Value 3",
-    },
-  ]
+  choices: choices("switcher", labels, {radio: true, checked: ["value1"]}),
 };
+
+/**
+ * Args of a story: its id, name and choices from its key.
+ *
+ * @param {string} key
+ * @param {Object} values - Other args.
+ * @param {Object} options - Options of choices().
+ * @return {Object}
+ */
+const story = (key, values = {}, options = {}) => ({
+  ...args,
+  id: `switcher_${key}`,
+  name: `switcher_${key}`,
+  choices: choices(`switcher_${key}`, labels, {radio: true, checked: ["value1"], ...options}),
+  ...values,
+});
 
 export default {
   viewMode: 'canvas',
@@ -109,14 +66,11 @@ export default {
   render: (args) => ({
     template: twig`
       <div class="area-container area-storybook-demo {{ sectionTheme }}">
-        <twig:Austral:Form:Row tag="div" name="{{ name }}" typeField="switcher" errorValue="{{ errorValue }}">
-          ${args.labelPosition === "external" ? '<twig:block name="label_external"><twig:Austral:Form:Label tag="label" entitled="{{ label }}" for="{{ id }}"/></twig:block>' : ''}
+        <twig:Austral:Form:Row tag="div" name="{{ name }}" typeField="switcher" errorValue="{{ errorValue }}" helperValue="{{ helperValue }}">
+          ${labelBlock(args)}
           <twig:block name="field">
-            <twig:Austral:Form:Fields:Switcher choices="{{ choices }}" id="{{ id }}" theme="{{ theme }}" name="{{ name }}" size="{{ size }}" />
+            <twig:Austral:Form:Fields:Switcher choices="{{ choices }}" id="{{ id }}" name="{{ name }}" theme="{{ theme }}" size="{{ size }}"/>
           </twig:block>
-          ${args.after ? '<twig:block name="after">'+args.after+'</twig:block>' : ''}
-          ${args.before ? '<twig:block name="before">'+args.before+'</twig:block>' : ''}
-          ${args.helper ? '<twig:block name="helper">'+args.helper+'</twig:block>' : ''}
         </twig:Austral:Form:Row>
       </div>`
   })
@@ -126,488 +80,50 @@ export const Demo = {
   tags:     ['autodocs', '!dev'],
   viewMode: 'docs',
   argTypes: argTypes,
-  args:     args,
-};
-
-const argsThemeSolid = {
-  sectionTheme: "section-theme-primary",
-  id: "switcher_solid",
-  name: "switcher_solid",
-  theme: "solid",
-  size: "full",
-  label: "Switcher",
-  labelPosition: "external",
-  before: "",
-  after: "",
-  errorValue: "",
-  helper: "",
-  choices: [
-    {
-      value:    "value1",
-      name:     "form[switcher_solid][value1]",
-      id:       "form_switcher_solid_value1",
-      label:    "Value 1",
-    },
-    {
-      value:    "value2",
-      name:     "form[switcher_solid][value2]",
-      id:       "form_switcher_solid_value2",
-      label:    "Value 2",
-    },
-    {
-      value:    "value3",
-      name:     "form[switcher_solid][value3]",
-      id:       "form_switcher_solid_value3",
-      label:    "Value 3",
-    },
-  ]
+  args:     story("demo"),
 };
 
 export const ThemeSolid = {
   tags:     ['autodocs'],
   argTypes: argTypes,
-  args:     argsThemeSolid
-};
-
-const argsThemeSolidCompact = {
-  sectionTheme: "section-theme-primary",
-  id: "switcher_solid_compact",
-  name: "switcher_solid_compact",
-  theme: "solid",
-  size: "compact",
-  label: "Switcher",
-  labelPosition: "external",
-  before: "",
-  after: "",
-  errorValue: "",
-  helper: "",
-  choices: [
-    {
-      value:    "value1",
-      name:     "form[switcher_solid_compact][value1]",
-      id:       "form_switcher_solid_compact_value1",
-      label:    "Value 1",
-    },
-    {
-      value:    "value2",
-      name:     "form[switcher_solid_compact][value2]",
-      id:       "form_switcher_solid_compact_value2",
-      label:    "Value 2",
-    },
-    {
-      value:    "value3",
-      name:     "form[switcher_solid_compact][value3]",
-      id:       "form_switcher_solid_compact_value3",
-      label:    "Value 3",
-    },
-  ]
-};
-
-export const ThemeSolidCompact = {
-  tags:     ['autodocs'],
-  argTypes: argTypes,
-  args:     argsThemeSolidCompact
-};
-
-const argsThemeSolidWithDisabled = {
-  sectionTheme: "section-theme-primary",
-  id: "switcher_solid_with_disabled",
-  name: "switcher_solid_with_disabled",
-  theme: "solid",
-  size: "full",
-  label: "Switcher",
-  labelPosition: "external",
-  before: "",
-  after: "",
-  errorValue: "",
-  helper: "",
-  choices: [
-    {
-      value:    "value1",
-      name:     "form[switcher_solid_with_disabled][value1]",
-      id:       "form_switcher_solid_with_disabled_value1",
-      label:    "Value 1",
-    },
-    {
-      value:    "value2",
-      name:     "form[switcher_solid_with_disabled][value2]",
-      id:       "form_switcher_solid_with_disabled_value2",
-      label:    "Value 2",
-      disabled: true
-    },
-    {
-      value:    "value3",
-      name:     "form[switcher_solid_with_disabled][value3]",
-      id:       "form_switcher_solid_with_disabled_value3",
-      label:    "Value 3",
-    },
-  ]
-};
-
-export const ThemeSolidWithDisabled = {
-  tags:     ['autodocs'],
-  argTypes: argTypes,
-  args:     argsThemeSolidWithDisabled
-};
-
-const argsThemeSolidWithError = {
-  sectionTheme: "section-theme-primary",
-  id: "switcher_solid_with_error",
-  name: "switcher_solid_with_error",
-  theme: "solid",
-  size: "full",
-  label: "Switcher",
-  labelPosition: "external",
-  before: "",
-  after: "",
-  errorValue: "Error Message",
-  helper: "",
-  choices: [
-    {
-      value:    "value1",
-      name:     "form[switcher_solid_with_error][value1]",
-      id:       "form_switcher_solid_with_error_value1",
-      label:    "Value 1",
-    },
-    {
-      value:    "value2",
-      name:     "form[switcher_solid_with_error][value2]",
-      id:       "form_switcher_solid_with_error_value2",
-      label:    "Value 2",
-    },
-    {
-      value:    "value3",
-      name:     "form[switcher_solid_with_error][value3]",
-      id:       "form_switcher_solid_with_error_value3",
-      label:    "Value 3",
-    },
-  ]
-};
-
-export const ThemeSolidWithError = {
-  tags:     ['autodocs'],
-  argTypes: argTypes,
-  args:     argsThemeSolidWithError
-};
-
-const argsThemeSoft = {
-  sectionTheme: "section-theme-primary",
-  id: "switcher_soft",
-  name: "switcher_soft",
-  theme: "soft",
-  size: "full",
-  label: "Switcher",
-  labelPosition: "external",
-  before: "",
-  after: "",
-  errorValue: "",
-  helper: "",
-  choices: [
-    {
-      value:    "value1",
-      name:     "form[switcher_soft][value1]",
-      id:       "form_switcher_soft_value1",
-      label:    "Value 1",
-    },
-    {
-      value:    "value2",
-      name:     "form[switcher_soft][value2]",
-      id:       "form_switcher_soft_value2",
-      label:    "Value 2"
-    },
-    {
-      value:    "value3",
-      name:     "form[switcher_soft][value3]",
-      id:       "form_switcher_soft_value3",
-      label:    "Value 3",
-    },
-  ]
+  args:     story("solid"),
 };
 
 export const ThemeSoft = {
   tags:     ['autodocs'],
   argTypes: argTypes,
-  args:     argsThemeSoft
-};
-
-const argsThemeSoftCompact = {
-  sectionTheme: "section-theme-primary",
-  id: "switcher_soft_compact",
-  name: "switcher_soft_compact",
-  theme: "soft",
-  size: "compact",
-  label: "Switcher",
-  labelPosition: "external",
-  before: "",
-  after: "",
-  errorValue: "",
-  helper: "",
-  choices: [
-    {
-      value:    "value1",
-      name:     "form[switcher_soft_compact][value1]",
-      id:       "form_switcher_soft_compact_value1",
-      label:    "Value 1",
-    },
-    {
-      value:    "value2",
-      name:     "form[switcher_soft_compact][value2]",
-      id:       "form_switcher_soft_compact_value2",
-      label:    "Value 2"
-    },
-    {
-      value:    "value3",
-      name:     "form[switcher_soft_compact][value3]",
-      id:       "form_switcher_soft_compact_value3",
-      label:    "Value 3",
-    },
-  ]
-};
-
-export const ThemeSoftCompact = {
-  tags:     ['autodocs'],
-  argTypes: argTypes,
-  args:     argsThemeSoftCompact
-};
-
-const argsThemeSoftWithDisabled = {
-  sectionTheme: "section-theme-primary",
-  id: "switcher_soft_disabled",
-  name: "switcher_soft_disabled",
-  theme: "soft",
-  size: "full",
-  label: "Switcher",
-  labelPosition: "external",
-  before: "",
-  after: "",
-  errorValue: "",
-  helper: "",
-  choices: [
-    {
-      value:    "value1",
-      name:     "form[switcher_soft_disabled][value1]",
-      id:       "form_switcher_soft_disabled_value1",
-      label:    "Value 1",
-    },
-    {
-      value:    "value2",
-      name:     "form[switcher_soft_disabled][value2]",
-      id:       "form_switcher_soft_disabled_value2",
-      label:    "Value 2",
-      disabled: true
-    },
-    {
-      value:    "value3",
-      name:     "form[switcher_soft_disabled][value3]",
-      id:       "form_switcher_soft_disabled_value3",
-      label:    "Value 3",
-    },
-  ]
-};
-
-export const ThemeSoftWithDisabled = {
-  tags:     ['autodocs'],
-  argTypes: argTypes,
-  args:     argsThemeSoftWithDisabled
-};
-
-const argsThemeSoftWithError = {
-  sectionTheme: "section-theme-primary",
-  id: "switcher_soft_error",
-  name: "switcher_soft_error",
-  theme: "soft",
-  size: "full",
-  label: "Switcher",
-  labelPosition: "external",
-  before: "",
-  after: "",
-  errorValue: "Error message",
-  helper: "",
-  choices: [
-    {
-      value:    "value1",
-      name:     "form[switcher_soft_error][value1]",
-      id:       "form_switcher_soft_error_value1",
-      label:    "Value 1",
-    },
-    {
-      value:    "value2",
-      name:     "form[switcher_soft_error][value2]",
-      id:       "form_switcher_soft_error_value2",
-      label:    "Value 2",
-    },
-    {
-      value:    "value3",
-      name:     "form[switcher_soft_error][value3]",
-      id:       "form_switcher_soft_error_value3",
-      label:    "Value 3",
-    },
-  ]
-};
-
-export const ThemeSoftWithError = {
-  tags:     ['autodocs'],
-  argTypes: argTypes,
-  args:     argsThemeSoftWithError
-};
-
-const argsThemeUnderline = {
-  sectionTheme: "section-theme-primary",
-  id: "switcher_underline",
-  name: "switcher_underline",
-  theme: "underline",
-  size: "full",
-  label: "Switcher",
-  labelPosition: "external",
-  before: "",
-  after: "",
-  errorValue: "",
-  helper: "",
-  choices: [
-    {
-      value:    "value1",
-      name:     "form[switcher_underline][value1]",
-      id:       "form_switcher_underline_value1",
-      label:    "Value 1",
-    },
-    {
-      value:    "value2",
-      name:     "form[switcher_underline][value2]",
-      id:       "form_switcher_underline_value2",
-      label:    "Value 2"
-    },
-    {
-      value:    "value3",
-      name:     "form[switcher_underline][value3]",
-      id:       "form_switcher_underline_value3",
-      label:    "Value 3",
-    },
-  ]
+  args:     story("soft", {theme: "soft"}),
 };
 
 export const ThemeUnderline = {
   tags:     ['autodocs'],
   argTypes: argTypes,
-  args:     argsThemeUnderline
+  args:     story("underline", {theme: "underline"}),
 };
 
-const argsThemeUnderlineCompact = {
-  sectionTheme: "section-theme-primary",
-  id: "switcher_underline_compact",
-  name: "switcher_underline_compact",
-  theme: "underline",
-  size: "compact",
-  label: "Switcher",
-  labelPosition: "external",
-  before: "",
-  after: "",
-  errorValue: "",
-  helper: "",
-  choices: [
-    {
-      value:    "value1",
-      name:     "form[switcher_underline_compact][value1]",
-      id:       "form_switcher_underline_compact_value1",
-      label:    "Value 1",
-    },
-    {
-      value:    "value2",
-      name:     "form[switcher_underline_compact][value2]",
-      id:       "form_switcher_underline_compact_value2",
-      label:    "Value 2"
-    },
-    {
-      value:    "value3",
-      name:     "form[switcher_underline_compact][value3]",
-      id:       "form_switcher_underline_compact_value3",
-      label:    "Value 3",
-    },
-  ]
-};
-
-export const ThemeUnderlineCompact = {
+export const Compact = {
   tags:     ['autodocs'],
   argTypes: argTypes,
-  args:     argsThemeUnderlineCompact
+  args:     story("compact", {size: "compact"}),
 };
 
-const argsThemeUnderlineWithDisabled = {
-  sectionTheme: "section-theme-primary",
-  id: "switcher_underline_with_disabled",
-  name: "switcher_underline_with_disabled",
-  theme: "underline",
-  size: "full",
-  label: "Switcher",
-  labelPosition: "external",
-  before: "",
-  after: "",
-  errorValue: "",
-  helper: "",
-  choices: [
-    {
-      value:    "value1",
-      name:     "form[switcher_underline_with_disabled][value1]",
-      id:       "form_switcher_underline_with_disabled_value1",
-      label:    "Value 1",
-    },
-    {
-      value:    "value2",
-      name:     "form[switcher_underline_with_disabled][value2]",
-      id:       "form_switcher_underline_with_disabled_value2",
-      label:    "Value 2",
-      disabled: true
-    },
-    {
-      value:    "value3",
-      name:     "form[switcher_underline_with_disabled][value3]",
-      id:       "form_switcher_underline_with_disabled_value3",
-      label:    "Value 3",
-    },
-  ]
-};
-
-export const ThemeUnderlineWithDisabled = {
+export const WithDisabled = {
   tags:     ['autodocs'],
   argTypes: argTypes,
-  args:     argsThemeUnderlineWithDisabled
+  args:     story("disabled", {}, {disabled: ["value2"]}),
 };
 
-const argsThemeUnderlineWithError = {
-  sectionTheme: "section-theme-primary",
-  id: "switcher_underline_with_error",
-  name: "switcher_underline_with_error",
-  theme: "underline",
-  size: "full",
-  label: "Switcher",
-  labelPosition: "external",
-  before: "",
-  after: "",
-  errorValue: "Error message",
-  helper: "",
-  choices: [
-    {
-      value:    "value1",
-      name:     "form[switcher_underline_with_error][value1]",
-      id:       "form_switcher_underline_with_error_value1",
-      label:    "Value 1",
-    },
-    {
-      value:    "value2",
-      name:     "form[switcher_underline_with_error][value2]",
-      id:       "form_switcher_underline_with_error_value2",
-      label:    "Value 2",
-    },
-    {
-      value:    "value3",
-      name:     "form[switcher_underline_with_error][value3]",
-      id:       "form_switcher_underline_with_error_value3",
-      label:    "Value 3",
-    },
-  ]
-};
-
-export const ThemeUnderlineWithError = {
+export const WithColors = {
   tags:     ['autodocs'],
   argTypes: argTypes,
-  args:     argsThemeUnderlineWithError
+  args:     story("colors", {label: "Status"}, {datas: {
+    value1: {"data-choice-options": {backgroundHighlight: "var(--color-3-100)", colorHover: "var(--color-3-900)", colorChecked: "var(--color-3-900)"}},
+    value2: {"data-choice-options": {backgroundHighlight: "var(--color-5-100)", colorHover: "var(--color-5-900)", colorChecked: "var(--color-5-900)"}},
+  }}),
+};
+
+export const WithError = {
+  tags:     ['autodocs'],
+  argTypes: argTypes,
+  args:     story("error", {errorValue: "Error message"}),
 };

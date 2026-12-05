@@ -1,0 +1,105 @@
+import { Canvas, Meta, Primary, Controls, Story, ArgsTable, Source } from '@storybook/addon-docs';
+
+import * as Avatar from './Avatar.stories.js';
+
+<Meta of={Avatar}  title="Components/Avatar"/>
+
+# Avatar
+
+<Primary />
+<Controls />
+
+## Theme default
+<Canvas of={Avatar.Default} />
+
+## Theme with image
+<Canvas of={Avatar.DefaultWithImage} />
+
+## Twig component
+
+<code>Austral:Avatar</code>: the picture of a person in a circle, or its initials.
+
+<table>
+  <thead>
+    <tr>
+      <th>Prop</th>
+      <th>Type</th>
+      <th>Default</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>name</code></td>
+      <td><code>string</code></td>
+      <td><code>&#x27;&#x27;</code></td>
+      <td>name of the person: <code>alt</code> of the picture</td>
+    </tr>
+    <tr>
+      <td><code>initial</code></td>
+      <td><code>string</code>, <code>null</code></td>
+      <td><code>&#x27;&#x27;</code></td>
+      <td>letters shown without picture</td>
+    </tr>
+    <tr>
+      <td><code>image</code></td>
+      <td><code>string</code>, <code>null</code></td>
+      <td><code>null</code></td>
+      <td>path of the picture (<code>Austral:Picture</code>)</td>
+    </tr>
+    <tr>
+      <td><code>size</code></td>
+      <td><code>string</code></td>
+      <td><code>md</code></td>
+      <td><code>lg</code> (6rem), <code>md</code> (5rem), <code>sm</code> (4rem), <code>xs</code> (3rem)</td>
+    </tr>
+    <tr>
+      <td><code>theme</code></td>
+      <td><code>string</code></td>
+      <td><code>light</code></td>
+      <td><code>light</code> or <code>dark</code>: colors of the background and of the initials</td>
+    </tr>
+    <tr>
+      <td><code>backgroundColor</code></td>
+      <td><code>string</code>, <code>null</code></td>
+      <td><code>null</code></td>
+      <td>background of this avatar (<code>--avatar-background-color</code>); <code>null</code>: the color of the theme</td>
+    </tr>
+  </tbody>
+</table>
+
+```twig
+<twig:Austral:Avatar name="Matthieu Beurel" initial="MB" size="sm" theme="dark"/>
+<twig:Austral:Avatar name="Matthieu Beurel" image="/images/avatar.png" size="lg"/>
+```
+
+## Theme variables
+
+Variables set on <code>.avatar</code> (no declaration of variants):
+
+<table>
+  <thead>
+    <tr>
+      <th>Variable</th>
+      <th>light</th>
+      <th>dark</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>--avatar-background-color</code></td>
+      <td><code>var(--base-10)</code></td>
+      <td><code>var(--base-900)</code></td>
+      <td>background (prop <code>backgroundColor</code> for one avatar)</td>
+    </tr>
+    <tr>
+      <td><code>--avatar-font-color</code></td>
+      <td><code>var(--neutral-dark)</code></td>
+      <td><code>var(--neutral-light)</code></td>
+      <td>initials</td>
+    </tr>
+  </tbody>
+</table>
+
+Fonts of the initials by size: <code>font-1-lg</code>, <code>font-1-md</code>, <code>font-1-sm</code>, <code>font-1-2xs</code>.

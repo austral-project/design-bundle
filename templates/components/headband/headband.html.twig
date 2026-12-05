@@ -1,0 +1,37 @@
+{#
+ # This file is part of the Austral Design Bundle package.
+ #
+ # (c) Austral <support@austral.dev>
+ #
+ # For the full copyright and license information, please view the LICENSE
+ # file that was distributed with this source code.
+ #}
+{#
+ # Headband: the top bar of a page. Above [data-sticky-keep]: the subtitle, hidden when the bar is sticky; the main
+ # line (picto, title, actions) stays visible. Styles: assets/components/headband.
+ #}
+{%- set actionsHtml -%}{% block actions %}{% endblock %}{%- endset -%}
+{%- set bottomHtml -%}{% block bottom %}{% endblock %}{%- endset -%}
+<header {{ attributes.defaults({class: 'headband'}) }}{% if sticky %} data-sticky-bandeau=""{% endif %}>
+  {%- if subTitle -%}
+    <div class="headband-top">
+      <p class="headband-subtitle">{{ subTitle }}</p>
+    </div>
+  {%- endif -%}
+  <div class="headband-main" data-sticky-keep="">
+    {%- if image -%}
+      <div class="headband-visual"><img src="{{ image }}" alt=""></div>
+    {%- elseif picto -%}
+      <div class="headband-visual headband-visual--picto"><twig:Austral:Picto name="{{ picto }}"/></div>
+    {%- endif -%}
+    <div class="headband-title">
+      {% component 'Austral:Title' with {htmlTag: htmlTag, size: 'lg', value: title|escape} %}{% endcomponent %}
+    </div>
+    {%- if actionsHtml|trim -%}
+      <div class="headband-actions">{{ actionsHtml }}</div>
+    {%- endif -%}
+  </div>
+  {%- if bottomHtml|trim -%}
+    <div class="headband-bottom">{{ bottomHtml }}</div>
+  {%- endif -%}
+</header>

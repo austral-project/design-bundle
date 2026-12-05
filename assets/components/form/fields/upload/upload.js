@@ -7,279 +7,375 @@
  * file that was distributed with this source code.
  */
 
-import {abstractField, DomEventManager, utils} from "@austral/design";
+import { abstractField, Config, Debug, DomEventManager, utils } from "@austral/design";
 
+/**
+ * Upload of a file (3.1 behaviour): a click on the zone opens the file input, a file can be dropped on it, the file is
+ * checked (MIME type, size, dimensions of a picture) then previewed.
+ *
+ *   <div class="file-upload-content" data-upload-file="" data-upload-file-options="{…}" data-upload-file-messages="{…}" data-upload-file-modal="#id">
+ *
+ * Classes of the element: is-dragover (a file is over the zone), loader (the file is read), has-error (the file is
+ * refused, for ERROR_DURATION), edit (there is a file: the edit button is shown on hover).
+ * Several files dropped on an upload of a collection with one template add an entry for each other file.
+ * Event: component::upload.change {file} on the element, to give it a file.
+ */
 export default class Upload extends abstractField {
 
-  static initComponent(componentName = null, callback = null) {
-    super.initComponent("upload-file", () => {
-    });
+  // Duration of the loader (ms): the circle of the loader is drawn in 1.5s, see _upload.scss.
+  static LOADER_DURATION = 1500;
+
+  // Duration of the display of the errors (ms), then the field comes back to its file.
+  static ERROR_DURATION = 1500;
+
+  static initComponent() {
+    super.initComponent("upload-file");
   }
 
   create(element) {
     super.create(element);
-    this.initialValue = this.element.value;
-
+    this.options = Object.assign({
+      "max-size": null,
+      "mime-types": [],
+      "image-sizes": {},
+      "file-path": null,
+      "mime-type-icons": "/bundles/australdesign/mime-type-files",
+      "delete-field-element": null,
+    }, JSON.parse(this.element.dataset.uploadFileOptions || "{}"));
+    this.messages = JSON.parse(this.element.dataset.uploadFileMessages || "{}");
+    this.input = this.element.querySelector(this.options["input-file"] || "input[type='file']");
+    this.inputName = this.input.getAttribute("name");
+    this.previewContainer = this.element.querySelector(".preview-file");
+    this.errorContainer = this.element.querySelector(".error-content .messages-content");
+    this.deleteInput = this.options["delete-field-element"] ? (this.formContainer || document).querySelector(this.options["delete-field-element"]) : null;
+    this.modal = this.element.dataset.uploadFileModal ? document.querySelector(this.element.dataset.uploadFileModal) : null;
     this.file = null;
     this.fileImageSize = {"width": 0, "height": 0};
-    this.input = this.element.querySelector("input");
-    this.button = this.element.querySelector(".button");
-    this.previewContainer = this.element.querySelector(".preview-file");
-    this.options = JSON.parse(this.element.dataset.fileOptions);
-    this.errorContainer = this.element.querySelector(".errors-content .messages-content");
-    if(this.input.files.length > 0)
-    {
+    if (this.input.files.length > 0) {
       this.handleFile(this.input.files[0]);
     }
+  }
 
+  inputField() {
+    return this.input;
   }
 
   addEventListener() {
     super.addEventListener();
 
-    DomEventManager.addListener(["drag", "dragstart", "dragend", "dragover", "dragenter", "dragleave", "drop"], (e) => {
-      e.preventDefault();
-      e.stopPropagation();
+    DomEventManager.addListener(["drag", "dragstart", "dragend", "dragover", "dragenter", "dragleave", "drop"], (event) => {
+      event.preventDefault();
+      event.stopPropagation();
     }, this.element);
 
-    DomEventManager.addListener(["dragstart", "dragover", "dragenter"], (e) => {
-      if(e.dataTransfer.types.includes("Files")) {
-        this.element.classList.add('is-dragover');
+    DomEventManager.addListener(["dragstart", "dragover", "dragenter"], (event) => {
+      if (event.dataTransfer.types.includes("Files")) {
+        this.element.classList.add("is-dragover");
       }
     }, this.element);
 
-    DomEventManager.addListener(["dragleave", "dragend"], (e) => {
-      this.element.classList.remove('is-dragover');
+    DomEventManager.addListener(["dragleave", "dragend"], () => {
+      this.element.classList.remove("is-dragover");
     }, this.element);
 
-    if(this.button) {
-      DomEventManager.addListener("click", (e) => {
-        e.preventDefault();
-        e.stopPropagation();
+    // The zone opens the file input, not the edit button (it opens its modal) nor the click of the input itself
+    DomEventManager.addListener("click", (event) => {
+      if (event.target !== this.input && !event.target.closest?.(".button-edit-content")) {
         this.input.click();
-      }, this.button);
-    }
-    DomEventManager.addListener("mouseenter", (e) => {
-      this.element.classList.add('button-view');
-    }, this.element);
-
-    DomEventManager.addListener("mouseleave", (e) => {
-      if(!this.element.classList.contains("load"))
-      {
-        this.element.classList.remove('button-view');
       }
     }, this.element);
 
-
-    DomEventManager.addListener("drop", (e) => {
-      if(e.dataTransfer.types.includes("Files")) {
-        DomEventManager.dispatch("component::upload.change", {"file": e.dataTransfer.files.item(0), "isDragover": true}, this.element);
+    DomEventManager.addListener("change", (event) => {
+      if (event.target.files.length > 0) {
+        DomEventManager.dispatch("component::upload.change", {"file": event.target.files[0]}, this.element);
       }
-    }, this.element);
-
-    DomEventManager.addListener("change", (e) => {
-      DomEventManager.dispatch("component::upload.change", {"file": e.target.files[0], "isDragover": false}, this.element);
     }, this.input);
 
-    DomEventManager.addListener("component::upload.change", (e) => {
-      this.initNewFile(e.detail.isDragover !== undefined ? e.detail.isDragover : false, false);
-      this.element.classList.remove('is-dragover');
-      this.button.classList.add('load');
-      this.element.classList.add('button-view');
-      setTimeout(() => {
-        this.removeDeleteFile();
-        this.handleFile(e.detail.file);
-        setTimeout(() => {
-          this.element.classList.remove('button-view');
-          this.button.classList.remove('load');
-        }, 300);
-      }, e.detail.isDragover !== undefined ? 800 : 400);
+    DomEventManager.addListener("drop", (event) => {
+      if (event.dataTransfer.types.includes("Files") && event.dataTransfer.files.length > 0) {
+        DomEventManager.dispatch("component::upload.change", {"file": event.dataTransfer.files.item(0)}, this.element);
+        this.dropInCollection(Array.from(event.dataTransfer.files).slice(1));
+      }
     }, this.element);
 
+    DomEventManager.addListener("component::upload.change", (event) => {
+      this.initNewFile(true, false);
+      setTimeout(() => {
+        this.removeDeleteFile();
+        this.handleFile(event.detail.file);
+        this.element.classList.remove("is-dragover");
+        setTimeout(() => {
+          this.element.classList.remove("loader");
+        }, 300);
+      }, Upload.LOADER_DURATION);
+    }, this.element);
   }
 
+  /**
+   * Other files dropped: an entry of the collection is added for each one, when the collection has one template.
+   *
+   * @param {File[]} files
+   * @return {void}
+   */
+  dropInCollection(files) {
+    const collectionElement = files.length > 0 ? this.element.closest("[data-collection]") : null;
+    const collection = collectionElement ? Config.getComponentByElement("collection", collectionElement) : null;
+    const templates = collection ? Object.keys(collection.collectionParameters.templates) : [];
+    if (templates.length !== 1) {
+      return;
+    }
+    files.forEach((file) => {
+      collection.elementAdd(templates[0]);
+      const upload = collection.container.lastElementChild?.querySelector("*[data-upload-file]");
+      if (upload) {
+        DomEventManager.dispatch("component::upload.change", {"file": file}, upload);
+      }
+    });
+  }
+
+  /**
+   * @return {File|null} The file chosen, sent by Request.js.
+   */
   uploadFile() {
     return this.file;
   }
 
+  /**
+   * Removes the file chosen: the field comes back to its current file; without one chosen, the current file is
+   * deleted (input of deletion of entity-file-bundle).
+   *
+   * @return {void}
+   */
   deleteFile() {
-    Debug.log('-- Component - Upload - Delete');
-    if(!this.file && this.deleteInput)
-    {
+    Debug.log("-- Component - Upload - Delete");
+    if (!this.file && this.deleteInput) {
       this.deleteInput.value = 1;
-      this.initNewFile(null, false);
+      this.initNewFile(false, false);
     }
     else {
-      this.initNewFile(null, true);
+      this.initNewFile(false, true);
     }
     this.input.value = null;
   }
 
-  removeDeleteFile()
-  {
-    if(this.deleteInput)
-    {
+  removeDeleteFile() {
+    if (this.deleteInput) {
       this.deleteInput.value = null;
     }
   }
 
-  initNewFile(dragOver, initial)
-  {
+  /**
+   * @param {boolean} loader - The file is read (is-dragover and loader).
+   * @param {boolean} initial - Back to the current file of the object.
+   * @return {void}
+   */
+  initNewFile(loader, initial) {
     this.file = null;
-    if(this.options['file-path'] && initial === true) {
-      let img = document.createElement("img");
-      img.src = this.options['file-path'];
-      this.previewContainer.innerHTML = "";
-      this.previewContainer.append(img);
-      this.element.classList.remove('has-error');
+    this.fileImageSize = {"width": 0, "height": 0};
+    this.previewContainer.innerHTML = "";
+    this.element.classList.remove("has-error");
+    if (this.options["file-path"] && initial === true) {
+      this.preview(this.options["file-path"]);
     }
     else {
-      this.previewContainer.innerHTML = "";
-      this.element.classList.remove('has-error');
-      this.element.classList.remove('edit');
+      this.element.classList.remove("edit");
+    }
+    if (loader) {
+      this.element.classList.add("is-dragover", "loader");
     }
   }
 
+  /**
+   * Checks the file then previews it.
+   *
+   * @param {File} file
+   * @return {void}
+   */
   handleFile(file) {
-    var absolutePathPicto = "/bundles/australdesignsystem/mime-type-files";
     this.file = file;
-    var hasError = false;
     this.errorContainer.innerHTML = "";
-    let mimeTypeAccepted = this.options["mime-types"];
-    if(mimeTypeAccepted.length > 0 && !mimeTypeAccepted.includes(this.file.type))
-    {
+    let hasError = false;
+    const mimeTypes = this.options["mime-types"] || [];
+    if (mimeTypes.length > 0 && !mimeTypes.includes(file.type)) {
       hasError = true;
-      this.addError("validators.errors.file.mimeTypesJs", {
-        "__MIME_TYPE__": this.file.type.replaceAll('image/', ""),
-        "__MIME_TYPE_ACCEPTED__": mimeTypeAccepted.join(", ").replaceAll('image/', "")
-      });
+      this.addError("mime-types", {"%type%": file.type || this.extension(file), "%types%": mimeTypes.join(", ")});
     }
-
-    let sizeLimit = this.options["max-size"];
-    if(this.file.size > sizeLimit)
-    {
+    const sizeLimit = this.options["max-size"];
+    if (sizeLimit && file.size > sizeLimit) {
       hasError = true;
-      this.addError("validators.errors.file.maxSizeJs", {
-        "__SIZE__": utils.file.fileSizeHumanize(this.file.size),
-        "__LIMIT__": utils.file.fileSizeHumanize(sizeLimit)
-      });
+      this.addError("max-size", {"%size%": utils.file.fileSizeHumanize(file.size), "%limit%": utils.file.fileSizeHumanize(sizeLimit)});
     }
-
-    if(!hasError)
-    {
-      if(this.file.type.indexOf("image") >= 0)
-      {
-        let imageSizes = this.options["image-sizes"];
-        var widthMax = this.previewContainer.offsetWidth;
-        var heightMax = this.previewContainer.offsetHeight;
-
-        var reader = new FileReader;
-        reader.onload = (event) => {
-          var img = new Image();
-          img.src = event.target.result;
-          img.onload = () => {
-            var orrigineW = img.width;
-            var orrigineH = img.height;
-
-            if(imageSizes.minWidth !== undefined  && orrigineW < imageSizes.minWidth || imageSizes.minHeight !== undefined && orrigineH < imageSizes.minHeight)
-            {
-              hasError = true;
-              this.addError("validators.errors.file.dimensionMin", {
-                "__DIMENSION__": orrigineW+"x"+orrigineH,
-                "__DIMENSION_MIN__": imageSizes.minWidth+"x"+imageSizes.minHeight
-              });
-            }
-            else if(imageSizes.maxWidth !== undefined && imageSizes.maxWidth > 0 && orrigineW > imageSizes.maxWidth || imageSizes.maxHeight !== undefined && imageSizes.maxHeight > 0 && orrigineH > imageSizes.maxHeight)
-            {
-              hasError = true;
-              this.addError("validators.errors.file.dimensionMax", {
-                "__DIMENSION__": orrigineW+"x"+orrigineH,
-                "__DIMENSION_MAX__": imageSizes.minWidth+"x"+imageSizes.minHeight
-              });
-            }
-
-            if(!hasError)
-            {
-              this.fileImageSize = {"width": orrigineW, "height": orrigineH};
-              var taille = utils.dom.calcFinalSize(orrigineW, orrigineH, widthMax, heightMax);
-              this.previewContainer.append(document.createElement('canvas'));
-              var canvas = this.previewContainer.querySelector("canvas");
-              if(!canvas) {
-                this.previewContainer.append(document.createElement("canvas"));
-                canvas = this.previewContainer.querySelector("canvas");
-              }
-              canvas.width = taille.width;
-              canvas.height = taille.height;
-              var context = canvas.getContext('2d');
-              context.drawImage(img, 0, 0, canvas.width, canvas.height);
-              this.element.classList.add('edit');
-            }
-            else
-            {
-              this.viewError();
-            }
-          };
-        };
-        reader.readAsDataURL(this.file);
-      }
-      else
-      {
-        this.element.classList.add('edit');
-        const fileTypeArray = this.file.type.split('/');
-        if(utils.file.fileExists(absolutePathPicto+"/"+fileTypeArray[1]+".png"))
-        {
-          this.previewContainer.innerHTML = "<img src='"+absolutePathPicto+"/"+fileTypeArray[1]+".png' />";
-        }
-        else
-        {
-          this.previewContainer.innerHTML = "<img src='"+absolutePathPicto+"/default.png' />";
-        }
-      }
-    }
-    else
-    {
+    if (hasError) {
       this.viewError();
     }
+    else if (file.type.startsWith("image/")) {
+      this.handleImage(file);
+    }
+    else {
+      this.preview(this.options["mime-type-icons"] + "/" + this.extension(file) + ".png", this.options["mime-type-icons"] + "/default.png");
+      this.element.classList.add("edit");
+      this.updateModal();
+    }
   }
 
+  /**
+   * Checks the dimensions of a picture (image-sizes: min_width, max_width, min_height, max_height) then draws it.
+   *
+   * @param {File} file
+   * @return {void}
+   */
+  handleImage(file) {
+    const sizes = this.options["image-sizes"] || {};
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      const img = new Image();
+      img.onload = () => {
+        const width = img.width;
+        const height = img.height;
+        if ((sizes.min_width && width < sizes.min_width) || (sizes.min_height && height < sizes.min_height)) {
+          this.addError("dimension-min", {"%dimension%": width + "x" + height, "%limit%": this.dimension(sizes.min_width, sizes.min_height)});
+          this.viewError();
+          return;
+        }
+        if ((sizes.max_width && width > sizes.max_width) || (sizes.max_height && height > sizes.max_height)) {
+          this.addError("dimension-max", {"%dimension%": width + "x" + height, "%limit%": this.dimension(sizes.max_width, sizes.max_height)});
+          this.viewError();
+          return;
+        }
+        this.fileImageSize = {"width": width, "height": height};
+        const widthMax = Math.max(this.previewContainer.offsetWidth, 400);
+        const heightMax = Math.max(this.previewContainer.offsetHeight, 400);
+        const size = utils.dom.calcFinalSize(width, height, widthMax, heightMax);
+        const canvas = document.createElement("canvas");
+        canvas.width = size.width;
+        canvas.height = size.height;
+        canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+        this.previewContainer.innerHTML = "";
+        this.previewContainer.append(canvas);
+        this.element.classList.add("edit");
+        this.updateModal(canvas.toDataURL());
+      };
+      img.src = event.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
 
+  /**
+   * Picture of the preview; fallback replaces it when it does not exist (icon of an unknown extension).
+   *
+   * @param {string} src
+   * @param {string|null} fallback
+   * @return {void}
+   */
+  preview(src, fallback = null) {
+    const img = document.createElement("img");
+    img.alt = this.file ? this.file.name : "";
+    if (fallback) {
+      img.addEventListener("error", () => { img.src = fallback; }, {once: true});
+    }
+    img.src = src;
+    this.previewContainer.innerHTML = "";
+    this.previewContainer.append(img);
+  }
 
-  getValueFileByKey(key) {
-    if(this.file)
-    {
-      if(key === "size") {
-        return utils.file.fileSizeHumanize(this.file.size);
-      } else if(key === "mime-type") {
-        return this.file.name.split('.').pop();
-      } else if(key === "dimensions" && this.fileImageSize.width && this.fileImageSize.height) {
-        return this.fileImageSize.width + "x"+this.fileImageSize.height+"px";
-      } else if(key === "reel-filename") {
-        return this.file.name;
+  /**
+   * Values of the default modal (data-upload-file-value) and its preview, for the file chosen.
+   *
+   * @param {string|null} src - Preview of a picture.
+   * @return {void}
+   */
+  updateModal(src = null) {
+    if (!this.modal || !this.file) {
+      return;
+    }
+    this.modal.querySelectorAll("*[data-upload-file-value]").forEach((element) => {
+      const value = this.getValueFileByKey(element.dataset.uploadFileValue);
+      element.hidden = !value;
+      const content = element.querySelector("dd");
+      if (content) {
+        content.textContent = value || "";
+      }
+    });
+    const preview = this.modal.querySelector(".file-upload-modal-preview");
+    const current = this.previewContainer.querySelector("img");
+    if (preview) {
+      preview.innerHTML = "";
+      if (src || current) {
+        const img = document.createElement("img");
+        img.alt = this.file.name;
+        img.src = src || current.src;
+        preview.append(img);
       }
     }
-    return null;
+    // The download link is the one of the current file, not of the file chosen
+    const download = this.modal.querySelector(".file-upload-download");
+    if (download) {
+      download.style.display = "none";
+    }
   }
 
+  /**
+   * @param {string} key - name, size, type or dimensions.
+   * @return {string|null}
+   */
+  getValueFileByKey(key) {
+    if (!this.file) {
+      return null;
+    }
+    const values = {
+      "name": this.file.name,
+      "size": utils.file.fileSizeHumanize(this.file.size),
+      "type": this.extension(this.file),
+      "dimensions": this.fileImageSize.width && this.fileImageSize.height ? this.fileImageSize.width + " x " + this.fileImageSize.height + " px" : null,
+    };
+    return values[key] ?? null;
+  }
 
-  addError(messageKey, replace)
-  {
-    var error = document.createElement('li');
-    if(Translate !== undefined)
-    {
-      error.textContent = Translate.trans(messageKey, replace);
-    }
-    else
-    {
-      error.textContent = messageKey;
-    }
+  /**
+   * @param {File} file
+   * @return {string} Extension of the file, in lower case.
+   */
+  extension(file) {
+    const parts = file.name.split(".");
+    return parts.length > 1 ? parts.pop().toLowerCase() : "default";
+  }
+
+  /**
+   * @param {number|null} width
+   * @param {number|null} height
+   * @return {string} "<width>x<height>", "?" for a dimension without limit.
+   */
+  dimension(width, height) {
+    return (width || "?") + "x" + (height || "?");
+  }
+
+  /**
+   * @param {string} key - Key of the message (data-upload-file-messages): mime-types, max-size, dimension-min, dimension-max.
+   * @param {Object<string, string>} replace - Placeholders and their values.
+   * @return {void}
+   */
+  addError(key, replace) {
+    let message = this.messages[key] || key;
+    Object.entries(replace).forEach(([placeholder, value]) => {
+      message = message.replaceAll(placeholder, value);
+    });
+    const error = document.createElement("li");
+    error.textContent = message;
     this.errorContainer.append(error);
   }
 
-  viewError()
-  {
+  /**
+   * Shows the errors, then comes back to the current file.
+   *
+   * @return {void}
+   */
+  viewError() {
+    this.element.classList.remove("edit");
+    this.element.classList.add("has-error");
     setTimeout(() => {
-      this.element.classList.add('has-error');
-    }, 200);
+      this.deleteFile();
+      this.element.classList.remove("has-error");
+    }, Upload.ERROR_DURATION);
   }
 
 }

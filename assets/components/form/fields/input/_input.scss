@@ -34,10 +34,14 @@ $input: (
     outline-internal-color: var(--section-neutral-light),
     value-color:            var(--section-neutral-dark),
     placeholder-color:      var(--section-base-md),
+    before-background-color: var(--section-neutral-light),
+    after-background-color: var(--section-neutral-light),
     addon-background-color: var(--base-10),
     icon-color:             var(--section-base-sg),
     interactive-color:      var(--section-color-1-md),
     opacity:                1,
+    // Space between the box of the field and its panels (select, datepicker, timepicker...)
+    dropdown-gap:           1rem,
     // List of suggestions (address) and of countries (phone)
     dropdown-border-color:          var(--base-200),
     dropdown-background-color:      var(--section-neutral-light),
@@ -65,6 +69,8 @@ $input: (
   disable: (
     background-color:       var(--base-50),
     border-color:           var(--base-200),
+    before-background-color: var(--base-50),
+    after-background-color: var(--base-50),
     addon-background-color: var(--base-50),
     opacity:                var(--opacity-md),
   ),
@@ -154,13 +160,14 @@ input:-webkit-autofill {
     background-size: var(--iti-flag-sprite-width) 16px;
   }
   .iti__arrow {
-    background-image: url("../../../../svg/austral-picto/simply-down.svg");
+    background: var(--field-row-info-color);
+    mask-image: url("../../../../svg/austral-picto/simply-down.svg");
     height: 1.4rem;
     width: 1.4rem;
     border:0;
-    background-repeat: no-repeat;
-    background-position: center center;
-    background-size: contain;
+    mask-repeat: no-repeat;
+    mask-position: center center;
+    mask-size: contain;
   }
 
   .iti__dropdown-content {

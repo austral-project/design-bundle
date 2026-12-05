@@ -8,57 +8,71 @@
  */
 @use "./../../../../styles/mixin/global" as global;
 @use "./../../../../styles/mixin/flex" as flex;
-@use "./../../../../styles/config/config" as config;
 @use "./../../../../styles/config/font" as font;
-@use './../../../../styles/config/variables/austral' as austral;
 @use './../field';
 
 // -------------------------------------------------------------------
 // Declaration of the upload
 // -------------------------------------------------------------------
 // Variables of the theme: --form-upload-<property>[-<state>].
+//   Box of the field (see _field.scss): background-color, border-size, border-color, radius, height (min height of
+//   the zone), padding, gap, outline-color, outline-internal-color, value-color, placeholder-color,
+//   addon-background-color, opacity.
+//   Zone: drop-border-color (inner border), drop-background-color (zone shown on a drag), dragover-background-color
+//   (a file is over the zone), drag-background-color (a file is dragged on the page), label-opacity (label and picto
+//   of the zone, 1 on hover), picto-color, picto-sheet-color (sheets of the picto), icon-color and
+//   icon-background-color (arrow of the drag), loader-color.
+//   Errors: error-background-color, error-color.
+//   Informations (tooltip): info-background-color, info-color, info-shadow-color.
 
-// Box of the upload
 $upload: (
   default: (
-    background-color:       var(--section-neutral-light),
-    border-size:            1px,
-    border-color:           var(--base-200),
-    radius:                 0,
-    height:                 4.8rem,
-    padding:                1.2rem,
-    gap:                    .8rem,
-    outline-color:          transparent,
-    outline-internal-color: var(--section-neutral-light),
-    value-color:            var(--section-neutral-dark),
-    placeholder-color:      var(--section-base-md),
-    addon-background-color: var(--base-10),
-    interactive-color:      var(--section-color-1-md),
-    opacity:                1,
-    icon-color:               var(--section-color-1-md),
-    icon-background-color:   var(--color-1-10),
-    drop-border-color:        var(--base-200),
-    drop-background-color:    var(--section-neutral-light),
+    background-color:          var(--section-neutral-light),
+    border-size:               1px,
+    border-color:              var(--base-200),
+    radius:                    var(--radius-lg),
+    height:                    25rem,
+    padding:                   1.2rem,
+    gap:                       .8rem,
+    outline-color:             transparent,
+    outline-internal-color:    var(--section-neutral-light),
+    value-color:               var(--section-neutral-dark),
+    placeholder-color:         var(--section-base-md),
+    addon-background-color:    var(--base-10),
+    opacity:                   1,
+    drop-border-color:         var(--section-neutral-light),
+    drop-background-color:     var(--section-neutral-light),
+    dragover-background-color: var(--color-6-100),
+    drag-background-color:     var(--color-6-50),
+    label-opacity:             .55,
+    picto-color:               var(--section-neutral-dark),
+    picto-sheet-color:         var(--section-neutral-light),
+    icon-color:                var(--section-neutral-dark),
+    icon-background-color:     var(--section-neutral-light),
+    loader-color:              var(--section-neutral-light),
+    error-background-color:    var(--color-5-100),
+    error-color:               var(--color-5-500),
+    info-background-color:     var(--section-neutral-light),
+    info-color:                var(--section-neutral-dark),
+    info-shadow-color:         var(--content-shadow-color),
   ),
   error: (
-    background-color:       var(--section-neutral-light),
-    border-color:           var(--others-info-error-md),
+    border-color:              var(--others-info-error-md),
   ),
   hover: (
-    background-color:       var(--others-info-highlight-lg),
-    border-color:           var(--section-color-2-lg),
+    background-color:          var(--others-info-highlight-lg),
+    border-color:              var(--section-color-2-lg),
   ),
   focus: (
-    background-color:       var(--others-info-highlight-lg),
-    border-color:           var(--section-color-2-lg),
-    outline-color:          var(--section-highlight-color),
-    outline-internal-color: var(--section-neutral-light),
+    background-color:          var(--others-info-highlight-lg),
+    border-color:              var(--section-color-2-lg),
+    outline-color:             var(--section-highlight-color),
   ),
   disable: (
-    background-color:       var(--base-50),
-    border-color:           var(--base-200),
-    addon-background-color: var(--base-50),
-    opacity:                var(--opacity-md),
+    background-color:          var(--base-50),
+    border-color:              var(--base-200),
+    addon-background-color:    var(--base-50),
+    opacity:                   var(--opacity-md),
   ),
 );
 
@@ -66,222 +80,417 @@ $upload-mobile: (
   default: (
     radius: var(--radius-md),
     gap:    .6rem,
+    height: 20rem,
   ),
 );
 
 @include field.field-declaration(upload, "&.field-row-file", $upload, field, $upload-mobile);
 
+// -------------------------------------------------------------------
+// Box of the field: the zone takes all its width
+// -------------------------------------------------------------------
+.field-container.field-container-type-file {
+  .field-content {
+    @include flex.flex(1);
+    padding: 0;
+    .field {
+      @include flex.display();
+      @include flex.flex(1);
+      position: relative;
+      align-self: stretch;
+    }
+  }
+}
 
+// -------------------------------------------------------------------
+// Zone of the upload (3.1)
+// -------------------------------------------------------------------
+.file-upload-content {
+  @include flex.flex(1);
+  @include flex.display();
+  @include flex.align-items(center);
+  @include flex.align-content(center);
+  @include flex.justify-content(center);
+  @include global.transition-default();
+  position: relative;
+  min-height: var(--field-height);
+  border: .2rem solid var(--field-drop-border-color);
+  border-radius: var(--field-radius);
+  overflow: hidden;
+  cursor: pointer;
+  z-index: 10;
 
+  // Preview, zone of the drag: on all the zone
+  .drag-container,
+  .preview-file {
+    position: absolute;
+    height: 100%;
+    width: 100%;
+    top: 0;
+    left: 0;
+    z-index: 10;
+    canvas,
+    img {
+      @include global.image-cover(contain);
+    }
+  }
 
-.field-container {
-  &.field-container-type-file {
-    background: var(--field-addon-background-color, var(--base-10));
-    border: var(--field-border-size, 1px) solid var(--field-drop-border-color, var(--base-200));
-    padding: var(--margin-sm);
-    .field-content {
-      padding: 0;
-      .field {
-        position:initial;
+  // Zone shown while a file is dragged (drag-picto) or read (drag-loader)
+  .drag-container {
+    @include flex.display();
+    @include flex.align-items(center);
+    @include flex.align-content(center);
+    @include flex.justify-content(center);
+    @include global.transition-default();
+    background: var(--field-drop-background-color);
+    z-index: 20;
+    opacity: 0;
+    pointer-events: none;
+    .drag-loader {
+      @include global.transition-default();
+      @include global.position-middle();
+      position: absolute;
+      opacity: 0;
+      height: 5rem;
+      width: 5rem;
+      z-index: 10;
+      color: var(--field-loader-color);
+      svg {
+        width: 100%;
+        height: 100%;
+      }
+      .loader-path {
+        opacity: .5;
+      }
+      // The circle is drawn while the file is read (Upload.LOADER_DURATION)
+      .loader-animate {
+        stroke-dashoffset: 221.9114857512855px;
+        stroke-dasharray: 221.9114857512855px;
+        transition: stroke-dashoffset 1.5s cubic-bezier(0.76, 0, 0.24, 1) 0s;
+      }
+    }
+    .drag-picto {
+      @include flex.display();
+      @include flex.align-items(center);
+      @include flex.align-content(center);
+      @include flex.justify-content(center);
+      @include global.transition-default();
+      position: relative;
+      opacity: 1;
+      height: 3.6rem;
+      width: 3.6rem;
+      border-radius: 100%;
+      background: var(--field-icon-background-color);
+      .picto {
+        --picto-svg-color: var(--field-icon-color);
+        --picto-width: 1.6rem;
+        --picto-height: 1.6rem;
+      }
+      &:after {
+        @include global.position-middle();
+        content: '';
+        display: block;
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
+        background: var(--field-icon-background-color);
+        position: absolute;
+        z-index: -1;
+        transform-origin: left top;
+        animation: upload-sonar 1.5s linear infinite;
       }
     }
   }
-}
 
-.dragover-event,
-.is-dragover {
-  .drop-trigger-upload {
-    opacity: 1 !important;
-    pointer-events:all !important;
-  }
-}
-
-.file-upload-content {
-  &.loader {
-    .loader-content {
-      width: 40%;
-      height: 40%;
-    }
-  }
-  .loader-content {
-    @include global.position-middle();
+  // Errors of the file chosen (has-error, for Upload.ERROR_DURATION)
+  .error-content {
+    @include flex.display();
+    @include flex.align-items(center);
+    @include flex.align-content(center);
+    @include flex.justify-content(center);
+    @include global.transition-default();
     position: absolute;
-    width: 0;
-    height: 0;
-  }
-  .error-content  {
-    position:absolute;
+    top: 0;
+    left: 0;
+    height: 100%;
+    width: 100%;
+    background: var(--field-error-background-color);
+    z-index: 18;
     opacity: 0;
     pointer-events: none;
+    .error-picto {
+      @include flex.display();
+      @include flex.align-items(center);
+      @include flex.align-content(center);
+      @include flex.justify-content(center);
+      position: relative;
+      height: 5rem;
+      width: 5rem;
+      border-radius: 100%;
+      background: var(--field-icon-background-color);
+      .picto {
+        --picto-svg-color: var(--field-error-color);
+        --picto-width: 1.6rem;
+        --picto-height: 1.6rem;
+      }
+    }
+    .messages-content {
+      @include flex.display();
+      @include flex.direction(column);
+      @include flex.align-items(center);
+      @include flex.align-content(center);
+      @include flex.justify-content(center);
+      height: 50%;
+      position: absolute;
+      bottom: 0;
+      padding: 0 var(--field-padding);
+      text-align: center;
+      li {
+        @extend .font-1-md;
+        --font-color: var(--field-error-color);
+      }
+    }
+  }
+
+  // Button of edition, shown on hover when there is a file (edit)
+  .button-edit-content {
+    @include global.transition-default();
+    position: relative;
+    opacity: 0;
+    z-index: 100;
+    pointer-events: none;
+  }
+
+  // Label and picto of the zone
+  .label-content {
+    @include global.position-middle();
+    @include global.transition-default();
+    @include flex.display();
+    @include flex.direction(column);
+    @include flex.align-items(center);
+    @include flex.align-content(center);
+    @include flex.justify-content(center);
+    position: absolute;
+    width: 100%;
+    opacity: var(--field-label-opacity);
+    color: var(--field-picto-color);
+    .picto-content {
+      position: relative;
+      .upload-picto-sheet {
+        fill: var(--field-picto-sheet-color);
+      }
+    }
+    .label-add {
+      @extend .font-1-md;
+      --font-color: var(--field-value-color);
+    }
+  }
+
+  // Sheets of the picto: they move apart on hover (3.1)
+  .upload-picto-left-to,
+  .upload-picto-left-tr,
+  .upload-picto-right-to,
+  .upload-picto-right-tr {
+    @include global.transition-default();
+  }
+  .upload-picto-left-to {
+    transform: translate(24.5px, 26.5px);
+  }
+  .upload-picto-left-tr {
+    transform: rotate(-13deg);
+  }
+  .upload-picto-right-to {
+    transform: translate(45.5px, 30.5px);
+  }
+  .upload-picto-right-tr {
+    transform: rotate(7deg);
+  }
+
+  // States
+  &:hover {
+    .label-content {
+      opacity: 1;
+    }
+    .upload-picto-left-to {
+      transform: translate(21.5px, 21.5px);
+    }
+    .upload-picto-left-tr {
+      transform: rotate(-18deg);
+    }
+    .upload-picto-right-to {
+      transform: translate(50.5px, 26.5px);
+    }
+    .upload-picto-right-tr {
+      transform: rotate(12deg);
+    }
+  }
+  &.edit {
+    .label-content {
+      opacity: 0;
+    }
+    .button-edit-content {
+      pointer-events: auto;
+    }
+    &:hover .button-edit-content {
+      opacity: 1;
+    }
+  }
+  &.is-dragover {
+    .drag-container {
+      opacity: 1;
+      background: var(--field-dragover-background-color);
+      .drag-picto {
+        height: 5rem;
+        width: 5rem;
+      }
+    }
+    .label-content,
+    .button-edit-content {
+      opacity: 0;
+    }
+  }
+  &.loader {
+    .drag-container {
+      .drag-loader {
+        opacity: 1;
+        .loader-animate {
+          stroke-dashoffset: 0;
+        }
+      }
+      .drag-picto {
+        opacity: 0;
+      }
+    }
+    .label-content {
+      opacity: 0;
+    }
   }
   &.has-error {
-    .error-content  {
+    .error-content {
       opacity: 1;
       pointer-events: auto;
     }
   }
 }
 
-.field-container-type-file {
-  @include flex.display();
-  background: var(--field-background-color, var(--section-neutral-light));
-  border: var(--field-border-size, 1px) solid var(--field-border-color, var(--base-200));
-  padding: 2rem;
-  .field-content {
-    flex: initial;
-    position: initial;
-  }
-
-
+// A file is dragged on the page (class of the body, Page.js)
+.dragover-event {
   .file-upload-content {
-    &.button-view {
-      .file-card {
-        .button {
-          opacity: 1;
-        }
-      }
+    .drag-container {
+      background: var(--field-drag-background-color);
+      opacity: 1;
     }
-    &.is-dragover {
-      .drop-trigger-upload {
-        .drag-picto-viewer {
-          opacity: 0;
-        }
-        .drag-picto-accepted {
-          opacity: 1;
-        }
-      }
-    }
-    &.loader {
-      .drop-trigger-upload {
-        .drag-picto-accepted,
-        .drag-picto-viewer {
-          opacity: 0;
-        }
-      }
-      .picto-loading {
-        opacity: 1;
-        animation: picto-spin-center 1200ms linear infinite normal forwards;
-      }
-    }
-    &.has-error {
-      .errors-content {
-        opacity: 1;
-      }
-    }
-    &.edit {
-      .file-card {
-        .no-file {
-          opacity: 0;
-        }
-      }
+    .label-content {
+      opacity: 0;
     }
   }
+}
 
-  .drop-trigger-upload {
-    position:absolute;
-    height:100%;
-    width:100%;
-    top:0;
-    left:0;
-    border-radius: var(--field-radius, 0);
-    background: var(--field-icon-background-color, var(--color-1-10));
+@keyframes upload-sonar {
+  0% {
     opacity: 0;
-    z-index: 1000;
-    pointer-events: none;
-    .picto-loading,
-    .drag-picto-viewer,
-    .drag-picto-accepted {
-      @include global.position-middle();
-      position:absolute;
-      opacity: 1;
-      .picto {
-        --picto-svg-color: var(--field-icon-color, var(--section-color-1-md));
-        --picto-width: 4rem;
-        --picto-height: 4rem;
-      }
-    }
-    .picto-loading {
-      --button-icon-color: var(--field-icon-color, var(--section-color-1-md));
-      width: 4rem;
-      height: 4rem;
-    }
-    .drag-picto-accepted {
-      opacity: 0;
-    }
-    .picto-loading {
-      opacity: 0;
-    }
+    transform: scale(1) translate(-50%, -50%);
   }
-  .file-card {
-    @include global.transition-default();
-    border-radius: var(--field-radius, 0);
-    border: var(--field-border-size, 1px) solid var(--field-border-color, var(--base-200));
-    overflow: hidden;
-    width: 10rem;
-    height: 10rem;
-    cursor: pointer;
-    background: var(--field-drop-background-color, var(--section-neutral-light));
-    position:relative;
-    .preview-file {
-      @include flex.display();
-      @include flex.justify-content(center);
-      @include flex.align(center);
-      @include global.position-middle();
-      position:absolute;
-      z-index: 10;
-      height: 10rem;
-      width: 10rem;
-      img {
-        position:relative;
-        height: 100%;
-        width: 100%;
-        object-fit: contain;
-      }
-    }
-    .no-file {
-      @include global.position-middle();
-      position:absolute;
-      z-index: 6;
-      opacity: 1;
-    }
-    .button {
-      height: 100%;
-      width: 100%;
-      position:absolute;
-      top: 0;
-      left: 0;
-      opacity: 0;
-      z-index: 20;
-      border:0;
+  50% {
+    opacity: .5;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.5) translate(-50%, -50%);
+  }
+}
+
+// -------------------------------------------------------------------
+// Informations of the upload: tooltip of the button at the top right (helper of 3.1)
+// -------------------------------------------------------------------
+.file-upload-helper {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 30;
+  .file-upload-helper-button {
+    @include flex.display();
+    @include flex.align-items(center);
+    @include flex.justify-content(center);
+    height: 2.2rem;
+    width: 2.2rem;
+    padding: 0;
+    border: 0;
+    background: var(--field-info-background-color);
+    cursor: help;
+    border-top-right-radius: var(--radius-lg);
+    .picto {
+      --picto-svg-color: var(--field-info-color);
+      --picto-width: 1.2rem;
+      --picto-height: 1.2rem;
     }
   }
   .file-upload-info {
+    @include global.position-middle-y();
+    @include global.transition-default();
+    position: absolute;
+    right: calc(100% + .5rem);
+    width: 30rem;
+    padding: 1.5rem;
+    background: var(--field-info-background-color);
+    box-shadow: 0 0 2rem 0 var(--field-info-shadow-color);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
     p {
-      @extend .font-1-xs;
-      --font-line-height: 1.8rem;
+      @extend .font-1-sm;
+      --font-color: var(--field-info-color);
+      & + p {
+        padding-top: .4rem;
+      }
     }
   }
-  .errors-content {
-    @include flex.display();
-    @include flex.justify-content(flex-start);
-    @include flex.align(center);
-    opacity: 0;
-    gap:1rem;
-    position:absolute;
-    bottom: var(--margin-sm);
-    left: calc(9.5rem + var(--margin-sm) + var(--field-padding, 1.2rem));
-    margin-top: var(--margin-2xs);
-    .picto {
-      --picto-svg-color: var(--others-info-error-md);
+  &:hover,
+  &:focus-within {
+    .file-upload-info {
+      right: calc(100% + 1rem);
+      opacity: 1;
+      visibility: visible;
     }
-    li {
-      @extend .font;
-      --font-family: var(--field-row-info-family);
-      --font-size: var(--field-row-info-size);
-      --font-weight: var(--field-row-info-weight);
-      --font-line-height: var(--field-row-info-line-height);
-      --font-letter-spacing: var(--field-row-info-letter-spacing);
-      --font-color: var(--others-info-error-md);
+  }
+}
+
+// -------------------------------------------------------------------
+// Default modal of edition: informations of the file
+// -------------------------------------------------------------------
+.file-upload-modal {
+  @include flex.display();
+  @include flex.direction(column);
+  gap: var(--margin-sm);
+  .file-upload-modal-preview {
+    height: 25rem;
+    background: var(--base-10);
+    img {
+      @include global.image-cover(contain);
+    }
+  }
+  .file-upload-values {
+    @include flex.display();
+    @include flex.direction(column);
+    gap: var(--margin-2xs);
+    margin: 0;
+  }
+  .file-upload-value {
+    @include flex.display();
+    gap: var(--margin-xs);
+    &[hidden] {
+      display: none;
+    }
+    dt {
+      @extend .font-1-sm;
+      --font-color: var(--section-base-md);
+      min-width: 10rem;
+    }
+    dd {
+      @extend .font-1-sm;
+      --font-color: var(--section-neutral-dark);
+      margin: 0;
+      word-break: break-all;
     }
   }
 }

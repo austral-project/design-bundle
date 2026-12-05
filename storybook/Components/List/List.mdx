@@ -1,0 +1,162 @@
+import { Canvas, Meta } from '@storybook/addon-docs';
+
+import * as ListStories from './List.stories.js';
+
+<Meta of={ListStories} title="Components/List"/>
+
+# List
+
+The list theme (<code>@AustralDesign/list/austral-list.html.twig</code>, component <code>Austral:List</code>) renders the view of a list with the components of the design system: toolbar, table or list (with the children), actions, switch, choices, pagination, empty state. The view is the array built by <code>ListViewBuilder</code> of austral/list-bundle (contract in its README): design-bundle does not depend on list-bundle.
+
+## Examples
+
+The demo view (pages, with children) is given by the component <code>Storybook:List</code> of the Storybook project.
+
+### Table
+<Canvas of={ListStories.Table} />
+
+### List (layout list, children)
+<Canvas of={ListStories.List} />
+
+### Empty
+<Canvas of={ListStories.Empty} />
+
+## Twig
+
+```twig
+{{ include('@AustralDesign/list/austral-list.html.twig', {list: view}) }}
+
+<twig:Austral:List list="{{ view }}"/>
+<twig:Austral:List list="{{ view }}" theme="@AustralAdmin/list/austral-admin-list.html.twig"/>
+```
+
+A theme of the application extends it and overrides some blocks (e.g. the admin: the POST actions, the switches and the choices are forms with a CSRF token, class <code>austral-list-form</code>).
+
+<table>
+  <thead>
+    <tr>
+      <th>Block</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>austral_list</code></td>
+      <td>the list: toolbar, table or list, empty state, pagination</td>
+    </tr>
+    <tr>
+      <td><code>austral_list_actions</code></td>
+      <td>a list of actions (variable <code>place</code>: <code>toolbar</code>, <code>row</code>, <code>menu</code>)</td>
+    </tr>
+    <tr>
+      <td><code>austral_list_action</code></td>
+      <td>an action, or a group of actions</td>
+    </tr>
+    <tr>
+      <td><code>austral_list_action_button</code></td>
+      <td>the <code>Austral:Button</code> of an action (variables <code>action</code>, <code>label</code>, <code>place</code>, <code>tag</code>, <code>type</code>, <code>href</code>, <code>attr</code>): a theme wraps it in a form for a POST</td>
+    </tr>
+    <tr>
+      <td><code>austral_list_action_group</code></td>
+      <td>a group: a button and a toast with its actions</td>
+    </tr>
+    <tr>
+      <td><code>austral_list_switch_label</code>, <code>austral_list_choice_label</code></td>
+      <td>content of a switch, of a choice</td>
+    </tr>
+    <tr>
+      <td><code>austral_list_pagination</code></td>
+      <td>previous, pages, next</td>
+    </tr>
+  </tbody>
+</table>
+
+The theme reuses the components: the actions are <code>Austral:Buttons</code>, the pagination is <a href="/?path=/docs/components-pagination--documentation" target="_top"><code>Austral:Pagination</code></a> with the URLs of the view (<code>urls</code>, <code>previousUrl</code>, <code>nextUrl</code>), the switch is drawn as the toggle of the forms: its colors are the variables <code>--form-toggle-*</code>, also set by the colors of a <code>SwitchColumn</code> (<code>button_colors</code>, <code>background_colors</code>).
+
+## Theme variables
+
+<table>
+  <thead>
+    <tr>
+      <th>Property</th>
+      <th>default</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>gap</code></td>
+      <td><code>var(--margin-md)</code></td>
+    </tr>
+    <tr>
+      <td><code>radius</code></td>
+      <td><code>var(--radius-lg)</code></td>
+    </tr>
+    <tr>
+      <td><code>border-color</code></td>
+      <td><code>var(--content-border-color)</code></td>
+    </tr>
+    <tr>
+      <td><code>background-color</code></td>
+      <td><code>var(--section-neutral-light)</code></td>
+    </tr>
+    <tr>
+      <td><code>header-background-color</code></td>
+      <td><code>var(--base-10)</code></td>
+    </tr>
+    <tr>
+      <td><code>header-color</code></td>
+      <td><code>var(--section-base-md)</code></td>
+    </tr>
+    <tr>
+      <td><code>header-padding</code></td>
+      <td><code>1.6rem 1.5rem</code></td>
+    </tr>
+    <tr>
+      <td><code>cell-padding</code></td>
+      <td><code>1.6rem 1.5rem</code></td>
+    </tr>
+    <tr>
+      <td><code>cell-color</code></td>
+      <td><code>var(--section-neutral-dark)</code></td>
+    </tr>
+    <tr>
+      <td><code>row-border-color</code></td>
+      <td><code>var(--content-border-color)</code></td>
+    </tr>
+    <tr>
+      <td><code>row-hover-background-color</code></td>
+      <td><code>var(--others-info-highlight-lg)</code></td>
+    </tr>
+    <tr>
+      <td><code>depth-indent</code></td>
+      <td><code>2.4rem</code></td>
+    </tr>
+    <tr>
+      <td><code>image-size</code></td>
+      <td><code>4.8rem</code></td>
+    </tr>
+    <tr>
+      <td><code>choice-background-color</code></td>
+      <td><code>var(--base-10)</code></td>
+    </tr>
+    <tr>
+      <td><code>choice-color</code></td>
+      <td><code>var(--section-neutral-dark)</code></td>
+    </tr>
+    <tr>
+      <td><code>choice-background-color-current</code></td>
+      <td><code>var(--color-1-10)</code></td>
+    </tr>
+    <tr>
+      <td><code>choice-color-current</code></td>
+      <td><code>var(--section-color-1-md)</code></td>
+    </tr>
+    <tr>
+      <td><code>empty-color</code></td>
+      <td><code>var(--section-base-md)</code></td>
+    </tr>
+  </tbody>
+</table>
+
+Variable of the theme: <code>--list-&lt;variant&gt;-&lt;property&gt;</code> (<code>--list-default-&lt;property&gt;</code> for all, <code>--list-&lt;variant&gt;-&lt;property&gt;</code> for a variant), read as <code>--list-&lt;property&gt;</code> by the component.
+

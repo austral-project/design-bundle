@@ -7,86 +7,61 @@
  * file that was distributed with this source code.
  */
 
-// stories/Title.stories.js
+// Title: Austral:Title, its tag (h1 to h6, span), its size (default: from the tag), a text before / after and a text
+// under it.
 import { twig } from '@sensiolabs/storybook-symfony-webpack5';
 
 const argTypes = {
   sectionTheme: {
     name: 'Section color theme',
-    description: 'Change the area color',
+    description: 'Theme of the section around the title',
     options: ['section-theme-primary', 'section-theme-secondary'],
-    control: {type: 'select', required: true},
-    table: {
-      type: {summary: 'string'},
-      defaultValue: {summary: 'section-theme-primary'}
-    }
+    control: {type: 'select'},
+    table: {type: {summary: 'string'}, defaultValue: {summary: 'section-theme-primary'}},
   },
   htmlTag: {
-    name: 'Html Tag',
-    description: 'Html Tag value',
-    options: ['h1', 'h2', 'h3', 'h4', 'h5', 'h6', "span"],
-    control: {type: 'select', required: true},
-    table: {
-      type: {summary: 'string'},
-      defaultValue: {summary: 'h2'}
-    }
-  },
-  theme: {
-    name: 'Theme',
-    description: 'Theme value',
-    options: ['default'],
-    control: {type: 'select', required: true},
-    table: {
-      type: {summary: 'string'},
-      defaultValue: {summary: 'default'}
-    }
+    name: 'Tag',
+    description: 'Tag of the title',
+    options: ['h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'span'],
+    control: {type: 'select'},
+    table: {type: {summary: 'string'}, defaultValue: {summary: 'span'}},
   },
   size: {
     name: 'Size',
-    description: 'Size value',
-    options: ['default', 'xl', 'lg', 'md', 'sm', 'xs', '2xs', "3xs"],
-    control: {type: 'select', required: true},
-    table: {
-      type: {summary: 'string'},
-      defaultValue: {summary: 'default'}
-    }
+    description: 'default: the size of the tag (h1: lg, h2: md... span: the default values)',
+    options: ['default', 'xl', 'lg', 'md', 'sm', 'xs', '2xs', '3xs'],
+    control: {type: 'select'},
+    table: {type: {summary: 'string'}, defaultValue: {summary: 'default'}},
   },
+  value: {name: 'Value', description: 'Title', control: {type: 'text'}},
+  before: {name: 'Before', description: 'Text before the title (sup title)', control: {type: 'text'}},
+  after: {name: 'After', description: 'Text after the title (sub title)', control: {type: 'text'}},
+  text: {name: 'Text', description: 'Text under the title', control: {type: 'text'}},
+  center: {name: 'Center', description: 'Centered', control: {type: 'boolean'}},
 };
 
 const args = {
   sectionTheme: "section-theme-primary",
   htmlTag: "h2",
   size: "default",
-  theme: "default",
+  value: "This is a title",
   before: "",
-  value: "This is title",
   after: "",
-  center: false,
   text: "",
-  link: "",
-}
+  center: false,
+};
 
 export default {
   viewMode: 'canvas',
   tags: ['autodocs'],
   render: (args) => ({
-    tags: ['autodocs'],
     template: twig`
       <div class="area-container area-storybook-demo {{ sectionTheme }}">
-        <twig:Austral:Title
-          htmlTag="{{ htmlTag }}"
-          size="{{ size }}"
-          theme="{{ theme }}"
-          value="{{ value }}"
-          center="{{ center }}"
-          text="{{ text }}"
-        >
-          ${args.before ? '<twig:block name="before">'+args.before+'</twig:block>' : ''}
-          ${args.after ? '<twig:block name="after">'+args.after+'</twig:block>' : ''}
-          ${args.link ? '<twig:block name="link"><twig:Austral:Link htmlTag="a" entitled="{{ link }}"></twig:Austral:Link></twig:block>' : ''}
+        <twig:Austral:Title htmlTag="{{ htmlTag }}" size="{{ size }}" value="{{ value }}" center="{{ center }}" text="{{ text }}">
+          ${args.before ? `<twig:block name="before">${args.before}</twig:block>` : ''}
+          ${args.after ? `<twig:block name="after">${args.after}</twig:block>` : ''}
         </twig:Austral:Title>
-      </div>
-    `
+      </div>`
   })
 };
 
@@ -94,127 +69,61 @@ export const Demo = {
   tags:     ['autodocs', '!dev'],
   viewMode: 'docs',
   argTypes: argTypes,
-  args: args
+  args:     args,
 };
-
-const argsDefault = {
-  sectionTheme: "section-theme-primary",
-  htmlTag: "h2",
-  size: "default",
-  theme: "default",
-  before: "",
-  value: "This is title",
-  after: "",
-  center: false,
-  text: "",
-  link: "",
-}
 
 export const Default = {
+  tags:     ['autodocs'],
   argTypes: argTypes,
-  args: argsDefault
+  args:     args,
 };
-
-const argsWithBefore = {
-  sectionTheme: "section-theme-primary",
-  htmlTag: "h2",
-  size: "default",
-  theme: "default",
-  value: "Title",
-  before: "Sup title",
-  center: false,
-  text: "",
-  link: "",
-}
 
 export const WithBefore = {
+  tags:     ['autodocs'],
   argTypes: argTypes,
-  args: argsWithBefore
+  args:     {...args, value: "Title", before: "Sup title"},
 };
-
-const argsWithAfter = {
-  sectionTheme: "section-theme-primary",
-  htmlTag: "h2",
-  size: "default",
-  theme: "default",
-  value: "Title",
-  after: "Sub title",
-  center: false,
-  text: "",
-  link: "",
-}
 
 export const WithAfter = {
+  tags:     ['autodocs'],
   argTypes: argTypes,
-  args: argsWithAfter
+  args:     {...args, value: "Title", after: "Sub title"},
 };
 
-export const TitlesList = {
+export const WithText = {
+  tags:     ['autodocs'],
   argTypes: argTypes,
-  args: argsWithAfter,
-  render: (args) => ({
-    tags: ['autodocs'],
+  args:     {...args, value: "Title", text: "A text under the title, to introduce the content of the section."},
+};
+
+export const Center = {
+  tags:     ['autodocs'],
+  argTypes: argTypes,
+  args:     {...args, value: "Title", before: "Sup title", text: "A text under the title.", center: true},
+};
+
+// The tags with their default size, then the sizes on a h2
+const tags = ['h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'span'];
+const sizes = ['xl', 'lg', 'md', 'sm', 'xs', '2xs', '3xs'];
+
+export const Tags = {
+  tags:     ['autodocs'],
+  args:     {sectionTheme: "section-theme-primary"},
+  render:   () => ({
     template: twig`
-      <div class="area-container mb20 area-storybook-demo {{ sectionTheme }}">
-        <twig:Austral:Title
-          htmlTag="h1"
-          theme="title-xl"
-          value="This is a title H1 - theme XL"
-          center="{{ false }}"
-          headline=""
-        >
-        </twig:Austral:Title>
-      </div>
-      <div class="area-container mb20 area-storybook-demo {{ sectionTheme }}">
-        <twig:Austral:Title
-          htmlTag="h1"
-          theme="default"
-          value="This is a title H1"
-          center="{{ false }}"
-          headline=""
-        >
-        </twig:Austral:Title>
-      </div>
-      <div class="area-container mb20 area-storybook-demo {{ sectionTheme }}">
-        <twig:Austral:Title
-          htmlTag="h2"
-          theme="default"
-          value="This is a title H2"
-          center="{{ false }}"
-          headline=""
-        >
-        </twig:Austral:Title>
-      </div>
-      <div class="area-container mb20 area-storybook-demo {{ sectionTheme }}">
-        <twig:Austral:Title
-          htmlTag="h3"
-          theme="default"
-          value="This is a title H3"
-          center="{{ false }}"
-          headline=""
-        >
-        </twig:Austral:Title>
-      </div>
-      <div class="area-container mb20 area-storybook-demo {{ sectionTheme }}">
-        <twig:Austral:Title
-          htmlTag="h4"
-          theme="default"
-          value="This is a title H4"
-          center="{{ false }}"
-          headline=""
-        >
-        </twig:Austral:Title>
-      </div>
       <div class="area-container area-storybook-demo {{ sectionTheme }}">
-        <twig:Austral:Title
-          htmlTag="h5"
-          theme="default"
-          value="This is a title H5"
-          center="{{ false }}"
-          headline=""
-        >
-        </twig:Austral:Title>
-      </div>
-    `
-  })
+        ${tags.map((tag) => `<twig:Austral:Title htmlTag="${tag}" value="Title ${tag}"/>`).join("\n")}
+      </div>`
+  }),
+};
+
+export const Sizes = {
+  tags:     ['autodocs'],
+  args:     {sectionTheme: "section-theme-primary"},
+  render:   () => ({
+    template: twig`
+      <div class="area-container area-storybook-demo {{ sectionTheme }}">
+        ${sizes.map((size) => `<twig:Austral:Title htmlTag="h2" size="${size}" value="Title ${size}"/>`).join("\n")}
+      </div>`
+  }),
 };

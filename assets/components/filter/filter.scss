@@ -1,0 +1,76 @@
+/*!
+ * This file is part of the Austral Design Bundle package.
+ *
+ * (c) Austral <support@austral.dev>
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+
+@use "./../../styles/mixin/global" as global;
+@use "./../../styles/mixin/flex" as flex;
+@use "./../../styles/config/config" as config;
+@use "./../../styles/mixin/declaration";
+
+// -------------------------------------------------------------------
+// Declaration of the filters (theme @AustralDesign/filter/austral-filter.html.twig)
+// -------------------------------------------------------------------
+// Variables of the theme: --filter-<variant>-<property> (e.g. $filter-default-padding: var(--margin-lg);).
+// The form: padding, radius, background-color, gap; active-*: the chips of the active values.
+$filter: (
+  default: (
+    gap:                      var(--margin-sm),
+    padding:                  var(--margin-md),
+    radius:                   var(--radius-lg),
+    background-color:         var(--section-neutral-light),
+    border-color:             var(--content-border-color),
+    active-gap:               var(--margin-3xs),
+    active-padding:           .4rem .4rem .4rem 1.2rem,
+    active-radius:            var(--radius-lg),
+    active-background-color:  var(--color-1-10),
+    active-color:             var(--section-neutral-dark),
+    active-label-color:       var(--section-base-md),
+  ),
+);
+
+.austral-filter {
+  @include declaration.declaration(filter, $filter);
+  @include flex.display();
+  @include flex.direction(column);
+  gap: var(--filter-gap);
+
+  .austral-filter-form {
+    @include flex.display();
+    @include flex.direction(column);
+    gap: var(--filter-gap);
+    padding: var(--filter-padding);
+    border: 1px solid var(--filter-border-color);
+    border-radius: var(--filter-radius);
+    background: var(--filter-background-color);
+  }
+
+  // Active values: a chip by value, with its remove button
+  .austral-filter-active {
+    @include flex.display();
+    @include flex.wrap(wrap);
+    gap: var(--filter-active-gap);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .austral-filter-active-item {
+    @include flex.display(inline-flex);
+    @include flex.align-items(center);
+    gap: var(--margin-3xs);
+    padding: var(--filter-active-padding);
+    border-radius: var(--filter-active-radius);
+    background: var(--filter-active-background-color);
+    color: var(--filter-active-color);
+  }
+  .austral-filter-active-label {
+    color: var(--filter-active-label-color);
+    &::after {
+      content: " :";
+    }
+  }
+}

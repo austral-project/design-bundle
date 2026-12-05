@@ -1,20 +1,195 @@
-import { Canvas, Meta, Controls, ArgsTable } from '@storybook/addon-docs';
+import { Canvas, Meta, Controls } from '@storybook/addon-docs';
 
 import * as Counter from './Counter.stories';
 
-<Meta of={Counter}  title="Components/Form/Fields/Counter"/>
+<Meta of={Counter} title="Components/Form/Fields/Counter"/>
 
 # Counter
+
+A numeric input (`inputmode="numeric"`) between a button − and a button +.
 
 ## Demo
 
 <Canvas of={Counter.Demo} />
 <Controls of={Counter.Demo} />
 
-## Exemples
+## Examples
 
 ### Default
 <Canvas of={Counter.Default} />
 
+### Without maximum
+<Canvas of={Counter.WithoutMaximum} />
+
 ### With error
 <Canvas of={Counter.WithError} />
+
+## Twig component
+
+<code>Austral:Form:Fields:Input</code> in a row <code>typeField=&quot;number&quot;</code>, with a button − (block <code>before</code>) and a button + (block <code>after</code>).
+
+<table>
+  <thead>
+    <tr>
+      <th>Prop</th>
+      <th>Type</th>
+      <th>Default</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>id</code></td>
+      <td><code>string</code></td>
+      <td><code>null</code></td>
+      <td>id of the input</td>
+    </tr>
+    <tr>
+      <td><code>name</code></td>
+      <td><code>string</code></td>
+      <td><code>null</code></td>
+      <td>name of the input</td>
+    </tr>
+    <tr>
+      <td><code>value</code></td>
+      <td><code>mixed</code></td>
+      <td><code>&#x27;&#x27;</code></td>
+      <td>value</td>
+    </tr>
+    <tr>
+      <td><code>required</code></td>
+      <td><code>bool</code></td>
+      <td><code>false</code></td>
+      <td>attribute <code>required</code></td>
+    </tr>
+    <tr>
+      <td><code>disabled</code></td>
+      <td><code>bool</code></td>
+      <td><code>false</code></td>
+      <td>attribute <code>disabled</code></td>
+    </tr>
+    <tr>
+      <td><code>hidden</code></td>
+      <td><code>bool</code></td>
+      <td><code>false</code></td>
+      <td>class <code>hidden</code> on the field</td>
+    </tr>
+    <tr>
+      <td><code>datas</code></td>
+      <td><code>array</code></td>
+      <td><code>[]</code></td>
+      <td>attributes added to the input (an array is given in JSON)</td>
+    </tr>
+    <tr>
+      <td><code>field</code></td>
+      <td><code>array</code></td>
+      <td><code>null</code></td>
+      <td><code>form.vars.austral</code> of form-bundle (<code>widget</code>: display data of the field)</td>
+    </tr>
+    <tr>
+      <td><code>type</code></td>
+      <td><code>string</code></td>
+      <td><code>text</code></td>
+      <td><code>text</code> with <code>inputmode=&quot;numeric&quot;</code>, or <code>number</code></td>
+    </tr>
+  </tbody>
+</table>
+
+Every other attribute is added to the input. The row (<code>Austral:Form:Row</code>: label, before / after, helper, error) and the options common to every field of form-bundle are described in <a href="/?path=/docs/components-form--documentation" target="_top">Form</a>.
+
+```twig
+<twig:Austral:Form:Row typeField="number" name="quantity">
+  <twig:block name="label"><twig:Austral:Form:Label tag="label" entitled="Quantity" for="quantity"/></twig:block>
+  <twig:block name="before">
+    <twig:Austral:Button htmlTag="button" type="button" hideEntitled="{{ true }}" size="sm" theme="link" entitled="Decrease the value" data-number-subtract="">
+      <twig:block name="picto"><twig:Austral:Picto name="austral-picto/minus"/></twig:block>
+    </twig:Austral:Button>
+  </twig:block>
+  <twig:block name="field">
+    <twig:Austral:Form:Fields:Input type="text" id="quantity" name="quantity" value="1" inputmode="numeric" data-number-min="1" data-number-max="10"/>
+  </twig:block>
+  <twig:block name="after">
+    <twig:Austral:Button htmlTag="button" type="button" hideEntitled="{{ true }}" size="sm" theme="link" entitled="Increase the value" data-number-add="">
+      <twig:block name="picto"><twig:Austral:Picto name="austral-picto/plus"/></twig:block>
+    </twig:Austral:Button>
+  </twig:block>
+</twig:Austral:Form:Row>
+```
+
+## form-bundle
+
+<code>NumberField</code> (<code>NumberType</code>, <code>IntegerType</code> with <code>integer</code>) is rendered as a numeric input; the buttons − and + are given with <code>before</code> and <code>after</code> (HTML, template or Twig component).
+
+<table>
+  <thead>
+    <tr>
+      <th>Option</th>
+      <th>Type</th>
+      <th>Default</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>integer</code></td>
+      <td><code>bool</code></td>
+      <td><code>false</code></td>
+      <td><code>IntegerType</code> instead of <code>NumberType</code></td>
+    </tr>
+  </tbody>
+</table>
+
+```php
+$mapper->add(Field\NumberField::create('quantity', [
+    'integer' => true,
+    'attr' => ['inputmode' => 'numeric', 'data-number-min' => 1, 'data-number-max' => 10],
+]));
+```
+
+## JavaScript
+
+`input.js` handles every input whose type is `number` or whose `inputmode` is `numeric`:
+
+<table>
+  <thead>
+    <tr>
+      <th>Attribute</th>
+      <th>On</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>data-number-subtract</code></td>
+      <td>button</td>
+      <td>removes 1, disabled at the minimum</td>
+    </tr>
+    <tr>
+      <td><code>data-number-add</code></td>
+      <td>button</td>
+      <td>adds 1, disabled at the maximum</td>
+    </tr>
+    <tr>
+      <td><code>data-number-min</code></td>
+      <td>input</td>
+      <td>minimum, <code>0</code> by default; a smaller value typed is replaced by it</td>
+    </tr>
+    <tr>
+      <td><code>data-number-max</code></td>
+      <td>input</td>
+      <td>maximum, none when empty</td>
+    </tr>
+    <tr>
+      <td><code>data-collection-remove</code></td>
+      <td>input</td>
+      <td>at the minimum, removes its entry of the collection (<code>collection::remove-by-input</code>)</td>
+    </tr>
+  </tbody>
+</table>
+
+The buttons are searched in the row (`[data-field]`). Each change dispatches `field::change` on the input, then
+`component::form.change` on the form.
+
+## Theme variables
+
+The counter uses the variables of the <a href="/?path=/docs/components-form-fields-input--documentation" target="_top">input</a> (<code>--form-input-*</code>).

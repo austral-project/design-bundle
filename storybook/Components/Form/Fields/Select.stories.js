@@ -1,5 +1,5 @@
 /*
- * This file is part of the Austral Form Bundle package.
+ * This file is part of the Austral Design Bundle package.
  *
  * (c) Austral <support@austral.dev>
  *
@@ -7,71 +7,47 @@
  * file that was distributed with this source code.
  */
 
-// stories/Select.stories.js
+// Select: Austral:Form:Fields:Select (a select enhanced by Choices.js, select.js) in a row typeField="choice".
+// choices: {value, entitled, disabled}, or {entitled, children: [choices]} for a group of options.
 import { twig } from '@sensiolabs/storybook-symfony-webpack5';
-import { baseFieldArgTypes } from './BaseField';
+import { baseFieldArgTypes, baseFieldArgs, hidden, labelBlock } from './BaseField';
 
 const choices = [
-  {
-    value:    "value-1",
-    entitled: "Value 1",
-    disabled: false
-  },
-  {
-    value:    "value-2",
-    entitled: "Value 2",
-    disabled: false
-  },
-  {
-    value:    "value-3",
-    entitled: "Value 3",
-    disabled: true
-  },
-  {
-    value:    "value-4",
-    entitled: "Value 4",
-    disabled: false
-  }
+  {value: "value-1", entitled: "Value 1", disabled: false},
+  {value: "value-2", entitled: "Value 2", disabled: false},
+  {value: "value-3", entitled: "Value 3 (disabled)", disabled: true},
+  {value: "value-4", entitled: "Value 4", disabled: false},
+];
+
+const groups = [
+  {entitled: "Europe", children: [
+    {value: "fr", entitled: "France"},
+    {value: "it", entitled: "Italy"},
+  ]},
+  {entitled: "America", children: [
+    {value: "ca", entitled: "Canada"},
+    {value: "us", entitled: "United States"},
+  ]},
 ];
 
 const argTypes = {
   ...baseFieldArgTypes,
-  before: {
-    table: {
-      disable: true,
-    },
+  multiple: {
+    name: 'Multiple',
+    description: 'Several values can be selected',
+    control: {type: 'boolean'},
+    table: {type: {summary: 'boolean'}, defaultValue: {summary: false}},
   },
-  after: {
-    table: {
-      disable: true,
-    },
-  },
-  choices: {
-    table: {
-      disable: true,
-    },
-  },
-  value: {
-    table: {
-      disable: true,
-    },
-  },
+  ...hidden("choices", "beforeValue", "beforeBackground", "afterValue", "afterBackground"),
 };
 
 const args = {
-  sectionTheme: "section-theme-primary",
-  id: "select_demo",
-  name: "select_demo",
+  ...baseFieldArgs,
+  id: "select",
+  name: "select",
   label: "Select",
-  labelPosition: "external",
-  disabled: false,
-  required: false,
-  value: "",
+  multiple: false,
   choices: choices,
-  before: "",
-  after: "",
-  helper: "",
-  errorValue: "",
 };
 
 export default {
@@ -80,22 +56,11 @@ export default {
   render: (args) => ({
     template: twig`
       <div class="area-container area-storybook-demo {{ sectionTheme }}">
-        <twig:Austral:Form:Row tag="div" name="{{ name }}" typeField="choice" required="{{ required }}" disabled="{{ disabled }}" errorValue="{{ errorValue }}">
-          ${args.labelPosition !== "external" ? '<twig:block name="label"><twig:Austral:Form:Label tag="label" entitled="{{ label }}" for="{{ id }}"/></twig:block>' : ''}
-          ${args.labelPosition === "external" ? '<twig:block name="label_external"><twig:Austral:Form:Label tag="label" entitled="{{ label }}" for="{{ id }}"/></twig:block>' : ''}
+        <twig:Austral:Form:Row tag="div" name="{{ name }}" typeField="choice" required="{{ required }}" disabled="{{ disabled }}" errorValue="{{ errorValue }}" helperValue="{{ helperValue }}">
+          ${labelBlock(args)}
           <twig:block name="field">
-            <twig:Austral:Form:Fields:Select
-              id="{{ id }}"
-              name="{{ name }}"
-              required="{{ required }}"
-              disabled="{{ disabled }}"
-              value="{{ value }}"
-              choices="{{ choices }}"
-            />
+            <twig:Austral:Form:Fields:Select id="{{ id }}" name="{{ name }}" required="{{ required }}" disabled="{{ disabled }}" value="{{ value }}" multiple="{{ multiple }}" choices="{{ choices }}"/>
           </twig:block>
-          ${args.after ? '<twig:block name="after">'+args.after+'</twig:block>' : ''}
-          ${args.before ? '<twig:block name="before">'+args.before+'</twig:block>' : ''}
-          ${args.helper ? '<twig:block name="helper">'+args.helper+'</twig:block>' : ''}
         </twig:Austral:Form:Row>
       </div>`
   })
@@ -105,71 +70,35 @@ export const Demo = {
   tags:     ['autodocs', '!dev'],
   viewMode: 'docs',
   argTypes: argTypes,
-  args:     args,
-};
-
-const argsDefault = {
-  sectionTheme: "section-theme-primary",
-  id: "select",
-  name: "select",
-  label: "Select",
-  labelPosition: "external",
-  disabled: false,
-  required: false,
-  value: "",
-  choices: choices,
-  before: "",
-  after: "",
-  helper: "",
-  errorValue: "",
+  args:     {...args, id: "select_demo", name: "select_demo"},
 };
 
 export const Default = {
   tags:     ['autodocs'],
   argTypes: argTypes,
-  args:     argsDefault
+  args:     args,
 };
 
-const argsWithDisabled = {
-  sectionTheme: "section-theme-primary",
-  id: "select_disable",
-  name: "select_disable",
-  label: "Select",
-  labelPosition: "external",
-  disabled: true,
-  required: false,
-  value: "",
-  choices: choices,
-  before: "",
-  after: "",
-  helper: "",
-  errorValue: "",
+export const Multiple = {
+  tags:     ['autodocs'],
+  argTypes: argTypes,
+  args:     {...args, id: "select_multiple", name: "select_multiple[]", multiple: true},
+};
+
+export const WithGroups = {
+  tags:     ['autodocs'],
+  argTypes: argTypes,
+  args:     {...args, id: "select_groups", name: "select_groups", label: "Country", choices: groups},
 };
 
 export const WithDisabled = {
   tags:     ['autodocs'],
   argTypes: argTypes,
-  args:     argsWithDisabled
-};
-
-const argsWithError = {
-  sectionTheme: "section-theme-primary",
-  id: "select_error",
-  name: "select_error",
-  label: "Select",
-  labelPosition: "external",
-  disabled: false,
-  required: false,
-  value: "",
-  choices: choices,
-  before: "",
-  after: "",
-  helper: "",
-  errorValue: "Error message",
+  args:     {...args, id: "select_disabled", name: "select_disabled", disabled: true, value: "value-2"},
 };
 
 export const WithError = {
   tags:     ['autodocs'],
   argTypes: argTypes,
-  args:     argsWithError
+  args:     {...args, id: "select_error", name: "select_error", errorValue: "Error message"},
 };

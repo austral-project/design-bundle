@@ -37,6 +37,7 @@ final class ContainerTest extends TestCase
    */
   private const array COMPONENTS = [
     self::COMPONENT_NAMESPACE.'Avatar\\Avatar' => ['Austral:Avatar', '@AustralDesign/components/avatar/avatar.html.twig'],
+    self::COMPONENT_NAMESPACE.'Breadcrumb\\Breadcrumb' => ['Austral:Breadcrumb', '@AustralDesign/components/breadcrumb/breadcrumb.html.twig'],
     self::COMPONENT_NAMESPACE.'Button\\Button' => ['Austral:Button', '@AustralDesign/components/button/button.html.twig'],
     self::COMPONENT_NAMESPACE.'Button\\Buttons' => ['Austral:Buttons', '@AustralDesign/components/button/buttons.html.twig'],
     self::COMPONENT_NAMESPACE.'Form\\Fields\\ChoiceList' => ['Austral:Form:Fields:ChoiceList', '@AustralDesign/components/form/fields/choice-list.html.twig'],
@@ -46,9 +47,12 @@ final class ContainerTest extends TestCase
     self::COMPONENT_NAMESPACE.'Form\\Fields\\Textarea' => ['Austral:Form:Fields:Textarea', '@AustralDesign/components/form/fields/textarea.html.twig'],
     self::COMPONENT_NAMESPACE.'Form\\Fields\\Toggle' => ['Austral:Form:Fields:Toggle', '@AustralDesign/components/form/fields/toggle.html.twig'],
     self::COMPONENT_NAMESPACE.'Form\\Fields\\Upload' => ['Austral:Form:Fields:Upload', '@AustralDesign/components/form/fields/upload.html.twig'],
+    self::COMPONENT_NAMESPACE.'Form\\Fieldset' => ['Austral:Form:Fieldset', '@AustralDesign/components/form/fieldset.html.twig'],
     self::COMPONENT_NAMESPACE.'Form\\Form' => ['Austral:Form', '@AustralDesign/components/form/form.html.twig'],
     self::COMPONENT_NAMESPACE.'Form\\Label' => ['Austral:Form:Label', '@AustralDesign/components/form/label.html.twig'],
     self::COMPONENT_NAMESPACE.'Form\\Row' => ['Austral:Form:Row', '@AustralDesign/components/form/row.html.twig'],
+    self::COMPONENT_NAMESPACE.'Headband\\Headband' => ['Austral:Headband', '@AustralDesign/components/headband/headband.html.twig'],
+    self::COMPONENT_NAMESPACE.'List\\ListView' => ['Austral:List', '@AustralDesign/components/list/list.html.twig'],
     self::COMPONENT_NAMESPACE.'Modal\\Modal' => ['Austral:Modal', '@AustralDesign/components/modal/modal.html.twig'],
     self::COMPONENT_NAMESPACE.'Navigation\\Navigation' => ['Austral:Navigation', '@AustralDesign/components/navigation/navigation.html.twig'],
     self::COMPONENT_NAMESPACE.'Pagination\\Pagination' => ['Austral:Pagination', '@AustralDesign/components/pagination/pagination.html.twig'],

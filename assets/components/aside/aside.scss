@@ -1,0 +1,79 @@
+/*!
+ * This file is part of the Austral Design Bundle package.
+ *
+ * (c) Austral <support@austral.dev>
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+
+@use "./../../styles/mixin/global" as global;
+@use "./../../styles/mixin/flex" as flex;
+@use "./../../styles/config/config" as config;
+@use "./../../styles/mixin/declaration";
+
+// -------------------------------------------------------------------
+// Declaration of the aside (aside.js: [data-aside], class open)
+// -------------------------------------------------------------------
+// Variables of the theme: --aside-<variant>-<property> (e.g. $aside-default-width: 36rem;).
+// Variants: right (on the right side), size-md / size-lg (width), dark (colors).
+$aside: (
+  default: (
+    width:            30rem,
+    padding:          var(--margin-lg) var(--margin-md),
+    background-color: var(--section-neutral-light),
+    color:            var(--section-neutral-dark),
+    shadow-color:     var(--others-neutral-dark-opacity-sf),
+    duration:         .2s,
+  ),
+  size-md: (width: 50rem),
+  size-lg: (width: 50%),
+  dark: (
+    background-color: var(--base-900),
+    color:            var(--neutral-light),
+  ),
+);
+
+// Out of the screen on its side, slides in when open; closed, out of the tab order.
+.aside-container {
+  @include declaration.declaration(aside, $aside, (
+    size-md: "&.size-md, &.filter-content",
+    size-lg: "&.size-lg, &.w50",
+  ));
+  @include global.box-shadow-arguments(0 0 2rem 0 var(--aside-shadow-color));
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 10000;
+  width: var(--aside-width);
+  max-width: 100vw;
+  height: 100dvh;
+  padding: var(--aside-padding);
+  overflow-y: auto;
+  background: var(--aside-background-color);
+  color: var(--aside-color);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateX(-100%);
+  transition: transform var(--aside-duration) linear, opacity var(--aside-duration) linear, visibility 0s var(--aside-duration);
+  &.right {
+    left: auto;
+    right: 0;
+    transform: translateX(100%);
+  }
+  &.open {
+    opacity: 1;
+    visibility: visible;
+    transform: translateX(0);
+    transition: transform var(--aside-duration) linear, opacity var(--aside-duration) linear, visibility 0s;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+  // Button that closes the aside ([data-aside-close]), at the top right
+  .aside-close {
+    position: absolute;
+    top: var(--margin-xs);
+    right: var(--margin-xs);
+  }
+}

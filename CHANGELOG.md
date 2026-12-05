@@ -15,8 +15,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Wysiwyg editor (SunEditor) for the textareas with `data-wysiwyg`, configured by `data-wysiwyg-options` of form-bundle; SunEditor, CodeMirror and Cropper.js are loaded on demand (`LibLoader::suneditor()`, `LibLoader::cropper()`)
 - Wysiwyg: option `tagStyles` of `data-wysiwyg-options` (`wysiwyg_options.tagStyles` of the Wysiwyg field of form-bundle), given to SunEditor 3: the CSS properties allowed per tag (`'p' => 'padding-left'`). A tag key adds its properties to those of its category (`@line`, `@text`); a key already in the defaults of SunEditor replaces them
 - Components of the administration taken from 3.1, in `components/` and on `abstractComponent` without gsap: `aside`, `collapse`, `search`, `sticky`, `tab`, `toast`, `toggle` (accessible: `aria-expanded`, `aria-controls`, roles of the tabs, keyboard); field behaviours `counter`, `refresh-value`, `view-by-choice`; the theme `auto`, the keyboard shortcuts (`data-keyboard-shortcut`) and the flash messages in the modules `Page`, `Keyboard` and `AlertSwal`
-- Component `confirm`: a form with `data-confirm` (texts of the buttons in `data-confirm-yes` / `data-confirm-no`) is sent only after the confirmation popup of AlertSwal, without inline script
+- `Austral:Pagination`: props `urls` (the URL of each page, page 1 first), `previousUrl` and `nextUrl`, used instead of the route `path`; `pagination.js` goes to the URL of the chosen page (`data-pagination-urls`)
+- Component `confirm`: a form with `data-confirm` (texts of the buttons in `data-confirm-yes` / `data-confirm-no`) is sent only after the confirmation of the modal `#modal-confirm` (`templates/components/modal/confirm.html.twig`), without inline script
+- Twig component `Austral:Headband`: the top bar of a page (title escaped, subtitle, picto or image, blocks `actions` and `bottom`), sticky by default; styles `assets/components/headband` (variables `--headband-*`). The component `sticky` keeps the bar at its height: only its part `[data-sticky-keep]` stays visible (`--sticky-offset`), the class `sticky` is set when the bar reaches its top (no more threshold of 60 pixels)
+- List theme `@AustralDesign/list/austral-list.html.twig` and component `Austral:List` (props `list`, `theme`): the whole markup of the lists, list-bundle only builds the view (the bundle does not depend on list-bundle; view of austral/list-bundle 4: toolbar, table and list layouts, actions as `Austral:Button` in `Austral:Buttons`, groups of actions in a toast, switch drawn as the toggle of the forms (`--form-toggle-*`, mixin `toggle-button` of `_choice.scss`), choices, `Austral:Pagination`, empty state) and filter theme `@AustralDesign/filter/austral-filter.html.twig` (view of austral/filter-bundle 4: `Austral:Title`, `Austral:Button`, chips of the active values), with their styles `assets/components/list` and `assets/components/filter` (variables `--list-*`, `--filter-*`)
 - Storybook of the components and guides (`storybook/`)
+- `encore.mjs`: option `illustrations` of `configureAustralDesign()` (with `exports: true`), the illustrations of the project shown in the Storybook after the logo of Austral, grouped by category in Guidelines/Illustrations: `[{ url: "/images/hero.png", category: "Pictures", background: "dark" }]`
 
 ### Changed
 
@@ -24,7 +28,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **BREAKING** The templates are in lowercase and kebab-case, one folder per component, without the level `Twig/` (`@AustralDesign/Twig/Components/Button/button.html.twig` → `@AustralDesign/components/button/button.html.twig`), and the form theme is `@AustralDesign/form/austral-layout.html.twig`
 - The services are defined explicitly (no autowiring); the components are private services declared only by their tag `twig.component` (no `#[AsTwigComponent]` attribute)
 - The pictos are the SVG files of `assets/svg`, named by their path (`austral-picto/check`, `loader/spinner`), rendered by `Austral:Picto` (the icon font `Austral-picto` is removed); configuration `austral_design.picto` (`paths` of the project, searched before the pictos of the bundle, which stay available; `default`)
-- The components of the administration (actions, aside, collapse, context menu, counter, cropper, delete, guideline, multi-user, refresh value, search, sticky header, tab, toast, toggle, view by choice) are ported on the JavaScript core
+- The components of the administration (actions, aside, collapse, context menu, counter, cropper, delete, multi-user, refresh value, search, sticky header, tab, toast, toggle, view by choice) are ported on the JavaScript core
 - The dark theme of the administration is `body.dark` (`body.auto` follows the system)
 - The root font size of the administration follows the font size chosen by the user and the browser zoom (WCAG 1.4.4): 1rem = 10px with the default font size, growing up to 12px on wide screens
 - The build uses Webpack Encore 7 and requires Node.js 22.18 or higher
@@ -42,6 +46,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Removed
 
 - The templates of 3.1 (`Components/*`, `Guidelines/*`, `SVG/*`) and the popin, replaced by the Twig components
+- The scripts of the guideline of the content blocks (`guideline`, `guideline-components`: CodeMirror view of the code, preview of the website in an iframe), no longer used
 - The global `window.Austral` of 3.1: import from `@austral/design`
 - The build configuration for WebpackEncoreBundle (`webpack_encore.builds`)
 

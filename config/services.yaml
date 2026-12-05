@@ -34,6 +34,10 @@ services:
     tags:
       - { name: twig.component, key: 'Austral:Avatar', template: '@AustralDesign/components/avatar/avatar.html.twig', expose_public_props: true }
 
+  Austral\DesignBundle\Twig\Components\Breadcrumb\Breadcrumb:
+    tags:
+      - { name: twig.component, key: 'Austral:Breadcrumb', template: '@AustralDesign/components/breadcrumb/breadcrumb.html.twig', expose_public_props: true }
+
   Austral\DesignBundle\Twig\Components\Button\Button:
     arguments:
       $componentDefaultValue: '%austral_design.component_default_value%'
@@ -76,6 +80,10 @@ services:
     tags:
       - { name: twig.component, key: 'Austral:Form', template: '@AustralDesign/components/form/form.html.twig', expose_public_props: true }
 
+  Austral\DesignBundle\Twig\Components\Form\Fieldset:
+    tags:
+      - { name: twig.component, key: 'Austral:Form:Fieldset', template: '@AustralDesign/components/form/fieldset.html.twig', expose_public_props: true }
+
   Austral\DesignBundle\Twig\Components\Form\Label:
     tags:
       - { name: twig.component, key: 'Austral:Form:Label', template: '@AustralDesign/components/form/label.html.twig', expose_public_props: true }
@@ -83,6 +91,14 @@ services:
   Austral\DesignBundle\Twig\Components\Form\Row:
     tags:
       - { name: twig.component, key: 'Austral:Form:Row', template: '@AustralDesign/components/form/row.html.twig', expose_public_props: true }
+
+  Austral\DesignBundle\Twig\Components\Headband\Headband:
+    tags:
+      - { name: twig.component, key: 'Austral:Headband', template: '@AustralDesign/components/headband/headband.html.twig', expose_public_props: true }
+
+  Austral\DesignBundle\Twig\Components\List\ListView:
+    tags:
+      - { name: twig.component, key: 'Austral:List', template: '@AustralDesign/components/list/list.html.twig', expose_public_props: true }
 
   Austral\DesignBundle\Twig\Components\Modal\Modal:
     tags:

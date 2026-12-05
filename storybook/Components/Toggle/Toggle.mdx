@@ -1,0 +1,95 @@
+import { Canvas, Meta } from '@storybook/addon-docs';
+
+import * as Toggle from './Toggle.stories.js';
+
+<Meta of={Toggle} title="Components/Toggle"/>
+
+# Toggle
+
+Opens and closes an element (<code>[data-toggle]</code>, class <code>toggle-element</code>): the height is animated. Used by the sub menus of the <a href="/?path=/docs/components-navigation--documentation" target="_top">Navigation</a>.
+
+## Examples
+
+### Default
+<Canvas of={Toggle.Default} />
+
+## Markup
+
+```twig
+<button type="button" data-toggle-container="#filters">Filters</button>
+<div id="filters" data-toggle="" data-toggle-elements-add-class=".list">…</div>
+```
+
+## JavaScript
+
+<table>
+  <thead>
+    <tr>
+      <th>Attribute</th>
+      <th>On</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>data-toggle</code></td>
+      <td>the element (with an <code>id</code>)</td>
+      <td>the component; class <code>toggle-element</code>, <code>open</code> when open</td>
+    </tr>
+    <tr>
+      <td><code>data-toggle-container=&quot;#&lt;id&gt;&quot;</code></td>
+      <td>a button</td>
+      <td>opens and closes it (<code>aria-expanded</code>, <code>aria-controls</code>, class <code>open</code>)</td>
+    </tr>
+    <tr>
+      <td><code>data-toggle-elements-add-class=&quot;&lt;selector&gt;&quot;</code></td>
+      <td>the element</td>
+      <td>these elements get the class <code>toggle-open</code> while it is open</td>
+    </tr>
+  </tbody>
+</table>
+
+Disclosure pattern: it stays open until a button closes it. The height goes from 0 to its height, then <code>auto</code>.
+
+<table>
+  <thead>
+    <tr>
+      <th>Event</th>
+      <th>On</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>component::action.open</code>, <code>component::action.close</code></td>
+      <td>the element</td>
+      <td>dispatch it to open / close</td>
+    </tr>
+    <tr>
+      <td><code>component::open.finish</code>, <code>component::close.finish</code></td>
+      <td>document</td>
+      <td>opened / closed</td>
+    </tr>
+  </tbody>
+</table>
+
+## Theme variables
+
+A theme of the project declares only what it changes, as a variable of <code>assets/theme</code> (e.g. <code>$title-lg-gap: 2rem;</code> in a section) or as a CSS variable on any parent (e.g. <code>--title-lg-gap: 2rem</code>). See <a href="/?path=/docs/guides-styling-overrides--documentation" target="_top">Styling &amp; Overrides</a>.
+
+<table>
+  <thead>
+    <tr>
+      <th>Property</th>
+      <th>default</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>duration</code></td>
+      <td><code>.2s</code></td>
+    </tr>
+  </tbody>
+</table>
+
+Variable of the theme: <code>--toggle-element-&lt;variant&gt;-&lt;property&gt;</code> (<code>--toggle-element-default-&lt;property&gt;</code> for all, <code>--toggle-element-&lt;variant&gt;-&lt;property&gt;</code> for a variant), read as <code>--toggle-element-&lt;property&gt;</code> by the component.

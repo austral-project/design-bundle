@@ -188,7 +188,6 @@ export default class Sortable extends abstractComponent {
         }
       });
 
-      console.log(sortableInputElements);
 
       [].forEach.call(Object.entries(sortableInputElements), (children, index) => {
         position = 1;

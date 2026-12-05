@@ -28,8 +28,8 @@ export default class Timepicker extends abstractField {
     let timepickerOptions = Object.assign({
       parent:       this.fieldRow,
       visible:      false,
-      language:     "fr",
-      locale:       "fr-FR",
+      language:     "en",
+      locale:       "en-EN",
       choicesEnabled: ["hours", "minutes"]
     }, options);
     this.timepicker = new AustralTimepicker(this.element, timepickerOptions);

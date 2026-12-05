@@ -12,6 +12,12 @@ import { DomEventManager, utils } from "@austral/design";
 /**
  * Context menu of the administration (menu of a click-actions element, right click on a list row): one element
  * #contextmenu-page, created on first use, filled with a copy of a template and positioned at the cursor.
+ *
+ * Opened from JavaScript (initTemplate() then open()), or by a right click in an element with the selector of its
+ * template:
+ *
+ *   <tr data-context-menu="#row-12-actions">…</tr>
+ *   <template id="row-12-actions">…</template>
  */
 class ContextMenu {
 
@@ -92,3 +98,16 @@ class ContextMenu {
 }
 
 export const contextMenu = new ContextMenu();
+
+// Right click in an element [data-context-menu]: its template in the menu, at the cursor. The default menu of the
+// browser is prevented, so the module Page does not close the menu it opens.
+DomEventManager.addListener("contextmenu", (event) => {
+  const trigger = event.target instanceof Element ? event.target.closest("[data-context-menu]") : null;
+  const template = trigger ? document.querySelector(trigger.getAttribute("data-context-menu")) : null;
+  if (!(template instanceof HTMLTemplateElement)) {
+    return;
+  }
+  event.preventDefault();
+  contextMenu.initTemplate(template);
+  contextMenu.open(event);
+});

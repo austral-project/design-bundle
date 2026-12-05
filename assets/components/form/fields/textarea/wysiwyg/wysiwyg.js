@@ -32,8 +32,8 @@ export default class Wysiwyg extends abstractComponent {
     "superscript": "superscript",
     "subscript": "subscript",
     "clear": "removeFormat",
-    "ul": "list",
-    "ol": "list",
+    "ul": "list_bulleted",
+    "ol": "list_numbered",
     "paragraph": "align",
     "hr": "hr",
     "link": "link",
@@ -69,6 +69,39 @@ export default class Wysiwyg extends abstractComponent {
     "indent": "indent"
   };
 
+  // Toolbar when the field gives none: all the buttons, in the groups of the default toolbar of austral/form-bundle.
+  static DEFAULT_TOOLBAR = [
+    ["actions", ["undo", "redo"]],
+    ["style", ["bold", "italic", "underline", "clear", "strikethrough", "superscript", "subscript"]],
+    ["para", ["ul", "ol", "paragraph", "hr"]],
+    ["links", ["link"]],
+    ["options", ["codeview", "fullscreen", "showblocks"]]
+  ];
+
+  // Icons when the field gives none: those of the default options of austral/form-bundle.
+  static DEFAULT_ICONS = {
+    "undo": "austral-picto-corner-rearward",
+    "redo": "austral-picto-corner-forward",
+    "italic": "austral-picto-italic",
+    "bold": "austral-picto-bold",
+    "link": "austral-picto-link",
+    "unlink": "austral-picto-link-2",
+    "underline": "austral-picto-underline",
+    "strikethrough": "austral-picto-strike",
+    "superscript": "austral-picto-superior",
+    "orderedlist": "austral-picto-list-ol",
+    "unorderedlist": "austral-picto-list-ul",
+    "minus": "austral-picto-minus",
+    "code": "austral-picto-code",
+    "arrowsAlt": "austral-picto-maximize",
+    "alignLeft": "austral-picto-align-left",
+    "alignRight": "austral-picto-align-right",
+    "alignJustify": "austral-picto-align-justify",
+    "alignCenter": "austral-picto-align-center",
+    "outdent": "austral-picto-indent-less",
+    "indent": "austral-picto-indent-more"
+  };
+
   // Tags kept when pasting.
   static PASTE_TAGS = ["p", "ul", "ol", "li", "br", "b", "i", "u", "strong", "em", "span"];
 
@@ -98,11 +131,11 @@ export default class Wysiwyg extends abstractComponent {
       options = {};
     }
 
-    const buttonList = Wysiwyg.buttonList(options.toolbar ?? []);
+    const buttonList = Wysiwyg.buttonList(options.toolbar ?? Wysiwyg.DEFAULT_TOOLBAR);
     this.editor = SunEditor.create(this.element, {
       plugins: Wysiwyg.usedPlugins(plugins, buttonList),
       buttonList: buttonList,
-      icons: Wysiwyg.icons(options.icons ?? {}),
+      icons: Wysiwyg.icons(options.icons ?? Wysiwyg.DEFAULT_ICONS),
       externalLibs: {
         codeMirror: { src: CodeMirror }
       },
@@ -149,8 +182,11 @@ export default class Wysiwyg extends abstractComponent {
         buttonList.push(buttons);
       }
     });
-    return buttonList.length > 0 ? buttonList : [["undo", "redo"], ["bold", "italic", "underline"], ["list", "link"]];
+    return buttonList.length > 0 ? buttonList : Wysiwyg.buttonList(Wysiwyg.DEFAULT_TOOLBAR);
   }
+
+  // Plugins of SunEditor without their menu of styles (arrow next to the button): one list type only, as in 3.1.
+  static WITHOUT_STYLE_MENU = ["list_bulleted", "list_numbered"];
 
   /**
    * Plugins of SunEditor used by the toolbar: SunEditor 3 creates every plugin it receives, even without a button.
@@ -159,10 +195,23 @@ export default class Wysiwyg extends abstractComponent {
     let used = {};
     buttonList.flat().forEach((button) => {
       if(plugins[button]) {
-        used[button] = plugins[button];
+        used[button] = Wysiwyg.WITHOUT_STYLE_MENU.includes(button) ? Wysiwyg.withoutStyleMenu(plugins[button]) : plugins[button];
       }
     });
     return used;
+  }
+
+  /**
+   * Plugin of SunEditor without its menu of styles: SunEditor adds the arrow button (afterItem) next to the button
+   * only when the plugin has one. The static key and the action of the plugin are kept.
+   */
+  static withoutStyleMenu(Plugin) {
+    return class extends Plugin {
+      constructor(kernel) {
+        super(kernel);
+        this.afterItem = null;
+      }
+    };
   }
 
   /**

@@ -69,14 +69,17 @@ export default class Page extends abstractModule {
         this.checkSystemTheme();
       }, window.matchMedia("(prefers-color-scheme: dark)"));
 
-      // Context menu: closed by a click outside of it and by a new right click
+      // Context menu: closed by a click outside of it and by a new right click, unless this right click opens a
+      // menu ([data-context-menu], default menu of the browser prevented)
       DomEventManager.addListener("click", (event) => {
         if(contextMenu.isOpen() && !contextMenu.getElement().contains(event.target)) {
           contextMenu.close();
         }
       });
-      DomEventManager.addListener("contextmenu", () => {
-        this.closeContextMenu();
+      DomEventManager.addListener("contextmenu", (event) => {
+        if(!event.defaultPrevented) {
+          this.closeContextMenu();
+        }
       });
 
     }

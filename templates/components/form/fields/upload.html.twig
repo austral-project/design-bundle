@@ -1,39 +1,118 @@
-<div class="field field-{{ type }} field-{{ id }} {{ hidden|default() ? "hidden" : "" }}">
-  <div id="{{ uploadContainerId }}" class="file-upload-content {% if uploadOptions["file-path"] %}edit{% else %}new{% endif %}" data-upload-file="" data-file-options="{{ uploadOptions|json_encode }}">
+{#
+  Upload field (3.1 markup): zone of drop, preview of the file, edit button (modal) and informations (tooltip).
+  Blocks:
+    edit   Button of edition (shown on hover when there is a file), opens the modal editModalId or the default one.
+    modal  Default modal: informations of the file (name, size, type, dimensions, download). Not rendered when the
+           admin gives its own modal (editModalId).
+#}
+{% set widget = field.widget|default({}) %}
+{% set typeKey = typeFile in ["file", "picture"] ? typeFile : "default" %}
+{% set modalId = editModalId ?: id ~ "-upload-modal" %}
+{% set infosId = id ~ "-upload-infos" %}
+{% set imageSizes = (widget.image_sizes|default({}))|filter(value => value) %}
+{% set hasInfos = widget.extensions|default([]) or imageSizes or widget.max_size|default(null) %}
+{% set fileInfos = file.infos|default({}) %}
+{% set messages = {
+  "mime-types":    "form.upload.errors.mime_types"|trans({}, "austral"),
+  "max-size":      "form.upload.errors.max_size"|trans({}, "austral"),
+  "dimension-min": "form.upload.errors.dimension_min"|trans({}, "austral"),
+  "dimension-max": "form.upload.errors.dimension_max"|trans({}, "austral"),
+} %}
+<div class="field field-{{ type|default("file") }} field-{{ id }} {{ hidden|default() ? "hidden" : "" }}">
+  <div id="{{ uploadContainerId }}" class="file-upload-content{{ file ? " edit" }}" data-upload-file="" data-upload-file-options="{{ uploadOptions|json_encode }}" data-upload-file-messages="{{ messages|json_encode }}" data-upload-file-modal="#{{ modalId }}">
     <div class="hidden">
-      <input type="{{ type }}" id="{{ id }}" name="{{ name }}" {{ attributes }} {% if value is defined %}value="{{ value }}"{% endif %} />
+      <input type="{{ type|default("file") }}" id="{{ id }}" name="{{ name }}" {{ attributes }} {% if hasInfos %}aria-describedby="{{ infosId }}"{% endif %} />
     </div>
-    <div class="drop-trigger-upload">
+    <div class="drag-container">
       <div class="drag-loader">
-        <span class="picto-loading"></span>
+        {{ include("@AustralDesign/svg/loader.svg.twig") }}
       </div>
-      <div class="drag-picto-viewer">
-        <twig:Austral:Picto name="austral-picto/download"></twig:Austral:Picto>
-      </div>
-      <div class="drag-picto-accepted">
-        <twig:Austral:Picto name="austral-picto/check"></twig:Austral:Picto>
+      <div class="drag-picto">
+        <twig:Austral:Picto name="austral-picto/arrow-up"/>
       </div>
     </div>
-    <div class="errors-content">
+    <div class="error-content" role="alert">
       <div class="error-picto">
-        <twig:Austral:Picto name="austral-picto/cross"></twig:Austral:Picto>
+        <twig:Austral:Picto name="austral-picto/cross"/>
       </div>
       <ul class="messages-content"></ul>
     </div>
-    <div class="file-card">
-      <div class="preview-file">
-        {% if uploadOptions["file-path"] is not null %}
-          <img src="{{ uploadOptions["file-path"] }}" alt="original" />
+    <div class="preview-file">
+      {% if previewPath %}
+        <img src="{{ asset(previewPath) }}" alt="{{ file.reel_filename|default("") }}" />
+      {% endif %}
+    </div>
+    <div class="button-edit-content">
+      {% block edit %}
+        <twig:Austral:Button htmlTag="button" type="button" theme="solid" color="primary" size="sm" entitled="{{ ("form.upload.edit." ~ typeKey)|trans({}, "austral") }}" data-modal-open="{{ modalId }}">
+          <twig:block name="picto">
+            <twig:Austral:Picto name="austral-picto/edit"/>
+          </twig:block>
+        </twig:Austral:Button>
+      {% endblock %}
+    </div>
+    <div class="label-content">
+      <div class="picto-content">
+        {% if typeKey == "file" %}
+          {{ include("@AustralDesign/svg/upload-file.svg.twig") }}
+        {% elseif typeKey == "picture" %}
+          {{ include("@AustralDesign/svg/upload-image.svg.twig") }}
         {% endif %}
       </div>
-      <div class="no-file">
-        <twig:Austral:Picto name="austral-picto/file-add"></twig:Austral:Picto>
-      </div>
-      <twig:Austral:Button htmlTag="button" entitled="" size="sm" align="centered" theme="soft" color="primary" hideEntitled="{{ true }}" pictoLoad="{{ true }}">
-        <twig:block name="picto">
-          <twig:Austral:Picto name="austral-picto/download"></twig:Austral:Picto>
-        </twig:block>
-      </twig:Austral:Button>
+      <span class="label-add">{{ ("form.upload.add." ~ typeKey)|trans({}, "austral") }}</span>
     </div>
   </div>
+  {% if hasInfos %}
+    <div class="file-upload-helper">
+      <button type="button" class="file-upload-helper-button" aria-describedby="{{ infosId }}" aria-label="{{ "form.upload.informations"|trans({}, "austral") }}">
+        <twig:Austral:Picto name="austral-picto/info"/>
+      </button>
+      <div id="{{ infosId }}" class="file-upload-info" role="tooltip">
+        {%- if widget.extensions|default([]) -%}
+          <p>{{ "form.upload.extensions"|trans({"%extensions%": widget.extensions|join(" ")}, "austral") }}</p>
+        {%- endif -%}
+        {%- for key, value in imageSizes -%}
+          <p>{{ ("form.upload." ~ key)|trans({"%size%": value}, "austral") }}</p>
+        {%- endfor -%}
+        {%- if widget.max_size|default(null) -%}
+          <p>{{ "form.upload.max_size"|trans({"%size%": (widget.max_size / 1048576)|round(1)}, "austral") }}</p>
+        {%- endif -%}
+      </div>
+    </div>
+  {% endif %}
+  {% if not editModalId %}
+    {% block modal %}
+      <twig:Austral:Modal modalId="{{ modalId }}" theme="center" hasLoader="{{ false }}" classValue="modal-upload-file">
+        <twig:block name="content">
+          <div class="file-upload-modal">
+            <div class="file-upload-modal-preview">
+              {% if previewPath %}
+                <img src="{{ asset(previewPath) }}" alt="{{ file.reel_filename|default("") }}" />
+              {% endif %}
+            </div>
+            <dl class="file-upload-values">
+              {% for key, value in {
+                "name":       file.reel_filename|default(null),
+                "size":       fileInfos.size_human|default(null),
+                "type":       fileInfos.extension|default(null),
+                "dimensions": fileInfos.image_size|default(null) ? fileInfos.image_size ~ " px" : null,
+              } %}
+                <div class="file-upload-value" data-upload-file-value="{{ key }}"{{ value ? "" : " hidden" }}>
+                  <dt>{{ ("form.upload.file." ~ key)|trans({}, "austral") }}</dt>
+                  <dd>{{ value }}</dd>
+                </div>
+              {% endfor %}
+            </dl>
+            {% if file.path.download|default(null) %}
+              <twig:Austral:Button href="{{ file.path.download }}" theme="soft" color="primary" size="sm" class="file-upload-download" entitled="{{ "form.upload.file.download"|trans({}, "austral") }}" download="">
+                <twig:block name="picto">
+                  <twig:Austral:Picto name="austral-picto/download"/>
+                </twig:block>
+              </twig:Austral:Button>
+            {% endif %}
+          </div>
+        </twig:block>
+      </twig:Austral:Modal>
+    {% endblock %}
+  {% endif %}
 </div>

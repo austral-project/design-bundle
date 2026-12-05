@@ -83,3 +83,18 @@ $button-link-primary-picto-background-hover: var(--base-10);
 /** FORM **/
 // Each type of field has its own declaration in components/form/fields (input, textarea, choice, select...).
 // Declare here only a value to change: $form-<type>-<property>[-<state>], e.g. $form-choice-border-color-checked: var(--color-2-500);
+$form-input-border-color: var(--section-background-color);
+$form-textarea-border-color: var(--section-background-color);
+$form-choice-border-color: var(--section-background-color);
+$form-choice-list-border-color: var(--section-background-color);
+$form-choice-list-separator-color: var(--section-background-color);
+$form-select-border-color: var(--section-background-color);
+$form-upload-border-color: var(--section-background-color);
+$form-wysiwyg-border-color: var(--section-background-color);
+$form-switcher-solid-border-color: var(--section-background-color);
+$form-switcher-soft-background-color: var(--color-1-10);
+$form-switcher-underline-background-color: var(--color-1-10);
+$group-card-row-item-background-color: var(--neutral-light);
+$group-card-separator-color: var(--section-background-color);
+
+

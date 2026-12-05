@@ -44,7 +44,8 @@
     {%- set before_html = macros.slot(austral.before, form)|trim -%}
     {%- set after_html = macros.slot(austral.after, form)|trim -%}
     <twig:Austral:Form:Row tag="{{ tag|default('li') }}"
-      fieldClassContainer="{{ [austral.container_class, austral.size]|filter(value => value)|join(' ') }}"
+      fieldClassContainer="{{ austral.container_class ?? '' }}"
+      class="{{ austral.size ?? '' }}"
       attr="{{ row_attr }}"
       typeField="{{ type_field }}"
       name="{{ name }}"
@@ -75,8 +76,6 @@
       <twig:block name="after">
         {%- if after_html -%}
           {{- after_html|raw -}}
-        {%- elseif austral.field_class == 'uploadField' -%}
-          {{- macros.upload_infos(austral.widget, translation_domain) -}}
         {%- elseif austral.field_class == 'passwordField' -%}
           <twig:Austral:Button htmlTag="button" type="button" class="password-toggle" hideEntitled="{{ true }}" theme="ghost" data-password-toggle="#{{ id }}">
             <twig:block name="picto">
@@ -119,7 +118,7 @@
 {%- endblock form_widget_simple -%}
 
 {%- block checkbox_widget -%}
-  {%- if (austral.field_class ?? null) == 'switchField' -%}
+  {%- if (austral.field_class ?? null) == 'switchField' and (austral.widget.appearance ?? 'switch') != 'checkbox' -%}
     <twig:Austral:Form:Fields:Toggle type="checkbox" id="{{ id }}" name="{{ full_name }}" required="{{ required }}" field="{{ austral }}" disabled="{{ disabled }}" datas="{{ attr }}" value="{{ value is defined ? value : null }}" checked="{{ checked }}"/>
   {%- else -%}
     <twig:Austral:Form:Fields:Input type="checkbox" id="{{ id }}" name="{{ full_name }}" required="{{ required }}" field="{{ austral ?? null }}" disabled="{{ disabled }}" datas="{{ attr }}" value="{{ value is defined ? value : null }}" checked="{{ checked }}">
@@ -158,11 +157,13 @@
     </div>
   {%- elseif (austral.field_class ?? null) == 'choiceField' and (widget.direction ?? null) == 'vertical' -%}
     <twig:Austral:Form:Fields:Switcher id="{{ id }}" theme="solid">
-      <twig:block name="choices">
+      <twig:block name="choices_html">
         {%- for child in form -%}
-          <li class="switcher-item field-item">
+          {#- Colors of the choice (ChoiceField): options of the switcher, read by switcher.js -#}
+          {%- set colors = widget.colors[child.vars.label] ?? {} -%}
+          <li class="switcher-item field-item {{ child.vars.disabled ? 'disabled' }}" data-focusable>
             <div class="switcher-item-content">
-              <twig:Austral:Form:Fields:Input type="{{ input_type }}" id="{{ child.vars.id }}" name="{{ child.vars.full_name }}" required="{{ child.vars.required }}" disabled="{{ child.vars.disabled }}" datas="{{ child.vars.attr }}" value="{{ child.vars.value }}" checked="{{ child.vars.checked }}"/>
+              <twig:Austral:Form:Fields:Input type="{{ input_type }}" id="{{ child.vars.id }}" name="{{ child.vars.full_name }}" required="{{ child.vars.required }}" disabled="{{ child.vars.disabled }}" datas="{{ colors ? child.vars.attr|merge({'data-choice-options': colors|json_encode}) : child.vars.attr }}" value="{{ child.vars.value }}" checked="{{ child.vars.checked }}"/>
               {{- form_label(child, null, {translation_domain: choice_translation_domain}) -}}
             </div>
           </li>
@@ -173,7 +174,15 @@
     <twig:Austral:Form:Fields:ChoiceList id="{{ id }}" type="{{ input_type }}">
       <twig:block name="choices">
         {%- for child in form -%}
-          <li class="choice-item field-item {{ child.vars.disabled or (child.vars.attr.disabled ?? false) ? 'disabled' }}" data-focusable>
+          {#- Colors of the choice (ChoiceField): variables of the item, see _choice-list.scss -#}
+          {%- set colors = widget.colors[child.vars.label] ?? {} -%}
+          {%- set colors_style = {
+            '--choice-item-background-checked': colors.backgroundHighlight ?? null,
+            '--choice-item-label-color': colors.color ?? null,
+            '--choice-item-label-hover-color': colors.colorHover ?? null,
+            '--choice-item-label-checked-color': colors.colorChecked ?? null,
+          }|filter(value => value is not null) -%}
+          <li class="choice-item field-item {{ child.vars.disabled or (child.vars.attr.disabled ?? false) ? 'disabled' }}" data-focusable{% if colors_style %} style="{% for property, value in colors_style %}{{ property }}: {{ value }};{% endfor %}"{% endif %}>
             <div class="choice-item-content">
               <twig:Austral:Form:Fields:Input type="{{ input_type }}" id="{{ child.vars.id }}" name="{{ child.vars.full_name }}" required="{{ child.vars.required }}" disabled="{{ child.vars.disabled or (child.vars.attr.disabled ?? false) }}" datas="{{ child.vars.attr }}" value="{{ child.vars.value }}" checked="{{ child.vars.checked }}">
                 <twig:block name="picto">
@@ -243,7 +252,7 @@
   {%- elseif (widget.theme ?? null) == 'choiceElement' -%}
     choice-element
   {%- elseif austral.field_class == 'switchField' -%}
-    toggle
+    {{- (widget.appearance ?? 'switch') == 'checkbox' ? 'checkbox' : 'toggle' -}}
   {%- elseif austral.field_class == 'wysiwygField' -%}
     wysiwyg
   {%- elseif austral.field_class == 'colorField' -%}
@@ -258,23 +267,12 @@
   {%- set translation_domain = form.vars.translation_domain -%}
   {%- set attributes = node.attr ?? {} -%}
   {%- if node.type == 'fieldset' -%}
-    {%- set collapse = node.collapse and node.show_label and node.label -%}
-    <fieldset id="{{ node.id }}" class="fieldset fieldset-{{ node.name }} fieldset-position-{{ node.position }}{{ attributes.class is defined ? ' ' ~ attributes.class }}"{% if collapse %} data-collapse{% endif %}{{ austral.attributes(attributes|filter((value, name) => name != 'class')) }}>
-      <div class="fieldset-content">
-        {%- if node.show_label and node.label is not same as(false) and node.label is not null -%}
-          <twig:Austral:Title htmlTag="h3" value="{{ node.label|trans(node.label_parameters, translation_domain) }}">
-            <twig:block name="after">
-              {%- if collapse -%}
-                <span class="pictos"><span class="open"><twig:Austral:Picto name="austral-picto/arrow-down"/></span><span class="close"><twig:Austral:Picto name="austral-picto/arrow-up"/></span></span>
-              {%- endif -%}
-            </twig:block>
-          </twig:Austral:Title>
-        {%- endif -%}
-        <ul class="fields-rows-container">
-          {{- austral.children(node.children, form) -}}
-        </ul>
-      </div>
-    </fieldset>
+    {%- set label = node.show_label and node.label is not same as(false) and node.label is not null ? node.label|trans(node.label_parameters, translation_domain) : null -%}
+    {#- The blocks of a component do not see the macros imported here: the children are rendered before it -#}
+    {%- set children_html = austral.children(node.children, form) -%}
+    {% component 'Austral:Form:Fieldset' with attributes|merge({id: node.id, name: node.name, label: label, position: node.position, theme: node.theme ?? 'secondary', collapse: node.collapse}) %}
+      {% block content %}{{- children_html -}}{% endblock %}
+    {% endcomponent %}
   {%- elseif node.type == 'group' -%}
     <li id="{{ node.id }}" class="groups-fields {{ [node.name, node.direction, node.size, node.style]|filter(value => value)|join(' ') }}"{{ austral.attributes(attributes) }}>
       {%- if node.label is not same as(false) and node.label is not null -%}
@@ -286,6 +284,7 @@
     </li>
   {%- elseif node.type == 'modal' -%}
     {%- set button_label = node.button.label ?? node.label -%}
+    {%- set children_html = austral.children(node.children, form) -%}
     <li class="field-modal">
       <twig:Austral:Button htmlTag="button" type="button" class="{{ node.button.class }}" entitled="{{ button_label is not same as(false) and button_label is not null ? button_label|trans({}, translation_domain) : '' }}" data-modal-open="{{ node.id }}">
         <twig:block name="picto">
@@ -300,7 +299,7 @@
             <twig:Austral:Title htmlTag="h2" value="{{ node.label|trans({}, translation_domain) }}"/>
           {%- endif -%}
           <ul class="fields-rows-container">
-            {{- austral.children(node.children, form) -}}
+            {{- children_html -}}
           </ul>
         </twig:block>
       </twig:Austral:Modal>
@@ -340,21 +339,6 @@
       {{- component(slot.component, slot.parameters) -}}
     {%- endif -%}
   {%- endif -%}
-{%- endmacro %}
-
-{# Accepted files of an UploadField (form.vars.austral.widget) #}
-{% macro upload_infos(widget, translation_domain) -%}
-  <div class="file-upload-info">
-    {%- if widget.extensions -%}
-      <p>{{ 'form.upload.extensions'|trans({'%extensions%': widget.extensions|join(' ')}, 'austral') }}</p>
-    {%- endif -%}
-    {%- for key, value in widget.image_sizes|filter(value => value) -%}
-      <p>{{ ('form.upload.' ~ key)|trans({'%size%': value}, 'austral') }}</p>
-    {%- endfor -%}
-    {%- if widget.max_size -%}
-      <p>{{ 'form.upload.max_size'|trans({'%size%': (widget.max_size / 1048576)|round(1)}, 'austral') }}</p>
-    {%- endif -%}
-  </div>
 {%- endmacro %}
 
 {# An entry of a CollectionEmbedField (form.vars.austral_entry: sortable value) #}

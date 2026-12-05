@@ -1,56 +1,221 @@
-import { Canvas, Meta, Controls, ArgsTable } from '@storybook/addon-docs';
+import { Canvas, Meta, Controls } from '@storybook/addon-docs';
 
 import * as Switcher from './Switcher.stories';
 
-<Meta of={Switcher}  title="Components/Form/Fields/Switcher"/>
+<Meta of={Switcher} title="Components/Form/Fields/Switcher"/>
 
 # Switcher
+
+Radios shown side by side as a segmented control (`Austral:Form:Fields:Switcher`), in a row `typeField="switcher"`. Themes `solid`, `soft`, `underline`; sizes `full` (the width of the row) or `compact`.
 
 ## Demo
 
 <Canvas of={Switcher.Demo} />
 <Controls of={Switcher.Demo} />
 
-## Exemples
+## Examples
 
-### Theme Solid
-
-#### Full
+### Theme solid
 <Canvas of={Switcher.ThemeSolid} />
 
-#### Compact
-<Canvas of={Switcher.ThemeSolidCompact} />
-
-#### With disabled
-<Canvas of={Switcher.ThemeSolidWithDisabled} />
-
-#### With error
-<Canvas of={Switcher.ThemeSolidWithError} />
-
-### Theme Soft
-
-#### Full
+### Theme soft
 <Canvas of={Switcher.ThemeSoft} />
 
-#### Compact
-<Canvas of={Switcher.ThemeSoftCompact} />
-
-#### With disabled
-<Canvas of={Switcher.ThemeSoftWithDisabled} />
-
-#### With error
-<Canvas of={Switcher.ThemeSoftWithError} />
-
-### Theme Underline
-
-#### Full
+### Theme underline
 <Canvas of={Switcher.ThemeUnderline} />
 
-#### Compact
-<Canvas of={Switcher.ThemeUnderlineCompact} />
+### Compact
+<Canvas of={Switcher.Compact} />
 
-#### With disabled
-<Canvas of={Switcher.ThemeUnderlineWithDisabled} />
+### With a disabled choice
+<Canvas of={Switcher.WithDisabled} />
 
-#### With error
-<Canvas of={Switcher.ThemeUnderlineWithError} />
+### With colors
+<Canvas of={Switcher.WithColors} />
+
+### With error
+<Canvas of={Switcher.WithError} />
+
+## Twig component
+
+<code>Austral:Form:Fields:Switcher</code>: radios (or checkboxes) shown as one segmented control, in a row <code>typeField=&quot;switcher&quot;</code>. <code>datas</code> of a choice: its attributes, <code>data-choice-options</code> for its colors.
+
+<table>
+  <thead>
+    <tr>
+      <th>Prop</th>
+      <th>Type</th>
+      <th>Default</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>id</code></td>
+      <td><code>string</code></td>
+      <td><code>null</code></td>
+      <td>id of the input</td>
+    </tr>
+    <tr>
+      <td><code>name</code></td>
+      <td><code>string</code></td>
+      <td><code>null</code></td>
+      <td>name of the input</td>
+    </tr>
+    <tr>
+      <td><code>value</code></td>
+      <td><code>mixed</code></td>
+      <td><code>&#x27;&#x27;</code></td>
+      <td>value</td>
+    </tr>
+    <tr>
+      <td><code>required</code></td>
+      <td><code>bool</code></td>
+      <td><code>false</code></td>
+      <td>attribute <code>required</code></td>
+    </tr>
+    <tr>
+      <td><code>disabled</code></td>
+      <td><code>bool</code></td>
+      <td><code>false</code></td>
+      <td>attribute <code>disabled</code></td>
+    </tr>
+    <tr>
+      <td><code>hidden</code></td>
+      <td><code>bool</code></td>
+      <td><code>false</code></td>
+      <td>class <code>hidden</code> on the field</td>
+    </tr>
+    <tr>
+      <td><code>datas</code></td>
+      <td><code>array</code></td>
+      <td><code>[]</code></td>
+      <td>attributes added to the input (an array is given in JSON)</td>
+    </tr>
+    <tr>
+      <td><code>field</code></td>
+      <td><code>array</code></td>
+      <td><code>null</code></td>
+      <td><code>form.vars.austral</code> of form-bundle (<code>widget</code>: display data of the field)</td>
+    </tr>
+    <tr>
+      <td><code>theme</code></td>
+      <td><code>string</code></td>
+      <td><code>solid</code></td>
+      <td><code>solid</code>, <code>soft</code>, <code>underline</code></td>
+    </tr>
+    <tr>
+      <td><code>size</code></td>
+      <td><code>string</code></td>
+      <td><code>full</code></td>
+      <td><code>full</code>, <code>compact</code></td>
+    </tr>
+    <tr>
+      <td><code>choices</code></td>
+      <td><code>array</code></td>
+      <td><code>[]</code></td>
+      <td><code>&#123;id, name, label, value, checked, disabled, reverse, required, datas&#125;</code>; the block <code>choices_html</code> replaces them</td>
+    </tr>
+  </tbody>
+</table>
+
+Every other attribute is added to the input. The row (<code>Austral:Form:Row</code>: label, before / after, helper, error) and the options common to every field of form-bundle are described in <a href="/?path=/docs/components-form--documentation" target="_top">Form</a>.
+
+```twig
+<twig:Austral:Form:Row typeField="switcher" name="period">
+  <twig:block name="label_external"><twig:Austral:Form:Label tag="label" entitled="Period" for="period"/></twig:block>
+  <twig:block name="field">
+    <twig:Austral:Form:Fields:Switcher id="period" theme="soft" choices="{{ [
+      {id: 'period_day', name: 'period', label: 'Day', value: 'day', checked: true},
+      {id: 'period_week', name: 'period', label: 'Week', value: 'week'}
+    ] }}"/>
+  </twig:block>
+</twig:Austral:Form:Row>
+```
+
+## form-bundle
+
+A <code>ChoiceField</code> with <code>direction</code> <code>vertical</code>, or a <code>SelectField</code> / <code>EntityField</code> with <code>theme.name</code> <code>THEME_CHOICE_ELEMENT</code>, is rendered as a switcher (theme <code>solid</code>, size <code>full</code>). See the options of the <code>ChoiceField</code> in <a href="/?path=/docs/components-form-fields-choicelist--documentation" target="_top">Choice list</a> and of the select in <a href="/?path=/docs/components-form-fields-select--documentation" target="_top">Select</a>.
+
+```php
+$mapper->add(Field\ChoiceField::create('period', [
+    'choices.day' => 'day',
+    'choices.week' => ['value' => 'week', 'colors' => ['backgroundHighlight' => 'var(--others-info-succes-md)', 'colorChecked' => 'var(--color-white-force)']],
+    'choices.month' => 'month',
+], ['direction' => Field\ChoiceField::DIRECTION_VERTICAL]));
+```
+
+The <code>colors</code> of the choices become the <code>data-choice-options</code> of their inputs (see JavaScript).
+
+## JavaScript
+
+`switcher.js` moves the highlight under the checked choice. The colors of a choice, in JSON in
+`data-choice-options` on its input (`datas` of the choice):
+
+<table>
+  <thead>
+    <tr>
+      <th>Option</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>backgroundHighlight</code></td>
+      <td>background of the highlight when the choice is checked</td>
+    </tr>
+    <tr>
+      <td><code>color</code></td>
+      <td>color of the label</td>
+    </tr>
+    <tr>
+      <td><code>colorHover</code></td>
+      <td>color of the label on hover</td>
+    </tr>
+    <tr>
+      <td><code>colorChecked</code></td>
+      <td>color of the label when the choice is checked</td>
+    </tr>
+  </tbody>
+</table>
+
+## Theme variables
+
+Variables of the theme (<code>field-declaration</code>), to set on a section, a form or a row: <code>--form-&lt;type&gt;-&lt;property&gt;</code> for the default state, <code>-error</code>, <code>-hover</code>, <code>-focus</code>, <code>-disable</code> (and <code>-checked</code>) for the other states. The value given is the default.
+
+### Box
+
+<table>
+  <thead>
+    <tr>
+      <th>Variable</th>
+      <th>default</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>--form-switcher-border-size</code></td>
+      <td><code>0</code></td>
+    </tr>
+    <tr>
+      <td><code>--form-switcher-radius</code></td>
+      <td><code>var(--radius-lg)</code></td>
+    </tr>
+    <tr>
+      <td><code>--form-switcher-padding</code></td>
+      <td><code>0</code></td>
+    </tr>
+    <tr>
+      <td><code>--form-switcher-outline-color</code></td>
+      <td><code>transparent</code></td>
+    </tr>
+    <tr>
+      <td><code>--form-switcher-outline-internal-color</code></td>
+      <td><code>transparent</code></td>
+    </tr>
+    <tr>
+      <td><code>--form-switcher-opacity</code></td>
+      <td><code>1</code></td>
+    </tr>
+  </tbody>
+</table>

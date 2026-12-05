@@ -32,13 +32,6 @@
     --#{$name}: #{$value};
   }
 
-  /** Darkmode colors **/
-  @media (prefers-color-scheme: dark_) {
-    @each $name, $value in meta.module-variables("darkmode") {
-      --#{$name}: #{$value};
-    }
-  }
-
   @each $name, $value in meta.module-variables("main") {
     --#{$name}: #{$value};
   }
@@ -107,13 +100,15 @@
     --font-size-root: 62.5%;
   }
 }
+// Darkmode: class dark on the body. It is set by the theme of the user (dark), by the Page module when the theme is
+// auto and the system is in dark mode, or by the theme switch of the Storybook.
 body.dark {
   /** Darkmode colors **/
-  @media (prefers-color-scheme: dark) {
-    @each $name, $value in meta.module-variables("darkmode") {
-      --#{$name}: #{$value};
-    }
+  @each $name, $value in meta.module-variables("darkmode") {
+    --#{$name}: #{$value};
   }
+  // Native controls of the browser (scrollbars, date and color pickers...) in dark too.
+  color-scheme: dark;
 }
 
 body,

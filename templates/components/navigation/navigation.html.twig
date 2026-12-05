@@ -31,7 +31,7 @@
                 theme="link"
                 color="primary"
                 hideEntitled="{{ true }}"
-                data-toggle-trigger="sub-menu-{{ item.keyname }}"
+                data-toggle-container="#sub-menu-{{ item.keyname }}"
               >
                 <twig:block name="picto">
                   <twig:Austral:Picto name="austral-picto/simply-down" theme="fill" size="sm"></twig:Austral:Picto>
@@ -41,9 +41,7 @@
           {% endif %}
         </div>
         {% if item.children and nextLevel <= maxLevel %}
-          <div class="items-children-container" data-toggle="{{ {
-            name: "sub-menu-"~item.keyname
-          }|json_encode }}">
+          <div id="sub-menu-{{ item.keyname }}" class="items-children-container" data-toggle="">
             <twig:Austral:Navigation
               level="{{ level + 1 }}"
               maxLevel="{{ maxLevel }}"
@@ -56,6 +54,6 @@
     {%- endfor -%}
   </ul>
 
-{% if level = 1 %}
+{% if level == 1 %}
   </nav>
 {% endif %}

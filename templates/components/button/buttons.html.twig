@@ -15,7 +15,7 @@
           full="{{ child.full }}"
           hideEntitled="{{ child.hideEntitled }}"
           pictoLoad="{{ child.pictoLoad }}"
-          additional="{{ child.additional }}"
+          additional="{{ child.additional|default() }}"
         >
         </twig:Austral:Button>
       {% endfor %}

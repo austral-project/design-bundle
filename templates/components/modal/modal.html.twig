@@ -3,7 +3,7 @@
   theme: theme
 } %}
 {% set class = "modal-area "~theme~(classValue ? " "~classValue : "") %}
-<div id="{{ modalId|default("modal-master") }}" {{ attributes.defaults({class: class}) }} data-modal="{{ options|json_encode }}">
+<div id="{{ modalId|default("modal-master") }}" {{ attributes.defaults({class: class, role: "dialog", "aria-modal": "true", tabindex: "-1"}) }} data-modal="{{ options|json_encode }}">
   <div class="modal-container">
     <div class="modal-top">
       {% block topBefore %}{% endblock %}

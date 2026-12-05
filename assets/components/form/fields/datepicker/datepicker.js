@@ -27,8 +27,8 @@ export default class Datepicker extends abstractField {
     let datepickerOptions = Object.assign({
       parent:       this.fieldRow,
       visible:      false,
-      language:     "fr",
-      locale:       "fr-FR",
+      language:     "en",
+      locale:       "en-GB",
     }, options);
     this.datepicker = new AustralDatepicker(this.element, datepickerOptions);
   }

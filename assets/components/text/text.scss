@@ -40,7 +40,7 @@ $text: (
 
 $text-selectors: (lg: "&.size-lg", sm: "&.size-sm", center: ".block-text.option-center &", right: ".block-text.option-right &");
 
-
+:root .sun-editor .se-container .sun-editor-editable,
 .text-area {
   text-align: var(--text-align);
 

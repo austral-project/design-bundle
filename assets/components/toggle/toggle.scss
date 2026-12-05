@@ -1,0 +1,44 @@
+/*!
+ * This file is part of the Austral Design Bundle package.
+ *
+ * (c) Austral <support@austral.dev>
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+
+@use "./../../styles/mixin/global" as global;
+@use "./../../styles/mixin/flex" as flex;
+@use "./../../styles/config/config" as config;
+@use "./../../styles/mixin/declaration";
+
+// -------------------------------------------------------------------
+// Declaration of the toggle (toggle.js: [data-toggle], class toggle-element, open)
+// -------------------------------------------------------------------
+// Variables of the theme: --toggle-element-<variant>-<property> (e.g. $toggle-element-default-duration: .3s;).
+// duration: of the opening and of the closing (height and opacity).
+$toggle-element: (
+  default: (
+    duration: .2s,
+  ),
+);
+
+// Closed: no height, out of the tab order (visibility: hidden at the end of the closing). The height is animated by
+// toggle.js (scrollHeight, then auto once open).
+.toggle-element {
+  @include declaration.declaration(toggle-element, $toggle-element);
+  height: 0;
+  opacity: 0;
+  overflow: hidden;
+  visibility: hidden;
+  transition: height var(--toggle-element-duration) linear, opacity var(--toggle-element-duration) linear, visibility 0s var(--toggle-element-duration);
+  &.open {
+    opacity: 1;
+    overflow: visible;
+    visibility: visible;
+    transition: height var(--toggle-element-duration) linear, opacity var(--toggle-element-duration) linear, visibility 0s;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}

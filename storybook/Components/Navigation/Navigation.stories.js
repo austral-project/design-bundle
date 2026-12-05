@@ -7,7 +7,7 @@
  * file that was distributed with this source code.
  */
 
-// stories/Link.stories.js
+// Navigation: Austral:Navigation, a menu of links.
 import { twig } from '@sensiolabs/storybook-symfony-webpack5';
 
 const argTypes = {
