@@ -15,7 +15,7 @@ namespace Austral\DesignBundle\Tests\Theme;
 
 use Austral\DesignBundle\Tests\Fixtures\DesignKernel;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
-use Symfony\Component\HttpKernel\KernelInterface;
+use Symfony\Component\ErrorHandler\ErrorHandler;
 use Twig\Environment;
 
 /**
@@ -25,15 +25,28 @@ use Twig\Environment;
  */
 final class ListThemeTest extends KernelTestCase
 {
-  /**
-   * Without debug: in debug, the ErrorHandler of Symfony stays registered after the test (PHPUnit: risky test,
-   * "did not remove its own exception handlers").
-   *
-   * @param array<string, mixed> $options
-   */
-  protected static function createKernel(array $options = []): KernelInterface
+  protected static function getKernelClass(): string
   {
-    return new DesignKernel('test', false);
+    return DesignKernel::class;
+  }
+
+  /**
+   * FrameworkBundle registers the ErrorHandler of Symfony (exception handler) when the kernel boots: it is removed
+   * after the test, otherwise PHPUnit marks it as risky ("did not remove its own exception handlers").
+   */
+  protected function tearDown(): void
+  {
+    parent::tearDown();
+    while (true)
+    {
+      $handler = set_exception_handler(null);
+      restore_exception_handler();
+      if (!\is_array($handler) || !$handler[0] instanceof ErrorHandler)
+      {
+        break;
+      }
+      restore_exception_handler();
+    }
   }
 
   public function testTheTableLayout(): void
