@@ -133,20 +133,15 @@ export default class Request {
       const hookResponse = await RequestHook.run('request.response', { request: this, fetchResponse });
       if(hookResponse === false) return;
 
-      if (fetchResponse.ok) {
-        if (this.dispatchName) {
-          DomEventManager.dispatch(this.dispatchName, {fetchResponse: fetchResponse});
-        }
-        if (response instanceof Response) {
-          await response.execute(fetchResponse);
-        } else if (typeof response === 'function') {
-          Debug.log("Response function - Start");
-          await Promise.resolve( response(fetchResponse));
-          Debug.log("Response function - Stop");
-        }
-      } else {// Hook après la réponse
-        await RequestHook.run('request.error', { request: this, fetchResponse });
-        this.error(fetchResponse.statusText);
+      if (this.dispatchName) {
+        DomEventManager.dispatch(this.dispatchName, {fetchResponse: fetchResponse});
+      }
+      if (response instanceof Response) {
+        await response.execute(fetchResponse);
+      } else if (typeof response === 'function') {
+        Debug.log("Response function - Start");
+        await Promise.resolve( response(fetchResponse));
+        Debug.log("Response function - Stop");
       }
 
       Debug.log("Request - Execute - Stop - "+this.method);
