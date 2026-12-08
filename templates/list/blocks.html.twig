@@ -288,7 +288,7 @@
     entitled="{{ label }}"
     title="{{ label }}"
     color="{{ action.color ?? "primary" }}"
-    theme="{{ action.theme ?? place == 'toolbar' ? (first ? 'solid' : 'outline') : 'ghost' }}"
+    theme="{{ action.theme ?? (place == 'toolbar' ? (first ? 'solid' : 'outline') : 'ghost') }}"
     size="{{ place == 'toolbar' ? 'sm' : 'sm' }}"
     align="{{ place == 'menu' ? 'extended' : 'centered' }}"
     full="{{ place == 'menu' }}"
