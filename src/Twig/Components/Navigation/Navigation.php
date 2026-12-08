@@ -9,6 +9,8 @@
  * file that was distributed with this source code.
  */
 
+declare(strict_types=1);
+
 namespace Austral\DesignBundle\Twig\Components\Navigation;
 
 use Symfony\Component\OptionsResolver\OptionsResolver;
@@ -52,8 +54,13 @@ final class Navigation
       $subResolver->setPrototype(true);
       $subResolver->setIgnoreUndefined(true);
 
-      $subResolver->setDefault('active', false)
-        ->addAllowedTypes('active', ['null', 'boolean']);
+      // current: the item of the page (link .current, aria-current); open: its sub menu is open. Two states: the
+      // parents of the current item are open, not current.
+      $subResolver->setDefault('current', false)
+        ->addAllowedTypes('current', ['null', 'boolean']);
+
+      $subResolver->setDefault('open', false)
+        ->addAllowedTypes('open', ['null', 'boolean']);
 
       $subResolver->setDefault('entitled', null)
         ->addAllowedTypes('entitled', ['null', 'string']);
@@ -64,7 +71,7 @@ final class Navigation
       $subResolver->setDefault('url', null)
         ->addAllowedTypes('url', ['null', 'string']);
 
-      $subResolver->setDefault('picto', false)
+      $subResolver->setDefault('picto', null)
         ->addAllowedTypes('picto', ['null', 'string']);
 
       $subResolver->setDefault('children', [])

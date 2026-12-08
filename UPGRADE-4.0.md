@@ -102,6 +102,11 @@ submit sets `'data-reload-trigger' => false` (`FormMapper::setAttr()`, or the `a
 The tiles of 3.1 (`@AustralDesign/Components/Tile/*`, classes `.tile`, `.tile-color-<n>`, `.link`) are the component
 `Austral:Tiles` (classes `.tiles-area`, `.tile`, `.tile--color-<n>`, `.tile-link`, `.tile-title`).
 
+The menu is the component `Austral:Navigation`. An item has two states instead of `active`: `current` (the item of the
+page: `.is-current` on the item, `.current` and `aria-current="page"` on the link) and `open` (its sub menu is open:
+`.is-open` on the item, `.open` on the sub menu). The parents of the current item are `open`, not `current`; the
+class `.is-active` no longer exists.
+
 ### Structure of the bundle and names of the templates
 
 The resources follow the structure recommended by Symfony, at the root of the package:

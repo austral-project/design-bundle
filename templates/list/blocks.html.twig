@@ -58,7 +58,7 @@
         {%- endif -%}
       </tr>
     </thead>
-    <tbody>
+    <tbody{% with {attr: list.body_attr ?? {}} only %}{{ block('austral_list_attributes') }}{% endwith %}>
       {%- for row in list.rows -%}
         {{- block('austral_list_table_row') -}}
       {%- endfor -%}
@@ -98,7 +98,7 @@
 
 {# Layout "list" #}
 {%- block austral_list_list -%}
-  <ol class="austral-list-items">
+  <ol class="austral-list-items"{% with {attr: list.body_attr ?? {}} only %}{{ block('austral_list_attributes') }}{% endwith %}>
     {%- for row in list.rows -%}
       {{- block('austral_list_list_row') -}}
     {%- endfor -%}
@@ -273,7 +273,9 @@
   {%- endif -%}
 {%- endblock austral_list_action -%}
 
-{# The button of an action. Variables: action, label, place, tag (a or button), type, href, attr #}
+{# The button of an action. Variables: action, label, place, tag (a or button), type, href, attr.
+ # A link is loaded by the ReloadTrigger module (isInternal of Austral:Button) unless the action says is_internal false
+ # or gives a target: it then opens normally, in a new tab without target (_blank by Austral:Button). #}
 {%- block austral_list_action_button -%}
   {#- toolbar: the first action solid, the others outline; menu (group): the full width, with the label.
    # pictoLoad: a submit of the toolbar shows the loading picto; elsewhere false, so that Button generates no id
@@ -285,6 +287,8 @@
     htmlTag="{{ tag }}"
     type="{{ type }}"
     href="{{ href }}"
+    isInternal="{{ (action.is_internal ?? true) and not (action.target ?? null) }}"
+    target="{{ action.target ?? null }}"
     entitled="{{ label }}"
     title="{{ label }}"
     color="{{ action.color ?? "primary" }}"

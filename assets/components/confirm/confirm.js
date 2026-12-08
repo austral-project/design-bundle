@@ -13,7 +13,8 @@ import abstractComponent from "@austral/design/core/abstract/abstractComponent";
 /**
  * Confirmation of a POST before it is sent (delete, duplicate, truncate of the admin), in the confirmation modal
  * (#modal-confirm, template @AustralDesign/components/modal/confirm.html.twig, included once in the layout): its title
- * is data-confirm, its buttons data-confirm-yes and data-confirm-no. Two uses:
+ * is data-confirm, the text after it data-confirm-text (hidden without it), its buttons data-confirm-yes and
+ * data-confirm-no. Two uses:
  *
  *   <form method="post" action="…" data-confirm="Delete this element?" data-confirm-yes="Confirm" data-confirm-no="Cancel">
  *
@@ -29,6 +30,10 @@ import abstractComponent from "@austral/design/core/abstract/abstractComponent";
  * modal or its form on the page, the button does nothing (Debug log).
  *
  * The texts come from the template (translated by Twig): no inline script, compatible with a strict CSP.
+ * The color and the style of the confirm button of the modal are given by the element, as its texts:
+ * data-confirm-color (primary, secondary, tertiary: the danger color, e.g. a deletion) and data-confirm-theme (solid,
+ * outline, soft, ghost, link). Without them, the button gets back the color and the style of the template.
+ *
  * Without JavaScript, a form is sent without confirmation (the action stays protected by POST + CSRF) and a button
  * [data-confirm-url] does nothing.
  */
@@ -161,8 +166,53 @@ export default class Confirm extends abstractComponent {
     this.setText(modal.querySelector("[data-confirm-title] .value"), this.element.dataset.confirm);
     this.setText(modal.querySelector("[data-confirm-yes] .entitled"), this.element.dataset.confirmYes);
     this.setText(modal.querySelector("[data-confirm-no] .entitled"), this.element.dataset.confirmNo);
+    this.setDescription(modal.querySelector("[data-confirm-text]"));
+    this.setButtonStyle(modal.querySelector("[data-confirm-yes]"));
     Confirm.current = current;
     DomEventManager.dispatch("modal::" + Confirm.MODAL_ID + "::open");
+  }
+
+  /**
+   * Text after the title: the one of the element (data-confirm-text), hidden without it (it belongs to one action,
+   * it is not kept for the next confirmation).
+   *
+   * @param {HTMLElement|null} element
+   * @return {void}
+   */
+  setDescription(element) {
+    if (!element) {
+      return;
+    }
+    const value = this.element.dataset.confirmText ?? "";
+    (element.querySelector("p") ?? element).textContent = value;
+    element.hidden = "" === value;
+  }
+
+  /**
+   * Color and style of the confirm button: those of the element (data-confirm-color, data-confirm-theme), else those of
+   * the template, kept on the button at the first opening (the modal is shared by every confirmation).
+   *
+   * @param {HTMLElement|null} button
+   * @return {void}
+   */
+  setButtonStyle(button) {
+    if (!button) {
+      return;
+    }
+    for (const [name, value] of [["color", this.element.dataset.confirmColor], ["theme", this.element.dataset.confirmTheme]]) {
+      const key = "confirmDefault" + name.charAt(0).toUpperCase() + name.slice(1);
+      const current = [...button.classList].find((className) => className.startsWith(name + "-"));
+      if (button.dataset[key] === undefined) {
+        button.dataset[key] = current ? current.slice(name.length + 1) : "";
+      }
+      const next = value || button.dataset[key];
+      if (current) {
+        button.classList.remove(current);
+      }
+      if (next) {
+        button.classList.add(name + "-" + next);
+      }
+    }
   }
 
   /**

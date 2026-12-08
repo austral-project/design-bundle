@@ -24,8 +24,8 @@
   {%- set title = (filter.label is same as(false) or filter.label is null ? 'filter.title' : filter.label)|trans({}, domain) -%}
   <div id="{{ filter.id }}" class="austral-filter">
     <div class="austral-filter-bar">
-      {{- block('austral_filter_open') -}}
       {{- block('austral_filter_active') -}}
+      {{- block('austral_filter_open') -}}
     </div>
     {{- block('austral_filter_modal') -}}
   </div>

@@ -32,7 +32,7 @@ import * as Navigation from './Navigation.stories.js';
       <td><code>items</code></td>
       <td><code>array</code></td>
       <td><code>[]</code></td>
-      <td>the links: <code>&#123;entitled, url, picto, active, keyname, children&#125;</code></td>
+      <td>the links: <code>&#123;entitled, url, picto, current, open, keyname, children&#125;</code></td>
     </tr>
     <tr>
       <td><code>items[].entitled</code></td>
@@ -49,14 +49,20 @@ import * as Navigation from './Navigation.stories.js';
     <tr>
       <td><code>items[].picto</code></td>
       <td><code>string</code>, <code>null</code></td>
-      <td><code>false</code></td>
-      <td>picto (<code>Austral:Picto</code>)</td>
+      <td><code>null</code></td>
+      <td>picto (<code>Austral:Picto</code>), none when null</td>
     </tr>
     <tr>
-      <td><code>items[].active</code></td>
+      <td><code>items[].current</code></td>
       <td><code>bool</code>, <code>null</code></td>
       <td><code>false</code></td>
-      <td>current page: class <code>is-active</code>, <code>aria-current=&quot;page&quot;</code></td>
+      <td>the item of the page: class <code>is-current</code> on the item, <code>current</code> and <code>aria-current=&quot;page&quot;</code> on the link</td>
+    </tr>
+    <tr>
+      <td><code>items[].open</code></td>
+      <td><code>bool</code>, <code>null</code></td>
+      <td><code>false</code></td>
+      <td>its sub menu is open: class <code>is-open</code> on the item, <code>open</code> on the sub menu. The parents of the current item are open, not current</td>
     </tr>
     <tr>
       <td><code>items[].keyname</code></td>
@@ -93,16 +99,16 @@ import * as Navigation from './Navigation.stories.js';
 
 ```twig
 <twig:Austral:Navigation maxLevel="{{ 2 }}" items="{{ [
-  {keyname: 'homepage', entitled: 'Homepage', url: '/', picto: 'austral-picto/home', active: true},
-  {keyname: 'security', entitled: 'Security', url: '#', picto: 'austral-picto/user', children: [
-    {keyname: 'users', entitled: 'Users', url: '/users', picto: 'austral-picto/user'}
+  {keyname: 'homepage', entitled: 'Homepage', url: '/', picto: 'austral-picto/home'},
+  {keyname: 'security', entitled: 'Security', url: '#', picto: 'austral-picto/user', open: true, children: [
+    {keyname: 'users', entitled: 'Users', url: '/users', picto: 'austral-picto/user', current: true}
   ]}
 ] }}"/>
 ```
 
 ## JavaScript
 
-A sub menu is a <a href="/?path=/docs/components-toggle--documentation" target="_top">toggle</a>: its button <code>[data-toggle-container=&quot;#sub-menu-&lt;keyname&gt;&quot;]</code> opens and closes <code>#sub-menu-&lt;keyname&gt;</code> (<code>data-toggle</code>), with <code>aria-expanded</code> and <code>aria-controls</code>.
+A sub menu is a <a href="/?path=/docs/components-toggle--documentation" target="_top">toggle</a>: its button <code>[data-toggle-container=&quot;#sub-menu-&lt;keyname&gt;&quot;]</code> opens and closes <code>#sub-menu-&lt;keyname&gt;</code> (<code>data-toggle</code>), with <code>aria-expanded</code> and <code>aria-controls</code>. Its label, hidden, is <code>navigation.toggle</code> (domain <code>austral</code>, <code>%entitled%</code>: the label of the item).
 
 ## Theme variables
 

@@ -36,7 +36,7 @@ $list: (
     cell-padding:                       1.6rem 1.5rem,
     cell-color:                         var(--section-neutral-dark),
     row-border-color:                   var(--content-border-color),
-    row-hover-background-color:         var(--others-info-highlight-lg),
+    row-hover-background-color:         var(--color-7-10),
     depth-indent:                       2.4rem,
     depth-indent-enabled:               0,
     image-size:                         4.8rem,
@@ -109,6 +109,13 @@ $list: (
       @include global.transition-default(background);
       &:hover {
         background: var(--list-row-hover-background-color);
+        .austral-list-sort-handle {
+          .picto {
+            right: 1.5rem;
+            opacity: 1;
+          }
+
+        }
       }
       &.has-link {
         cursor: pointer;
@@ -125,6 +132,46 @@ $list: (
       white-space: nowrap;
       text-align: right;
     }
+    // The column of the handles of a sortable list: as narrow as its picto
+    .austral-list-sort {
+      width: 1%;
+    }
+  }
+
+  // The handle of a sortable row (component sortable: data-sortable-handle), the row being moved
+  .austral-list-sort-handle {
+    @include flex.display();
+    @include flex.align-items(center);
+    position:relative;
+    cursor: grab;
+    touch-action: none;
+    .picto {
+      @include global.transition-default();
+      @include global.position-middle-y();
+      right: 1rem;
+      position: absolute;
+      opacity: 0;
+      &:after {
+        @include global.position-middle();
+        height: 3rem;
+        width: 3rem;
+        border-radius: 100%;
+        content: '';
+        position: absolute;
+        background: var(--color-2-50);
+        opacity: 1;
+      }
+      svg {
+        position: relative;
+        z-index: 1;
+      }
+    }
+  }
+  .sortable-enabled .austral-list-sort-handle {
+    cursor: grabbing;
+  }
+  .sortable-ghost {
+    opacity: .4;
   }
 
   // The actions of a row, discreet until the row is hovered or has the focus

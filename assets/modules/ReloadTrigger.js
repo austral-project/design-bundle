@@ -335,14 +335,16 @@ export default class ReloadTrigger extends abstractModule {
         reloadTriggerElement.request.url = event.detail.pathUrl;
       }
 
+      // Before any await: the listener is asynchronous, and for an event dispatched by a script (element.click()) the
+      // default action of the browser happens as soon as the dispatch ends, before the rest of this method
+      event.preventDefault();
+      event.stopPropagation();
+
       const result = await Hook.run('reloadTrigger.click.before', {
         event: event,
         module: this,
         reloadTriggerElement: reloadTriggerElement
       });
-
-      event.preventDefault();
-      event.stopPropagation();
       if (result === false) {
         return;
       }
@@ -415,13 +417,17 @@ export default class ReloadTrigger extends abstractModule {
     const reloadTriggerElement = this.reloadTriggerElements[objectUuid];
     if (reloadTriggerElement) {
 
+      // Before any await: the listener is asynchronous, and for a submit by a script (form.requestSubmit(), e.g. the
+      // component sortable or confirm) the browser sends the form as soon as the dispatch ends, before the rest of
+      // this method: the form was sent without AJAX
+      event.preventDefault();
+      event.stopPropagation();
+
       const result = await Hook.run('reloadTrigger.submit.before', {
         event: event,
         module: this,
         reloadTriggerElement: reloadTriggerElement
       });
-      event.preventDefault();
-      event.stopPropagation();
       if (result === false) {
         return;
       }

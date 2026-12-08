@@ -109,7 +109,6 @@ $modal-mobile: (
     .modal-container {
       top: 2.5rem;
       opacity: 0;
-      padding-bottom: var(--margin-md);
     }
   }
   &.left {
@@ -154,6 +153,14 @@ $modal-mobile: (
       }
     }
   }
+  &.modal-confirm {
+    #modal-confirm-title {
+      padding-bottom: var(--margin-xs);
+    }
+    .buttons-area {
+      padding-top: var(--margin-2xl);
+    }
+  }
   .modal-container {
     @include flex.display();
     @include flex.direction(column);
@@ -191,7 +198,7 @@ $modal-mobile: (
     @include flex.direction(column);
     gap: var(--margin-xl);
     width: 100%;
-    padding: calc(var(--margin-xl) + var(--margin-md) + 56px) var(--margin-md) var(--margin-2xl) ;
+    padding: calc(var(--margin-md) + 5.8rem) var(--margin-md) var(--margin-md) ;
     flex: 1;
     .collection-card-area {
       margin-top: auto;

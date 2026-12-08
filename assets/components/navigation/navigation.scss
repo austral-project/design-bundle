@@ -20,11 +20,12 @@
 
 $navigation: (
   default: (
-    gap:                 1.8rem,
-    item-padding:        1.2rem,
-    children-indent:     1.2rem,
-    children-padding:    1rem,
-    children-line-color: var(--content-border-color),
+    gap:                  1.8rem,
+    item-padding:         1.2rem,
+    children-indent:      1.2rem,
+    children-padding:     0.5rem,
+    children-margin:      2.4rem,
+    children-line-color:  var(--content-border-color),
   ),
 );
 
@@ -51,8 +52,10 @@ $navigation: (
     }
     .items-children-container {
       .items-list {
-        padding-top: var(--navigation-gap);
+        margin-top: var(--navigation-gap);
         padding-left: var(--navigation-children-padding);
+        margin-left: var(--navigation-children-margin);
+        border-left: 1px solid var(--navigation-children-line-color);
       }
     }
   }

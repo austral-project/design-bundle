@@ -16,8 +16,10 @@ import abstractComponent from "@austral/design/core/abstract/abstractComponent";
  *   <button type="button" data-toast-container="#help">?</button>
  *   <div id="help" class="toast-container" data-toast="" data-toast-position="bottom-center" data-toast-position-origin="self">…</div>
  *
- * data-toast-position is "<side>-<alignment>" (bottom-center by default: left-center); the side is reversed when
- * the bubble goes out of the screen. data-toast-position-origin is the element it is placed by (selector, or "self";
+ * data-toast-position is "<side>-<alignment>" (left-center by default): side bottom, top, right or left; alignment
+ * center, or the edge of the origin the bubble is aligned on (left / right for bottom and top, top / bottom for right
+ * and left: right-bottom is on the right, its bottom at the bottom of the origin). The side is reversed when the
+ * bubble goes out of the screen. data-toast-position-origin is the element it is placed by (selector, or "self";
  * by default its parent). The buttons [data-toast-container="#id"] open and close it (aria-expanded,
  * aria-controls); Escape and a click outside close it.
  * Events: component::action.open / component::action.close (on the element), component::open.finish /
@@ -126,12 +128,17 @@ export default class Toast extends abstractComponent {
   }
 
   /**
-   * Position class "<side>-<alignment>" and offsets from the origin.
+   * Position class "<side>-<alignment>", and top / left of the bubble from the box of its origin.
    *
-   * The offsets are measured first, then the position is changed: a measure (a read of the layout) after a change of
-   * the position computes the style in between (inline position removed: "auto"), and the transition of the position
-   * then starts from "auto", which does not animate: the bubble jumped by 15px at its closing (a blink) and at its
-   * opening. Only the position properties are changed (no removeAttribute("style")).
+   * The origin is any element (data-toast-position-origin): its box is measured in the coordinates of the containing
+   * block of the bubble (its offsetParent), so the origin does not need to be that block (e.g. the button of the
+   * account at the bottom of the menu, the bubble being placed in the header). The side puts the bubble next to the
+   * origin, the alignment along it: center (middle of the origin), left / right (edge of a bubble above or below),
+   * top / bottom (edge of a bubble on the left or on the right).
+   *
+   * The boxes are measured first, then the position is changed: a measure after a change of the position computes
+   * the style in between, and the transition then starts from it (the bubble jumped at its closing). Only top and left
+   * are set (right and bottom are emptied), so that the transition of the slide is on the same properties.
    *
    * @param {string[]} side - [side, alignment]
    * @param {boolean} shown - Offset of the open bubble, else 15px closer to its origin.
@@ -139,24 +146,26 @@ export default class Toast extends abstractComponent {
    */
   applyPosition([positionY, positionX], shown) {
     const offset = shown ? Toast.OFFSET : Toast.OFFSET - 15;
-    const sides = {
-      bottom: ["top", () => utils.dom.height(this.originPosition, "full", "middle")],
-      top: ["bottom", () => utils.dom.height(this.originPosition, "full", "middle")],
-      right: ["left", () => utils.dom.width(this.originPosition, "full", "middle")],
-      left: ["right", () => utils.dom.width(this.originPosition, "full", "middle")],
+    const parent = this.element.offsetParent || document.body;
+    const parentBox = parent.getBoundingClientRect();
+    const originBox = this.originPosition.getBoundingClientRect();
+    const origin = {
+      top: originBox.top - parentBox.top - parent.clientTop + parent.scrollTop,
+      left: originBox.left - parentBox.left - parent.clientLeft + parent.scrollLeft,
+      width: originBox.width,
+      height: originBox.height,
     };
-    const alignments = {
-      right: ["right", () => utils.dom.width(this.originPosition, "full") - utils.dom.width(this.originPosition, "inner")],
-      left: ["left", () => utils.dom.width(this.originPosition, "full") - utils.dom.width(this.originPosition, "inner")],
-      bottom: ["bottom", () => utils.dom.height(this.originPosition, "full") - utils.dom.height(this.originPosition, "inner")],
-      top: ["top", () => utils.dom.height(this.originPosition, "full") - utils.dom.height(this.originPosition, "inner")],
-    };
-    const position = {top: "", bottom: "", left: "", right: ""};
-    if (sides[positionY]) {
-      position[sides[positionY][0]] = (sides[positionY][1]() + offset) + "px";
-    }
-    if (alignments[positionX]) {
-      position[alignments[positionX][0]] = alignments[positionX][1]() + "px";
+    const width = this.element.offsetWidth;
+    const height = this.element.offsetHeight;
+
+    let top = null;
+    let left = null;
+    if (positionY === "bottom" || positionY === "top") {
+      top = positionY === "bottom" ? origin.top + origin.height + offset : origin.top - height - offset;
+      left = positionX === "left" ? origin.left : (positionX === "right" ? origin.left + origin.width - width : origin.left + (origin.width - width) / 2);
+    } else if (positionY === "right" || positionY === "left") {
+      left = positionY === "right" ? origin.left + origin.width + offset : origin.left - width - offset;
+      top = positionX === "top" ? origin.top : (positionX === "bottom" ? origin.top + origin.height - height : origin.top + (origin.height - height) / 2);
     }
 
     if (this.positionClass) {
@@ -164,9 +173,10 @@ export default class Toast extends abstractComponent {
     }
     this.positionClass = positionY + "-" + positionX;
     this.element.classList.add(this.positionClass);
-    Object.entries(position).forEach(([property, value]) => {
-      this.element.style[property] = value;
-    });
+    this.element.style.top = null === top ? "" : Math.round(top) + "px";
+    this.element.style.left = null === left ? "" : Math.round(left) + "px";
+    this.element.style.bottom = "";
+    this.element.style.right = "";
   }
 
   /**

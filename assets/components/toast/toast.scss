@@ -57,14 +57,7 @@ $toast: (
   pointer-events: none;
   transition: opacity var(--toast-duration) linear, top var(--toast-duration) linear, bottom var(--toast-duration) linear,
     left var(--toast-duration) linear, right var(--toast-duration) linear, visibility 0s var(--toast-duration);
-  &.bottom-center,
-  &.top-center {
-    @include global.position-middle-x();
-  }
-  &.right-center,
-  &.left-center {
-    @include global.position-middle-y();
-  }
+  // top and left are computed by toast.js from the box of the origin (the alignment center included)
   &.open,
   &.is-open {
     opacity: 1;

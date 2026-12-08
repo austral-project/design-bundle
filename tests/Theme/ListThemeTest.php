@@ -145,6 +145,28 @@ final class ListThemeTest extends KernelTestCase
     self::assertStringContainsString('theme-solid', (string) $this->attribute($xpath, $toolbar.'/a[@href="/export"]', 'class'), 'Not outline as the second action of the toolbar.');
   }
 
+  public function testAnInternalLinkIsLoadedByTheReloadTriggerAndAnExternalOneOpensInANewTab(): void
+  {
+    $html = self::twig()->createTemplate("{{ block('austral_list_actions', '@AustralDesign/list/austral-list.html.twig') }}")->render([
+      'actions' => [
+        self::action('create', ['url' => '/create']),
+        self::action('website', ['url' => 'https://austral.dev', 'is_internal' => false]),
+        self::action('preview', ['url' => '/preview/1', 'target' => '_blank']),
+      ],
+      'place' => 'toolbar',
+      'list' => self::view([]),
+      'domain' => null,
+    ]);
+    $document = new \DOMDocument();
+    $document->loadHTML('<?xml encoding="utf-8"?><body>'.$html.'</body>', \LIBXML_NOERROR | \LIBXML_NOWARNING);
+    $xpath = new \DOMXPath($document);
+
+    self::assertSame(1, $xpath->query('//a[@href="/create"][@data-reload-trigger]')->length, 'Internal by default: loaded by the ReloadTrigger module.');
+    self::assertSame(0, $xpath->query('//a[@href="/create"][@target]')->length);
+    self::assertSame(1, $xpath->query('//a[@href="https://austral.dev"][@target="_blank"][not(@data-reload-trigger)]')->length, 'is_internal false: a normal link, in a new tab.');
+    self::assertSame(1, $xpath->query('//a[@href="/preview/1"][@target="_blank"][not(@data-reload-trigger)]')->length, 'A target: a normal link with its target.');
+  }
+
   public function testTheSwitchAndTheChoices(): void
   {
     $xpath = $this->render(self::view([
@@ -185,6 +207,20 @@ final class ListThemeTest extends KernelTestCase
     self::assertSame('austral-list austral-list--list', $this->attribute($xpath, '//div[@id="articles"]', 'class'));
     self::assertSame('austral-list-row austral-list-row--depth-0 has-children', $this->attribute($xpath, '//ol[@class="austral-list-items"]/li[@id="articles-row-1"]', 'class'));
     self::assertSame('Child', trim($xpath->evaluate('string(//li[@id="articles-row-1"]/ol[@class="austral-list-children"]/li[@id="articles-row-2"]//div[@id="articles-title-2"])')));
+  }
+
+  public function testTheAttributesOfTheElementOfTheRows(): void
+  {
+    $attr = ['data-sortable' => '', 'data-sortable-handle' => '.handle', 'data-sortable-form' => '#sort'];
+    $xpath = $this->render(self::view(['body_attr' => $attr, 'rows' => [self::row('1', [self::cell('title', 'Hello')])]]));
+    self::assertSame('.handle', $this->attribute($xpath, '//table/tbody[@data-sortable=""]', 'data-sortable-handle'), 'On the <tbody>: its rows are sortable.');
+    self::assertSame('#sort', $this->attribute($xpath, '//table/tbody', 'data-sortable-form'));
+
+    $xpath = $this->render(self::view(['layout' => 'list', 'body_attr' => $attr, 'rows' => [self::row('1', [self::cell('title', 'Hello')])]]));
+    self::assertSame('.handle', $this->attribute($xpath, '//ol[@class="austral-list-items"][@data-sortable=""]', 'data-sortable-handle'), 'On the <ol> of the layout list.');
+
+    $xpath = $this->render(self::view(['rows' => [self::row('1', [self::cell('title', 'Hello')])]]));
+    self::assertSame(0, $xpath->query('//tbody[@data-sortable]')->length, 'Nothing without body_attr.');
   }
 
   public function testTheEmptyState(): void
@@ -280,6 +316,7 @@ final class ListThemeTest extends KernelTestCase
       'layout' => 'table',
       'translation_domain' => null,
       'attr' => [],
+      'body_attr' => [],
       'empty_message' => 'list.empty',
       'headers' => [self::header('title')],
       'rows' => [],
@@ -329,6 +366,6 @@ final class ListThemeTest extends KernelTestCase
   {
     $action += ['url' => null, 'picto' => null];
 
-    return $action + ['name' => $name, 'widget' => 'action', 'label' => "actions.{$name}", 'label_parameters' => [], 'translation_domain' => null, 'tag' => null === $action['url'] ? 'button' : 'a', 'class' => null, 'theme' => null, 'color' => null, 'attr' => [], 'actions' => []];
+    return $action + ['name' => $name, 'widget' => 'action', 'label' => "actions.{$name}", 'label_parameters' => [], 'translation_domain' => null, 'tag' => null === $action['url'] ? 'button' : 'a', 'class' => null, 'theme' => null, 'color' => null, 'is_internal' => true, 'target' => null, 'attr' => [], 'actions' => []];
   }
 }

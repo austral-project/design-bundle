@@ -1,3 +1,16 @@
+{#
+ # This file is part of the Austral Design Bundle package.
+ #
+ # (c) Austral <support@austral.dev>
+ #
+ # For the full copyright and license information, please view the LICENSE
+ # file that was distributed with this source code.
+ #}
+{#
+ # Austral:Navigation: a menu of links with sub menus. Two states of an item: "current", the item of the page (class
+ # is-current, link .current, aria-current="page"); "open", its sub menu is open (class is-open, sub menu .open).
+ # The parents of the current item are open, not current. The button of a sub menu is a toggle (aria-expanded).
+ #}
 {% if level == 1 %}
   <nav class="navigation-container {{ class|default }}">
 {% endif %}
@@ -5,29 +18,33 @@
 
   <ul class="items-list level-{{ level }}">
     {%- for item in items -%}
-      <li class="item-content {{ item.active ? 'is-active' }}">
+      {%- set hasChildren = item.children and nextLevel <= maxLevel -%}
+      {%- set entitled = item.entitled|trans({}, 'austral') -%}
+      <li class="item-content {{ item.current ? 'is-current' }} {{ hasChildren and item.open ? 'is-open' }}">
         <div class="item">
           <twig:Austral:Button
             htmlTag="a"
-            entitled="{{ item.entitled|trans({}, 'austral') }}"
+            entitled="{{ entitled }}"
             href="{{ item.url }}"
             theme="link"
             color="primary"
             full="{{ true }}"
             align="extended"
             size="sm"
-            :class="item.active ? 'current' : false"
-            :aria-current="item.active ? 'page' : false"
+            :class="item.current ? 'current' : false"
+            :aria-current="item.current ? 'page' : false"
           >
             <twig:block name="picto">
-              <twig:Austral:Picto name="{{ item.picto }}" theme="fill" size="sm"></twig:Austral:Picto>
+              {%- if item.picto -%}
+                <twig:Austral:Picto name="{{ item.picto }}" theme="fill" size="sm"></twig:Austral:Picto>
+              {%- endif -%}
             </twig:block>
           </twig:Austral:Button>
-          {% if item.children and nextLevel <= maxLevel %}
+          {% if hasChildren %}
             <div class="toggle-content">
               <twig:Austral:Button
                 htmlTag="button"
-                entitled="{{ ""|trans({}, 'austral') }}"
+                entitled="{{ 'navigation.toggle'|trans({'%entitled%': entitled}, 'austral') }}"
                 theme="link"
                 color="primary"
                 hideEntitled="{{ true }}"
@@ -40,8 +57,8 @@
             </div>
           {% endif %}
         </div>
-        {% if item.children and nextLevel <= maxLevel %}
-          <div id="sub-menu-{{ item.keyname }}" class="items-children-container {{ item.active ? 'open' }} toggle-element" data-toggle="">
+        {% if hasChildren %}
+          <div id="sub-menu-{{ item.keyname }}" class="items-children-container {{ item.open ? 'open' }} toggle-element" data-toggle="">
             <twig:Austral:Navigation
               level="{{ level + 1 }}"
               maxLevel="{{ maxLevel }}"

@@ -1,3 +1,11 @@
+confirm:
+  title:                                        Confirmer ?
+  'yes':                                        Confirmer
+  'no':                                         Annuler
+
+navigation:
+  toggle:                                       "Sous-menu « %entitled% »"
+
 pager:
   button:
     prev:                                       Précédent

@@ -59,28 +59,26 @@ export default {
             maxLevel="{{ maxLevel }}"
             items="{{ [
               {
-                active: true,
                 keyname: 'homepage',
                 entitled: 'Homepage',
                 url: '#',
                 picto: 'austral-picto/home'
               },
               {
-                active: false,
+                open: true,
                 keyname: 'security',
                 entitled: 'Security',
                 url: '#',
                 picto: 'austral-picto/user',
                 children: [
                   {
-                    active: false,
                     keyname: 'Group',
                     entitled: 'Group',
                     url: '#',
                     picto: 'austral-picto/user'
                   },
                   {
-                    active: false,
+                    current: true,
                     keyname: 'User',
                     entitled: 'User',
                     url: '#',
@@ -88,8 +86,6 @@ export default {
                   },
                 ]
               }
-
-
             ] }}"
           ></twig:Austral:Navigation>
       </div>

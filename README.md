@@ -51,8 +51,12 @@ The bundle is a library: it ships the sources of the design system (`assets/`), 
 The scripts need no inline code: the texts come from the attributes written by Twig. For example, a form of the administration asks for a confirmation before it is sent:
 
 ```twig
-<form method="post" action="{{ url }}" data-confirm="{{ 'confirm.delete'|trans }}" data-confirm-yes="{{ 'confirm.yes'|trans }}" data-confirm-no="{{ 'confirm.no'|trans }}">
+<form method="post" action="{{ url }}" data-confirm="{{ 'confirm.delete'|trans }}" data-confirm-yes="{{ 'confirm.yes'|trans }}" data-confirm-no="{{ 'confirm.no'|trans }}" data-confirm-color="tertiary">
 ```
+
+`data-confirm-text` is a text shown after the question (hidden without it). `data-confirm-color` (`primary`, `secondary`, `tertiary`: the danger color) and `data-confirm-theme` (`solid`,
+`outline`, `soft`, `ghost`, `link`) give the color and the style of the confirm button of the modal for this element
+only; without them, it keeps those of the template.
 
 An element with `data-reload-trigger` loads its URL (`href`, or `pathUrl` of `data-reload-trigger-options`) without
 reloading the page, like the rows of the admin list. A click on an interactive element inside it (link, button,

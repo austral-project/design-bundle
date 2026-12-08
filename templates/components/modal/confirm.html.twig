@@ -14,7 +14,11 @@
  #   action of the form of the modal, and the confirm button sends the form of the modal (POST), with the hidden field
  #   _token when the variable token is given, by the ReloadTrigger module (AJAX) when the variable reloadTrigger is true.
  #
- #   {{ include('@AustralDesign/components/modal/confirm.html.twig', {token: csrf_token('my_intention'), reloadTrigger: true, yes: 'confirm.yes'|trans({}, 'austral'), no: 'confirm.no'|trans({}, 'austral')}) }}
+ #   {{ include('@AustralDesign/components/modal/confirm.html.twig', {token: csrf_token('my_intention'), reloadTrigger: true}) }}
+ #
+ # Variables, all optional: title, text (shown after the title, hidden when empty), yes, no; by default the
+ # translations confirm.title, confirm.yes and confirm.no of the domain austral. confirm.js writes the texts of the
+ # element that opens the modal (data-confirm, data-confirm-text, data-confirm-yes, data-confirm-no).
  #}
 <twig:Austral:Modal modalId="modal-confirm" theme="center" classValue="modal-confirm" hasLoader="{{ false }}" aria-labelledby="modal-confirm-title">
   <twig:block name="content">
@@ -22,11 +26,13 @@
       {% if token|default(null) %}
         <input type="hidden" name="_token" value="{{ token }}">
       {% endif %}
-      <twig:Austral:Title htmlTag="h2" size="sm" value="{{ title|default('Confirm?') }}" id="modal-confirm-title" data-confirm-title=""/>
-      <twig:Austral:Buttons theme="right">
+      <twig:Austral:Title htmlTag="h2" size="md" value="{{ title|default('confirm.title'|trans({}, 'austral')) }}" id="modal-confirm-title" data-confirm-title=""/>
+      {%- set text = text|default('') -%}
+      <twig:Austral:Text value="{{ text }}" class="modal-confirm-text" data-confirm-text="" {{ ...(text ? {} : {hidden: true}) }}/>
+      <twig:Austral:Buttons theme="full">
         <twig:block name="buttons">
-          <twig:Austral:Button htmlTag="button" type="button" entitled="{{ no|default('Cancel') }}" theme="ghost" data-modal-close="" data-confirm-no="" data-modal-autofocus=""/>
-          <twig:Austral:Button htmlTag="button" type="submit" entitled="{{ yes|default('Confirm') }}" data-confirm-yes=""/>
+          <twig:Austral:Button htmlTag="button" type="button" entitled="{{ no|default('confirm.no'|trans({}, 'austral')) }}" theme="outline" data-modal-close="" data-confirm-no="" data-modal-autofocus=""/>
+          <twig:Austral:Button htmlTag="button" type="submit" entitled="{{ yes|default('confirm.yes'|trans({}, 'austral')) }}" data-confirm-yes=""/>
         </twig:block>
       </twig:Austral:Buttons>
     </form>

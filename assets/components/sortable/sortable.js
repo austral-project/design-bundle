@@ -1,7 +1,26 @@
+/*
+ * This file is part of the Austral Design Bundle package.
+ *
+ * (c) Austral <support@austral.dev>
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+
 import SortableJs, {AutoScroll, MultiDrag, Swap} from 'sortablejs/modular/sortable.core.esm.js';
 import {abstractComponent, DomEventManager, Request, Response} from "@austral/design";
 SortableJs.mount(new AutoScroll(), new Swap(), new MultiDrag());
 
+/**
+ * Sortable elements (SortableJS) of an element [data-sortable]: data-sortable-handle (selector of the handle),
+ * data-sortable-draggable (selector of the elements), data-sortable-group, data-sortable-input (inputs of position).
+ *
+ * The new order can be sent by a form (data-sortable-form, selector of a <form> of the page, e.g. a POST with its CSRF
+ * token): after a move, its fields data-sortable-form-field ("ids[]" by default) are written again, one by element
+ * in the new order, with the value data-sortable-id of the element (or of an element inside it), then the form is sent
+ * (requestSubmit: the ReloadTrigger module sends it when it has data-reload-trigger). Without data-sortable-form,
+ * data-sortable-update gives the URL of a POST "positions" (JSON).
+ */
 export default class Sortable extends abstractComponent {
 
   static initComponent() {
@@ -60,7 +79,11 @@ export default class Sortable extends abstractComponent {
     };
     this.options["onSort"] = (evt) => {
       evt.item.classList.add('hover');
-      if(this.element.dataset.sortableUpdate)
+      if(this.element.dataset.sortableForm)
+      {
+        this.submitForm();
+      }
+      else if(this.element.dataset.sortableUpdate)
       {
         var formData = new FormData();
         var values = {};
@@ -110,6 +133,43 @@ export default class Sortable extends abstractComponent {
       });
     }
     this.initInput();
+  }
+
+  /**
+   * Writes the ids of the elements, in their new order, in the form data-sortable-form and sends it.
+   *
+   * @return {void}
+   */
+  submitForm() {
+    const form = document.querySelector(this.element.dataset.sortableForm);
+    if(!(form instanceof HTMLFormElement))
+    {
+      return;
+    }
+    const fieldName = this.element.dataset.sortableFormField || "ids[]";
+    form.querySelectorAll("input[data-sortable-form-value]").forEach((input) => input.remove());
+    const elements = this.element.dataset.sortableDraggable ? this.element.querySelectorAll(":scope > " + this.element.dataset.sortableDraggable) : this.element.children;
+    [].forEach.call(elements, (element) => {
+      const id = element.dataset.sortableId ?? element.querySelector("[data-sortable-id]")?.dataset.sortableId;
+      if(id === undefined || id === "")
+      {
+        return;
+      }
+      const input = document.createElement("input");
+      input.type = "hidden";
+      input.name = fieldName;
+      input.value = id;
+      input.setAttribute("data-sortable-form-value", "");
+      form.appendChild(input);
+    });
+    if(typeof form.requestSubmit === "function")
+    {
+      form.requestSubmit();
+    }
+    else
+    {
+      form.submit();
+    }
   }
 
   execute(formData) {
