@@ -18,24 +18,27 @@
 // Declaration of the list (theme @AustralDesign/list/austral-list.html.twig)
 // -------------------------------------------------------------------
 // Variables of the theme: --list-<variant>-<property> (e.g. $list-default-header-background-color: var(--color-1-10);).
-// gap: between the toolbar, the list and the pagination; header-*: the head of the table; cell-*: the cells;
+// gap: between the list and the pagination; header-*: the head of the table; cell-*: the cells;
 // row-*: the rows (hover: the row under the mouse); depth-indent: indentation of a child by level;
 // choice-*: the choices of a column (current: the value of the row). The switch of a column is the toggle of the
 // forms (variables --form-toggle-*), the pagination is Austral:Pagination, the actions are Austral:Buttons.
 $list: (
   default: (
     gap:                                var(--margin-md),
-    radius:                             var(--radius-lg),
-    border-color:                       var(--content-border-color),
+    radius:                             0,
+    border-color:                       transparent,
+    empty-border-color:                 var(--color-1-100),
     background-color:                   var(--section-neutral-light),
-    header-background-color:            var(--base-10),
-    header-color:                       var(--section-base-md),
+    header-background-color:            var(--color-2-10),
+    header-color:                       var(--color-1-500),
     header-padding:                     1.6rem 1.5rem,
+    header-height:                      6rem,
     cell-padding:                       1.6rem 1.5rem,
     cell-color:                         var(--section-neutral-dark),
     row-border-color:                   var(--content-border-color),
     row-hover-background-color:         var(--others-info-highlight-lg),
     depth-indent:                       2.4rem,
+    depth-indent-enabled:               0,
     image-size:                         4.8rem,
     choice-background-color:            var(--base-10),
     choice-color:                       var(--section-neutral-dark),
@@ -51,11 +54,6 @@ $list: (
   @include flex.direction(column);
   gap: var(--list-gap);
 
-  // Actions of the list (create, export...)
-  .austral-list-toolbar {
-    @include flex.display();
-    @include flex.justify-content(flex-end);
-  }
   .austral-list-action-group {
     position: relative;
   }
@@ -70,7 +68,7 @@ $list: (
     @include flex.align-items(center);
     gap: var(--margin-xs);
     padding: var(--margin-xl) var(--margin-md);
-    border: 1px dashed var(--list-border-color);
+    border: 1px dashed var(--list-empty-border-color);
     border-radius: var(--list-radius);
     color: var(--list-empty-color);
     text-align: center;
@@ -83,7 +81,6 @@ $list: (
   // Layout "table"
   // -------------------------------------------------------------------
   .austral-list-table-container {
-    overflow-x: auto;
     border: 1px solid var(--list-border-color);
     border-radius: var(--list-radius);
     background: var(--list-background-color);
@@ -100,10 +97,11 @@ $list: (
       text-align: left;
       vertical-align: middle;
       white-space: nowrap;
+      height: var(--list-header-height);
     }
     td {
       padding: var(--list-cell-padding);
-      border-top: 1px solid var(--list-row-border-color);
+      border-bottom: 1px solid var(--list-row-border-color);
       color: var(--list-cell-color);
       vertical-align: middle;
     }
@@ -119,7 +117,7 @@ $list: (
     // Children: the first cell is indented by level
     @for $depth from 1 through 6 {
       .austral-list-row--depth-#{$depth} > td:first-child {
-        padding-left: calc(1.5rem + var(--list-depth-indent) * #{$depth});
+        padding-left: calc(1.5rem + var(--list-depth-indent) * #{$depth} * var(--list-depth-indent-enabled));
       }
     }
     .austral-list-actions {
@@ -199,8 +197,8 @@ $list: (
     border-top: 0;
   }
   .austral-list-children {
-    margin-left: var(--list-depth-indent);
-    border-left: 1px solid var(--list-row-border-color);
+    margin-left: calc(var(--list-depth-indent) * var(--list-depth-indent-enabled));
+    border-left: calc(1px * var(--list-depth-indent-enabled)) solid var(--list-row-border-color);
   }
   .has-link > .austral-list-row-content {
     cursor: pointer;

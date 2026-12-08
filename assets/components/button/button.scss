@@ -86,13 +86,13 @@ $button-themes: (
     disable: (background-color: var(--base-50), border-size: 0px, border-color: var(--base-50), entitled-color: var(--section-base-md), additional-color: var(--section-base-md), icon-color: var(--section-base-md), opacity: var(--opacity-lg)),
   ),
   outline: (
-    default: (background-color: var(--others-neutral-light-opacity-0), border-size: 1px, border-color: outline, border-extra-size: 0px, entitled-color: var(--section-neutral-dark), additional-color: outline, icon-color: outline),
-    hover:   (background-color: var(--others-neutral-light-opacity-0), border-size: 1px, border-color: outline-hover, border-extra-size: 2px, entitled-color: var(--section-neutral-dark), additional-color: outline, icon-color: outline-hover),
+    default: (background-color: var(--others-neutral-light-opacity-0), border-size: 1px, border-color: outline, border-extra-size: 0px, entitled-color: outline, additional-color: outline, icon-color: outline),
+    hover:   (background-color: var(--others-neutral-light-opacity-0), border-size: 1px, border-color: outline-hover, border-extra-size: 2px, entitled-color: outline-hover, additional-color: outline-hover, icon-color: outline-hover),
     disable: (background-color: var(--others-neutral-light-opacity-0), border-size: 1px, border-color: var(--section-base-lg), border-extra-size: 0px, entitled-color: var(--section-base-md), additional-color: var(--section-base-md), icon-color: var(--section-base-md), opacity: var(--opacity-lg)),
   ),
   ghost: (
-    default: (background-color: var(--others-neutral-light-opacity-0), border-size: 0px, border-color: var(--others-neutral-light-opacity-0), entitled-color: var(--section-neutral-dark), additional-color: outline, icon-color: outline),
-    hover:   (background-color: soft, border-size: 0px, border-color: var(--others-neutral-light-opacity-0), entitled-color: var(--section-neutral-dark), additional-color: outline-hover, icon-color: outline-hover),
+    default: (background-color: var(--others-neutral-light-opacity-0), border-size: 0px, border-color: var(--others-neutral-light-opacity-0), entitled-color: outline, additional-color: outline, icon-color: outline),
+    hover:   (background-color: soft, border-size: 0px, border-color: var(--others-neutral-light-opacity-0), entitled-color: outline-hover, additional-color: outline-hover, icon-color: outline-hover),
     disable: (background-color: var(--others-neutral-light-opacity-0), border-size: 0px, border-color: var(--others-neutral-light-opacity-0), entitled-color: var(--section-base-md), additional-color: var(--section-base-md), icon-color: var(--section-base-md), opacity: var(--opacity-lg)),
   ),
   link: (
@@ -330,7 +330,8 @@ $button-sizes-mobile: (
 
     &.current,
     &:hover:where(:not([disabled])) {
-      .master-content .picto {
+      .master-content .picto,
+      .additional-content .picto {
         &::before {
           height: calc(var(--picto-height) * var(--button-hover-picto-coef));
           width: calc(var(--picto-width) * var(--button-hover-picto-coef));
@@ -390,7 +391,8 @@ $button-sizes-mobile: (
     text-decoration-style: solid;
     text-decoration-thickness: var(--button-underline-thickness);
 
-    .master-content .picto {
+    .master-content .picto,
+    .additional-content .picto {
       --button-hover-picto-coef: 2.2;
       position: relative;
       &::before {
@@ -546,6 +548,10 @@ $button-sizes-mobile: (
   }
   .picto {
     @include global.transition-default(all, 300ms);
+    svg,
+    svg * {
+      @include global.transition-default();
+    }
     --picto-svg-color: var(--button-icon-color);
     --picto-height: var(--button-picto-size);
     --picto-width: var(--button-picto-size);

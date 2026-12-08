@@ -1,0 +1,102 @@
+import { Canvas, Meta } from '@storybook/addon-docs';
+
+import * as Tiles from './Tiles.stories.js';
+
+<Meta of={Tiles} title="Components/Tiles"/>
+
+# Tiles
+
+Squares linking to a page (<code>Austral:Tiles</code>), as in 3.1: the children of a module, the variants of a level (one tile per domain), the modules of a dashboard. A tile takes the color of its position (6 colors, then again), its image or the illustration of its picto in that color, and its title at the bottom.
+
+## Examples
+
+### Illustrations
+<Canvas of={Tiles.Illustrations} />
+
+### A picto of the design system, a given color
+<Canvas of={Tiles.ImageAndPicto} />
+
+## Twig component
+
+```twig
+<twig:Austral:Tiles tiles="{{ [
+  {entitled: 'Redirections', url: path('seo_redirections'), picto: 'link'},
+  {entitled: 'pages.names.seo.plural', translate: true, url: '#', picto: 'target'},
+] }}"/>
+```
+
+<table>
+  <thead>
+    <tr>
+      <th>Prop</th>
+      <th>Default</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>tiles</code></td>
+      <td><code>[]</code></td>
+      <td>the tiles (below)</td>
+    </tr>
+    <tr>
+      <td><code>translationDomain</code></td>
+      <td><code>austral</code></td>
+      <td>domain of the entitled of a tile with <code>translate</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<table>
+  <thead>
+    <tr>
+      <th>Key of a tile</th>
+      <th>Default</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>entitled</code></td>
+      <td>required</td>
+      <td>the title</td>
+    </tr>
+    <tr>
+      <td><code>translate</code></td>
+      <td><code>false</code></td>
+      <td>the entitled is a translation key</td>
+    </tr>
+    <tr>
+      <td><code>url</code></td>
+      <td><code>#</code></td>
+      <td>the link</td>
+    </tr>
+    <tr>
+      <td><code>picto</code></td>
+      <td><code>null</code></td>
+      <td>name of an illustration (<code>public/images/tile-picto/color-&lt;n&gt;/austral-icon-&lt;picto&gt;.svg</code>: blocs, domain, email, folder, link, lock, stats, target, user, warning…), <code>folder</code> without; a picto of the design system (<code>austral-picto/user</code>) is shown as it is</td>
+    </tr>
+    <tr>
+      <td><code>image</code></td>
+      <td><code>null</code></td>
+      <td>URL of an image, in place of the illustration</td>
+    </tr>
+    <tr>
+      <td><code>color</code></td>
+      <td>its position</td>
+      <td>1 to 6: blue, yellow, red, green, purple, grey</td>
+    </tr>
+    <tr>
+      <td><code>keyname</code></td>
+      <td><code>null</code></td>
+      <td>class <code>tile--&lt;keyname&gt;</code></td>
+    </tr>
+    <tr>
+      <td><code>attributes</code></td>
+      <td><code>{}</code></td>
+      <td>attributes of the link</td>
+    </tr>
+  </tbody>
+</table>
+
+Styles: <code>assets/components/tiles</code>, variables <code>--tiles-*</code> (<code>$tiles-default-width</code>, <code>$tiles-color-1-background-color</code>…).

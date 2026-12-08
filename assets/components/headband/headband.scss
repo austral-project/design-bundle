@@ -20,7 +20,7 @@
 // stuck at the top of the window (its padding of the main line, its shadow).
 $headband: (
   default: (
-    padding:                  var(--margin-lg) 0 var(--margin-md),
+    padding:                  var(--margin-lg) 0 var(--margin-lg),
     gap:                      var(--margin-xs),
     background-color:         var(--section-neutral-light),
     border-color:             var(--content-border-color),
@@ -29,7 +29,7 @@ $headband: (
     visual-size:              5rem,
     visual-radius:            var(--radius-md),
     visual-background-color:  var(--color-1-10),
-    sticky-shadow-color:      var(--others-neutral-dark-opacity-sf),
+    sticky-shadow-color:      var(--others-neutral-dark-opacity-md),
     duration:                 .25s,
   ),
 );
@@ -43,7 +43,6 @@ $headband: (
   gap: var(--headband-gap);
   position: relative;
   z-index: var(--headband-z-index);
-  padding: var(--headband-padding);
   border-bottom: 1px solid transparent;
   background: var(--headband-background-color);
   transition: border-color var(--headband-duration) linear, box-shadow var(--headband-duration) linear;
@@ -51,6 +50,22 @@ $headband: (
   &[data-sticky-bandeau] {
     position: sticky;
     top: calc(-1 * var(--sticky-offset, 0px));
+    &.sticky {
+      .headband-main {
+        --headband-padding: var(--margin-xs) 0 var(--margin-md);
+        .title-area.title-xl .title .value {
+          --font-size: var(--fonts-font-1-xl-size);
+          --font-line-height: var(--fonts-font-1-xl-line-height);
+        }
+        .title-area.title-xl .title .before {
+          --font-size: var(--fonts-font-1-xs-size);
+          --font-line-height: var(--fonts-font-1-xs-line-height);
+        }
+        .headband-title {
+          min-height: auto;
+        }
+      }
+    }
   }
 
   .headband-top {
@@ -67,8 +82,14 @@ $headband: (
 
   .headband-main {
     @include flex.display();
-    @include flex.align-items(center);
+    @include flex.align-items(flex-end);
+    transition: padding var(--headband-duration) linear;
     gap: var(--headband-gap);
+    padding: var(--headband-padding);
+    .title-area.title-xl .title .value,
+    .title-area.title-xl .title .before {
+      @include global.transition-default();
+    }
   }
   .headband-visual {
     @include flex.display();
@@ -90,6 +111,10 @@ $headband: (
     }
   }
   .headband-title {
+    @include flex.display();
+    @include flex.align-items(flex-end);
+    transition: min-height var(--headband-duration) linear;
+    min-height: 4.8rem;
     flex: 1 1 auto;
     min-width: 0;
   }
@@ -104,7 +129,7 @@ $headband: (
   // Stuck at the top of the window: the top hidden, a border and a shadow
   &.sticky {
     border-bottom-color: var(--headband-border-color);
-    @include global.box-shadow-arguments(0 .4rem 1.6rem -1.2rem var(--headband-sticky-shadow-color));
+    @include global.box-shadow-arguments(0 .6rem 1.6rem -2rem var(--headband-sticky-shadow-color));
     .headband-top {
       opacity: 0;
     }

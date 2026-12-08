@@ -1,0 +1,120 @@
+{#
+ # This file is part of the Austral Design Bundle package.
+ #
+ # (c) Austral <support@austral.dev>
+ #
+ # For the full copyright and license information, please view the LICENSE
+ # file that was distributed with this source code.
+ #}
+{#
+ # Blocks of the filter theme of the design system. They render the view of a group of filters (variable "filter"):
+ # a button opens the form in an Austral:Modal on the right, the active values are chips next to it. The view is
+ # the array built by FilterViewBuilder of austral/filter-bundle (contract in its README): design-bundle does not depend
+ # on filter-bundle. Used by austral-filter.html.twig: a theme extends it and overrides the blocks it changes.
+ # Styles: assets/components/filter.
+ #
+ # The fields are the FormView "form" of the view, rendered by the form theme of the design system. Without FormView
+ # (e.g. a demo), the fields are the HTML "fields_html" (block "fields" of Austral:Filter).
+ #}
+
+{#- The group: the button that opens the modal, the active values, and the form in a modal on the right -#}
+{%- block austral_filter -%}
+  {%- set domain = filter.translation_domain ?? null -%}
+  {%- set modal_id = filter.id ~ '-modal' -%}
+  {%- set title = (filter.label is same as(false) or filter.label is null ? 'filter.title' : filter.label)|trans({}, domain) -%}
+  <div id="{{ filter.id }}" class="austral-filter">
+    <div class="austral-filter-bar">
+      {{- block('austral_filter_open') -}}
+      {{- block('austral_filter_active') -}}
+    </div>
+    {{- block('austral_filter_modal') -}}
+  </div>
+{%- endblock austral_filter -%}
+
+{# Button that opens the modal, with the number of active values #}
+{%- block austral_filter_open -%}
+  {%- set count = filter.active|length -%}
+  <twig:Austral:Button htmlTag="button" type="button" entitled="{{ title ~ (count ? ' (' ~ count ~ ')' : '') }}" theme="outline" size="sm" class="austral-filter-open" pictoLoad="{{ false }}" data-modal-open="{{ modal_id }}" aria-haspopup="dialog" aria-controls="{{ modal_id }}">
+    <twig:block name="picto"><twig:Austral:Picto name="austral-picto/filter"/></twig:block>
+  </twig:Austral:Button>
+{%- endblock austral_filter_open -%}
+
+{#- The form in an Austral:Modal on the right. It is rendered before the modal: the blocks of a component do not see
+ # the blocks of this theme. -#}
+{%- block austral_filter_modal -%}
+  {%- set form_html -%}{{ block('austral_filter_form') }}{%- endset -%}
+  <twig:Austral:Modal modalId="{{ modal_id }}" theme="right" classValue="austral-filter-modal" hasLoader="{{ false }}" aria-label="{{ title }}">
+    <twig:block name="content">{{ form_html }}</twig:block>
+  </twig:Austral:Modal>
+{%- endblock austral_filter_modal -%}
+
+{%- block austral_filter_form -%}
+  {%- if filter.form ?? null -%}
+    {#- The fields of the filters are those of the forms of the design system -#}
+    {%- form_theme filter.form '@AustralDesign/form/austral-layout.html.twig' -%}
+    {{- form_start(filter.form, {action: filter.action, method: 'GET', attr: {class: 'austral-filter-form'}}) -}}
+      {{- block('austral_filter_form_content') -}}
+    {{- form_end(filter.form) -}}
+  {%- else -%}
+    <form action="{{ filter.action }}" method="get" class="austral-filter-form">
+      {{- block('austral_filter_form_content') -}}
+    </form>
+  {%- endif -%}
+{%- endblock austral_filter_form -%}
+
+{# The title, the parameters to keep (sort, other groups), the fields and the buttons #}
+{%- block austral_filter_form_content -%}
+  <twig:Austral:Title htmlTag="h2" size="xs" value="{{ title }}" class="austral-filter-title"/>
+  {%- for parameter in filter.preserved ?? [] -%}
+    <input type="hidden" name="{{ parameter.name }}" value="{{ parameter.value }}">
+  {%- endfor -%}
+  {{- block('austral_filter_fields') -}}
+  {{- block('austral_filter_buttons') -}}
+{%- endblock austral_filter_form_content -%}
+
+{%- block austral_filter_fields -%}
+  {%- if filter.form ?? null -%}
+    {{- form_widget(filter.form) -}}
+  {%- else -%}
+    {{- fields_html|default('') -}}
+  {%- endif -%}
+{%- endblock austral_filter_fields -%}
+
+{# Clear (when a value is set) and search #}
+{%- block austral_filter_buttons -%}
+  <twig:Austral:Buttons theme="right" class="austral-filter-buttons">
+    <twig:block name="buttons">
+      {%- if filter.has_values -%}
+        <twig:Austral:Button href="{{ filter.clear_url }}" entitled="{{ 'filter.clear'|trans({}, domain) }}" theme="ghost" class="austral-filter-clear"/>
+      {%- endif -%}
+      <twig:Austral:Button htmlTag="button" type="submit" entitled="{{ 'filter.submit'|trans({}, domain) }}" class="austral-filter-submit" pictoLoad="{{ false }}">
+        <twig:block name="picto"><twig:Austral:Picto name="austral-picto/search"/></twig:block>
+      </twig:Austral:Button>
+    </twig:block>
+  </twig:Austral:Buttons>
+{%- endblock austral_filter_buttons -%}
+
+{# Active values: a chip by value, its button removes it #}
+{%- block austral_filter_active -%}
+  {%- if filter.active -%}
+    <ul class="austral-filter-active">
+      {%- for active in filter.active -%}
+        {{- block('austral_filter_active_item') -}}
+      {%- endfor -%}
+    </ul>
+  {%- endif -%}
+{%- endblock austral_filter_active -%}
+
+{%- block austral_filter_active_item -%}
+  {%- set label = active.label is same as(false) ? '' : active.label|trans(active.label_parameters, domain) -%}
+  {%- set values = active.value is iterable ? active.value : [active.value] -%}
+  {%- set value = (active.translate_value ? values|map(one => one|trans({}, domain)) : values)|join(', ') -%}
+  {%- set remove = 'filter.remove'|trans({'%label%': label, '%value%': value}, domain) -%}
+  <li class="austral-filter-active-item austral-filter-active-item--{{ active.filter }}">
+    {%- if label -%}<span class="austral-filter-active-label">{{ label }}</span>{%- endif -%}
+    <span class="austral-filter-active-value">{{ value }}</span>
+    <twig:Austral:Button href="{{ active.remove_url }}" entitled="{{ remove }}" theme="link" size="xs" hideEntitled="{{ true }}" class="austral-filter-active-remove">
+      <twig:block name="picto"><twig:Austral:Picto name="austral-picto/cross" size="sm"/></twig:block>
+    </twig:Austral:Button>
+  </li>
+{%- endblock austral_filter_active_item -%}

@@ -8,6 +8,7 @@
  */
 
 import { DomEventManager, abstractComponent } from "@austral/design";
+import { show, hide } from "@austral/design/utils/dom";
 
 /**
  * Represents an abstract field component, extending the functionality of the abstractComponent.
@@ -212,7 +213,7 @@ export default class abstractField extends abstractComponent {
             }
             else
             {
-              el.style.display = "block";
+              show(el);
             }
           });
         }
@@ -230,7 +231,7 @@ export default class abstractField extends abstractComponent {
             }
             else
             {
-              el.style.display = "none";
+              hide(el);
             }
           });
         }
@@ -247,11 +248,11 @@ export default class abstractField extends abstractComponent {
           {
             toggleValue = [toggleValue];
           }
-          el.style.display = "none";
+          hide(el);
           toggleValue.forEach((elem) => {
             if(elem === value)
             {
-              el.style.display = "block";
+              show(el);
             }
           });
         });

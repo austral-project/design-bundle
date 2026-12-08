@@ -34,6 +34,7 @@ $group: (
     title-gap:             .6rem,
     column-gap:            2rem,
     row-gap:               1rem,
+    row-border-radius:     var(--radius-lg),
     row-padding:           0,
     row-background-color:  transparent,
     row-item-background-color: transparent,
@@ -48,7 +49,7 @@ $group: (
     row-background-color:  transparent,
     row-item-background-color: var(--color-1-10),
     row-padding:           0,
-    row-item-padding:      3rem,
+    row-item-padding:      2rem,
     row-item-margin:       0,
   ),
 );
@@ -78,11 +79,19 @@ $group: (
         border-left: var(--group-separator-size) solid var(--group-separator-color);
         &:first-child {
           border-left: 0;
+          border-top-left-radius: var(--group-row-border-radius);
+          border-bottom-left-radius: var(--group-row-border-radius);
         }
-        // A size (col--N) is a fixed share of the row (flex-basis: the rows and the groups have a width of 100%)
+        &:last-child {
+          border-top-right-radius: var(--group-row-border-radius);
+          border-bottom-right-radius: var(--group-row-border-radius);
+        }
+        // A size (col--N) is a fixed share of the row on a grid of 12 columns separated by the gap of the row
+        // (flex-basis: the rows and the groups have a width of 100%): N columns and the N - 1 gaps between them, so
+        // that the sizes and the gaps between the children make 100% (col--6 + col--6, col--4 + col--8...)
         @for $index from 1 through 12 {
           &.col--#{$index} {
-            flex: 0 0 calc(100% / 12 * #{$index});
+            flex: 0 0 calc((100% - var(--group-row-gap) * 11) / 12 * #{$index} + var(--group-row-gap) * #{$index - 1});
           }
         }
       }
@@ -115,6 +124,29 @@ $group: (
         border-bottom: var(--group-separator-size) solid var(--group-separator-color);
         &:last-child {
           border-bottom: 0;
+        }
+      }
+    }
+  }
+
+  &.card-content {
+    > .fields-rows-container {
+      > .field-row {
+        @include flex.direction(column);
+        @include flex.align(flex-start);
+        @include flex.justify-content(flex-start);
+        > label {
+          flex: none;
+        }
+        > .field-container {
+          flex: 1;
+          order: 1;
+          > .field-content {
+            > .field {
+              @include flex.justify-content(flex-end);
+              @include flex.align(flex-end);
+            }
+          }
         }
       }
     }

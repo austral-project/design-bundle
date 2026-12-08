@@ -92,6 +92,7 @@ export default class abstractComponent {
     ComponentHook.run('component.'+this.componentName+".delete", {
       module: this,
     });
+    this.removeExternalListeners();
     DomEventManager.removeAllListeners(this.element);
     this.element.remove();
     this.element = null;
@@ -109,6 +110,36 @@ export default class abstractComponent {
    */
   addEventListener() {
 
+  }
+
+  /**
+   * Listener on a target outside the element of the component (window, document...): removed when the component is
+   * destroyed (a reload of the content by the ReloadTrigger module), where the listeners of the element go with it.
+   *
+   * @param {string|string[]} type - The event(s).
+   * @param {Function} callback
+   * @param {EventTarget} [target=window]
+   * @param {boolean|Object} [options=false]
+   * @return {void}
+   */
+  addExternalListener(type, callback, target = window, options = false) {
+    this.externalListeners = this.externalListeners || [];
+    DomEventManager.addListener(type, callback, target, options);
+    (Array.isArray(type) ? type : [type]).forEach((eventName) => {
+      this.externalListeners.push({type: eventName, callback, target});
+    });
+  }
+
+  /**
+   * Removes the listeners added by addExternalListener().
+   *
+   * @return {void}
+   */
+  removeExternalListeners() {
+    (this.externalListeners || []).forEach(({type, callback, target}) => {
+      DomEventManager.removeListener(type, callback, target);
+    });
+    this.externalListeners = [];
   }
 
   /**

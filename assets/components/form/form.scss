@@ -37,6 +37,7 @@ $fieldset: (
   ),
   primary: (
     button-background-color: var(--color-2-10),
+    padding:                 0,
   ),
 );
 
@@ -70,6 +71,41 @@ form {
   }
   + .button {
     margin-top: var(--margin-xl);
+  }
+}
+// Fieldsets of position "right" (.fields-right): a column on the right, the height of the screen; under the main
+// column on the small screens. Width: --fields-right-width.
+.fields-container.has-right {
+  --fields-right-width: 36rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--fields-right-width);
+  align-items: start;
+  gap: var(--margin-lg);
+  > :not(.fields-main, .fields-right) {
+    grid-column: 1 / -1;
+  }
+  .fields-main,
+  .fields-right {
+    @include flex.display();
+    @include flex.direction(column);
+    gap: var(--margin-xs);
+    min-width: 0;
+  }
+  .fields-right {
+    height: 100vh;
+    > .fieldset {
+      flex: 1;
+      > .fieldset-content {
+        height: 100%;
+      }
+    }
+  }
+  @media #{config.$media-desktop-max} {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--margin-sm);
+    .fields-right {
+      height: auto;
+    }
   }
 }
 .fieldsets-container {

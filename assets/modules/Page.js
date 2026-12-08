@@ -53,7 +53,9 @@ export default class Page extends abstractModule {
       let timeDragEnabled;
       DomEventManager.addListener(["dragover", "dragenter", "dragstart"], (e) => {
         clearTimeout(timeDragEnabled);
-        if(!document.body.classList.contains("dragover-event") && e.dataTransfer.types.includes("Files"))
+        const types = Array.from(e.dataTransfer?.types || []);
+        // A drag of files: "Files" in its types, or no type at all (Firefox and some file managers give none)
+        if(!document.body.classList.contains("dragover-event") && (types.length === 0 || types.includes("Files")))
         {
           document.body.classList.add('dragover-event');
         }

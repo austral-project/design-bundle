@@ -15,6 +15,7 @@ import Mercure from './Mercure';
 import Page from './Page';
 import PageBack from './PageBack';
 import ReloadTrigger from './ReloadTrigger';
+import PageTransition from './PageTransition';
 import Storybook from './Storybook';
 
 export {
@@ -26,5 +27,6 @@ export {
   Page,
   PageBack,
   ReloadTrigger,
+  PageTransition,
   Storybook
 };

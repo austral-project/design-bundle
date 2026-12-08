@@ -1,9 +1,10 @@
 <div class="field field-select field-{{ id }} {% if multiple %}field-select-multiple{% else %}field-select-one{% endif %}" >
-  <select id="{{ id }}" name="{{ name }}" {{ attributes }} {% if multiple %}multiple="multiple"{% endif %} data-select-options="{{ dataSelectOptions|json_encode }}">
-    {% if required == false %}
-      <option value=""></option>
-    {% endif %}
+  <select id="{{ id }}" name="{{ name }}" {{ attributes }} {% if multiple %}multiple="multiple"{% endif %} data-select-options="{{ dataSelectOptions|json_encode }}" data-select-labels="{{ {noResults: "form.select.no_results"|trans({}, "austral"), noChoices: "form.select.no_choices"|trans({}, "austral")}|merge(multiple ? {remove: "form.select.remove"|trans({}, "austral"), values: "form.select.values"|trans({}, "austral"), search: "form.select.search"|trans({}, "austral")} : {})|json_encode }}">
+    {#- The block "choices" gives all the options, the empty one included (the form theme gives those of Symfony) -#}
     {% block choices %}
+      {% if required == false and not multiple %}
+        <option value=""></option>
+      {% endif %}
       {% for choice in choices %}
         {%- if choice.children is defined -%}
           <optgroup label="{{ choice.entitled|default("Group Name") }}">

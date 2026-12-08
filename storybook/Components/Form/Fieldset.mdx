@@ -99,11 +99,11 @@ in the block `content`. Variables of the theme: `--fieldset-default-<property>`,
 </table>
 
 ```twig
-{% component 'Austral:Form:Fieldset' with {id: 'general', name: 'general', label: 'General', theme: 'primary', collapse: true, open: true} %}
-  {% block content %}
+<twig:Austral:Form:Fieldset id="general" name="general" label="General" theme="primary" collapse="{{ true }}" open="{{ true }}">
+  <twig:block name="content">
     <ul class="fields-rows-container">…</ul>
-  {% endblock %}
-{% endcomponent %}
+  </twig:block>
+</twig:Austral:Form:Fieldset>
 ```
 
 ## form-bundle

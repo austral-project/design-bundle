@@ -1,0 +1,160 @@
+/*!
+ * This file is part of the Austral Design Bundle package.
+ *
+ * (c) Austral <support@austral.dev>
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+@use "./../../styles/mixin/global" as global;
+@use "./../../styles/mixin/flex" as flex;
+@use "./../../styles/config/font" as font;
+@use "./../../styles/mixin/declaration";
+@use "./../../styles/config/variables/austral" as austral;
+
+// -------------------------------------------------------------------
+// Declaration of the tiles (Austral:Tiles): as in 3.1, a square with its illustration (public/images/tile-picto, in the
+// color of the tile) or its image, the title at the bottom.
+// -------------------------------------------------------------------
+// Variables of the theme: --tiles-<variant>-<property> (e.g. $tiles-default-width: 30rem;).
+// Variants color-1 to color-6: background of the tile, by its position (blue, yellow, red, green, purple, grey), and
+// background of a picto of the design system (a picto without illustration: white, on the dark tone of the color, its
+// shadow towards the bottom and the right in the light tone, as the illustrations).
+// title-font: class of the font of the title (not a variable).
+$tiles: (
+  default: (
+    width:              calc((100% - (var(--tiles-gap) * 4)) / 5),
+    gap:                2rem,
+    padding:            3.5rem,
+    picto-size:         6rem,
+    picto-illustration: 8rem,
+    image-size:         8rem,
+    image-radius:       1.5rem,
+    background-color:   var(--color-2-10),
+    title-color:        var(--content-title-color),
+    focus-color:        var(--content-border-color-active),
+    shadow-color:       var(--others-neutral-dark-opacity-sf),
+    design-picto-size:  3.8rem,
+    design-picto-radius: 1.5rem,
+    design-picto-color: var(--neutral-light),
+    design-picto-background-color: var(--color-2-400),
+    design-picto-shadow-offset: .5rem,
+    design-picto-shadow-color: var(--color-2-300),
+    title-font:         font-1-xl,
+  ),
+  color-1: (background-color: var(--color-6-50), design-picto-background-color: var(--color-6-400), design-picto-shadow-color: var(--color-6-300)),
+  color-2: (background-color: var(--color-4-10), design-picto-background-color: var(--color-4-400), design-picto-shadow-color: var(--color-4-300)),
+  color-3: (background-color: var(--color-5-10), design-picto-background-color: var(--color-5-400), design-picto-shadow-color: var(--color-5-300)),
+  color-4: (background-color: var(--color-3-10), design-picto-background-color: var(--color-3-400), design-picto-shadow-color: var(--color-3-300)),
+  color-5: (background-color: var(--color-7-50), design-picto-background-color: var(--color-7-400), design-picto-shadow-color: var(--color-7-300)),
+  color-6: (background-color: var(--color-2-10), design-picto-background-color: var(--color-2-400), design-picto-shadow-color: var(--color-2-300)),
+);
+
+// Two tiles by row below this width
+$tiles-media-small: "screen and (max-width: #{austral.$breakpoints-md})";
+
+.tiles-area {
+  @include declaration.declaration(tiles, $tiles, (
+    color-1: "& .tile--color-1",
+    color-2: "& .tile--color-2",
+    color-3: "& .tile--color-3",
+    color-4: "& .tile--color-4",
+    color-5: "& .tile--color-5",
+    color-6: "& .tile--color-6",
+  ), (), (title-font: ".tile-title"));
+  @include flex.display();
+  @include flex.wrap(wrap);
+  gap: var(--tiles-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tiles-area > .tile {
+  width: var(--tiles-width);
+  @media #{$tiles-media-small} {
+    width: calc((100% - var(--tiles-gap)) / 2);
+  }
+
+  .tile-link {
+    @include flex.display();
+    @include flex.direction(column);
+    @include global.transition-default(all, 200ms);
+    box-sizing: border-box;
+    height: 100%;
+    aspect-ratio: 1;
+    padding: var(--tiles-padding);
+    background: var(--tiles-background-color);
+    color: var(--tiles-title-color);
+    text-decoration: none;
+    &:hover {
+      box-shadow: 0 1rem 2rem var(--tiles-shadow-color);
+      transform: translateY(-.2rem);
+    }
+    &:focus-visible {
+      outline: 3px solid var(--tiles-focus-color);
+      outline-offset: 3px;
+    }
+    @media #{$tiles-media-small} {
+      padding: calc(var(--tiles-padding) / 2);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+      &:hover {
+        transform: none;
+      }
+    }
+  }
+
+  .tile-illustration {
+    width: var(--tiles-picto-illustration);
+    height: var(--tiles-picto-illustration);
+    max-width: 100%;
+    img {
+      width: 100%;
+      height: 100%;
+    }
+  }
+
+  .tile-picto {
+    width: var(--tiles-picto-size);
+    height: var(--tiles-picto-size);
+    max-width: 100%;
+    img {
+      width: 100%;
+      height: 100%;
+    }
+    // A picto of the design system (picto of the navigation, without illustration): white, in a square of the dark
+    // tone of the color of the tile (--picto-svg-color and the size: API of the picto)
+    &.tile-picto--design {
+      @include flex.display();
+      @include flex.align-items(center);
+      @include flex.justify-content(center);
+      border-radius: var(--tiles-design-picto-radius);
+      background: var(--tiles-design-picto-background-color);
+      box-shadow: var(--tiles-design-picto-shadow-offset) var(--tiles-design-picto-shadow-offset) 0 var(--tiles-design-picto-shadow-color);
+      .picto {
+        --picto-svg-color: var(--tiles-design-picto-color);
+        --picto-width: var(--tiles-design-picto-size);
+        --picto-height: var(--tiles-design-picto-size);
+      }
+    }
+  }
+
+  .tile-image {
+    overflow: hidden;
+    width: var(--tiles-image-size);
+    height: var(--tiles-image-size);
+    border-radius: var(--tiles-image-radius);
+    img {
+      @include global.image-cover(cover);
+    }
+  }
+
+  .tile-title {
+    margin-top: auto;
+    width: 100%;
+    font-weight: var(--fonts-font-1-weight-sb, 600);
+    word-break: break-word;
+  }
+}

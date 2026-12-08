@@ -36,10 +36,11 @@ const ASSETS = path.resolve(__dirname, "assets");
  *                                          false): picto.json, colors.json, fonts.json and illustrations.json in
  *                                          options.exportPath, and assets/svg/svg.json of the bundle.
  * @param {string}  [options.exportPath]    Folder of the exports (default: assets/export of the working directory).
- * @param {Array<{url: string, background?: string}>} [options.illustrations]
+ * @param {Array<{url: string, category?: string, background?: string}>} [options.illustrations]
  *                                          Illustrations of the project shown in the Storybook, after the logo of
- *                                          Austral (default: none): url is the public URL of the image, background
- *                                          "dark" for a light image ("" by default). Written to illustrations.json.
+ *                                          Austral (default: none): url is the public URL of the image, category the
+ *                                          group of the illustration ("Illustrations" by default), background "dark"
+ *                                          for a light image ("" by default). Written to illustrations.json.
  * @return {object} The Encore instance.
  */
 export default function configureAustralDesign(Encore, options = {})

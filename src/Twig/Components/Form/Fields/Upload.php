@@ -34,6 +34,11 @@ class Upload extends BaseField
   public const string MIME_TYPE_ICONS = 'bundles/australdesign/mime-type-files';
 
   /**
+   * Extensions of the pictures, when the MIME type of the file is not known.
+   */
+  public const array PICTURE_EXTENSIONS = ['avif', 'bmp', 'gif', 'jpeg', 'jpg', 'png', 'svg', 'webp'];
+
+  /**
    * Options of the upload read by upload.js (data-upload-file-options).
    *
    * @var array<string, mixed>
@@ -48,7 +53,8 @@ class Upload extends BaseField
   public ?array $file = null;
 
   /**
-   * Asset shown in the preview: the picture, else the icon of the extension of the file.
+   * Asset shown in the preview, from the path "view" of the file: the picture itself, the icon of its extension for a
+   * file that is not a picture; null without path "view" (no preview).
    */
   public ?string $previewPath = null;
 
@@ -67,6 +73,12 @@ class Upload extends BaseField
   public ?string $editModalId = null;
 
   /**
+   * The current file can be deleted: the form has its input of deletion, "<id>DeleteFile" (hidden field of
+   * entity-file-bundle, set to 1 by the delete button of the modal).
+   */
+  public bool $deletable = false;
+
+  /**
    * @param array<string, mixed> $data
    *
    * @return array<string, mixed>
@@ -81,6 +93,8 @@ class Upload extends BaseField
       ->addAllowedTypes('fieldname', ['string']);
     $resolver->setDefault('editModalId', null)
       ->addAllowedTypes('editModalId', ['null', 'string']);
+    $resolver->setDefault('deletable', false)
+      ->addAllowedTypes('deletable', ['bool']);
 
     return $resolver->resolve($data) + $data;
   }
@@ -100,14 +114,14 @@ class Upload extends BaseField
     {
       return $data;
     }
-    $this->file = is_array($widget['file'] ?? null) ? $widget['file'] : null;
+    $this->file = self::currentFile($widget['file'] ?? null);
     $this->typeFile = $widget['type_file'] ?? match ($this->fieldname)
     {
       'image' => self::TYPE_PICTURE,
       'file' => self::TYPE_FILE,
       default => null,
     };
-    $this->previewPath = $this->file['path']['view'] ?? $this->mimeTypeIcon($this->file['infos']['extension'] ?? null);
+    $this->previewPath = $this->previewPath();
     $this->uploadOptions = [
       'max-size' => $widget['max_size'] ?? null,
       'mime-types' => $widget['mime_types'] ?? [],
@@ -118,10 +132,74 @@ class Upload extends BaseField
       'cropper' => $widget['cropper'] ?? [],
       'file-path' => $this->previewPath,
       'mime-type-icons' => '/'.self::MIME_TYPE_ICONS,
-      'delete-field-element' => "#{$this->id}DeleteFile",
+      'delete-field-element' => $this->deletable ? "#{$this->id}DeleteFile" : null,
     ];
 
     return $data;
+  }
+
+  /**
+   * The current file, null when there is none: the option "file" of an UploadField always has its keys (null values)
+   * when the object has no file; a file has a name or a path.
+   *
+   * @param mixed $file
+   *
+   * @return array<string, mixed>|null
+   */
+  private static function currentFile(mixed $file): ?array
+  {
+    if (!\is_array($file))
+    {
+      return null;
+    }
+    $paths = \is_array($file['path'] ?? null) ? array_filter($file['path'], static fn (mixed $path): bool => \is_string($path) && '' !== $path) : [];
+    $name = $file['reel_filename'] ?? null;
+
+    return (\is_string($name) && '' !== $name) || $paths ? $file : null;
+  }
+
+  /**
+   * Asset of the preview: null without path "view"; the path "view" for a picture; otherwise the icon of the extension
+   * of the file (the one of its infos, else the one of the path).
+   *
+   * @return string|null
+   */
+  private function previewPath(): ?string
+  {
+    $view = $this->file['path']['view'] ?? null;
+    if (!\is_string($view) || '' === $view)
+    {
+      return null;
+    }
+    $extension = $this->file['infos']['extension'] ?? null;
+    if (!\is_string($extension) || '' === $extension)
+    {
+      $extension = pathinfo((string) parse_url($view, \PHP_URL_PATH), \PATHINFO_EXTENSION);
+    }
+    if ($this->isPicture($extension))
+    {
+      return $view;
+    }
+
+    return $this->mimeTypeIcon($extension);
+  }
+
+  /**
+   * A picture: its MIME type image/*, else its extension.
+   *
+   * @param string|null $extension
+   *
+   * @return bool
+   */
+  private function isPicture(?string $extension): bool
+  {
+    $mimeType = $this->file['infos']['mime_type'] ?? null;
+    if (\is_string($mimeType) && '' !== $mimeType)
+    {
+      return str_starts_with(strtolower($mimeType), 'image/');
+    }
+
+    return \in_array(strtolower((string) $extension), self::PICTURE_EXTENSIONS, true);
   }
 
   /**

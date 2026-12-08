@@ -7,47 +7,16 @@
  # file that was distributed with this source code.
  #}
 {#
- # Theme of the Austral filters: renders the view of a group of filter-bundle (variable "filter", built by
- # FilterViewBuilder) with the components of the design system. The fields are rendered by the form theme
- # (@AustralDesign/form/austral-layout.html.twig). Styles: assets/components/filter.
+ # Filter theme of the design system: renders the view of a group of filters (variable "filter"), built by
+ # FilterViewBuilder of austral/filter-bundle. Blocks in blocks.html.twig; styles in assets/components/filter.
  #
  #   {{ include('@AustralDesign/filter/austral-filter.html.twig', {filter: views.default}) }}
+ #   <twig:Austral:Filter filter="{{ views.default }}"/>
+ #
+ # A theme of the application extends this one and overrides some blocks:
+ #
+ #   {% extends '@AustralDesign/filter/austral-filter.html.twig' %}
+ #   {% block austral_filter_active_item %}...{% endblock %}
  #}
-{%- extends '@AustralFilter/filter/austral-filter.html.twig' -%}
-
-{%- block austral_filter_form -%}
-  {{- form_start(filter.form, {action: filter.action, method: 'GET', attr: {class: 'austral-filter-form'}}) -}}
-    {%- if filter.label is not same as(false) -%}
-      <twig:Austral:Title htmlTag="h2" size="xs" value="{{ filter.label|trans({}, domain) }}" class="austral-filter-title"/>
-    {%- endif -%}
-    {%- for parameter in filter.preserved -%}
-      <input type="hidden" name="{{ parameter.name }}" value="{{ parameter.value }}">
-    {%- endfor -%}
-    {{- form_widget(filter.form) -}}
-    <twig:Austral:Buttons theme="right" class="austral-filter-buttons">
-      <twig:block name="buttons">
-        {%- if filter.has_values -%}
-          <twig:Austral:Button href="{{ filter.clear_url }}" entitled="{{ 'filter.clear'|trans({}, domain) }}" theme="ghost" class="austral-filter-clear"/>
-        {%- endif -%}
-        <twig:Austral:Button htmlTag="button" type="submit" entitled="{{ 'filter.search'|trans({}, domain) }}" class="austral-filter-submit" pictoLoad="{{ false }}">
-          <twig:block name="picto"><twig:Austral:Picto name="austral-picto/search"/></twig:block>
-        </twig:Austral:Button>
-      </twig:block>
-    </twig:Austral:Buttons>
-  {{- form_end(filter.form) -}}
-{%- endblock austral_filter_form -%}
-
-{# Active values: a chip by value, its button removes it #}
-{%- block austral_filter_active_item -%}
-  {%- set label = active.label is same as(false) ? '' : active.label|trans(active.label_parameters, domain) -%}
-  {%- set values = active.value is iterable ? active.value : [active.value] -%}
-  {%- set value = (active.translate_value ? values|map(one => one|trans({}, domain)) : values)|join(', ') -%}
-  {%- set remove = 'filter.remove'|trans({'%label%': label, '%value%': value}, domain) -%}
-  <li class="austral-filter-active-item austral-filter-active-item--{{ active.filter }}">
-    {%- if label -%}<span class="austral-filter-active-label">{{ label }}</span>{%- endif -%}
-    <span class="austral-filter-active-value">{{ value }}</span>
-    <twig:Austral:Button href="{{ active.remove_url }}" entitled="{{ remove }}" theme="link" size="xs" hideEntitled="{{ true }}" class="austral-filter-active-remove">
-      <twig:block name="picto"><twig:Austral:Picto name="austral-picto/cross" size="sm"/></twig:block>
-    </twig:Austral:Button>
-  </li>
-{%- endblock austral_filter_active_item -%}
+{% use '@AustralDesign/filter/blocks.html.twig' %}
+{{- block('austral_filter') -}}

@@ -1,0 +1,27 @@
+{#
+ # This file is part of the Austral Design Bundle package.
+ #
+ # (c) Austral <support@austral.dev>
+ #
+ # For the full copyright and license information, please view the LICENSE
+ # file that was distributed with this source code.
+ #}
+{#
+ # Tiles: the tiles normalized by the component (Tiles.php): color, illustration. Styles: assets/components/tiles.
+ #}
+<ul {{ attributes.defaults({class: 'tiles-area'}) }}>
+  {%- for tile in tiles -%}
+    <li class="tile tile--color-{{ tile.color }}{{ tile.keyname ? ' tile--' ~ tile.keyname }}">
+      <a class="tile-link" href="{{ tile.url }}"{% for name, value in tile.attributes %} {{ name }}="{{ value }}"{% endfor %}>
+        {%- if tile.image -%}
+          <span class="tile-image"><img src="{{ tile.image }}" alt=""></span>
+        {%- elseif tile.illustration -%}
+          <span class="tile-illustration" aria-hidden="true"><img src="{{ asset(tile.illustration) }}" alt=""></span>
+        {%- else -%}
+          <span class="tile-picto tile-picto--design" aria-hidden="true"><twig:Austral:Picto name="{{ tile.picto }}" size="lg"/></span>
+        {%- endif -%}
+        <span class="tile-title">{{ tile.translate ? tile.entitled|trans({}, translationDomain) : tile.entitled }}</span>
+      </a>
+    </li>
+  {%- endfor -%}
+</ul>

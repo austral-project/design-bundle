@@ -1,0 +1,32 @@
+{#
+ # This file is part of the Austral Design Bundle package.
+ #
+ # (c) Austral <support@austral.dev>
+ #
+ # For the full copyright and license information, please view the LICENSE
+ # file that was distributed with this source code.
+ #}
+{# Details: a card of lines label / value, its title above it. Styles: assets/components/details. #}
+<div {{ attributes.defaults({class: 'details-area'}) }}>
+  {%- if title -%}
+    <twig:Austral:Title class="details-title" htmlTag="{{ titleTag }}" size="xs" value="{{ title|e }}"/>
+  {%- endif -%}
+  <dl class="details-list">
+    {%- for item in items -%}
+      <div class="details-item">
+        <dt class="details-label">
+          <span class="details-label-value">{{ item.label }}</span>
+          {%- if item.description -%}<span class="details-description">{{ item.description }}</span>{%- endif -%}
+        </dt>
+        <dd class="details-value">
+          {%- if item.values -%}
+            <span class="details-value-list">
+              {%- for value in item.values -%}<span class="details-value-box">{{ value }}</span>{%- endfor -%}
+            </span>
+          {%- endif -%}
+          {%- if item.status -%}<twig:Austral:Status status="{{ item.status }}" value="{{ item.statusLabel }}"/>{%- endif -%}
+        </dd>
+      </div>
+    {%- endfor -%}
+  </dl>
+</div>

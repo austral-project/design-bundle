@@ -182,3 +182,29 @@ export const isTouchDevice = () => {
 export const isMobileSize = () => window.matchMedia("(max-width: 1024px)").matches;
 
 export const remToPx = (rem) => rem * parseFloat(getComputedStyle(document.documentElement).fontSize);
+
+/**
+ * Shows an element hidden with display: none, with the display of its styles (block, flex, grid...): the inline display
+ * is removed, and is "block" only when the styles hide the element.
+ *
+ * @param {HTMLElement} element
+ * @return {HTMLElement}
+ */
+export const show = (element) => {
+  element.style.removeProperty("display");
+  if (getComputedStyle(element).display === "none") {
+    element.style.display = "block";
+  }
+  return element;
+};
+
+/**
+ * Hides an element (display: none), show() gives it back its display.
+ *
+ * @param {HTMLElement} element
+ * @return {HTMLElement}
+ */
+export const hide = (element) => {
+  element.style.display = "none";
+  return element;
+};

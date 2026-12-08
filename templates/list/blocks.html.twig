@@ -16,11 +16,6 @@
 {%- block austral_list -%}
   {%- set domain = list.translation_domain ?? null -%}
   <div id="{{ list.name }}" class="austral-list austral-list--{{ list.layout }}"{% with {attr: list.attr ?? {}} only %}{{ block('austral_list_attributes') }}{% endwith %}>
-    {%- if list.actions -%}
-      <div class="austral-list-toolbar">
-        {%- with {actions: list.actions, place: 'toolbar'} -%}{{ block('austral_list_actions') }}{%- endwith -%}
-      </div>
-    {%- endif -%}
     {%- if list.rows is empty -%}
       {%- if list.empty_message is not same as(false) -%}
         <div class="austral-list-empty">
@@ -82,7 +77,7 @@
 
 {# Children are rendered as the next rows, with the class austral-list-row--depth-{depth} #}
 {%- block austral_list_table_row -%}
-  <tr id="{{ row.id }}" class="{{ block('austral_list_row_class') }}"{% with {attr: row.attr|merge(row.url ? {'data-url': row.url} : {})} only %}{{ block('austral_list_attributes') }}{% endwith %}>
+  <tr id="{{ row.id }}" class="{{ block('austral_list_row_class') }}"{% with {attr: row.attr|merge(row.url ? {"data-reload-trigger":"", "data-reload-trigger-options":{"pathUrl": row.url}} : {})} only %}{{ block('austral_list_attributes') }}{% endwith %}>
     {%- for cell in row.cells -%}
       <td id="{{ cell.id }}" class="{{ block('austral_list_cell_class') }}"{% with {attr: cell.attr} only %}{{ block('austral_list_attributes') }}{% endwith %}>
         {{- block('austral_list_cell') -}}
@@ -91,7 +86,7 @@
     {%- if list.has_row_actions -%}
       <td class="austral-list-actions">
         {%- if row.actions -%}
-          {%- with {actions: row.actions, place: 'row'} -%}{{ block('austral_list_actions') }}{%- endwith -%}
+          {{- block('austral_list_row_actions') -}}
         {%- endif -%}
       </td>
     {%- endif -%}
@@ -120,7 +115,7 @@
       {%- endfor -%}
       {%- if row.actions -%}
         <div class="austral-list-actions">
-          {%- with {actions: row.actions, place: 'row'} -%}{{ block('austral_list_actions') }}{%- endwith -%}
+          {{- block('austral_list_row_actions') -}}
         </div>
       {%- endif -%}
     </div>
@@ -231,15 +226,35 @@
   {%- endif -%}
 {%- endblock austral_list_switch_label -%}
 
-{# Actions, in an Austral:Buttons: in the toolbar (place "toolbar": buttons with their label), on a row (pictos, the
- # label for the screen readers) or in the menu of a group (place "menu": a column). The buttons are rendered before
- # the component: its block does not see the blocks of the theme. #}
+{# The actions of a row, in a toast: one group (a button with the picto ellipsis, the label "list.actions" for the
+ # screen readers) whose menu holds the actions of the row. The row stays narrow whatever the number of actions. #}
+{%- block austral_list_row_actions -%}
+  {%- set row_group = {
+    name: 'actions',
+    widget: 'group',
+    label: 'list.actions',
+    label_parameters: {},
+    translation_domain: null,
+    url: null,
+    tag: 'button',
+    picto: null,
+    class: null,
+    attr: {},
+    actions: row.actions,
+  } -%}
+  {%- with {actions: [row_group], place: 'row'} -%}{{ block('austral_list_actions') }}{%- endwith -%}
+{%- endblock austral_list_row_actions -%}
+
+{# Actions, in an Austral:Buttons: the actions of the list (place "toolbar": buttons with their label), rendered by the
+ # page with block('austral_list_actions', theme) (e.g. in the headband of the admin), the group of a row (place
+ # "row") or the menu of a group (place "menu": a column). The list itself does not render the actions of the list.
+ # The buttons are rendered before the component: its block does not see the blocks of the theme. #}
 {%- block austral_list_actions -%}
   {%- set place = place|default('row') -%}
   {%- set actions_html -%}
     {%- for action in actions -%}{{ block('austral_list_action') }}{%- endfor -%}
   {%- endset -%}
-  <twig:Austral:Buttons theme="{{ place == 'menu' ? 'full' : 'right' }}" direction="{{ place == 'menu' ? 'columns' : 'row' }}">
+  <twig:Austral:Buttons theme="{{ place == 'menu' or place == "row" ? 'full' : 'right' }}" direction="{{ place == 'menu' or place == "row" ? 'columns' : 'row' }}">
     <twig:block name="buttons">{{ actions_html }}</twig:block>
   </twig:Austral:Buttons>
 {%- endblock austral_list_actions -%}
@@ -260,30 +275,31 @@
 
 {# The button of an action. Variables: action, label, place, tag (a or button), type, href, attr #}
 {%- block austral_list_action_button -%}
-  {#- toolbar: the first action solid, the others outline; row: pictos only; menu (group): the full width.
+  {#- toolbar: the first action solid, the others outline; menu (group): the full width, with the label.
    # pictoLoad: a submit of the toolbar shows the loading picto; elsewhere false, so that Button generates no id
    # (the same title on every row would give the same id) -#}
   {%- set place = place|default('row') -%}
   {%- set first = loop is defined and loop.first -%}
-  {% component 'Austral:Button' with attr|merge({
-    htmlTag: tag,
-    type: type,
-    href: href,
-    entitled: label,
-    title: label,
-    theme: place == 'toolbar' ? (first ? 'solid' : 'outline') : 'ghost',
-    size: place == 'toolbar' ? 'md' : 'sm',
-    align: place == 'menu' ? 'extended' : 'centered',
-    full: place == 'menu',
-    hideEntitled: place == 'row' and action.picto is not null,
-    pictoLoad: place == 'toolbar' ? null : false,
-  }) %}
-    {% block picto %}
+  {#- The attributes of the action first ({{ ...attr }}): the props written after it win -#}
+  <twig:Austral:Button {{ ...attr }}
+    htmlTag="{{ tag }}"
+    type="{{ type }}"
+    href="{{ href }}"
+    entitled="{{ label }}"
+    title="{{ label }}"
+    color="{{ action.color ?? "primary" }}"
+    theme="{{ action.theme ?? place == 'toolbar' ? (first ? 'solid' : 'outline') : 'ghost' }}"
+    size="{{ place == 'toolbar' ? 'sm' : 'sm' }}"
+    align="{{ place == 'menu' ? 'extended' : 'centered' }}"
+    full="{{ place == 'menu' }}"
+    pictoLoad="{{ place == 'toolbar' ? null : false }}"
+  >
+    <twig:block name="picto">
       {%- if action.picto -%}
         <twig:Austral:Picto name="{{ action.picto }}"/>
       {%- endif -%}
-    {% endblock %}
-  {% endcomponent %}
+    </twig:block>
+  </twig:Austral:Button>
 {%- endblock austral_list_action_button -%}
 
 {# A group of actions: a button (its picto, the ellipsis by default) and a toast with the actions of the group #}
@@ -293,7 +309,7 @@
     <twig:Austral:Button htmlTag="button" type="button" entitled="{{ label }}" theme="ghost" size="sm" hideEntitled="{{ true }}" data-toast-container="#{{ group_id }}">
       <twig:block name="picto"><twig:Austral:Picto name="{{ action.picto ?: 'austral-picto/ellipsis-vertical' }}"/></twig:block>
     </twig:Austral:Button>
-    <div id="{{ group_id }}" class="toast-container austral-list-action-menu" data-toast="" data-toast-position="bottom-left" data-toast-position-origin="self">
+    <div id="{{ group_id }}" class="toast-container austral-list-action-menu" data-toast="" data-toast-position="left-center">
       {%- with {actions: action.actions, place: 'menu'} -%}{{ block('austral_list_actions') }}{%- endwith -%}
     </div>
   </div>

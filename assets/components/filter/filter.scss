@@ -15,15 +15,12 @@
 // -------------------------------------------------------------------
 // Declaration of the filters (theme @AustralDesign/filter/austral-filter.html.twig)
 // -------------------------------------------------------------------
-// Variables of the theme: --filter-<variant>-<property> (e.g. $filter-default-padding: var(--margin-lg);).
-// The form: padding, radius, background-color, gap; active-*: the chips of the active values.
+// Variables of the theme: --filter-<variant>-<property> (e.g. $filter-default-gap: var(--margin-md);).
+// gap: between the button and the chips; form-gap: in the form of the modal; active-*: the chips of the active values.
 $filter: (
   default: (
     gap:                      var(--margin-sm),
-    padding:                  var(--margin-md),
-    radius:                   var(--radius-lg),
-    background-color:         var(--section-neutral-light),
-    border-color:             var(--content-border-color),
+    form-gap:                 var(--margin-md),
     active-gap:               var(--margin-3xs),
     active-padding:           .4rem .4rem .4rem 1.2rem,
     active-radius:            var(--radius-lg),
@@ -35,18 +32,20 @@ $filter: (
 
 .austral-filter {
   @include declaration.declaration(filter, $filter);
-  @include flex.display();
-  @include flex.direction(column);
-  gap: var(--filter-gap);
 
+  // The button that opens the modal, then the chips of the active values
+  .austral-filter-bar {
+    @include flex.display();
+    @include flex.wrap(wrap);
+    @include flex.align-items(center);
+    gap: var(--filter-gap);
+  }
+
+  // The form, in the modal on the right
   .austral-filter-form {
     @include flex.display();
     @include flex.direction(column);
-    gap: var(--filter-gap);
-    padding: var(--filter-padding);
-    border: 1px solid var(--filter-border-color);
-    border-radius: var(--filter-radius);
-    background: var(--filter-background-color);
+    gap: var(--filter-form-gap);
   }
 
   // Active values: a chip by value, with its remove button

@@ -14,19 +14,51 @@
  #   twig:
  #     form_themes: ['@AustralDesign/form/austral-layout.html.twig']
  #}
-{% use 'form_div_layout.html.twig' with form_row as base_form_row %}
+{% use 'form_div_layout.html.twig' with form_row as base_form_row, form_start as base_form_start %}
 
-{# Root form and every entry of a collection (block prefix austral_form) #}
+{# The <form>: sent by the ReloadTrigger module (data-reload-trigger) by default. An attribute data-reload-trigger
+ # given to the form wins: false removes it (FormMapper::setAttr(['data-reload-trigger' => false]) of form-bundle, or
+ # the attr of form_start), its options in data-reload-trigger-options. #}
+{%- block form_start -%}
+  {%- if form.parent is null and attr['data-reload-trigger'] is not defined -%}
+    {%- set attr = attr|merge({'data-reload-trigger': ''}) -%}
+  {%- endif -%}
+  {{- block('base_form_start') -}}
+{%- endblock form_start -%}
+
+{# Root form and every entry of a collection (block prefix austral_form). The fieldsets of position "right" are in a
+ # column on the right (.fields-right), the other nodes in the main column (.fields-main). With the variable
+ # austral_part "main" (form_widget(form, {austral_part: 'main'})), only the other nodes: the page renders the
+ # fieldsets "right" where it wants them, with the macro node of this theme (e.g. the column of the admin). #}
 {%- block austral_form_widget -%}
   {%- import _self as austral -%}
   {%- set attr = attr|filter((value, name) => name != 'novalidate') -%}
-  <div {% with {attr: attr|merge({class: ('fields-container ' ~ (attr.class ?? ''))|trim})} %}{{ block('widget_container_attributes') }}{% endwith %}>
+  {%- set right_nodes = austral_layout|filter(node => node.type == 'fieldset' and node.position == 'right') -%}
+  {%- if (austral_part ?? null) == 'main' -%}
+    {%- set austral_layout = austral_layout|filter(node => not (node.type == 'fieldset' and node.position == 'right')) -%}
+    {%- set right_nodes = [] -%}
+  {%- endif -%}
+  {%- set container_class = ['fields-container', right_nodes ? 'has-right', attr.class ?? null]|filter(class => class)|join(' ') -%}
+  <div {% with {attr: attr|merge({class: container_class})} %}{{ block('widget_container_attributes') }}{% endwith %}>
     {%- if form is rootform -%}
       {{- form_errors(form) -}}
     {%- endif -%}
-    {%- for node in austral_layout -%}
-      {{- austral.node(node, form) -}}
-    {%- endfor -%}
+    {%- if right_nodes -%}
+      <div class="fields-main">
+        {%- for node in austral_layout|filter(node => not (node.type == 'fieldset' and node.position == 'right')) -%}
+          {{- austral.node(node, form, false) -}}
+        {%- endfor -%}
+      </div>
+      <div class="fields-right">
+        {%- for node in right_nodes -%}
+          {{- austral.node(node, form, false) -}}
+        {%- endfor -%}
+      </div>
+    {%- else -%}
+      {%- for node in austral_layout -%}
+        {{- austral.node(node, form, false) -}}
+      {%- endfor -%}
+    {%- endif -%}
     {{- form_rest(form) -}}
   </div>
 {%- endblock austral_form_widget -%}
@@ -100,6 +132,30 @@
   {%- endif -%}
 {%- endblock form_row -%}
 
+{#- Repeated field (PasswordField of form-bundle: the password and its confirmation): a group of fields (li.groups-fields,
+ # the inputs side by side) with a row of the design system for each input in its ul, with its label and, for a
+ # password, its own button show / hide. The size of the field is the one of the group. The errors of the field (the
+ # two values differ, the format) are on the repeated field itself: they are shown in the row of the first input. -#}
+{%- block repeated_row -%}
+  {%- if austral is defined and austral is not null -%}
+    <li id="{{ id }}" class="{{ ['groups-fields', 'groups-fields-repeated', name, 'group-row', austral.size ?? null]|filter(class => class)|join(' ') }}">
+      <ul class="fields-rows-container">
+        {%- for child in form -%}
+          {%- set child_vars = {austral: austral|merge({helper: loop.first ? austral.helper : null, size: null})} -%}
+          {#- The errors of the field (the values do not match...) in the row of the first input: by its errors, valid being
+           # true for a form not submitted -#}
+          {%- if loop.first and form.vars.errors|length > 0 -%}
+            {%- set child_vars = child_vars|merge({errors: form.vars.errors, valid: false}) -%}
+          {%- endif -%}
+          {{- form_row(child, child_vars) -}}
+        {%- endfor -%}
+      </ul>
+    </li>
+  {%- else -%}
+    {{- block('form_rows') -}}
+  {%- endif -%}
+{%- endblock repeated_row -%}
+
 {%- block textarea_widget -%}
   <twig:Austral:Form:Fields:Textarea field="{{ austral ?? null }}" id="{{ id }}" required="{{ required }}" disabled="{{ disabled }}" name="{{ full_name }}" datas="{{ attr }}" value="{{ value }}"/>
 {%- endblock textarea_widget -%}
@@ -107,7 +163,9 @@
 {%- block form_widget_simple -%}
   {%- set type = type|default('text') -%}
   {%- if type == 'file' -%}
-    <twig:Austral:Form:Fields:Upload field="{{ austral ?? null }}" fieldname="{{ name }}" type="{{ type }}" id="{{ id }}" name="{{ full_name }}" required="{{ required }}" disabled="{{ disabled }}" datas="{{ attr }}" value="{{ value }}"/>
+    {#- The file can be deleted when the form has its input of deletion (<name>DeleteFile, entity-file-bundle) -#}
+    {%- set deletable = form.parent is not null and form.parent.children[name ~ 'DeleteFile'] is defined -%}
+    <twig:Austral:Form:Fields:Upload field="{{ austral ?? null }}" fieldname="{{ name }}" type="{{ type }}" id="{{ id }}" name="{{ full_name }}" required="{{ required }}" disabled="{{ disabled }}" deletable="{{ deletable }}" datas="{{ attr }}" value="{{ value }}"/>
   {%- elseif type == 'hidden' -%}
     <div class="field-row field-row-hidden field-row-{{ name }}">
       <twig:Austral:Form:Fields:Input field="{{ austral ?? null }}" type="{{ type }}" id="{{ id }}" name="{{ full_name }}" required="{{ required }}" disabled="{{ disabled }}" datas="{{ attr }}" value="{{ value }}"/>
@@ -136,6 +194,34 @@
     </twig:block>
   </twig:Austral:Form:Fields:Input>
 {%- endblock radio_widget -%}
+
+{#- Select (ChoiceType not expanded: SelectField, EnumField, EntityField of form-bundle): Austral:Form:Fields:Select,
+ # enhanced by Choices.js (select.js). The options are those of Symfony (placeholder, preferred choices, groups,
+ # selection), rendered before the component: its blocks do not see the blocks of the form theme. -#}
+{%- block choice_widget_collapsed -%}
+  {%- if required and placeholder is none and not placeholder_in_choices and not multiple and (attr.size is not defined or attr.size <= 1) -%}
+    {%- set required = false -%}
+  {%- endif -%}
+  {%- set options_html -%}
+    {%- if placeholder is not none -%}
+      <option value=""{% if placeholder_attr|default({}) %}{% with {attr: placeholder_attr} %}{{ block('attributes') }}{% endwith %}{% endif %}{% if required and value is empty %} selected="selected"{% endif %}>{{ placeholder != '' ? (translation_domain is same as(false) ? placeholder : placeholder|trans({}, translation_domain)) }}</option>
+    {%- endif -%}
+    {%- if preferred_choices|length > 0 -%}
+      {%- set options = preferred_choices -%}
+      {%- set render_preferred_choices = true -%}
+      {{- block('choice_widget_options') -}}
+      {%- if choices|length > 0 and separator is not none -%}
+        <option disabled="disabled">{{ separator }}</option>
+      {%- endif -%}
+    {%- endif -%}
+    {%- set options = choices -%}
+    {%- set render_preferred_choices = false -%}
+    {{- block('choice_widget_options') -}}
+  {%- endset -%}
+  <twig:Austral:Form:Fields:Select field="{{ austral ?? null }}" id="{{ id }}" name="{{ full_name }}" required="{{ required }}" disabled="{{ disabled }}" multiple="{{ multiple }}" datas="{{ attr }}">
+    <twig:block name="choices">{{ options_html }}</twig:block>
+  </twig:Austral:Form:Fields:Select>
+{%- endblock choice_widget_collapsed -%}
 
 {%- block choice_widget_expanded -%}
   {%- set widget = austral.widget ?? {} -%}
@@ -262,7 +348,8 @@
   {%- endif -%}
 {%- endmacro %}
 
-{% macro node(node, form) -%}
+{#- A node of the layout. in_list: the node is in a ul (fieldset, group, modal), false at the root of the form -#}
+{% macro node(node, form, in_list = true) -%}
   {%- import _self as austral -%}
   {%- set translation_domain = form.vars.translation_domain -%}
   {%- set attributes = node.attr ?? {} -%}
@@ -270,9 +357,9 @@
     {%- set label = node.show_label and node.label is not same as(false) and node.label is not null ? node.label|trans(node.label_parameters, translation_domain) : null -%}
     {#- The blocks of a component do not see the macros imported here: the children are rendered before it -#}
     {%- set children_html = austral.children(node.children, form) -%}
-    {% component 'Austral:Form:Fieldset' with attributes|merge({id: node.id, name: node.name, label: label, position: node.position, theme: node.theme ?? 'secondary', collapse: node.collapse}) %}
-      {% block content %}{{- children_html -}}{% endblock %}
-    {% endcomponent %}
+    <twig:Austral:Form:Fieldset {{ ...attributes }} id="{{ node.id }}" name="{{ node.name }}" label="{{ label }}" position="{{ node.position }}" theme="{{ node.theme ?? 'secondary' }}" collapse="{{ node.collapse }}">
+      <twig:block name="content">{{- children_html -}}</twig:block>
+    </twig:Austral:Form:Fieldset>
   {%- elseif node.type == 'group' -%}
     <li id="{{ node.id }}" class="groups-fields {{ [node.name, node.direction, node.size, node.style]|filter(value => value)|join(' ') }}"{{ austral.attributes(attributes) }}>
       {%- if node.label is not same as(false) and node.label is not null -%}
@@ -283,16 +370,20 @@
       </ul>
     </li>
   {%- elseif node.type == 'modal' -%}
+    {#- A modal of a field (fieldname, e.g. the editor of an upload added by entity-file-bundle) has no button of its
+     # own: the field opens it. At the root of the form, the modal is not in a li (it is not in a list). -#}
     {%- set button_label = node.button.label ?? node.label -%}
     {%- set children_html = austral.children(node.children, form) -%}
-    <li class="field-modal">
-      <twig:Austral:Button htmlTag="button" type="button" class="{{ node.button.class }}" entitled="{{ button_label is not same as(false) and button_label is not null ? button_label|trans({}, translation_domain) : '' }}" data-modal-open="{{ node.id }}">
-        <twig:block name="picto">
-          {%- if node.button.picto -%}
-            <twig:Austral:Picto name="{{ node.button.picto }}"/>
-          {%- endif -%}
-        </twig:block>
-      </twig:Austral:Button>
+    {%- if in_list -%}<li class="field-modal">{%- endif -%}
+      {%- if not node.fieldname -%}
+        <twig:Austral:Button htmlTag="button" type="button" class="{{ node.button.class }}" entitled="{{ button_label is not same as(false) and button_label is not null ? button_label|trans({}, translation_domain) : '' }}" data-modal-open="{{ node.id }}">
+          <twig:block name="picto">
+            {%- if node.button.picto -%}
+              <twig:Austral:Picto name="{{ node.button.picto }}"/>
+            {%- endif -%}
+          </twig:block>
+        </twig:Austral:Button>
+      {%- endif -%}
       <twig:Austral:Modal modalId="{{ node.id }}" classValue="{{ node.modal.class ?? '' }}">
         <twig:block name="content">
           {%- if node.label is not same as(false) and node.label is not null -%}
@@ -303,7 +394,7 @@
           </ul>
         </twig:block>
       </twig:Austral:Modal>
-    </li>
+    {%- if in_list -%}</li>{%- endif -%}
   {%- elseif node.type == 'template' -%}
     {%- if node.template -%}
       {{- include(node.template, node.template_vars|merge({form: form, austral: node.austral})) -}}

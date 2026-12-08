@@ -38,7 +38,14 @@ export default class Select extends abstractField {
     else {
       this.options['searchEnabled'] = false;
     }
-    if(!this.element.querySelector("option[value='']") && (this.element.dataset.valueNull !== undefined || !this.element.hasAttribute("required")))
+    // A multiple select shows its search above its choices: always enabled, unless the options disable it
+    if(this.element.multiple) {
+      this.options['searchEnabled'] = JSON.parse(this.element.dataset.selectOptions || "{}")['searchEnabled'] !== false;
+    }
+    // An empty option, the value "none" of a single select not required. Not for a multiple select: no value chosen is
+    // its empty value, and Choices.js would take the empty option for a value chosen ("Only unique values can be added"
+    // instead of the choices, the empty search being then a duplicate of it)
+    if(!this.element.multiple && !this.element.querySelector("option[value='']") && (this.element.dataset.valueNull !== undefined || !this.element.hasAttribute("required")))
     {
       let option = document.createElement("option");
       option.setAttribute("value", "");
@@ -51,16 +58,142 @@ export default class Select extends abstractField {
     }
 
     this.valueSelectCache = this.element.innerHTML;
+    // A multiple select: a button on each value to remove it (removeItemButton, given by form-bundle), by default
+    if (this.element.multiple && this.options['removeItemButton'] === undefined) {
+      this.options['removeItemButton'] = true;
+    }
     this.options['itemSelectText'] = "";
+    // Texts of Choices.js (English by default), translated by the template (data-select-labels)
+    const labels = JSON.parse(this.element.dataset.selectLabels || "{}");
+    if (labels.noResults && this.options['noResultsText'] === undefined) {
+      this.options['noResultsText'] = labels.noResults;
+    }
+    if (labels.noChoices && this.options['noChoicesText'] === undefined) {
+      this.options['noChoicesText'] = labels.noChoices;
+    }
     this.options['allowHTML'] = true;
     this.options['resetScrollPosition'] = false;
     this.options["searchChoices"] = this.options['searchEnabled'];
+    // The search keeps only the choices close to the text, wherever it is in the label (Fuse.js of Choices.js is very
+    // approximate by default, threshold 0.6: "error" also found "Groups - create"; 0.2 keeps "Domain edit" for
+    // "Domain - edit"); a multiple select shows all the choices found, as it shows all its choices
+    this.options['fuseOptions'] = Object.assign({threshold: 0.2, ignoreLocation: true}, this.options['fuseOptions'] || {});
+    if (this.element.multiple) {
+      this.options['searchResultLimit'] = Math.max(this.element.options.length, 1);
+    }
     this.initialValue = this.element.value;
     this.toggleElementsView(this.element.value);
     this.choices = new Choices(this.element, this.options);
     this.choicesElement = this.element.closest(".choices")
+    if (this.element.multiple) {
+      this.initMultipleAccessibility();
+    }
     this.viewByChoice = null;
     this.addEventListenerChoice();
+  }
+
+  /**
+   * Keyboard and screen readers of a multiple select (3.1 rendering: the search and the choices on the left, the values
+   * on the right). Tab: the search first (the arrows move in the choices, Enter adds one), then the buttons of the
+   * values, one stop (the arrows move between them, Enter or Space removes the value), then the next field. The buttons
+   * are named with the label of their value, the list of the values and the search are named (data-select-labels:
+   * remove, values, search, translated by the template). After a removal, the focus goes to the button of the next
+   * value, else of the previous one, else to the search.
+   *
+   * @return {void}
+   */
+  initMultipleAccessibility() {
+    const labels = JSON.parse(this.element.dataset.selectLabels || "{}");
+    const inner = this.choicesElement.querySelector(".choices__inner");
+    const input = inner.querySelector(".choices__input--cloned");
+    const values = inner.querySelector(".choices__list--multiple");
+    if (!input || !values) {
+      return;
+    }
+    // The search before the values: first in the order of the tabulation, as it is the first panel
+    inner.insertBefore(input, values);
+    if (labels.search) {
+      input.setAttribute("aria-label", labels.search);
+    }
+    values.setAttribute("role", "list");
+    if (labels.values) {
+      values.setAttribute("aria-label", labels.values);
+    }
+    values.setAttribute("aria-live", "polite");
+    // The list of the choices scrolls: Chrome makes it a stop of the tabulation (scroller without focusable element), the
+    // arrows of the search already move in it
+    const choiceList = this.choicesElement.querySelector(".choices__list--dropdown > .choices__list");
+    if (choiceList) {
+      choiceList.setAttribute("tabindex", "-1");
+    }
+
+    // The buttons of the values are one stop of the tabulation (roving tabindex): Tab goes to the button of the current
+    // value, the arrows (up, down, left, right), Home and End move between the buttons, Tab or Shift+Tab leaves the list
+    let current = 0;
+    const buttons = () => [...values.querySelectorAll(".choices__button")];
+    const nameButtons = () => {
+      const list = buttons();
+      current = Math.max(0, Math.min(current, list.length - 1));
+      values.querySelectorAll(".choices__item").forEach((item) => {
+        item.setAttribute("role", "listitem");
+        const button = item.querySelector(".choices__button");
+        if (button) {
+          const label = (item.dataset.label || item.textContent.replace(button.textContent, "")).trim();
+          button.setAttribute("aria-label", (labels.remove || "Remove %label%").replace("%label%", label));
+          button.setAttribute("title", button.getAttribute("aria-label"));
+          button.setAttribute("tabindex", list.indexOf(button) === current ? "0" : "-1");
+        }
+      });
+    };
+    nameButtons();
+    // Choices.js renders again the values on each change (add, remove, highlight): the buttons are named again
+    new MutationObserver(nameButtons).observe(values, {childList: true});
+    const focusButton = (index) => {
+      const list = buttons();
+      if (!list.length) {
+        input.focus();
+        return;
+      }
+      current = Math.max(0, Math.min(index, list.length - 1));
+      list.forEach((button, i) => button.setAttribute("tabindex", i === current ? "0" : "-1"));
+      list[current].focus();
+    };
+    DomEventManager.addListener("focusin", (event) => {
+      const index = buttons().indexOf(event.target);
+      if (index !== -1 && index !== current) {
+        focusButton(index);
+      }
+    }, values);
+
+    // Keyboard on the button of a value, listened in capture on the parent of .choices, before Choices.js (its keydown,
+    // in capture on .choices, would also add the choice highlighted in the list with Enter, and renders again the values,
+    // the button then out of the page):
+    // - Enter or Space: the value removed as by a click (mousedown of Choices.js, the change event included), then the
+    //   focus on the button of the next value, else of the previous one, else on the search
+    // - the arrows, Home and End: the focus on another button
+    DomEventManager.addListener("keydown", (event) => {
+      const button = event.target.closest?.(".choices__button");
+      if (!button || !values.contains(button)) {
+        return;
+      }
+      const index = buttons().indexOf(button);
+      const moves = {ArrowDown: index + 1, ArrowRight: index + 1, ArrowUp: index - 1, ArrowLeft: index - 1, Home: 0, End: buttons().length - 1};
+      if (event.key in moves) {
+        event.preventDefault();
+        event.stopPropagation();
+        focusButton(moves[event.key]);
+        return;
+      }
+      if (event.key !== "Enter" && event.key !== " ") {
+        return;
+      }
+      event.preventDefault();
+      event.stopPropagation();
+      button.dispatchEvent(new MouseEvent("mousedown", {bubbles: true, cancelable: true}));
+      setTimeout(() => {
+        focusButton(Math.min(index, buttons().length - 1));
+      });
+    }, this.choicesElement.parentElement, true);
   }
 
   choiceBuild() {
@@ -70,16 +203,22 @@ export default class Select extends abstractField {
   addEventListenerChoice() {
     super.addEventListener();
 
-    DomEventManager.addListener('focus', () => {
+    // focusin / focusout: the focus is on .choices (single select) or on its input of search (multiple select); a
+    // move of the focus inside .choices (input, button of a value) does not leave the field
+    DomEventManager.addListener('focusin', () => {
       if(!this.element.disabled)
       {
         this.active();
-        this.choices.showDropdown();
+        // A multiple select: the focus stays where it goes (the search or the button of a value), showDropdown() would
+        // move it to the search
+        this.choices.showDropdown(this.element.multiple);
       }
     }, this.choicesElement);
 
-    DomEventManager.addListener('blur', () => {
-      this.inactive();
+    DomEventManager.addListener('focusout', (event) => {
+      if(!this.choicesElement.contains(event.relatedTarget)) {
+        this.inactive();
+      }
     }, this.choicesElement);
 
     let label = this.fieldRow.querySelector("label[for='"+this.element.getAttribute("id")+"']");
@@ -99,8 +238,12 @@ export default class Select extends abstractField {
         if(this.viewByChoice) {
           this.viewByChoice.changeValue(event.detail.choice.value);
         }
-        this.choices.setChoiceByValue(event.detail.choice.value);
-        this.choices.hideDropdown();
+        // A single select: the value chosen, the dropdown closed. A multiple select: Choices.js adds the value itself, and
+        // its list of choices stays open with the focus (hideDropdown() takes the focus out of the field)
+        if(!this.element.multiple) {
+          this.choices.setChoiceByValue(event.detail.choice.value);
+          this.choices.hideDropdown();
+        }
         let fieldContent = this.element.closest(".animate");
         if(fieldContent) {
           if(event.detail.choice.value) {

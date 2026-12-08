@@ -96,9 +96,9 @@ $modal-mobile: (
     }
 
     .modal-content {
-      padding: calc(var(--margin-xl) + var(--margin-md) + 56px) var(--margin-2xl) var(--margin-2xl);
+      padding: var(--margin-md) var(--margin-md) var(--margin-md);
       @media #{config.$media-desktop-max} {
-        padding: calc(var(--margin-xl) + var(--margin-md) + 56px) var(--margin-md) var(--margin-2xl) ;
+        padding: var(--margin-md) var(--margin-md) var(--margin-md) ;
       }
     }
   }

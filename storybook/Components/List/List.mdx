@@ -6,11 +6,11 @@ import * as ListStories from './List.stories.js';
 
 # List
 
-The list theme (<code>@AustralDesign/list/austral-list.html.twig</code>, component <code>Austral:List</code>) renders the view of a list with the components of the design system: toolbar, table or list (with the children), actions, switch, choices, pagination, empty state. The view is the array built by <code>ListViewBuilder</code> of austral/list-bundle (contract in its README): design-bundle does not depend on list-bundle.
+The list theme (<code>@AustralDesign/list/austral-list.html.twig</code>, component <code>Austral:List</code>) renders the view of a list with the components of the design system: table or list (with the children), actions, switch, choices, pagination, empty state. The view is the array built by <code>ListViewBuilder</code> of austral/list-bundle (contract in its README): design-bundle does not depend on list-bundle.
 
 ## Examples
 
-The demo view (pages, with children) is given by the component <code>Storybook:List</code> of the Storybook project.
+The demo view (pages, with children) is written in the story, with the shape built by list-bundle, and given to <code>Austral:List</code> as an argument.
 
 ### Table
 <Canvas of={ListStories.Table} />
@@ -42,7 +42,11 @@ A theme of the application extends it and overrides some blocks (e.g. the admin:
   <tbody>
     <tr>
       <td><code>austral_list</code></td>
-      <td>the list: toolbar, table or list, empty state, pagination</td>
+      <td>the list: table or list, empty state, pagination (the actions of the list are rendered by the page, with <code>austral_list_actions</code>)</td>
+    </tr>
+    <tr>
+      <td><code>austral_list_row_actions</code></td>
+      <td>the actions of a row, in a toast (a button, the label <code>list.actions</code> for the screen readers)</td>
     </tr>
     <tr>
       <td><code>austral_list_actions</code></td>

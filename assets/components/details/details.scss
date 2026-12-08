@@ -1,0 +1,126 @@
+/*!
+ * This file is part of the Austral Design Bundle package.
+ *
+ * (c) Austral <support@austral.dev>
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+@use "./../../styles/mixin/flex" as flex;
+@use "./../../styles/config/font" as font;
+@use "./../../styles/mixin/declaration";
+@use "./../../styles/config/variables/austral" as austral;
+
+// -------------------------------------------------------------------
+// Declaration of the details (Austral:Details): a card of lines label / value, its title above it
+// -------------------------------------------------------------------
+// Variables of the theme: --details-<variant>-<property> (e.g. $details-default-value-width: 30rem;).
+// value-width: minimal width of a value; label-font, description-font, value-font: classes of the fonts (not
+// variables). The title is an Austral:Title (size 3xs), in small capitals.
+$details: (
+  default: (
+    gap:                  1rem,
+    radius:               0,
+    background-color:     var(--section-neutral-light),
+    separator-color:      var(--section-background-color),
+    item-padding:         2rem 2.8rem,
+    item-gap:             2rem,
+    label-color:          var(--content-text-color),
+    description-color:    var(--content-description-color),
+    value-width:          20rem,
+    value-padding:        .8rem 1.6rem,
+    value-gap:            .6rem,
+    value-border-color:   var(--content-border-color),
+    value-color:          var(--content-text-color),
+    label-font:           font-1-md,
+    description-font:     font-1-sm,
+    value-font:           font-1-sm,
+  ),
+);
+
+// Label above the value below this width
+$details-media-small: "screen and (max-width: #{austral.$breakpoints-md})";
+
+.details-area {
+  @include declaration.declaration(details, $details, (), (), (
+    label-font:       ".details-label-value",
+    description-font: ".details-description",
+    value-font:       ".details-value-box",
+  ));
+  @include flex.display();
+  @include flex.direction(column);
+  gap: var(--details-gap);
+  min-width: 0;
+
+  // Austral:Title (size 3xs)
+  .details-title .title .value {
+    font-weight: var(--fonts-font-1-weight-sb, 600);
+    text-transform: uppercase;
+  }
+
+  .details-list {
+    margin: 0;
+    border-radius: var(--details-radius);
+    background: var(--details-background-color);
+  }
+
+  .details-item {
+    @include flex.display();
+    @include flex.align-items(center);
+    @include flex.justify-content(space-between);
+    gap: var(--details-item-gap);
+    padding: var(--details-item-padding);
+    & + .details-item {
+      border-top: 1px solid var(--details-separator-color);
+    }
+    @media #{$details-media-small} {
+      @include flex.direction(column);
+      @include flex.align-items(flex-start);
+    }
+  }
+
+  .details-label {
+    @include flex.display();
+    @include flex.direction(column);
+    gap: .4rem;
+    min-width: 0;
+    color: var(--details-label-color);
+  }
+
+  .details-description {
+    color: var(--details-description-color);
+  }
+
+  // The values (one by line), then the status on their right
+  .details-value {
+    @include flex.display();
+    @include flex.align-items(center);
+    @include flex.justify-content(flex-end);
+    @include flex.shrink(0);
+    gap: var(--details-item-gap);
+    margin: 0;
+    max-width: 60%;
+    @media #{$details-media-small} {
+      @include flex.justify-content(flex-start);
+      max-width: 100%;
+    }
+  }
+
+  .details-value-list {
+    @include flex.display();
+    @include flex.direction(column);
+    gap: var(--details-value-gap);
+    min-width: 0;
+  }
+
+  .details-value-box {
+    box-sizing: border-box;
+    min-width: var(--details-value-width);
+    max-width: 100%;
+    padding: var(--details-value-padding);
+    border: 1px solid var(--details-value-border-color);
+    color: var(--details-value-color);
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+}

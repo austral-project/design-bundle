@@ -9,6 +9,7 @@
 
 import { Config, Debug, DomEventManager, utils } from "@austral/design";
 import abstractField from "@austral/design/core/abstract/abstractField";
+import { show, hide } from "@austral/design/utils/dom";
 
 
 export default class ViewByChoice extends abstractField {
@@ -183,13 +184,14 @@ export default class ViewByChoice extends abstractField {
             }
           }
         }
+        // Shown with its own display (flex for a row of field, block...), not always block
         if(viewElement)
         {
-          el.style.display = "block";
+          show(el);
         }
         else
         {
-          el.style.display = "none";
+          hide(el);
         }
       });
     }

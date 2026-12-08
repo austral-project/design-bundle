@@ -47,8 +47,12 @@ $select: (
     option-border-color:            var(--base-200),
     option-border-size:             0,
     option-radius:                  0,
-    tag-background-color:           var(--section-neutral-dark),
+    tag-background-color:           var(--base-200),
     tag-color:                      var(--section-neutral-light),
+    // Multiple select: height of the two panels, gap between them, background of a value chosen
+    multiple-height:                30rem,
+    multiple-gap:                   1rem,
+    multiple-value-background-color: var(--color-2-10),
   ),
   error: (
     background-color:       var(--section-neutral-light),
@@ -95,8 +99,8 @@ $select-mobile: (
 
     &.hover,
     &:hover {
+      // (not the multiple select: its :before is the ring of its left panel)
       .choices {
-        &[data-type*="select-multiple"],
         &[data-type*="select-tag"],
         &[data-type*="select-one"] {
           .choices__inner {
@@ -187,7 +191,6 @@ $select-mobile: (
               -webkit-mask-size: contain;
               mask-size: contain;
               position: absolute;
-
             }
             &[data-value=""] {
               display:none;
@@ -352,12 +355,10 @@ $select-mobile: (
         }
 
       }
-
       &[data-type*="select-multiple"],
       &[data-type*="select-tag"] {
         .choices__input {
           height: 3rem;
-          border-bottom: 0 !important;
           margin-bottom: 0;
         }
         .choices__inner {
@@ -389,6 +390,183 @@ $select-mobile: (
           }
         }
       }
+      &[data-type*="select-tag"] {
+        .choices__input {
+          border-bottom: 0 !important;
+        }
+      }
+      // Multiple select (3.1 rendering): two panels side by side. On the left the search then the choices that are left
+      // (always open), on the right the values chosen, each one with its button to remove it. .choices is a grid and
+      // its .choices__inner does not make a box (display: contents): its search and its list of values are placed in
+      // the grid. The rings of the hover and of the focus are drawn by :before (left panel) and :after (right panel).
+      &[data-type*="select-multiple"] {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        grid-template-rows: auto minmax(0, 1fr);
+        grid-template-areas: "search values" "choices values";
+        // stretch: the panels fill their rows (.choices centers its items, as the single select)
+        @include flex.align-items(stretch);
+        column-gap: var(--field-multiple-gap);
+        width: 100%;
+        height: var(--field-multiple-height);
+        &:before,
+        &:after {
+          content: "";
+          display: block;
+          position: static;
+          height: auto;
+          width: auto;
+          margin: 0;
+          opacity: 1;
+          transform: none;
+          background: none;
+          -webkit-mask: none;
+          mask: none;
+          border-radius: var(--field-radius);
+          box-shadow: 0 0 0 3px var(--field-outline-color);
+          transition: box-shadow 300ms cubic-bezier(0.65, 0, 0.35, 1);
+          pointer-events: none;
+          z-index: 2;
+        }
+        // The rings do not turn (the :after of the other selects is their arrow, turned when they are open)
+        &.is-open:before,
+        &.is-open:after,
+        &.is-flipped:after {
+          transform: none;
+          margin: 0;
+        }
+        &:before {
+          grid-column: 1;
+          grid-row: 1 / 3;
+        }
+        &:after {
+          grid-column: 2;
+          grid-row: 1 / 3;
+        }
+        > .choices__inner {
+          display: contents;
+        }
+        // Left panel: the search, then the choices
+        .choices__input--cloned {
+          grid-area: search;
+          order: 0;
+          height: var(--field-height, 4.8rem);
+          margin: 0;
+          padding: 0 var(--field-padding, 1.2rem);
+          background: var(--field-background-color);
+          border: var(--field-border-size, 1px) solid var(--field-border-color);
+          border-bottom-color: var(--content-border-color);
+          border-radius: var(--field-radius) var(--field-radius) 0 0;
+        }
+        .choices__list--dropdown {
+          grid-area: choices;
+          position: static;
+          display: block;
+          width: auto;
+          height: auto;
+          margin: 0;
+          opacity: 1;
+          visibility: visible;
+          pointer-events: auto;
+          overflow: hidden;
+          background: var(--field-background-color);
+          border: var(--field-border-size, 1px) solid var(--field-border-color);
+          border-top: 0;
+          border-radius: 0 0 var(--field-radius) var(--field-radius);
+          box-shadow: none;
+          z-index: auto;
+          > .choices__list {
+            height: 100%;
+            max-height: 100%;
+            overflow-y: auto;
+            padding: var(--spacing-1, .8rem);
+          }
+          .choices__item {
+            --select-choice-item-background-color: transparent;
+            min-height: 4rem;
+            &:after {
+              display: none;
+            }
+            // Choices.js always highlights a choice (the first one by default): it is shown only when the search has the
+            // focus, it is the choice of the arrows of the keyboard (Enter adds it)
+            &.is-highlighted {
+              --select-choice-item-background-color: transparent !important;
+            }
+            &:hover {
+              --select-choice-item-background-color: var(--field-option-hover-background-color) !important;
+            }
+          }
+        }
+        &.is-focused .choices__list--dropdown .choices__item.is-highlighted {
+          --select-choice-item-background-color: var(--field-option-hover-background-color) !important;
+          box-shadow: inset 0.3rem 0 0 var(--field-interactive-color, var(--section-color-1-md));
+        }
+        // Right panel: the values chosen
+        .choices__list--multiple {
+          @include flex.display();
+          @include flex.direction(column);
+          @include flex.wrap(nowrap);
+          grid-area: values;
+          gap: var(--spacing-quarter, .4rem);
+          height: 100%;
+          width: auto;
+          overflow-y: auto;
+          padding: var(--spacing-1, .8rem);
+          background: var(--field-background-color);
+          border: var(--field-border-size, 1px) solid var(--field-border-color);
+          border-radius: var(--field-radius);
+          .choices__item {
+            @include flex.display();
+            @include flex.align-items(center);
+            @include flex.justify-content(space-between);
+            gap: var(--field-gap, .8rem);
+            margin: 0;
+            padding: 0.8rem var(--field-padding, 1.2rem);
+            min-height: 4rem;
+            word-break: normal;
+            border: 0;
+            border-radius: var(--select-choice-item-border-radius);
+            background: var(--field-multiple-value-background-color);
+            color: var(--field-value-color, var(--section-neutral-dark));
+            &[data-value=""] {
+              display:none;
+            }
+            // Button of Choices.js (removeItemButton): the picto cross, in the color of the icons of the field
+            .choices__button {
+              @include global.transition-default();
+              flex-shrink: 0;
+              position: relative;
+              height: 2rem;
+              width: 2rem;
+              margin: 0;
+              padding: 0;
+              border: 0;
+              border-radius: 0;
+              opacity: 1;
+              text-indent: -9999px;
+              overflow: hidden;
+              cursor: pointer;
+              background: none;
+              &:before {
+                content: "";
+                position: absolute;
+                inset: 0;
+                background-color: var(--field-icon-color, var(--section-base-sg));
+                -webkit-mask: url("../../../../svg/austral-picto/cross.svg") center / contain no-repeat;
+                mask: url("../../../../svg/austral-picto/cross.svg") center / contain no-repeat;
+              }
+              &:hover:before,
+              &:focus-visible:before {
+                background-color: var(--field-interactive-color, var(--section-color-1-md));
+              }
+              &:focus-visible {
+                outline: 2px solid var(--field-interactive-color, currentColor);
+                outline-offset: 2px;
+              }
+            }
+          }
+        }
+      }
     }
   }
   .field-row-address {
@@ -405,5 +583,30 @@ $select-mobile: (
         }
       }
     }
+  }
+}
+
+// Multiple select: its two panels stay on the background of the field when it has the mouse or the focus (the values
+// and the choices stay readable). The hover and the focus are on the panels (outline: shadow of 3px): the focus has the
+// border and the outline of the focus of the other fields, the hover an outline in the color of the highlight.
+.field-row:has(> .field-container > .field-content > .field-select > .choices[data-type*="select-multiple"]) {
+  // The box of the field is transparent: the two panels make the field
+  > .field-container {
+    border-color: transparent;
+    background: transparent;
+    box-shadow: none;
+    > .field-content {
+      padding: 0;
+      background: transparent;
+      box-shadow: none;
+    }
+  }
+  &.focus,
+  &:hover {
+    --field-background-color: var(--form-select-background-color, var(--section-neutral-light));
+  }
+  // Hover: the outline in the color of the highlight; focus: the border and the outline of the focus of the fields
+  &:hover:not(.focus) {
+    --field-outline-color: var(--form-select-hover-background-color, var(--others-info-highlight-lg));
   }
 }

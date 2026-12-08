@@ -5,7 +5,7 @@
         <div class="item">
           <twig:Austral:Button
             htmlTag="{{ loop.last ? "span" : "a" }}"
-            entitled="{{ item.entitled|trans({}, 'austral') }}"
+            entitled="{{ (item.translate ?? true) ? item.entitled|trans(item.parameters ?? {}, 'austral') : item.entitled }}"
             href="{{ loop.last ? "" : item.url }}"
             theme="link"
             color="primary"

@@ -7,19 +7,28 @@
  # file that was distributed with this source code.
  #}
 {#
- # Confirmation modal of the forms [data-confirm] (confirm.js): included once in the layout. confirm.js writes the
- # question of the form in the title and the labels of its buttons; the cancel button has the focus.
+ # Confirmation modal of confirm.js: included once in the layout; the cancel button has the focus. Two uses:
+ # - a form [data-confirm]: confirm.js writes the question of the form in the title and the labels of its buttons, and
+ #   the confirm button sends that form;
+ # - a button [data-confirm-url] (no form in the page, e.g. one per row of a list): confirm.js also writes its URL in the
+ #   action of the form of the modal, and the confirm button sends the form of the modal (POST), with the hidden field
+ #   _token when the variable token is given, by the ReloadTrigger module (AJAX) when the variable reloadTrigger is true.
  #
- #   {{ include('@AustralDesign/components/modal/confirm.html.twig', {yes: 'confirm.yes'|trans({}, 'austral'), no: 'confirm.no'|trans({}, 'austral')}) }}
+ #   {{ include('@AustralDesign/components/modal/confirm.html.twig', {token: csrf_token('my_intention'), reloadTrigger: true, yes: 'confirm.yes'|trans({}, 'austral'), no: 'confirm.no'|trans({}, 'austral')}) }}
  #}
 <twig:Austral:Modal modalId="modal-confirm" theme="center" classValue="modal-confirm" hasLoader="{{ false }}" aria-labelledby="modal-confirm-title">
   <twig:block name="content">
-    <twig:Austral:Title htmlTag="h2" size="sm" value="{{ title|default('Confirm?') }}" id="modal-confirm-title" data-confirm-title=""/>
-    <twig:Austral:Buttons theme="right">
-      <twig:block name="buttons">
-        <twig:Austral:Button htmlTag="button" type="button" entitled="{{ no|default('Cancel') }}" theme="ghost" data-modal-close="" data-confirm-no="" data-modal-autofocus=""/>
-        <twig:Austral:Button htmlTag="button" type="button" entitled="{{ yes|default('Confirm') }}" data-confirm-yes=""/>
-      </twig:block>
-    </twig:Austral:Buttons>
+    <form method="post" data-confirm-form=""{% if reloadTrigger|default(false) %} data-reload-trigger=""{% endif %}>
+      {% if token|default(null) %}
+        <input type="hidden" name="_token" value="{{ token }}">
+      {% endif %}
+      <twig:Austral:Title htmlTag="h2" size="sm" value="{{ title|default('Confirm?') }}" id="modal-confirm-title" data-confirm-title=""/>
+      <twig:Austral:Buttons theme="right">
+        <twig:block name="buttons">
+          <twig:Austral:Button htmlTag="button" type="button" entitled="{{ no|default('Cancel') }}" theme="ghost" data-modal-close="" data-confirm-no="" data-modal-autofocus=""/>
+          <twig:Austral:Button htmlTag="button" type="submit" entitled="{{ yes|default('Confirm') }}" data-confirm-yes=""/>
+        </twig:block>
+      </twig:Austral:Buttons>
+    </form>
   </twig:block>
 </twig:Austral:Modal>

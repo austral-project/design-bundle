@@ -79,6 +79,9 @@ export default class Toggle extends abstractField {
       this.input.checked = !this.input.checked;
       this.toggleAction = this.input.checked ? "tails" : "heads";
       this.toggleClass();
+      // The change event, as a click on the checkbox: checked set by the script does not send it, and the scripts that
+      // listen to the checkbox (view-by-choice: the fields shown by the value, data-view-by-choices) did not see it
+      this.input.dispatchEvent(new Event("change", {bubbles: true}));
       if(this.viewByChoice) {
         this.viewByChoice.changeValue(this.input.checked ? 1 : 0);
       }

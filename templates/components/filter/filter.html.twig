@@ -1,0 +1,11 @@
+{#
+ # This file is part of the Austral Design Bundle package.
+ #
+ # (c) Austral <support@austral.dev>
+ #
+ # For the full copyright and license information, please view the LICENSE
+ # file that was distributed with this source code.
+ #}
+{# Austral:Filter: the view of a group of filters rendered by a filter theme; block "fields" without FormView #}
+{%- set fields_html -%}{% block fields %}{% endblock %}{%- endset -%}
+{{- include(theme, {filter: filter, fields_html: fields_html}) -}}

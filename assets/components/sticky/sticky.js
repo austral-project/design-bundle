@@ -36,11 +36,17 @@ export default class Sticky extends abstractComponent {
 
   addEventListener() {
     super.addEventListener();
-    window.addEventListener("scroll", () => this.requestUpdate(), {passive: true});
-    window.addEventListener("resize", () => {
+    // On the window: removed when the component is destroyed (reload of the content), see abstractComponent
+    this.addExternalListener("scroll", () => this.requestUpdate(), window, {passive: true});
+    this.addExternalListener("resize", () => {
       this.updateOffset();
       this.requestUpdate();
-    }, {passive: true});
+    }, window, {passive: true});
+  }
+
+  destroy() {
+    document.body.classList.remove("is-bandeau-sticky");
+    super.destroy();
   }
 
   /**
@@ -50,8 +56,11 @@ export default class Sticky extends abstractComponent {
     if (!this.ticking) {
       this.ticking = true;
       window.requestAnimationFrame(() => {
-        this.update();
         this.ticking = false;
+        // A frame asked before the destruction of the component
+        if (this.element) {
+          this.update();
+        }
       });
     }
   }

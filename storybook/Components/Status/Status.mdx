@@ -1,0 +1,43 @@
+import { Canvas, Meta } from '@storybook/addon-docs';
+
+import * as Status from './Status.stories.js';
+
+<Meta of={Status} title="Components/Status"/>
+
+# Status
+
+A badge of status (<code>Austral:Status</code>): its text in the colors of the status. Used by <a href="/?path=/docs/components-details--documentation" target="_top">Details</a>.
+
+## Examples
+
+<Canvas of={Status.Statuses} />
+
+## Twig component
+
+```twig
+<twig:Austral:Status status="success" value="Enabled"/>
+```
+
+<table>
+  <thead>
+    <tr>
+      <th>Prop</th>
+      <th>Default</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>status</code></td>
+      <td><code>neutral</code></td>
+      <td><code>success</code>, <code>warning</code>, <code>error</code>, <code>info</code>, <code>neutral</code></td>
+    </tr>
+    <tr>
+      <td><code>value</code></td>
+      <td><code>''</code></td>
+      <td>the text, escaped</td>
+    </tr>
+  </tbody>
+</table>
+
+Styles: <code>assets/components/status</code>, variables <code>--status-*</code> (<code>$status-success-background-color</code>…).

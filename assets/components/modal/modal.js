@@ -50,16 +50,17 @@ export default class Modal extends abstractComponent {
     if (!this.element.hasAttribute("tabindex")) {
       this.element.setAttribute("tabindex", "-1");
     }
-    document.addEventListener("keydown", (event) => this.keydown(event));
+    // On the document: removed when the component is destroyed (reload of the content), see abstractComponent
+    this.addExternalListener("keydown", (event) => this.keydown(event), document);
 
     this.initButtonTrigger();
 
-    DomEventManager.addListener("modal::"+this.options.modalId+"::open", () => {
+    this.addExternalListener("modal::"+this.options.modalId+"::open", () => {
       this.open();
-    });
-    DomEventManager.addListener("modal::"+this.options.modalId+"::close", () => {
+    }, document);
+    this.addExternalListener("modal::"+this.options.modalId+"::close", () => {
       this.close();
-    });
+    }, document);
 
     DomEventManager.addListener("modal::close", (event)=>{
       this.close();

@@ -55,16 +55,17 @@ export default class Aside extends abstractComponent {
         this.close();
       }, button);
     });
-    document.addEventListener("keydown", (event) => {
+    // On the document: removed when the component is destroyed (reload of the content), see abstractComponent
+    this.addExternalListener("keydown", (event) => {
       if (event.key === "Escape" && this.isOpen()) {
         this.close();
       }
-    });
-    document.addEventListener("click", (event) => {
+    }, document);
+    this.addExternalListener("click", (event) => {
       if (this.isOpen() && !this.element.contains(event.target)) {
         this.close();
       }
-    });
+    }, document);
   }
 
   isOpen() {

@@ -1,0 +1,75 @@
+import { Canvas, Meta } from '@storybook/addon-docs';
+
+import * as FilterStories from './Filter.stories.js';
+
+<Meta of={FilterStories} title="Components/Filter"/>
+
+# Filter
+
+The filter theme (<code>@AustralDesign/filter/austral-filter.html.twig</code>, component <code>Austral:Filter</code>) renders the view of a group of filters with the components of the design system: a button (with the number of active values) opens the form in an <code>Austral:Modal</code> on the right (title, fields of the form theme of the design system, clear and search buttons), the active values are chips next to the button. The view is the array built by <code>FilterViewBuilder</code> of austral/filter-bundle (contract in its README): design-bundle does not depend on filter-bundle, and filter-bundle has no template.
+
+## Examples
+
+The demo view is written in the story, with the shape built by filter-bundle but without its FormView: the fields are given in the block <code>fields</code>.
+
+### Default
+<Canvas of={FilterStories.Default} />
+
+### Active values
+<Canvas of={FilterStories.ActiveValues} />
+
+## Twig
+
+```twig
+{{ include('@AustralDesign/filter/austral-filter.html.twig', {filter: views.default}) }}
+
+<twig:Austral:Filter filter="{{ views.default }}"/>
+<twig:Austral:Filter filter="{{ views.default }}" theme="@App/filter/filter.html.twig"/>
+```
+
+The fields are the FormView <code>form</code> of the view, rendered by <code>@AustralDesign/form/austral-layout.html.twig</code>. Without FormView, the fields are the HTML <code>fields_html</code> (block <code>fields</code> of <code>Austral:Filter</code>). A theme of the application extends it and overrides some blocks.
+
+<table>
+  <thead>
+    <tr>
+      <th>Block</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>austral_filter</code></td>
+      <td>the group: the bar (button, active values), then the modal</td>
+    </tr>
+    <tr>
+      <td><code>austral_filter_open</code></td>
+      <td>the button that opens the modal (<code>data-modal-open</code>), with the number of active values</td>
+    </tr>
+    <tr>
+      <td><code>austral_filter_modal</code></td>
+      <td>the <code>Austral:Modal</code> on the right (id <code>{filter.id}-modal</code>) with the form</td>
+    </tr>
+    <tr>
+      <td><code>austral_filter_form</code></td>
+      <td>the form (GET), from the FormView or plain</td>
+    </tr>
+    <tr>
+      <td><code>austral_filter_form_content</code></td>
+      <td>title of the modal, preserved parameters (sort, other groups), fields, buttons</td>
+    </tr>
+    <tr>
+      <td><code>austral_filter_fields</code></td>
+      <td>the fields</td>
+    </tr>
+    <tr>
+      <td><code>austral_filter_buttons</code></td>
+      <td>clear (when a value is set) and search</td>
+    </tr>
+    <tr>
+      <td><code>austral_filter_active</code>, <code>austral_filter_active_item</code></td>
+      <td>the active values, a chip by value with its remove button</td>
+    </tr>
+  </tbody>
+</table>
+
+The translation keys (<code>filter.submit</code>, <code>filter.clear</code>, <code>filter.remove</code> with <code>%label%</code> and <code>%value%</code>) are read in the <code>translation_domain</code> of the view.

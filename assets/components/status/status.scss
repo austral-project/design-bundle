@@ -1,0 +1,48 @@
+/*!
+ * This file is part of the Austral Design Bundle package.
+ *
+ * (c) Austral <support@austral.dev>
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+@use "./../../styles/config/font" as font;
+@use "./../../styles/mixin/declaration";
+
+// -------------------------------------------------------------------
+// Declaration of the status (Austral:Status): a badge in the colors of the status
+// -------------------------------------------------------------------
+// Variables of the theme: --status-<variant>-<property> (e.g. $status-success-background-color: var(--color-3-50);).
+// Variants: success, warning, error, info, neutral. font: class of the font of the text (not a variable).
+$status: (
+  default: (
+    padding:          .6rem 1.2rem,
+    min-width:        8rem,
+    radius:           var(--radius-md),
+    background-color: var(--color-2-10),
+    color:            var(--base-400),
+    font:             font-1-sm,
+  ),
+  success: (background-color: var(--others-info-succes-lg), color: var(--others-info-succes-sg)),
+  warning: (background-color: var(--others-info-warning-lg), color: var(--others-info-warning-sg)),
+  error:   (background-color: var(--others-info-error-lg), color: var(--others-info-error-sg)),
+  info:    (background-color: var(--others-info-info-lg), color: var(--others-info-info-sg)),
+);
+
+.status-area {
+  @include declaration.declaration(status, $status, (
+    success: "&.status-success",
+    warning: "&.status-warning",
+    error:   "&.status-error",
+    info:    "&.status-info",
+  ), (), (font: "&"));
+  display: inline-block;
+  box-sizing: border-box;
+  min-width: var(--status-min-width);
+  padding: var(--status-padding);
+  border-radius: var(--status-radius);
+  background: var(--status-background-color);
+  color: var(--status-color);
+  text-align: center;
+  white-space: nowrap;
+}

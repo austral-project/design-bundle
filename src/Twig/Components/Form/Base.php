@@ -49,6 +49,12 @@ abstract class Base
   {
     foreach ($this->attr as $key => $value)
     {
+      // A class of the attributes is added to the class given to the component (size of the row, ...), not replacing it
+      if ('class' === $key && \is_string($value) && '' !== trim((string) ($data['class'] ?? '')))
+      {
+        $data['class'] = trim($data['class'].' '.$value);
+        continue;
+      }
       $data[$key] = false === $value ? $key : $value;
     }
 

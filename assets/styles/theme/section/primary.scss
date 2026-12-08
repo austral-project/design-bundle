@@ -9,6 +9,7 @@
 
 /* 📐 Section - Primary */
 
+$section-padding-default: 0;
 $section-background-color: var(--neutral-light);
 
 $section-neutral-light: var(--neutral-light);
@@ -70,7 +71,7 @@ $content-item-active: var(--section-color-1-md);
 $content-item-disable: var(--section-base-lg);
 $content-item-disable-opacity: var(--opacity-md);
 
-$content-border-color: var(--section-base-lg);
+$content-border-color: var(--color-2-10);
 $content-border-color-disable: var(--section-base-lg);
 $content-border-color-hover: var(--section-base-md);
 $content-border-color-active: var(--section-color-1-md);

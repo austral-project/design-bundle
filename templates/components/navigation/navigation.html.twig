@@ -41,7 +41,7 @@
           {% endif %}
         </div>
         {% if item.children and nextLevel <= maxLevel %}
-          <div id="sub-menu-{{ item.keyname }}" class="items-children-container" data-toggle="">
+          <div id="sub-menu-{{ item.keyname }}" class="items-children-container {{ item.active ? 'open' }} toggle-element" data-toggle="">
             <twig:Austral:Navigation
               level="{{ level + 1 }}"
               maxLevel="{{ maxLevel }}"

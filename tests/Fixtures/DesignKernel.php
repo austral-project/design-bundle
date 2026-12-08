@@ -20,6 +20,7 @@ use Symfony\Bundle\FrameworkBundle\FrameworkBundle;
 use Symfony\Bundle\FrameworkBundle\Kernel\MicroKernelTrait;
 use Symfony\Bundle\TwigBundle\TwigBundle;
 use Symfony\Component\Config\Loader\LoaderInterface;
+use Symfony\Component\DependencyInjection\Compiler\CompilerPassInterface;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\HttpKernel\Kernel;
 use Symfony\UX\TwigComponent\TwigComponentBundle;
@@ -28,7 +29,7 @@ use Symfony\UX\TwigComponent\TwigComponentBundle;
  * Application of the rendering tests: Twig, the Twig components and the design system, to render the templates of
  * the bundle (themes, components) as an application does.
  */
-final class DesignKernel extends Kernel
+final class DesignKernel extends Kernel implements CompilerPassInterface
 {
   use MicroKernelTrait;
 
@@ -68,11 +69,30 @@ final class DesignKernel extends Kernel
         'translator' => ['fallbacks' => ['en']],
         'default_locale' => 'en',
         'router' => ['utf8' => true],
+        // The forms, for the fields of the filter theme (FormView of filter-bundle)
+        'form' => true,
+        'csrf_protection' => false,
       ]);
       $container->loadFromExtension('twig', ['strict_variables' => true]);
       $container->loadFromExtension('twig_component', ['anonymous_template_directory' => 'components/']);
       // No log on the output of the tests (the default logger writes the debug messages of the Twig components)
       $container->register('logger', NullLogger::class);
     });
+  }
+
+  /**
+   * The tests of the themes build their forms with the form factory of the container: a private service, removed from
+   * the container when no service uses it, it is made public for the tests.
+   *
+   * @param ContainerBuilder $container
+   *
+   * @return void
+   */
+  public function process(ContainerBuilder $container): void
+  {
+    if ($container->hasDefinition('form.factory'))
+    {
+      $container->getDefinition('form.factory')->setPublic(true);
+    }
   }
 }

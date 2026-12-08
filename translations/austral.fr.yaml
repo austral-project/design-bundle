@@ -27,6 +27,12 @@ popin:
   pageSelector:
     title:                                      Sélecteur de page
 form:
+  select:
+    remove:                                     "Retirer « %label% »"
+    values:                                     Valeurs choisies
+    search:                                     Rechercher un choix
+    no_results:                                 Aucun résultat
+    no_choices:                                 Aucun choix disponible
   upload:
     extensions:                                 "Formats acceptés : %extensions%"
     min_width:                                  "Largeur minimale : %size% px"
@@ -34,3 +40,28 @@ form:
     min_height:                                 "Hauteur minimale : %size% px"
     max_height:                                 "Hauteur maximale : %size% px"
     max_size:                                   "Taille maximale : %size% Mo"
+    delete:
+      default:                                  Supprimer le fichier
+      file:                                     Supprimer le fichier
+      picture:                                  "Supprimer l'image"
+    informations:                               Informations sur le fichier
+    title:                                      Édition du fichier
+    add:
+      default:                                  Ajouter un fichier
+      file:                                     Ajouter un fichier
+      picture:                                  Ajouter une image
+    edit:
+      default:                                  Modifier le fichier
+      file:                                     Modifier le fichier
+      picture:                                  Modifier l'image
+    file:
+      name:                                     Nom du fichier
+      size:                                     Taille
+      type:                                     Type
+      dimensions:                               Dimensions
+      download:                                 Télécharger
+    errors:
+      mime_types:                               "Le type « %type% » n'est pas accepté (types acceptés : %types%)"
+      max_size:                                 "Le fichier fait %size%, la taille maximale est de %limit%"
+      dimension_min:                            "L'image fait %dimension% px, le minimum est de %limit% px"
+      dimension_max:                            "L'image fait %dimension% px, le maximum est de %limit% px"

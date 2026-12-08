@@ -48,6 +48,10 @@ services:
     tags:
       - { name: twig.component, key: 'Austral:Buttons', template: '@AustralDesign/components/button/buttons.html.twig', expose_public_props: true }
 
+  Austral\DesignBundle\Twig\Components\Filter\FilterView:
+    tags:
+      - { name: twig.component, key: 'Austral:Filter', template: '@AustralDesign/components/filter/filter.html.twig', expose_public_props: true }
+
   Austral\DesignBundle\Twig\Components\Form\Fields\ChoiceList:
     tags:
       - { name: twig.component, key: 'Austral:Form:Fields:ChoiceList', template: '@AustralDesign/components/form/fields/choice-list.html.twig', expose_public_props: true }
@@ -91,6 +95,10 @@ services:
   Austral\DesignBundle\Twig\Components\Form\Row:
     tags:
       - { name: twig.component, key: 'Austral:Form:Row', template: '@AustralDesign/components/form/row.html.twig', expose_public_props: true }
+
+  Austral\DesignBundle\Twig\Components\Details\Details:
+    tags:
+      - { name: twig.component, key: 'Austral:Details', template: '@AustralDesign/components/details/details.html.twig', expose_public_props: true }
 
   Austral\DesignBundle\Twig\Components\Headband\Headband:
     tags:
@@ -138,6 +146,14 @@ services:
       $componentDefaultValue: '%austral_design.component_default_value%'
     tags:
       - { name: twig.component, key: 'Austral:Text', template: '@AustralDesign/components/text/text.html.twig', expose_public_props: true }
+
+  Austral\DesignBundle\Twig\Components\Status\Status:
+    tags:
+      - { name: twig.component, key: 'Austral:Status', template: '@AustralDesign/components/status/status.html.twig', expose_public_props: true }
+
+  Austral\DesignBundle\Twig\Components\Tiles\Tiles:
+    tags:
+      - { name: twig.component, key: 'Austral:Tiles', template: '@AustralDesign/components/tiles/tiles.html.twig', expose_public_props: true }
 
   Austral\DesignBundle\Twig\Components\Title\Title:
     tags:

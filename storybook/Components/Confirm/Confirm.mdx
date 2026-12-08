@@ -6,12 +6,17 @@ import * as Confirm from './Confirm.stories.js';
 
 # Confirm
 
-Asks a confirmation before a form is sent (delete, duplicate...), in the confirmation modal (a <a href="/?path=/docs/components-modal--documentation" target="_top">modal</a> <code>center</code>).
+Asks a confirmation before a POST (delete, duplicate...), in the confirmation modal (a <a href="/?path=/docs/components-modal--documentation" target="_top">modal</a> <code>center</code>): one modal for the whole page, filled by the element that opens it.
 
 ## Examples
 
-### Default
+### Default: a form
 <Canvas of={Confirm.Default} />
+
+### Button: the form of the modal
+A button <code>[data-confirm-url]</code> has no form: its URL is written in the form of the modal, sent by the confirm
+button. A list renders one button by row and one form in the page.
+<Canvas of={Confirm.Button} />
 
 ## Markup
 
@@ -21,8 +26,12 @@ Asks a confirmation before a form is sent (delete, duplicate...), in the confirm
   <button type="submit">Delete</button>
 </form>
 
-{# Once in the layout (the layout of admin-bundle includes it): the confirmation modal, with its default texts #}
-{{ include('@AustralDesign/components/modal/confirm.html.twig', {title: 'confirm.title'|trans, yes: 'confirm.yes'|trans, no: 'confirm.no'|trans}) }}
+{# Or a button: no form, its URL goes in the form of the modal #}
+<button type="button" data-confirm-url="{{ path('my_delete', {id: page.id}) }}" data-confirm="{{ 'delete.confirm'|trans }}" data-confirm-yes="{{ 'delete.yes'|trans }}" data-confirm-no="{{ 'delete.no'|trans }}">Delete</button>
+
+{# Once in the layout (the layout of admin-bundle includes it): the confirmation modal, with its default texts, the
+ # CSRF token of the form of the modal and its sending by ReloadTrigger (AJAX) #}
+{{ include('@AustralDesign/components/modal/confirm.html.twig', {title: 'confirm.title'|trans, yes: 'confirm.yes'|trans, no: 'confirm.no'|trans, token: csrf_token('my_intention'), reloadTrigger: true}) }}
 ```
 
 ## JavaScript
@@ -37,26 +46,31 @@ Asks a confirmation before a form is sent (delete, duplicate...), in the confirm
   </thead>
   <tbody>
     <tr>
+      <td><code>data-confirm-url</code></td>
+      <td>a button</td>
+      <td>URL written in the <code>action</code> of the form of the modal (<code>[data-confirm-form]</code>) at the click</td>
+    </tr>
+    <tr>
       <td><code>data-confirm</code></td>
-      <td>the form</td>
+      <td>the form or the button</td>
       <td>question: title of the modal</td>
     </tr>
     <tr>
       <td><code>data-confirm-yes</code></td>
-      <td>the form</td>
+      <td>the form or the button</td>
       <td>label of the confirm button (else the one of the modal)</td>
     </tr>
     <tr>
       <td><code>data-confirm-no</code></td>
-      <td>the form</td>
+      <td>the form or the button</td>
       <td>label of the cancel button (else the one of the modal)</td>
     </tr>
   </tbody>
 </table>
 
-The submit is stopped and the modal <code>#modal-confirm</code> is opened (template <code>@AustralDesign/components/modal/confirm.html.twig</code>: <code>[data-confirm-title]</code>, <code>[data-confirm-yes]</code>, <code>[data-confirm-no]</code>). The cancel button has the focus; Escape, the overlay and the cancel button close it. The confirm button sends the form with <code>requestSubmit()</code> (validation, and the button that sent it). Without the modal on the page, the confirmation of the browser is used.
+The submit is stopped and the modal <code>#modal-confirm</code> is opened (template <code>@AustralDesign/components/modal/confirm.html.twig</code>: <code>[data-confirm-title]</code>, <code>[data-confirm-yes]</code>, <code>[data-confirm-no]</code>). The cancel button has the focus; Escape, the overlay and the cancel button close it. For a form, the confirm button sends that form with <code>requestSubmit()</code> (validation, and the button that sent it); without the modal on the page, the confirmation of the browser is used. For a button <code>[data-confirm-url]</code>, the confirm button sends the form of the modal, once until the next opening: by ReloadTrigger (AJAX) when it has <code>data-reload-trigger</code>, else a native POST; without the modal or its form, the button does nothing.
 
-The texts come from the template (no inline script, no injected style: compatible with a strict CSP). Without JavaScript the form is sent without confirmation: the action stays protected by POST and CSRF.
+The texts come from the template (no inline script, no injected style: compatible with a strict CSP). Without JavaScript a form is sent without confirmation (the action stays protected by POST and CSRF), and a button <code>[data-confirm-url]</code> does nothing.
 
 <table>
   <thead>
@@ -69,6 +83,14 @@ The texts come from the template (no inline script, no injected style: compatibl
     <tr>
       <td><code>title</code>, <code>yes</code>, <code>no</code></td>
       <td>default texts of the template (<code>Confirm?</code>, <code>Confirm</code>, <code>Cancel</code>), given to the <code>include</code></td>
+    </tr>
+    <tr>
+      <td><code>token</code></td>
+      <td>CSRF token: hidden field <code>_token</code> of the form of the modal (buttons <code>[data-confirm-url]</code>)</td>
+    </tr>
+    <tr>
+      <td><code>reloadTrigger</code></td>
+      <td><code>true</code>: the form of the modal is sent by ReloadTrigger (AJAX), like the forms <code>data-reload-trigger</code></td>
     </tr>
   </tbody>
 </table>

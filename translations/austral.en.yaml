@@ -27,6 +27,12 @@ popin:
   pageSelector:
     title:                                      Page selector
 form:
+  select:
+    remove:                                     "Remove “%label%”"
+    values:                                     Values chosen
+    search:                                     Search a choice
+    no_results:                                 No result
+    no_choices:                                 No choice available
   upload:
     extensions:                                 "Accepted formats: %extensions%"
     min_width:                                  "Minimum width: %size% px"
@@ -34,3 +40,28 @@ form:
     min_height:                                 "Minimum height: %size% px"
     max_height:                                 "Maximum height: %size% px"
     max_size:                                   "Maximum size: %size% MB"
+    delete:
+      default:                                  Delete the file
+      file:                                     Delete the file
+      picture:                                  Delete the picture
+    informations:                               File information
+    title:                                      File edit
+    add:
+      default:                                  Add a file
+      file:                                     Add a file
+      picture:                                  Add a picture
+    edit:
+      default:                                  Edit the file
+      file:                                     Edit the file
+      picture:                                  Edit the picture
+    file:
+      name:                                     File name
+      size:                                     Size
+      type:                                     Type
+      dimensions:                               Dimensions
+      download:                                 Download
+    errors:
+      mime_types:                               "The type “%type%” is not accepted (accepted types: %types%)"
+      max_size:                                 "The file is %size%, the maximum size is %limit%"
+      dimension_min:                            "The picture is %dimension% px, the minimum is %limit% px"
+      dimension_max:                            "The picture is %dimension% px, the maximum is %limit% px"

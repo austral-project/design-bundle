@@ -12,6 +12,14 @@ import {abstractModule, DomEventManager, Hook, Config, Request, Response, Debug 
 import {v4 as uuidv4} from "uuid";
 
 /**
+ * CSS selector of the interactive elements whose click must not be handled by a parent reload trigger element.
+ * Add the `data-reload-trigger-ignore` attribute on any other element to exclude it.
+ *
+ * @type {string}
+ */
+const INTERACTIVE_ELEMENTS_SELECTOR = 'a[href], button, input, select, textarea, label, summary, [contenteditable], [role="button"], [role="switch"], [role="checkbox"], [role="link"], [role="menuitem"], [data-reload-trigger-ignore]';
+
+/**
  * This class provides functionality to handle reload triggers within a web page.
  * Reload triggers allow specified elements to initiate asynchronous page or content reloads
  * based on specific user interactions, such as clicks or form submissions.
@@ -204,6 +212,8 @@ export default class ReloadTrigger extends abstractModule {
       if(reloadTriggerElement.tagName.toLowerCase() === "form")
       {
         reloadTriggerElementOptions.pathUrl = reloadTriggerElement.getAttribute("action");
+        // The URL is the action of the form: submit() reads it again (it can change after the initialization)
+        reloadTriggerElementOptions.pathUrlFromAction = true;
       }
       else
       {
@@ -283,6 +293,25 @@ export default class ReloadTrigger extends abstractModule {
   }
 
   /**
+   * Checks whether the event target is an interactive element (switch, button, link, field...)
+   * placed inside the reload trigger element, and not the reload trigger element itself.
+   *
+   * @param {Object} reloadTriggerElement - The registered reload trigger element (with its `element` property).
+   * @param {Event} event - The event object representing the triggered click event.
+   * @return {boolean} Returns true if the event target is an interactive element inside the reload trigger element, otherwise false.
+   */
+  isInteractiveTarget(reloadTriggerElement, event) {
+    if(!(event.target instanceof Element))
+    {
+      return false;
+    }
+    const interactiveElement = event.target.closest(INTERACTIVE_ELEMENTS_SELECTOR);
+    return interactiveElement !== null
+      && interactiveElement !== reloadTriggerElement.element
+      && reloadTriggerElement.element.contains(interactiveElement);
+  }
+
+  /**
    * Handles click events on specific elements, performs actions based on the provided event properties,
    * and executes additional transitions or scroll logic when applicable.
    *
@@ -293,6 +322,12 @@ export default class ReloadTrigger extends abstractModule {
   async click(objectUuid, event) {
     const reloadTriggerElement = this.reloadTriggerElements[objectUuid];
     if (reloadTriggerElement) {
+
+      // Leave the click to the interactive element (switch, button, link, field) placed inside
+      // the reload trigger element (e.g. a list row). Use data-reload-trigger-ignore to exclude another element.
+      if (this.isInteractiveTarget(reloadTriggerElement, event)) {
+        return;
+      }
 
       if(event.detail?.pathUrl)
       {
@@ -325,11 +360,13 @@ export default class ReloadTrigger extends abstractModule {
         DomEventManager.dispatch("page::load");
         await Config.getModule("PageTransition")?.transitionStart(reloadTriggerElement.options.transition);
         await reloadTriggerElement.request.execute(reloadTriggerElement.response);
-        await Config.getModule("PageTransition")?.transitionScroll(
-          reloadTriggerElement.options.autoScroll ? window : null,
-          reloadTriggerElement.options.scrollToElement,
-          reloadTriggerElement.options.scrollTopOffset
-        ).then(async () => {
+        if(Config.getModule("PageTransition"))
+        {
+          await Config.getModule("PageTransition")?.transitionScroll(
+            reloadTriggerElement.options.autoScroll ? window : null,
+            reloadTriggerElement.options.scrollToElement,
+            reloadTriggerElement.options.scrollTopOffset
+          ).then(async () => {
             DomEventManager.dispatch("page::init");
             DomEventManager.dispatch("page::unload", {transition: true});
             if (reloadTriggerElement.options.dispatch) {
@@ -340,7 +377,21 @@ export default class ReloadTrigger extends abstractModule {
               module: this,
               reloadTriggerElement: reloadTriggerElement
             });
-        });
+          });
+        }
+        else
+        {
+          DomEventManager.dispatch("page::init");
+          DomEventManager.dispatch("page::unload", {transition: true});
+          if (reloadTriggerElement.options.dispatch) {
+            DomEventManager.dispatch(reloadTriggerElement.options.dispatch, {});
+          }
+          await Hook.run('reloadTrigger.click.finish', {
+            event: event,
+            module: this,
+            reloadTriggerElement: reloadTriggerElement
+          });
+        }
 
         await Hook.run('reloadTrigger.click.after', {
           event: event,
@@ -388,6 +439,13 @@ export default class ReloadTrigger extends abstractModule {
       let scrollElement = null;
       let firstErrorInput = null;
       let scrollOffset = 0;
+      // The current action of the form, when its URL is its action: it can change after the initialization (e.g. the
+      // form of the confirmation modal). A URL given by data-reload-trigger-options is kept.
+      if(reloadTriggerElement.options.pathUrlFromAction && reloadTriggerElement.element.getAttribute("action"))
+      {
+        reloadTriggerElement.options.pathUrl = reloadTriggerElement.element.getAttribute("action");
+        reloadTriggerElement.request.url = reloadTriggerElement.options.pathUrl;
+      }
       await reloadTriggerElement.request.execute(async (fetchResponse) => {
         await fetchResponse.text().then(async (text) => {
           let parser = new DOMParser();

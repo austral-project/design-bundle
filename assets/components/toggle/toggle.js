@@ -11,7 +11,11 @@ import { Debug, DomEventManager } from "@austral/design";
 import abstractComponent from "@austral/design/core/abstract/abstractComponent";
 
 /**
- * Opens and closes an element (height animated by a CSS transition, see _toggle.scss).
+ * Opens and closes an element (height animated by a CSS transition, see toggle.scss).
+ *
+ * Opening: class is-opening, the height goes from 0 to the height of the content, then the class open (and the height
+ * auto) at the end of the transition. Closing: the class open is removed first (class is-closing), then the height goes
+ * to 0. The styles of .open (overflow visible...) apply only to the element at its full height.
  *
  *   <button type="button" data-toggle-container="#filters">Filters</button>
  *   <div id="filters" data-toggle="" data-toggle-elements-add-class=".list">…</div>
@@ -49,14 +53,34 @@ export default class Toggle extends abstractComponent {
       }, button);
     });
     this.element.addEventListener("transitionend", (event) => {
-      if (event.target === this.element && event.propertyName === "height" && this.isOpen()) {
-        this.element.style.height = "auto";
+      if (event.target !== this.element || event.propertyName !== "height") {
+        return;
+      }
+      if (this.element.classList.contains("is-opening")) {
+        this.finishOpen();
+      }
+      else if (this.element.classList.contains("is-closing")) {
+        this.finishClose();
       }
     });
   }
 
+  /**
+   * Open or opening.
+   *
+   * @return {boolean}
+   */
   isOpen() {
-    return this.element.classList.contains("open");
+    return this.element.classList.contains("open") || this.element.classList.contains("is-opening");
+  }
+
+  /**
+   * The height is animated (no transition: prefers-reduced-motion, duration 0).
+   *
+   * @return {boolean}
+   */
+  hasTransition() {
+    return window.getComputedStyle(this.element).transitionDuration.split(",").some((duration) => parseFloat(duration) > 0);
   }
 
   toggleOpenClose() {
@@ -68,10 +92,27 @@ export default class Toggle extends abstractComponent {
       return;
     }
     Debug.log("-- -- Component - Open : " + this.componentName + " -> " + this.uuid);
+    this.element.classList.remove("is-closing");
+    this.element.classList.add("is-opening");
+    const from = this.element.offsetHeight;
     this.element.style.height = this.element.scrollHeight + "px";
-    this.element.classList.add("open");
     this.setButtonsState(true);
     this.elementsToAddClass.forEach((el) => el.classList.add("toggle-open"));
+    // No transitionend without transition or when the height does not change
+    if (!this.hasTransition() || from === this.element.scrollHeight) {
+      this.finishOpen();
+    }
+  }
+
+  /**
+   * End of the opening: the class open, the height of the content.
+   *
+   * @return {void}
+   */
+  finishOpen() {
+    this.element.classList.remove("is-opening");
+    this.element.classList.add("open");
+    this.element.style.height = "auto";
     DomEventManager.dispatch("component::open.finish", {"componentName": this.componentName, "component": this});
   }
 
@@ -80,13 +121,28 @@ export default class Toggle extends abstractComponent {
       return;
     }
     Debug.log("-- -- Component - Close : " + this.componentName + " -> " + this.uuid);
-    // from "auto" to a fixed height, then 0: the transition needs two values
-    this.element.style.height = this.element.scrollHeight + "px";
-    this.element.offsetHeight;
+    // The class open first, then from "auto" to a fixed height, then 0: the transition needs two values, and a
+    // reflow between them (offsetHeight), otherwise the browser sees only the last one
+    const from = this.element.offsetHeight;
+    this.element.classList.remove("open", "is-opening");
+    this.element.classList.add("is-closing");
+    this.element.style.height = from + "px";
+    void this.element.offsetHeight;
     this.element.style.height = "";
-    this.element.classList.remove("open");
     this.setButtonsState(false);
     this.elementsToAddClass.forEach((el) => el.classList.remove("toggle-open"));
+    if (!this.hasTransition() || 0 === from) {
+      this.finishClose();
+    }
+  }
+
+  /**
+   * End of the closing.
+   *
+   * @return {void}
+   */
+  finishClose() {
+    this.element.classList.remove("is-closing");
     DomEventManager.dispatch("component::close.finish", {"componentName": this.componentName, "component": this});
   }
 

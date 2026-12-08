@@ -63,20 +63,21 @@ export default class Toast extends abstractComponent {
         this.applyPosition(this.currentSide, false);
       }
     });
-    document.addEventListener("keydown", (event) => {
+    // On the document: removed when the component is destroyed (reload of the content), see abstractComponent
+    this.addExternalListener("keydown", (event) => {
       if (event.key === "Escape" && this.isOpen()) {
         this.close();
       }
-    });
-    document.addEventListener("click", (event) => {
+    }, document);
+    this.addExternalListener("click", (event) => {
       if (this.isOpen() && !this.element.contains(event.target)) {
         this.close();
       }
-    });
+    }, document);
   }
 
   isOpen() {
-    return this.element.classList.contains("open");
+    return this.element?.classList.contains("open");
   }
 
   open() {
@@ -127,18 +128,16 @@ export default class Toast extends abstractComponent {
   /**
    * Position class "<side>-<alignment>" and offsets from the origin.
    *
+   * The offsets are measured first, then the position is changed: a measure (a read of the layout) after a change of
+   * the position computes the style in between (inline position removed: "auto"), and the transition of the position
+   * then starts from "auto", which does not animate: the bubble jumped by 15px at its closing (a blink) and at its
+   * opening. Only the position properties are changed (no removeAttribute("style")).
+   *
    * @param {string[]} side - [side, alignment]
    * @param {boolean} shown - Offset of the open bubble, else 15px closer to its origin.
    * @return {void}
    */
   applyPosition([positionY, positionX], shown) {
-    this.element.removeAttribute("style");
-    if (this.positionClass) {
-      this.element.classList.remove(this.positionClass);
-    }
-    this.positionClass = positionY + "-" + positionX;
-    this.element.classList.add(this.positionClass);
-
     const offset = shown ? Toast.OFFSET : Toast.OFFSET - 15;
     const sides = {
       bottom: ["top", () => utils.dom.height(this.originPosition, "full", "middle")],
@@ -146,18 +145,28 @@ export default class Toast extends abstractComponent {
       right: ["left", () => utils.dom.width(this.originPosition, "full", "middle")],
       left: ["right", () => utils.dom.width(this.originPosition, "full", "middle")],
     };
-    if (sides[positionY]) {
-      this.element.style[sides[positionY][0]] = (sides[positionY][1]() + offset) + "px";
-    }
     const alignments = {
       right: ["right", () => utils.dom.width(this.originPosition, "full") - utils.dom.width(this.originPosition, "inner")],
       left: ["left", () => utils.dom.width(this.originPosition, "full") - utils.dom.width(this.originPosition, "inner")],
       bottom: ["bottom", () => utils.dom.height(this.originPosition, "full") - utils.dom.height(this.originPosition, "inner")],
       top: ["top", () => utils.dom.height(this.originPosition, "full") - utils.dom.height(this.originPosition, "inner")],
     };
-    if (alignments[positionX]) {
-      this.element.style[alignments[positionX][0]] = alignments[positionX][1]() + "px";
+    const position = {top: "", bottom: "", left: "", right: ""};
+    if (sides[positionY]) {
+      position[sides[positionY][0]] = (sides[positionY][1]() + offset) + "px";
     }
+    if (alignments[positionX]) {
+      position[alignments[positionX][0]] = alignments[positionX][1]() + "px";
+    }
+
+    if (this.positionClass) {
+      this.element.classList.remove(this.positionClass);
+    }
+    this.positionClass = positionY + "-" + positionX;
+    this.element.classList.add(this.positionClass);
+    Object.entries(position).forEach(([property, value]) => {
+      this.element.style[property] = value;
+    });
   }
 
   /**

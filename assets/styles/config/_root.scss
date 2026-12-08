@@ -117,6 +117,7 @@ body,
     --#{$name}: #{$value};
   }
   background-color: var(--section-background-color);
+  padding: var(--section-padding-default);
 }
 .section-theme-secondary {
   // Variables declared by the primary section only (e.g. a change of a button): reset, so that the components inside
@@ -131,6 +132,7 @@ body,
   }
   --font-color: var(--content-text-color);
   background-color: var(--section-background-color);
+  padding: var(--section-padding-default);
 }
 .gap-row-3xl {
   --grid-gap-row: var(--margin-3xl);

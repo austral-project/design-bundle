@@ -13,11 +13,6 @@
 {%- set actionsHtml -%}{% block actions %}{% endblock %}{%- endset -%}
 {%- set bottomHtml -%}{% block bottom %}{% endblock %}{%- endset -%}
 <header {{ attributes.defaults({class: 'headband'}) }}{% if sticky %} data-sticky-bandeau=""{% endif %}>
-  {%- if subTitle -%}
-    <div class="headband-top">
-      <p class="headband-subtitle">{{ subTitle }}</p>
-    </div>
-  {%- endif -%}
   <div class="headband-main" data-sticky-keep="">
     {%- if image -%}
       <div class="headband-visual"><img src="{{ image }}" alt=""></div>
@@ -25,7 +20,13 @@
       <div class="headband-visual headband-visual--picto"><twig:Austral:Picto name="{{ picto }}"/></div>
     {%- endif -%}
     <div class="headband-title">
-      {% component 'Austral:Title' with {htmlTag: htmlTag, size: 'lg', value: title|escape} %}{% endcomponent %}
+      <twig:Austral:Title htmlTag="{{ htmlTag }}" size="xl" value="{{ title|e }}">
+        <twig:block name="before">
+          {%- if subTitle -%}
+              <span class="subtitle">{{ subTitle }}</span>
+          {%- endif -%}
+        </twig:block>
+      </twig:Austral:Title>
     </div>
     {%- if actionsHtml|trim -%}
       <div class="headband-actions">{{ actionsHtml }}</div>

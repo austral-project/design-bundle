@@ -96,6 +96,12 @@ twig:
   form_themes: ['@AustralDesign/form/austral-layout.html.twig']
 ```
 
+The root `<form>` has `data-reload-trigger` by default (sent by the ReloadTrigger module): a form sent with a classic
+submit sets `'data-reload-trigger' => false` (`FormMapper::setAttr()`, or the `attr` of `form_start`).
+
+The tiles of 3.1 (`@AustralDesign/Components/Tile/*`, classes `.tile`, `.tile-color-<n>`, `.link`) are the component
+`Austral:Tiles` (classes `.tiles-area`, `.tile`, `.tile--color-<n>`, `.tile-link`, `.tile-title`).
+
 ### Structure of the bundle and names of the templates
 
 The resources follow the structure recommended by Symfony, at the root of the package:

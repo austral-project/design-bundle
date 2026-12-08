@@ -32,6 +32,51 @@ export default class Upload extends abstractField {
     super.initComponent("upload-file");
   }
 
+  /**
+   * The files dropped: dataTransfer.files, else the items of kind "file" (some browsers fill only the items).
+   *
+   * @param {DragEvent} event
+   * @return {File[]}
+   */
+  static droppedFiles(event) {
+    const files = Array.from(event.dataTransfer?.files || []);
+    if (files.length > 0) {
+      return files;
+    }
+    return Array.from(event.dataTransfer?.items || [])
+      .filter((item) => item.kind === "file")
+      .map((item) => item.getAsFile())
+      .filter((file) => file);
+  }
+
+  /**
+   * Puts a file in the input of the field (the form sends the files of its inputs only).
+   *
+   * @param {File} file
+   * @return {void}
+   */
+  setInputFile(file) {
+    try {
+      const dataTransfer = new DataTransfer();
+      dataTransfer.items.add(file);
+      this.input.files = dataTransfer.files;
+    } catch (error) {
+      Debug.log("Upload - the file can not be put in the input", error);
+    }
+  }
+
+  /**
+   * A drag of files: its types hold "Files", or it has no type at all (some browsers and systems, e.g. Firefox with a
+   * file manager of Wayland, give no type while the file is dragged nor at the drop).
+   *
+   * @param {DragEvent} event
+   * @return {boolean}
+   */
+  static isFileDrag(event) {
+    const types = Array.from(event.dataTransfer?.types || []);
+    return types.length === 0 || types.includes("Files");
+  }
+
   create(element) {
     super.create(element);
     this.options = Object.assign({
@@ -69,7 +114,7 @@ export default class Upload extends abstractField {
     }, this.element);
 
     DomEventManager.addListener(["dragstart", "dragover", "dragenter"], (event) => {
-      if (event.dataTransfer.types.includes("Files")) {
+      if (Upload.isFileDrag(event)) {
         this.element.classList.add("is-dragover");
       }
     }, this.element);
@@ -92,13 +137,19 @@ export default class Upload extends abstractField {
     }, this.input);
 
     DomEventManager.addListener("drop", (event) => {
-      if (event.dataTransfer.types.includes("Files") && event.dataTransfer.files.length > 0) {
-        DomEventManager.dispatch("component::upload.change", {"file": event.dataTransfer.files.item(0)}, this.element);
-        this.dropInCollection(Array.from(event.dataTransfer.files).slice(1));
+      this.element.classList.remove("is-dragover");
+      const files = Upload.droppedFiles(event);
+      if (files.length > 0) {
+        DomEventManager.dispatch("component::upload.change", {"file": files[0]}, this.element);
+        this.dropInCollection(files.slice(1));
       }
     }, this.element);
 
     DomEventManager.addListener("component::upload.change", (event) => {
+      // A file dropped (or given to an entry of a collection) goes in the input, so that the form sends it
+      if (this.input.files[0] !== event.detail.file) {
+        this.setInputFile(event.detail.file);
+      }
       this.initNewFile(true, false);
       setTimeout(() => {
         this.removeDeleteFile();
@@ -109,6 +160,41 @@ export default class Upload extends abstractField {
         }, 300);
       }, Upload.LOADER_DURATION);
     }, this.element);
+
+    // Delete button of the modal (field deletable): the file is deleted at the save
+    const deleteButton = this.modal ? this.modal.querySelector("[data-upload-file-delete]") : null;
+    if (deleteButton) {
+      DomEventManager.addListener("click", () => {
+        this.deleteCurrentFile();
+        DomEventManager.dispatch("modal::close", {}, this.modal);
+      }, deleteButton);
+    }
+  }
+
+  /**
+   * Deletes the file of the field (button of the modal): the input of deletion of entity-file-bundle set to 1, the file
+   * chosen removed, the field empty (the current file is no longer shown, nor given back after an error). A file chosen
+   * afterwards cancels the deletion (removeDeleteFile).
+   *
+   * @return {void}
+   */
+  deleteCurrentFile() {
+    Debug.log("-- Component - Upload - Delete the current file");
+    if (!this.deleteInput) {
+      return;
+    }
+    this.deleteInput.value = 1;
+    this.options["file-path"] = null;
+    this.input.value = null;
+    this.element.classList.remove('edit');
+    this.previewContainer.innerHTML = "";
+    this.initNewFile(false, false);
+    DomEventManager.dispatch("component::form.change", {
+      field: this,
+      key: this.input.getAttribute("id"),
+      value: null,
+      change: true
+    }, this.formContainer);
   }
 
   /**

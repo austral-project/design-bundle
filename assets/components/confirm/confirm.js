@@ -7,27 +7,37 @@
  * file that was distributed with this source code.
  */
 
-import { DomEventManager } from "@austral/design";
+import { Debug, DomEventManager } from "@austral/design";
 import abstractComponent from "@austral/design/core/abstract/abstractComponent";
 
 /**
- * Confirmation of a form before it is sent (delete, duplicate, truncate of the admin).
+ * Confirmation of a POST before it is sent (delete, duplicate, truncate of the admin), in the confirmation modal
+ * (#modal-confirm, template @AustralDesign/components/modal/confirm.html.twig, included once in the layout): its title
+ * is data-confirm, its buttons data-confirm-yes and data-confirm-no. Two uses:
  *
  *   <form method="post" action="…" data-confirm="Delete this element?" data-confirm-yes="Confirm" data-confirm-no="Cancel">
  *
- * The submit is stopped and the confirmation modal is opened (#modal-confirm, template
- * @AustralDesign/components/modal/confirm.html.twig, included once in the layout): its title is data-confirm, its
- * buttons data-confirm-yes and data-confirm-no. The form is sent only when the user confirms (requestSubmit, with the
- * button that sent it). Without the modal on the page, the confirmation of the browser is used. The texts come from
- * the template (translated by Twig): no inline script, compatible with a strict CSP.
- * Without JavaScript, the form is sent without confirmation: the action stays protected by POST + CSRF.
+ * The submit is stopped and the modal is opened. The form is sent only when the user confirms (requestSubmit, with the
+ * button that sent it). Without the modal on the page, the confirmation of the browser is used.
+ *
+ *   <button type="button" data-confirm-url="…" data-confirm="Delete this element?" data-confirm-yes="Confirm" data-confirm-no="Cancel">
+ *
+ * No form in the page (e.g. one button per row of a list, one modal for all of them): the click writes the URL in the
+ * action of the form of the modal ([data-confirm-form], with the CSRF token given to the template) and opens the modal;
+ * the confirm button sends that form: by the ReloadTrigger module (AJAX) when it has data-reload-trigger, else a native
+ * POST. It is sent once until the next opening. data-confirm is required (the component is found by it). Without the
+ * modal or its form on the page, the button does nothing (Debug log).
+ *
+ * The texts come from the template (translated by Twig): no inline script, compatible with a strict CSP.
+ * Without JavaScript, a form is sent without confirmation (the action stays protected by POST + CSRF) and a button
+ * [data-confirm-url] does nothing.
  */
 export default class Confirm extends abstractComponent {
 
   // Id of the confirmation modal (Austral:Modal)
   static MODAL_ID = "modal-confirm";
 
-  // Form waiting for the answer of the user
+  // Form [data-confirm] waiting for the answer of the user; null: the form of the modal is sent (data-confirm-url)
   static current = null;
 
   static initComponent() {
@@ -36,23 +46,41 @@ export default class Confirm extends abstractComponent {
   }
 
   /**
-   * The confirm button of the modal sends the waiting form (once for the modal, also after a reload of the page).
+   * The submit of the form of the modal (its confirm button), bound once for the modal, also after a reload of the
+   * page. Listened in the capture phase on the modal, so before the listener of the ReloadTrigger module on the form:
+   * - a waiting form [data-confirm]: the submit of the modal is stopped (it does not reach ReloadTrigger), the modal is
+   *   closed and the waiting form is sent (with its own data-reload-trigger, if it has one);
+   * - data-confirm-url: without action, or already sent since the opening, the submit is stopped; else the modal is
+   *   closed and the submit goes on (ReloadTrigger sends it in AJAX when the form has data-reload-trigger, else a
+   *   native POST).
    *
    * @return {void}
    */
   static bindModal() {
     const modal = document.getElementById(Confirm.MODAL_ID);
-    const yes = modal?.querySelector("[data-confirm-yes]");
-    if (!yes || yes.hasAttribute("data-confirm-bound")) {
+    if (!modal?.querySelector("[data-confirm-form]") || modal.hasAttribute("data-confirm-bound")) {
       return;
     }
-    yes.setAttribute("data-confirm-bound", "");
-    DomEventManager.addListener("click", (event) => {
-      event.preventDefault();
-      DomEventManager.dispatch("modal::" + Confirm.MODAL_ID + "::close");
-      Confirm.current?.send();
+    modal.setAttribute("data-confirm-bound", "");
+    DomEventManager.addListener("submit", (event) => {
+      const form = event.target;
+      if (!(form instanceof HTMLFormElement) || !form.hasAttribute("data-confirm-form")) {
+        return;
+      }
+      const current = Confirm.current;
       Confirm.current = null;
-    }, yes);
+      if (current || !form.getAttribute("action") || form.hasAttribute("data-confirm-sent")) {
+        event.preventDefault();
+        event.stopPropagation();
+        if (current) {
+          DomEventManager.dispatch("modal::" + Confirm.MODAL_ID + "::close");
+          current.send();
+        }
+        return;
+      }
+      form.setAttribute("data-confirm-sent", "");
+      DomEventManager.dispatch("modal::" + Confirm.MODAL_ID + "::close");
+    }, modal, true);
   }
 
   create() {
@@ -60,7 +88,19 @@ export default class Confirm extends abstractComponent {
     this.submitter = null;
   }
 
+  /**
+   * A button [data-confirm-url] asks at the click, a form [data-confirm] at the submit.
+   *
+   * @return {void}
+   */
   addEventListener() {
+    if (this.element.tagName !== "FORM" && this.element.hasAttribute("data-confirm-url")) {
+      this.element.addEventListener("click", (event) => {
+        event.preventDefault();
+        this.askUrl();
+      });
+      return;
+    }
     this.element.addEventListener("submit", (event) => {
       if (this.confirmed) {
         this.confirmed = false;
@@ -73,7 +113,8 @@ export default class Confirm extends abstractComponent {
   }
 
   /**
-   * Opens the confirmation modal with the texts of the form, or the confirmation of the browser without it.
+   * Opens the confirmation modal with the texts of the form, or the confirmation of the browser without it. The action
+   * of the form of the modal is removed: only the waiting form can be sent.
    *
    * @return {void}
    */
@@ -86,15 +127,46 @@ export default class Confirm extends abstractComponent {
       return;
     }
     Confirm.bindModal();
+    modal.querySelector("[data-confirm-form]")?.removeAttribute("action");
+    this.open(modal, this);
+  }
+
+  /**
+   * Button [data-confirm-url]: writes its URL in the action of the form of the modal (which can be sent again) and
+   * opens the modal with its texts. Without the modal or its form on the page, nothing is done.
+   *
+   * @return {void}
+   */
+  askUrl() {
+    const modal = document.getElementById(Confirm.MODAL_ID);
+    const form = modal?.querySelector("[data-confirm-form]");
+    if (!form) {
+      Debug.log("Confirm - No form [data-confirm-form] in #" + Confirm.MODAL_ID + ": " + (this.element.dataset.confirmUrl ?? ""));
+      return;
+    }
+    Confirm.bindModal();
+    form.setAttribute("action", this.element.dataset.confirmUrl ?? "");
+    form.removeAttribute("data-confirm-sent");
+    this.open(modal, null);
+  }
+
+  /**
+   * Writes the texts of the element in the modal and opens it.
+   *
+   * @param {HTMLElement} modal
+   * @param {Confirm|null} current - The form to send at the confirmation, null for the form of the modal
+   * @return {void}
+   */
+  open(modal, current) {
     this.setText(modal.querySelector("[data-confirm-title] .value"), this.element.dataset.confirm);
     this.setText(modal.querySelector("[data-confirm-yes] .entitled"), this.element.dataset.confirmYes);
     this.setText(modal.querySelector("[data-confirm-no] .entitled"), this.element.dataset.confirmNo);
-    Confirm.current = this;
+    Confirm.current = current;
     DomEventManager.dispatch("modal::" + Confirm.MODAL_ID + "::open");
   }
 
   /**
-   * Text of an element of the modal, kept when the form does not give one.
+   * Text of an element of the modal, kept when the form or the button does not give one.
    *
    * @param {HTMLElement|null} element
    * @param {string|undefined} text

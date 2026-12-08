@@ -1,0 +1,95 @@
+import { Canvas, Meta } from '@storybook/addon-docs';
+
+import * as Details from './Details.stories.js';
+
+<Meta of={Details} title="Components/Details"/>
+
+# Details
+
+A card of lines label / value (<code>Austral:Details</code>), read only: a configuration, the detail of an element. Its title above it, then a line by item: the label and its description on the left, on the right the status (<a href="/?path=/docs/components-status--documentation" target="_top">Status</a>) and the value, or the values one by line. All the texts are escaped.
+
+## Examples
+
+### A service
+<Canvas of={Details.Service} />
+
+### A folder
+<Canvas of={Details.Folder} />
+
+### A list of values
+<Canvas of={Details.Values} />
+
+## Twig component
+
+```twig
+<twig:Austral:Details title="Messenger" items="{{ [
+  {label: 'Command', value: 'messenger:consume'},
+  {label: 'Status', status: 'success', statusLabel: 'Enabled'},
+] }}"/>
+```
+
+<table>
+  <thead>
+    <tr>
+      <th>Prop</th>
+      <th>Default</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>title</code></td>
+      <td><code>null</code></td>
+      <td>above the card: an <code>Austral:Title</code> (size <code>3xs</code>), in small capitals</td>
+    </tr>
+    <tr>
+      <td><code>titleTag</code></td>
+      <td><code>h3</code></td>
+      <td><code>h2</code> to <code>h6</code>, <code>span</code> (the tag of <code>Austral:Title</code>)</td>
+    </tr>
+    <tr>
+      <td><code>items</code></td>
+      <td><code>[]</code></td>
+      <td>the lines (below)</td>
+    </tr>
+  </tbody>
+</table>
+
+<table>
+  <thead>
+    <tr>
+      <th>Key of a line</th>
+      <th>Default</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>label</code></td>
+      <td>required</td>
+      <td>the label</td>
+    </tr>
+    <tr>
+      <td><code>description</code></td>
+      <td><code>null</code></td>
+      <td>under the label</td>
+    </tr>
+    <tr>
+      <td><code>value</code></td>
+      <td><code>null</code></td>
+      <td>a value, or a list of values (one by line)</td>
+    </tr>
+    <tr>
+      <td><code>status</code></td>
+      <td><code>null</code></td>
+      <td><code>success</code>, <code>warning</code>, <code>error</code>, <code>info</code>, <code>neutral</code>: a badge</td>
+    </tr>
+    <tr>
+      <td><code>statusLabel</code></td>
+      <td>the status</td>
+      <td>the text of the badge</td>
+    </tr>
+  </tbody>
+</table>
+
+Styles: <code>assets/components/details</code>, variables <code>--details-*</code> (<code>$details-default-value-width</code>…).

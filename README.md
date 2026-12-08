@@ -54,6 +54,18 @@ The scripts need no inline code: the texts come from the attributes written by T
 <form method="post" action="{{ url }}" data-confirm="{{ 'confirm.delete'|trans }}" data-confirm-yes="{{ 'confirm.yes'|trans }}" data-confirm-no="{{ 'confirm.no'|trans }}">
 ```
 
+An element with `data-reload-trigger` loads its URL (`href`, or `pathUrl` of `data-reload-trigger-options`) without
+reloading the page, like the rows of the admin list. A click on an interactive element inside it (link, button,
+field, `label`, element with the role `button`, `switch`, `checkbox`, `link` or `menuitem`) is left to that element;
+add `data-reload-trigger-ignore` to exclude another element:
+
+```twig
+<tr data-reload-trigger data-reload-trigger-options="{{ {pathUrl: url}|json_encode }}">
+  <td>{{ name }}</td>
+  <td><span class="handle" data-reload-trigger-ignore>…</span></td>
+</tr>
+```
+
 ### Twig components
 
 ```twig
@@ -62,7 +74,18 @@ The scripts need no inline code: the texts come from the attributes written by T
 <twig:Austral:Modal modalId="confirm">...</twig:Austral:Modal>
 ```
 
-Components: `Austral:Button`, `Austral:Buttons`, `Austral:Link`, `Austral:Modal`, `Austral:Pagination`, `Austral:Picto`, `Austral:Picture`, `Austral:Spacer`, `Austral:Text`, `Austral:Title`, `Austral:Form` and its fields (`Austral:Form:Row`, `Austral:Form:Label`, `Austral:Form:Fields:*`).
+Components: `Austral:Button`, `Austral:Buttons`, `Austral:Link`, `Austral:Modal`, `Austral:Pagination`, `Austral:Picto`, `Austral:Picture`, `Austral:Spacer`, `Austral:Text`, `Austral:Title`, `Austral:Headband`, `Austral:Breadcrumb`, `Austral:Tiles`, `Austral:Status`, `Austral:Details`, `Austral:List`, `Austral:Filter`, `Austral:Form` and its fields (`Austral:Form:Row`, `Austral:Form:Label`, `Austral:Form:Fields:*`).
+
+```twig
+{# Tiles linking to a page, as in 3.1: the color of their position, the illustration of their picto #}
+<twig:Austral:Tiles tiles="{{ [{entitled: 'Redirections', url: '/seo/redirections', picto: 'link'}] }}"/>
+{# A badge of status: success, warning, error, info, neutral #}
+<twig:Austral:Status status="success" value="Enabled"/>
+{# A card of lines label / value, read only (a configuration, the detail of an element) #}
+<twig:Austral:Details title="Messenger" items="{{ [{label: 'Command', value: 'messenger:consume'}, {label: 'Status', status: 'success', statusLabel: 'Enabled'}] }}"/>
+```
+
+The props of each component are documented in the Storybook (`Components/*`).
 
 The templates of the components follow the folders of `src/Twig/Components/`, in lowercase and kebab-case, one folder
 per component: `Austral:Button` is `@AustralDesign/components/button/button.html.twig`, `Austral:Buttons` is
@@ -98,20 +121,36 @@ twig:
   form_themes: ['@AustralDesign/form/austral-layout.html.twig']
 ```
 
+The `<form>` is sent by the ReloadTrigger module by default (`data-reload-trigger`): an attribute `data-reload-trigger`
+given to the form wins, `false` removes it (`FormMapper::setAttr()` of form-bundle, or the `attr` of `form_start`), its
+options are `data-reload-trigger-options`. The `row_attr` of a field are the attributes of its row (`.field-row`), their
+class added to the size of the row. A file field is deletable when the form has the hidden input `<name>DeleteFile` of
+austral/entity-file-bundle: its modal has a button that sets it to 1, the file is deleted at the save.
+
 ### List and filter themes
 
 The list theme renders the view of a list, built by [austral/list-bundle](https://github.com/austral-project/list-bundle)
 (contract in its README): list-bundle builds the data, the markup is here, and this bundle does not depend on
-list-bundle. The filter theme renders the view of a group of [austral/filter-bundle](https://github.com/austral-project/filter-bundle).
+list-bundle. The filter theme renders, in the same way, the view of a group of
+[austral/filter-bundle](https://github.com/austral-project/filter-bundle): filter-bundle has no template.
 
 ```twig
 {{ include('@AustralDesign/list/austral-list.html.twig', {list: view}) }}
 <twig:Austral:List list="{{ view }}"/>
 {{ include('@AustralDesign/filter/austral-filter.html.twig', {filter: views.default}) }}
+<twig:Austral:Filter filter="{{ views.default }}"/>
 ```
 
+The fields of the filters are the FormView `form` of the view, rendered by the form theme of the design system;
+without FormView (a demo), they are the block `fields` of `Austral:Filter`. The translation keys of the filter theme
+(`filter.title`, `filter.submit`, `filter.clear`, `filter.remove`) are read in the `translation_domain` of the view.
+
+The list theme renders the list only: the actions of the list (create, export...) are rendered by the page, where it
+wants them, with `{{ block('austral_list_actions', theme) }}` (variables `actions`, `place: 'toolbar'`, `list`,
+`domain`). The actions of a row are in a toast (block `austral_list_row_actions`).
+
 A theme of the application extends them and overrides some blocks. The button of an action is the block
-`austral_list_action_button` (variables `action`, `label`, `place`: `toolbar`, `row` or `menu`, `tag`, `type`, `href`,
+`austral_list_action_button` (variables `action`, `label`, `place`: `toolbar` or `menu`, `tag`, `type`, `href`,
 `attr`): a theme wraps it in a form (class `austral-list-form`) for a POST action without writing the button again.
 The theme reuses the components: the actions are `Austral:Buttons`, the pagination is `Austral:Pagination` (props
 `urls`, `previousUrl`, `nextUrl`: the URLs of the view), the switch is drawn as the toggle of the forms (variables

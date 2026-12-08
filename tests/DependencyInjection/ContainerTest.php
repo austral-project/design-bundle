@@ -40,6 +40,8 @@ final class ContainerTest extends TestCase
     self::COMPONENT_NAMESPACE.'Breadcrumb\\Breadcrumb' => ['Austral:Breadcrumb', '@AustralDesign/components/breadcrumb/breadcrumb.html.twig'],
     self::COMPONENT_NAMESPACE.'Button\\Button' => ['Austral:Button', '@AustralDesign/components/button/button.html.twig'],
     self::COMPONENT_NAMESPACE.'Button\\Buttons' => ['Austral:Buttons', '@AustralDesign/components/button/buttons.html.twig'],
+    self::COMPONENT_NAMESPACE.'Details\\Details' => ['Austral:Details', '@AustralDesign/components/details/details.html.twig'],
+    self::COMPONENT_NAMESPACE.'Filter\\FilterView' => ['Austral:Filter', '@AustralDesign/components/filter/filter.html.twig'],
     self::COMPONENT_NAMESPACE.'Form\\Fields\\ChoiceList' => ['Austral:Form:Fields:ChoiceList', '@AustralDesign/components/form/fields/choice-list.html.twig'],
     self::COMPONENT_NAMESPACE.'Form\\Fields\\Input' => ['Austral:Form:Fields:Input', '@AustralDesign/components/form/fields/input.html.twig'],
     self::COMPONENT_NAMESPACE.'Form\\Fields\\Select' => ['Austral:Form:Fields:Select', '@AustralDesign/components/form/fields/select.html.twig'],
@@ -60,6 +62,8 @@ final class ContainerTest extends TestCase
     self::COMPONENT_NAMESPACE.'Picture\\Picture' => ['Austral:Picture', '@AustralDesign/components/picture/picture.html.twig'],
     self::COMPONENT_NAMESPACE.'Spacer\\Spacer' => ['Austral:Spacer', '@AustralDesign/components/spacer/spacer.html.twig'],
     self::COMPONENT_NAMESPACE.'Text\\Text' => ['Austral:Text', '@AustralDesign/components/text/text.html.twig'],
+    self::COMPONENT_NAMESPACE.'Status\\Status' => ['Austral:Status', '@AustralDesign/components/status/status.html.twig'],
+    self::COMPONENT_NAMESPACE.'Tiles\\Tiles' => ['Austral:Tiles', '@AustralDesign/components/tiles/tiles.html.twig'],
     self::COMPONENT_NAMESPACE.'Title\\Title' => ['Austral:Title', '@AustralDesign/components/title/title.html.twig'],
   ];
 

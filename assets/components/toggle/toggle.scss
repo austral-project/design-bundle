@@ -24,7 +24,7 @@ $toggle-element: (
 );
 
 // Closed: no height, out of the tab order (visibility: hidden at the end of the closing). The height is animated by
-// toggle.js (scrollHeight, then auto once open).
+// toggle.js (scrollHeight, then auto and the class open at the end of the opening; open removed before the closing).
 .toggle-element {
   @include declaration.declaration(toggle-element, $toggle-element);
   height: 0;
@@ -32,8 +32,18 @@ $toggle-element: (
   overflow: hidden;
   visibility: hidden;
   transition: height var(--toggle-element-duration) linear, opacity var(--toggle-element-duration) linear, visibility 0s var(--toggle-element-duration);
+  // During the opening and the closing (toggle.js): visible, the overflow hidden; .open once at its full height
+  &.is-opening,
+  &.is-closing {
+    visibility: visible;
+    transition: height var(--toggle-element-duration) linear, opacity var(--toggle-element-duration) linear, visibility 0s;
+  }
+  &.is-opening,
   &.open {
     opacity: 1;
+    height: auto;
+  }
+  &.open {
     overflow: visible;
     visibility: visible;
     transition: height var(--toggle-element-duration) linear, opacity var(--toggle-element-duration) linear, visibility 0s;

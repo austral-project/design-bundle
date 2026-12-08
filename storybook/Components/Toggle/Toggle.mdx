@@ -49,7 +49,7 @@ Opens and closes an element (<code>[data-toggle]</code>, class <code>toggle-elem
   </tbody>
 </table>
 
-Disclosure pattern: it stays open until a button closes it. The height goes from 0 to its height, then <code>auto</code>.
+Disclosure pattern: it stays open until a button closes it. Opening: class <code>is-opening</code>, the height goes from 0 to its height, then the class <code>open</code> and the height <code>auto</code> at the end of the transition. Closing: the class <code>open</code> is removed first (class <code>is-closing</code>), then the height goes to 0.
 
 <table>
   <thead>
