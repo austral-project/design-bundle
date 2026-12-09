@@ -33,6 +33,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
+- **BREAKING** Every PHP file is in strict mode (`declare(strict_types=1)`): a scalar of the wrong type given to a method of the bundle (an `int` for a `string`, a numeric string for an `int`…) throws a `TypeError` instead of being converted
 - **BREAKING** `Austral:Navigation`: the option `active` of an item is replaced by two states, `current` (the item of the page: `is-current` on the item, `current` and `aria-current="page"` on the link) and `open` (its sub menu is open: `is-open` on the item, `open` on the sub menu); the parents of the current item are open, not current. The class `is-active` is removed. The hidden label of the button of a sub menu is translated (`navigation.toggle`, it was an empty key)
 - ReloadTrigger: a form whose URL is its `action` is sent to its current `action` (it can change after the initialization, e.g. the form of the confirmation modal); a URL given by `data-reload-trigger-options` is kept
 - **BREAKING** `components/modal/confirm.html.twig`: the title and the buttons are in a form `[data-confirm-form]`, the confirm button is a submit; confirm.js listens to the submit of that form (capture on `#modal-confirm`). A project that overrides the template keeps that form
