@@ -441,7 +441,13 @@
           <span class="sortable-content"><span class="sortable-handle"><twig:Austral:Picto name="austral-picto/move"/></span></span>
         {%- endif -%}
         {%- if widget.allow.delete ?? false -%}
-          <span class="delete-content" data-delete=".collection-embed-element"><twig:Austral:Picto name="austral-picto/trash"/></span>
+        <div class="delete-content" >
+          <twig:Austral:Button data-delete=".collection-embed-element" theme="link" color="tertiary" htmlTag="button" full="{{ true }}" hideEntitled="{{ true }}" size="sm" type="button" entitled="{{ 'form.collection.delete'|trans({}, 'austral') }}">
+            <twig:block name="picto">
+              <twig:Austral:Picto name="austral-picto/trash"/>
+            </twig:block>
+          </twig:Austral:Button>
+        </div>
         {%- endif -%}
         {%- if entry.vars.errors|length > 0 -%}
           <div class="error-content master">{{ form_errors(entry) }}</div>
@@ -456,7 +462,7 @@
 {% macro collection_add(name, widget, translation_domain, class, enabled) -%}
   {%- if enabled -%}
     <div class="collections-add-content add-new-collection-embed {{ class }}">
-      <twig:Austral:Button htmlTag="span" size="sm" type="button" entitled="{{ widget.button ? widget.button|trans({}, translation_domain) : '' }}" data-collection-add="{{ name }}">
+      <twig:Austral:Button theme="link" color="secondary" htmlTag="button" full="{{ true }}" size="sm" type="button" entitled="{{ widget.button ? widget.button|trans({}, translation_domain) : '' }}" data-collection-add="{{ name }}">
         <twig:block name="picto">
           <twig:Austral:Picto name="austral-picto/plus"/>
         </twig:block>

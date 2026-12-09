@@ -114,6 +114,7 @@ final class ListThemeTest extends KernelTestCase
     self::assertSame('#articles-row-1-actions', $this->attribute($xpath, $group.'/button', 'data-toast-container'));
     self::assertStringContainsString('hide-entitled', $this->attribute($xpath, $group.'/button', 'class'), 'The picto, the label for the screen readers.');
     self::assertSame('list.actions', trim($xpath->evaluate('string('.$group.'/button//span[@class="entitled"])')));
+    self::assertSame('list.actions', $this->attribute($xpath, $group.'/button', 'aria-label'), 'The picto only: the label as aria-label.');
     $menu = $group.'/div[@id="articles-row-1-actions"][contains(@class, "toast-container")]/div[contains(@class, "buttons-area")][contains(@class, "columns")]/div[@class="buttons-content"]';
     $edit = $menu.'/a[@href="/edit/1"]';
     self::assertStringContainsString('austral-list-action--edit', $this->attribute($xpath, $edit, 'class'), 'The actions of the row are in the menu, in a column.');
@@ -145,13 +146,15 @@ final class ListThemeTest extends KernelTestCase
     self::assertStringContainsString('theme-solid', (string) $this->attribute($xpath, $toolbar.'/a[@href="/export"]', 'class'), 'Not outline as the second action of the toolbar.');
   }
 
-  public function testAnInternalLinkIsLoadedByTheReloadTriggerAndAnExternalOneOpensInANewTab(): void
+  public function testAnInternalLinkIsLoadedByTheReloadTriggerAndOnlyTargetBlankOpensInANewTab(): void
   {
     $html = self::twig()->createTemplate("{{ block('austral_list_actions', '@AustralDesign/list/austral-list.html.twig') }}")->render([
       'actions' => [
         self::action('create', ['url' => '/create']),
         self::action('website', ['url' => 'https://austral.dev', 'is_internal' => false]),
         self::action('preview', ['url' => '/preview/1', 'target' => '_blank']),
+        self::action('forced', ['url' => '/preview/2', 'is_internal' => true, 'target' => '_blank']),
+        self::action('docs', ['url' => 'https://docs.austral.dev', 'is_internal' => false, 'target' => 'austral-docs']),
       ],
       'place' => 'toolbar',
       'list' => self::view([]),
@@ -163,8 +166,19 @@ final class ListThemeTest extends KernelTestCase
 
     self::assertSame(1, $xpath->query('//a[@href="/create"][@data-reload-trigger]')->length, 'Internal by default: loaded by the ReloadTrigger module.');
     self::assertSame(0, $xpath->query('//a[@href="/create"][@target]')->length);
-    self::assertSame(1, $xpath->query('//a[@href="https://austral.dev"][@target="_blank"][not(@data-reload-trigger)]')->length, 'is_internal false: a normal link, in a new tab.');
+    self::assertSame(1, $xpath->query('//a[@href="https://austral.dev"][not(@target)][not(@data-reload-trigger)]')->length, 'is_internal false: a normal link, in the same tab.');
     self::assertSame(1, $xpath->query('//a[@href="/preview/1"][@target="_blank"][not(@data-reload-trigger)]')->length, 'A target: a normal link with its target.');
+    self::assertSame(1, $xpath->query('//a[@href="/preview/2"][@target="_blank"][not(@data-reload-trigger)]')->length, 'Target _blank wins over is_internal true.');
+    self::assertSame(1, $xpath->query('//a[@href="https://docs.austral.dev"][@target="austral-docs"][not(@data-reload-trigger)]')->length, 'is_internal false keeps another target.');
+
+    // A new window is said to the screen readers: aria-label and title "label (new window)", the visible label unchanged
+    self::assertSame('actions.preview (new window)', $this->attribute($xpath, '//a[@href="/preview/1"]', 'aria-label'));
+    self::assertSame('actions.preview (new window)', $this->attribute($xpath, '//a[@href="/preview/1"]', 'title'));
+    self::assertSame('actions.preview', trim($xpath->evaluate('string(//a[@href="/preview/1"]//span[@class="entitled"])')));
+    self::assertSame('noopener', $this->attribute($xpath, '//a[@href="/preview/1"]', 'rel'));
+    self::assertNull($this->attribute($xpath, '//a[@href="/create"]', 'aria-label'), 'A link in the same window: its label, no aria-label.');
+    self::assertSame('actions.create', $this->attribute($xpath, '//a[@href="/create"]', 'title'));
+    self::assertNull($this->attribute($xpath, '//a[@href="https://docs.austral.dev"]', 'aria-label'), 'Another target is not a new window.');
   }
 
   public function testTheSwitchAndTheChoices(): void

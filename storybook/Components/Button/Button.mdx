@@ -98,7 +98,7 @@ import * as Button from './Button.stories.js';
       <td><code>target</code></td>
       <td><code>string</code>, <code>null</code></td>
       <td><code>null</code></td>
-      <td>target of the link; <code>_blank</code> for an external link (<code>isInternal=false</code>)</td>
+      <td>target of the link; <code>_blank</code> opens it in a new tab and makes it external (<code>isInternal</code> forced to <code>false</code>)</td>
     </tr>
     <tr>
       <td><code>theme</code></td>
@@ -152,7 +152,7 @@ import * as Button from './Button.stories.js';
       <td><code>isInternal</code></td>
       <td><code>bool</code></td>
       <td><code>true</code></td>
-      <td>internal link: loaded by ReloadTrigger (<code>data-reload-trigger</code>)</td>
+      <td>internal link: loaded by ReloadTrigger (<code>data-reload-trigger</code>); <code>false</code>: a normal link, in the same tab without <code>target</code></td>
     </tr>
     <tr>
       <td><code>reloadTriggerOptions</code></td>
@@ -221,15 +221,15 @@ Variables of the section used by each color (<code>$button-colors</code>), refer
   <tbody>
     <tr>
       <td><code>solid</code></td>
-      <td><code>var(--section-color-1-md)</code></td>
-      <td><code>var(--section-color-3-md)</code></td>
-      <td><code>var(--section-color-5-md)</code></td>
-    </tr>
-    <tr>
-      <td><code>solid-hover</code></td>
       <td><code>var(--section-color-1-sg)</code></td>
       <td><code>var(--section-color-3-sg)</code></td>
       <td><code>var(--section-color-5-sg)</code></td>
+    </tr>
+    <tr>
+      <td><code>solid-hover</code></td>
+      <td><code>var(--section-color-1-md)</code></td>
+      <td><code>var(--section-color-3-md)</code></td>
+      <td><code>var(--section-color-5-md)</code></td>
     </tr>
     <tr>
       <td><code>solid-additional</code></td>
@@ -257,9 +257,9 @@ Variables of the section used by each color (<code>$button-colors</code>), refer
     </tr>
     <tr>
       <td><code>soft-hover</code></td>
-      <td><code>var(--color-1-50)</code></td>
-      <td><code>var(--color-3-50)</code></td>
-      <td><code>var(--color-5-50)</code></td>
+      <td><code>var(--color-1-100)</code></td>
+      <td><code>var(--color-3-100)</code></td>
+      <td><code>var(--color-5-100)</code></td>
     </tr>
     <tr>
       <td><code>picto-background</code></td>
@@ -559,7 +559,7 @@ Default values of each theme, for every color (<code>$button-themes</code>): a k
     <tr>
       <td><code>icon-color</code></td>
       <td><code>var(--section-neutral-dark)</code></td>
-      <td><code>var(--section-neutral-dark)</code></td>
+      <td><code>outline-hover</code></td>
       <td><code>var(--section-neutral-dark)</code></td>
     </tr>
     <tr>

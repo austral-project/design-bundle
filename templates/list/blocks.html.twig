@@ -275,22 +275,27 @@
 
 {# The button of an action. Variables: action, label, place, tag (a or button), type, href, attr.
  # A link is loaded by the ReloadTrigger module (isInternal of Austral:Button) unless the action says is_internal false
- # or gives a target: it then opens normally, in a new tab without target (_blank by Austral:Button). #}
+ # or opens in a new tab (target _blank, never internal): it then opens normally, in the same tab without target.
+ # A link opening a new tab says it to the screen readers: "label (new window)" (actions.new_window, domain austral)
+ # as aria-label and title. #}
 {%- block austral_list_action_button -%}
   {#- toolbar: the first action solid, the others outline; menu (group): the full width, with the label.
    # pictoLoad: a submit of the toolbar shows the loading picto; elsewhere false, so that Button generates no id
    # (the same title on every row would give the same id) -#}
   {%- set place = place|default('row') -%}
   {%- set first = loop is defined and loop.first -%}
+  {%- set new_window = tag == 'a' and (action.target ?? null) == '_blank' -%}
+  {%- set action_title = new_window ? 'actions.new_window'|trans({'%label%': label}, 'austral') : label -%}
+  {%- set attr = new_window ? attr|merge({'aria-label': action_title}) : attr -%}
   {#- The attributes of the action first ({{ ...attr }}): the props written after it win -#}
   <twig:Austral:Button {{ ...attr }}
     htmlTag="{{ tag }}"
     type="{{ type }}"
     href="{{ href }}"
-    isInternal="{{ (action.is_internal ?? true) and not (action.target ?? null) }}"
+    isInternal="{{ (action.is_internal ?? true) and (action.target ?? null) != '_blank' }}"
     target="{{ action.target ?? null }}"
     entitled="{{ label }}"
-    title="{{ label }}"
+    title="{{ action_title }}"
     color="{{ action.color ?? "primary" }}"
     theme="{{ action.theme ?? (place == 'toolbar' ? (first ? 'solid' : 'outline') : 'ghost') }}"
     size="{{ place == 'toolbar' ? 'sm' : 'sm' }}"
@@ -306,11 +311,12 @@
   </twig:Austral:Button>
 {%- endblock austral_list_action_button -%}
 
-{# A group of actions: a button (its picto, the ellipsis by default) and a toast with the actions of the group #}
+{# A group of actions: a button (its picto, the ellipsis by default; its label as aria-label) and a toast with the
+ # actions of the group #}
 {%- block austral_list_action_group -%}
   {%- set group_id = (row is defined ? row.id : list.name) ~ '-' ~ action.name|replace({'.': '-'}) -%}
   <div class="austral-list-action-group">
-    <twig:Austral:Button htmlTag="button" type="button" entitled="{{ label }}" theme="ghost" size="sm" hideEntitled="{{ true }}" data-toast-container="#{{ group_id }}">
+    <twig:Austral:Button htmlTag="button" type="button" entitled="{{ label }}" theme="ghost" size="sm" hideEntitled="{{ true }}" aria-label="{{ label }}" data-toast-container="#{{ group_id }}">
       <twig:block name="picto"><twig:Austral:Picto name="{{ action.picto ?: 'austral-picto/ellipsis-vertical' }}"/></twig:block>
     </twig:Austral:Button>
     <div id="{{ group_id }}" class="toast-container austral-list-action-menu" data-toast="" data-toast-position="left-center">

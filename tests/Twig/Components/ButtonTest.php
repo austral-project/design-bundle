@@ -1,0 +1,185 @@
+<?php
+
+/*
+ * This file is part of the Austral Design Bundle package.
+ *
+ * (c) Austral <support@austral.dev>
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+
+declare(strict_types=1);
+
+namespace Austral\DesignBundle\Tests\Twig\Components;
+
+use Austral\DesignBundle\Tests\Fixtures\DesignKernel;
+use Austral\DesignBundle\Twig\Base\Action;
+use Austral\DesignBundle\Twig\Components\Button\Button;
+use PHPUnit\Framework\Attributes\CoversClass;
+use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
+use Symfony\Component\ErrorHandler\ErrorHandler;
+use Twig\Environment;
+
+/**
+ * Austral Button Test.
+ *
+ * Internal or external link of Austral:Button (Base\Action): an internal link is loaded by the ReloadTrigger module
+ * (data-reload-trigger); target "_blank" always makes the link external; isInternal false no longer forces a target.
+ *
+ * @author Matthieu Beurel <matthieu@austral.dev>
+ */
+#[CoversClass(Action::class)]
+#[CoversClass(Button::class)]
+final class ButtonTest extends KernelTestCase
+{
+  /**
+   * {@inheritDoc}
+   */
+  protected static function getKernelClass(): string
+  {
+    return DesignKernel::class;
+  }
+
+  /**
+   * tearDown
+   * FrameworkBundle registers the ErrorHandler of Symfony (exception handler) when the kernel boots: it is removed
+   * after the test, otherwise PHPUnit marks it as risky ("did not remove its own exception handlers").
+   *
+   * @return void
+   */
+  protected function tearDown(): void
+  {
+    parent::tearDown();
+    while (true)
+    {
+      $handler = set_exception_handler(null);
+      restore_exception_handler();
+      if (!\is_array($handler) || !$handler[0] instanceof ErrorHandler)
+      {
+        break;
+      }
+      restore_exception_handler();
+    }
+  }
+
+  /**
+   * testAnInternalLinkIsLoadedByTheReloadTrigger
+   *
+   * @return void
+   */
+  public function testAnInternalLinkIsLoadedByTheReloadTrigger(): void
+  {
+    $link = $this->link('<twig:Austral:Button href="/pages" entitled="Pages" />');
+
+    self::assertSame('/pages', $link->getAttribute('href'));
+    self::assertTrue($link->hasAttribute('data-reload-trigger'));
+    self::assertFalse($link->hasAttribute('target'));
+  }
+
+  /**
+   * testTargetBlankMakesTheLinkExternal
+   *
+   * @return void
+   */
+  public function testTargetBlankMakesTheLinkExternal(): void
+  {
+    $link = $this->link('<twig:Austral:Button href="/preview/1" entitled="Preview" target="_blank" />');
+
+    self::assertSame('_blank', $link->getAttribute('target'));
+    self::assertFalse($link->hasAttribute('data-reload-trigger'), 'A link opened in a new tab is never loaded by the ReloadTrigger module.');
+  }
+
+  /**
+   * testTargetBlankAddsRelNoopener
+   *
+   * @return void
+   */
+  public function testTargetBlankAddsRelNoopener(): void
+  {
+    self::assertSame('noopener', $this->link('<twig:Austral:Button href="/preview/1" entitled="Preview" target="_blank" />')->getAttribute('rel'), 'A new tab gets no access to the page (window.opener).');
+    self::assertSame('noreferrer noopener', $this->link('<twig:Austral:Button href="/preview/1" entitled="Preview" target="_blank" rel="noreferrer" />')->getAttribute('rel'), 'A rel given gets noopener.');
+    self::assertSame('external NoOpener', $this->link('<twig:Austral:Button href="/preview/1" entitled="Preview" target="_blank" rel="external NoOpener" />')->getAttribute('rel'), 'A rel with noopener (any case) is kept.');
+    self::assertFalse($this->link('<twig:Austral:Button href="/pages" entitled="Pages" />')->hasAttribute('rel'), 'No rel without target _blank.');
+    self::assertFalse($this->link('<twig:Austral:Button href="https://austral.dev" entitled="Website" target="austral" :isInternal="false" />')->hasAttribute('rel'), 'No rel for another target.');
+  }
+
+  /**
+   * testTargetBlankIsComparedInLowerCase
+   *
+   * @return void
+   */
+  public function testTargetBlankIsComparedInLowerCase(): void
+  {
+    $link = $this->link('<twig:Austral:Button href="/preview/1" entitled="Preview" target="_BLANK" />');
+
+    self::assertSame('_BLANK', $link->getAttribute('target'));
+    self::assertFalse($link->hasAttribute('data-reload-trigger'), 'A new tab in upper case is never loaded by the ReloadTrigger module.');
+    self::assertSame('noopener', $link->getAttribute('rel'));
+  }
+
+  /**
+   * testTargetBlankWinsOverIsInternalTrue
+   *
+   * @return void
+   */
+  public function testTargetBlankWinsOverIsInternalTrue(): void
+  {
+    $link = $this->link('<twig:Austral:Button href="/preview/1" entitled="Preview" target="_blank" :isInternal="true" />');
+
+    self::assertSame('_blank', $link->getAttribute('target'));
+    self::assertFalse($link->hasAttribute('data-reload-trigger'));
+  }
+
+  /**
+   * testAnExternalLinkWithoutTargetOpensInTheSameTab
+   *
+   * @return void
+   */
+  public function testAnExternalLinkWithoutTargetOpensInTheSameTab(): void
+  {
+    $link = $this->link('<twig:Austral:Button href="https://austral.dev" entitled="Website" :isInternal="false" />');
+
+    self::assertSame('https://austral.dev', $link->getAttribute('href'));
+    self::assertFalse($link->hasAttribute('target'), 'isInternal false no longer forces target "_blank".');
+    self::assertFalse($link->hasAttribute('data-reload-trigger'));
+  }
+
+  /**
+   * testAnExternalLinkKeepsItsOtherTarget
+   *
+   * @return void
+   */
+  public function testAnExternalLinkKeepsItsOtherTarget(): void
+  {
+    $link = $this->link('<twig:Austral:Button href="https://austral.dev" entitled="Website" target="austral" :isInternal="false" />');
+
+    self::assertSame('austral', $link->getAttribute('target'));
+    self::assertFalse($link->hasAttribute('data-reload-trigger'));
+  }
+
+  /**
+   * link
+   * Renders the template and returns its only link.
+   *
+   * @param string $template
+   *
+   * @return \DOMElement
+   */
+  private function link(string $template): \DOMElement
+  {
+    $twig = self::getContainer()->get('twig');
+    self::assertInstanceOf(Environment::class, $twig);
+    $html = $twig->createTemplate($template)->render();
+
+    $document = new \DOMDocument();
+    $document->loadHTML('<?xml encoding="utf-8"?><body>'.$html.'</body>', \LIBXML_NOERROR | \LIBXML_NOWARNING);
+    $links = new \DOMXPath($document)->query('//a');
+    self::assertNotFalse($links);
+    self::assertCount(1, $links, $html);
+    $link = $links->item(0);
+    self::assertInstanceOf(\DOMElement::class, $link);
+
+    return $link;
+  }
+}

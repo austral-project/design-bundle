@@ -141,6 +141,14 @@ abstract class Action
       $this->title = $this->entitled;
     }
 
+    // A link opened in a new tab is never loaded by the ReloadTrigger module: target "_blank" (in any case) makes it
+    // external
+    $target = $data['target'] ?? $this->target;
+    $blank = \is_string($target) && '_blank' === strtolower($target);
+    if ($blank)
+    {
+      $this->isInternal = false;
+    }
     if ($this->isInternal)
     {
       if (!array_key_exists('data-reload-trigger', $data))
@@ -161,10 +169,16 @@ abstract class Action
         $data['data-reload-trigger-options'] = json_encode($this->reloadTriggerOptions);
       }
     }
-    elseif ('a' == $this->htmlTag && (!array_key_exists('target', $data) || !$data['target']))
+    elseif ('a' === $this->htmlTag && is_string($target) && '' !== $target)
     {
-      $this->target = '_blank';
-      $data['target'] = $this->target;
+      // An external link keeps its target; without target, it opens in the same tab. A new tab gets no access to
+      // this page (window.opener): "noopener" is added to its rel when missing
+      $this->target = $target;
+      $data['target'] = $target;
+      if ($blank)
+      {
+        $data['rel'] = $this->withNoopener($data['rel'] ?? null);
+      }
     }
     if ('a' !== $this->htmlTag)
     {
@@ -172,6 +186,23 @@ abstract class Action
     }
 
     return $data;
+  }
+
+  /**
+   * withNoopener
+   *
+   * The rel of a link opened in a new tab, with "noopener" added when it does not have it (case insensitive).
+   *
+   * @param mixed $rel
+   *
+   * @return string
+   */
+  protected function withNoopener(mixed $rel): string
+  {
+    $rel = \is_scalar($rel) ? trim((string) $rel) : '';
+    $tokens = preg_split('/\s+/', strtolower($rel), -1, \PREG_SPLIT_NO_EMPTY) ?: [];
+
+    return \in_array('noopener', $tokens, true) ? $rel : trim($rel.' noopener');
   }
 
   /**

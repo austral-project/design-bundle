@@ -73,6 +73,21 @@ The global `window.Austral` (`Austral.Config`, `Austral.Config.page`) is removed
 | event `page:init` | `page::init` (dispatched by the core; `page::init.first` on load) |
 | attribute `data-keybord-shortcut` | `data-keyboard-shortcut` |
 
+### Module `Mercure` moved to notify-bundle
+
+The JavaScript module `Mercure` (`assets/modules/Mercure.js`) is removed from design-bundle: `@austral/design` no longer exports it (`modules.Mercure`, `@austral/design/modules/Mercure`). It is rewritten in austral/notify-bundle 4.0 (`assets/modules/mercure/`), whose `encore.mjs` adds it to the administration built by admin-bundle; its name stays `Mercure` (`Config.disableModule("Mercure")`). See the [UPGRADE-4.0 of notify-bundle](https://github.com/austral-project/notify-bundle/blob/4.x/UPGRADE-4.0.md) for its updates and its parameters.
+
+- `event-source-polyfill` is no longer a `peerDependency` of `@austral/design`: the module of notify-bundle uses the native `EventSource` with the cookie of the subscriber. Remove it from the `package.json` of the project if nothing else uses it.
+- `Response.js` no longer copies `body[data-mercure]` of a page loaded by a request into the current page: the module of notify-bundle does it (hook `response.refresh`).
+
+```diff
+- import { modules } from '@austral/design';
+- modules.Mercure
++ // composer require austral/notify-bundle: the module is added to the administration by its encore.mjs
+```
+
+> **Warning:** an import of `Mercure` from `@austral/design` fails at the build. A script of the project that read `body[data-mercure]` after a reload by a request without notify-bundle 4.0 reads the value of the first page, without error.
+
 ### Templates
 
 The templates of 3.1 are removed: `@AustralDesign/Components/*`, `@AustralDesign/Guidelines/*` and `@AustralDesign/SVG/*`. Use the Twig components:
@@ -85,6 +100,40 @@ The templates of 3.1 are removed: `@AustralDesign/Components/*`, `@AustralDesign
 | `@AustralDesign/Components/Form/*` | form theme `@AustralDesign/form/austral-layout.html.twig` |
 
 The templates of the administration (avatar, tile, counter, notification, helper, language selector, loader, logo) are part of austral/admin-bundle 4.0.
+
+### Links: `isInternal` and `target` of `Austral:Button` and of the list theme
+
+A link of `Austral:Button` is internal by default (`isInternal`): it is loaded by the ReloadTrigger module
+(`data-reload-trigger`). In an earlier 4.x-dev, `isInternal=false` added `target="_blank"`, and in the list theme any
+`target` of an action made its link external. Now:
+
+| Link | Earlier 4.x-dev | 4.0 |
+|---|---|---|
+| `isInternal=false` (action: `is_internal: false`), no target | new tab (`target="_blank"`) | normal link, same tab |
+| `target="_blank"` | list theme: external link; `Austral:Button`: internal unless `isInternal=false` | new tab, never internal (`isInternal` forced to false), `rel="noopener"` unless a `rel` is given |
+| internal (default), `target="_self"`, `_parent` or `_top` | list theme: external link; `Austral:Button`: internal | internal: loaded by the ReloadTrigger module |
+
+```diff
+- <twig:Austral:Button href="{{ url }}" isInternal="{{ false }}" entitled="Website"/>
++ <twig:Austral:Button href="{{ url }}" target="_blank" entitled="Website"/>
+```
+
+```diff
+  new Action('website', [
+      'url' => $websiteUrl,
+-     'is_internal' => false,
++     'target' => '_blank',
+  ]);
+```
+
+In the list theme, a link with `target` `_blank` also has "label (new window)" as `aria-label` and `title`
+(translation `actions.new_window` of the domain `austral`, parameter `%label%`): translate it in the other languages
+of the administration.
+
+> **Warning:** no error is raised. A link with `isInternal=false` and no target that opened a new tab now opens in the
+> same tab: give it `target="_blank"` to keep the new tab. A link to another site with the target `_self`, `_parent` or
+> `_top` and without `isInternal=false` is now loaded by the ReloadTrigger module (a request of the script instead of a
+> navigation): give it `isInternal=false` or `target="_blank"`.
 
 ### Form theme
 

@@ -11,7 +11,6 @@ import AlertSwal from './AlertSwal';
 import Components from './Components';
 import Keyboard from './Keyboard';
 import LazyLoading from './LazyLoading';
-import Mercure from './Mercure';
 import Page from './Page';
 import PageBack from './PageBack';
 import ReloadTrigger from './ReloadTrigger';
@@ -23,7 +22,6 @@ export {
   Components,
   Keyboard,
   LazyLoading,
-  Mercure,
   Page,
   PageBack,
   ReloadTrigger,

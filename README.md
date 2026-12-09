@@ -91,6 +91,15 @@ Components: `Austral:Button`, `Austral:Buttons`, `Austral:Link`, `Austral:Modal`
 
 The props of each component are documented in the Storybook (`Components/*`).
 
+A link of `Austral:Button` is internal by default (`isInternal`): it is loaded by the ReloadTrigger module.
+`isInternal=false` makes a normal link, in the same tab without `target`; `target="_blank"` opens a new tab and is
+never internal, with `rel="noopener"` unless a `rel` is given. Only `_blank` makes a link external: a link to another
+site with another target (`_self`, `_top`...) needs `isInternal=false`.
+
+```twig
+<twig:Austral:Button href="https://example.com" target="_blank" entitled="Website"/>
+```
+
 The templates of the components follow the folders of `src/Twig/Components/`, in lowercase and kebab-case, one folder
 per component: `Austral:Button` is `@AustralDesign/components/button/button.html.twig`, `Austral:Buttons` is
 `@AustralDesign/components/button/buttons.html.twig`, `Austral:Form:Fields:ChoiceList` is
@@ -151,7 +160,10 @@ without FormView (a demo), they are the block `fields` of `Austral:Filter`. The 
 
 The list theme renders the list only: the actions of the list (create, export...) are rendered by the page, where it
 wants them, with `{{ block('austral_list_actions', theme) }}` (variables `actions`, `place: 'toolbar'`, `list`,
-`domain`). The actions of a row are in a toast (block `austral_list_row_actions`).
+`domain`). The actions of a row are in a toast (block `austral_list_row_actions`). `is_internal` and `target` of an
+action follow the rule of `Austral:Button` (only `_blank` makes a link external); a link opening a new tab has
+"label (new window)" as `aria-label` and `title` (`actions.new_window`, domain `austral`), and the button of a group
+of actions (its picto only) has its label as `aria-label`.
 
 A theme of the application extends them and overrides some blocks. The button of an action is the block
 `austral_list_action_button` (variables `action`, `label`, `place`: `toolbar` or `menu`, `tag`, `type`, `href`,

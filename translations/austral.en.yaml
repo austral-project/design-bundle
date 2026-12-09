@@ -1,3 +1,6 @@
+actions:
+  new_window:                                   "%label% (new window)"
+
 confirm:
   title:                                        Confirm?
   'yes':                                        Confirm
@@ -35,6 +38,8 @@ popin:
   pageSelector:
     title:                                      Page selector
 form:
+  collection:
+    delete:                                     Delete
   select:
     remove:                                     "Remove “%label%”"
     values:                                     Values chosen

@@ -112,6 +112,8 @@ primary, collapsible) and groups (row, column, sizes `col--N`, `card-content`): 
 </twig:Austral:Form:Row>
 ```
 
+The label of a field of type text (class <code>animate</code> of the row) is placed in the field, then above it when the field has a value or the focus (class <code>active</code>): <code>--form-row-label-position-default-top</code> / <code>-left</code> give its place in the field, <code>--form-row-label-position-default-active-top</code> / <code>-active-left</code> its place above.
+
 <table>
   <thead>
     <tr>
@@ -125,11 +127,6 @@ primary, collapsible) and groups (row, column, sizes `col--N`, `card-content`): 
       <td><code>--form-row-gap</code></td>
       <td><code>var(--margin-2xs)</code></td>
       <td></td>
-    </tr>
-    <tr>
-      <td><code>--form-row-label-color</code></td>
-      <td><code>var(--section-neutral-dark)</code></td>
-      <td><code>var(--section-neutral-dark)</code></td>
     </tr>
     <tr>
       <td><code>--form-row-required-color</code></td>
@@ -148,7 +145,7 @@ primary, collapsible) and groups (row, column, sizes `col--N`, `card-content`): 
     </tr>
     <tr>
       <td><code>--form-row-helper-color</code></td>
-      <td><code>var(--neutral-dark)</code></td>
+      <td><code>var(--color-1-500)</code></td>
       <td></td>
     </tr>
     <tr>
@@ -160,6 +157,11 @@ primary, collapsible) and groups (row, column, sizes `col--N`, `card-content`): 
       <td><code>--form-row-link-color</code></td>
       <td><code>var(--content-link)</code></td>
       <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-row-label-color</code></td>
+      <td><code>var(--section-neutral-dark)</code></td>
+      <td><code>var(--section-neutral-dark)</code></td>
     </tr>
     <tr>
       <td><code>--form-row-label-family</code></td>
@@ -184,6 +186,26 @@ primary, collapsible) and groups (row, column, sizes `col--N`, `card-content`): 
     <tr>
       <td><code>--form-row-label-letter-spacing</code></td>
       <td><code>var(--fonts-font-1-letter-spacing-md)</code></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-row-label-position-default-top</code></td>
+      <td><code>1.4rem</code></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-row-label-position-default-left</code></td>
+      <td><code>1.2rem</code></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-row-label-position-default-active-top</code></td>
+      <td><code>-2.5rem</code></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-row-label-position-default-active-left</code></td>
+      <td><code>0rem</code></td>
       <td></td>
     </tr>
     <tr>
@@ -218,7 +240,7 @@ primary, collapsible) and groups (row, column, sizes `col--N`, `card-content`): 
     </tr>
     <tr>
       <td><code>--form-row-info-size</code></td>
-      <td><code>var(--fonts-font-1-sm-size)</code></td>
+      <td><code>var(--fonts-font-1-xs-size)</code></td>
       <td></td>
     </tr>
     <tr>
@@ -228,7 +250,7 @@ primary, collapsible) and groups (row, column, sizes `col--N`, `card-content`): 
     </tr>
     <tr>
       <td><code>--form-row-info-line-height</code></td>
-      <td><code>var(--fonts-font-1-sm-line-height)</code></td>
+      <td><code>var(--fonts-font-1-xs-line-height)</code></td>
       <td></td>
     </tr>
     <tr>
@@ -371,3 +393,7 @@ $mapper = $mapperFactory->create('form_austral', Event::class, $event, function 
 </table>
 
 An unknown option throws. A field that is not visible, or inside a node that is not visible, is neither rendered nor submitted.
+
+### Collections (CollectionEmbedField)
+
+The entries of a <code>CollectionEmbedField</code> are in a block <code>.collection-embed-forms</code> (padding of the field, background <code>var(--color-1-10)</code>). The buttons that add an entry, above and below the entries (<code>allow.add</code>), are <code>Austral:Button</code> <code>theme="link"</code> <code>color="secondary"</code> with the label of the option <code>button</code> (domain of the form). Each entry has a button that deletes it (<code>allow.delete</code>, <code>[data-delete]</code>): <code>Austral:Button</code> <code>theme="link"</code> <code>color="tertiary"</code>, picto <code>austral-picto/trash</code>, hidden label <code>form.collection.delete</code> (domain <code>austral</code>), shown on the hover of the entry. The entry mapper without translation domain takes the one of its form (form-bundle).

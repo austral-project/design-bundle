@@ -18,8 +18,8 @@ happen **before** `Loader.initialize()`.
 import { Config } from "@austral/design";
 ```
 
-All disable/enable methods are **case-insensitive** — `"Mercure"` and
-`"mercure"` are equivalent (names are lower-cased internally).
+All disable/enable methods are **case-insensitive** — `"Storybook"` and
+`"storybook"` are equivalent (names are lower-cased internally).
 
 ## Modules
 
@@ -27,7 +27,7 @@ Modules are the top-level features loaded by `Loader`. Disable the ones you
 don't need:
 
 ```js
-Config.disableModule("Mercure");
+Config.disableModule("LazyLoading");
 Config.disableModule("Storybook");
 ```
 
@@ -65,10 +65,6 @@ if (window.STORYBOOK === undefined) {
     <tr>
       <td><code>LazyLoading</code></td>
       <td>Lazy loading of images and deferred content.</td>
-    </tr>
-    <tr>
-      <td><code>Mercure</code></td>
-      <td>Real-time updates (Mercure), only when <code>body[data-mercure]</code> is present.</td>
     </tr>
     <tr>
       <td><code>Page</code></td>

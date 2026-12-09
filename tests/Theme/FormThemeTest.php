@@ -17,12 +17,14 @@ use Austral\DesignBundle\Tests\Fixtures\DesignKernel;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\ErrorHandler\ErrorHandler;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
+use Symfony\Component\Form\Extension\Core\Type\CollectionType;
 use Symfony\Component\Form\Extension\Core\Type\FormType;
 use Symfony\Component\Form\Extension\Core\Type\PasswordType;
 use Symfony\Component\Form\Extension\Core\Type\RepeatedType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormError;
 use Symfony\Component\Form\FormFactoryInterface;
+use Symfony\Contracts\Translation\LocaleAwareInterface;
 use Twig\Environment;
 
 /**
@@ -194,6 +196,31 @@ final class FormThemeTest extends KernelTestCase
     self::assertSame(1, $xpath->query($container.'/div[@id="modal-popup-editor-title"][contains(@class, "modal-area")]')->length, 'A modal at the root of the form: not in a li.');
     self::assertSame(0, $xpath->query('//*[@data-modal-open="modal-popup-editor-title"]')->length, 'A modal of a field: no button of its own, the field opens it.');
     self::assertSame(0, $xpath->query($container.'/li')->length, 'No li at the root of the form.');
+  }
+
+  public function testTheButtonsOfACollectionAreTranslated(): void
+  {
+    $factory = self::getContainer()->get('form.factory');
+    self::assertInstanceOf(FormFactoryInterface::class, $factory);
+    $form = $factory->createBuilder(FormType::class, ['items' => ['first']])
+      ->add('items', CollectionType::class, ['entry_type' => TextType::class, 'allow_add' => true, 'allow_delete' => true])
+      ->getForm();
+    $translator = self::getContainer()->get('translator');
+    self::assertInstanceOf(LocaleAwareInterface::class, $translator);
+    $translator->setLocale('fr');
+
+    // The variable "austral" of form-bundle (a CollectionEmbedField), given here: design-bundle does not depend on form-bundle
+    $austral = ['field_class' => 'collectionEmbedField', 'widget' => ['button' => 'Add an item', 'allow' => ['add' => true, 'delete' => true], 'sortable' => false, 'prototype_name' => '__name__']];
+    $twig = self::getContainer()->get('twig');
+    self::assertInstanceOf(Environment::class, $twig);
+    $html = $twig->createTemplate("{% form_theme form '@AustralDesign/form/austral-layout.html.twig' %}{{ form_widget(form.items, {austral: austral}) }}")
+      ->render(['form' => $form->createView(), 'austral' => $austral]);
+    $document = new \DOMDocument();
+    $document->loadHTML('<?xml encoding="utf-8"?><body>'.$html.'</body>', \LIBXML_NOERROR | \LIBXML_NOWARNING);
+    $xpath = new \DOMXPath($document);
+
+    self::assertSame('Supprimer', trim($xpath->evaluate('string(//*[@data-embed-id="0"]//button[@data-delete]//*[contains(@class, "entitled")])')), 'The button that deletes an entry: a translated default text.');
+    self::assertSame('Add an item', trim($xpath->evaluate('string(//*[@data-collection-add="items"][1]//*[contains(@class, "entitled")])')));
   }
 
   /**

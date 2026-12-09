@@ -36,6 +36,10 @@ import abstractComponent from "@austral/design/core/abstract/abstractComponent";
  *
  * Without JavaScript, a form is sent without confirmation (the action stays protected by POST + CSRF) and a button
  * [data-confirm-url] does nothing.
+ *
+ * Only a URL of the site is confirmed and sent (defense in depth, the templates already check it): the action of the
+ * form, or data-confirm-url, resolved against the base URL of the page must have the origin of the page. Another
+ * URL is refused (Debug log): nothing is sent, the CSRF token of the form of the modal never goes to another site.
  */
 export default class Confirm extends abstractComponent {
 
@@ -48,6 +52,20 @@ export default class Confirm extends abstractComponent {
   static initComponent() {
     super.initComponent("confirm");
     Confirm.bindModal();
+  }
+
+  /**
+   * True when the URL, resolved against the base URL of the page, has the origin of the page.
+   *
+   * @param {string} url
+   * @return {boolean}
+   */
+  static isSameOrigin(url) {
+    try {
+      return new URL(url, document.baseURI).origin === window.location.origin;
+    } catch {
+      return false;
+    }
   }
 
   /**
@@ -124,6 +142,12 @@ export default class Confirm extends abstractComponent {
    * @return {void}
    */
   ask() {
+    // The attribute, not form.action: an input named "action" would hide the property
+    const action = this.element.getAttribute("action") ?? "";
+    if (!Confirm.isSameOrigin(action)) {
+      Debug.log("Confirm - The action of the form is not a URL of the site: " + action);
+      return;
+    }
     const modal = document.getElementById(Confirm.MODAL_ID);
     if (!modal) {
       if (window.confirm(this.element.dataset.confirm ?? "")) {
@@ -138,19 +162,25 @@ export default class Confirm extends abstractComponent {
 
   /**
    * Button [data-confirm-url]: writes its URL in the action of the form of the modal (which can be sent again) and
-   * opens the modal with its texts. Without the modal or its form on the page, nothing is done.
+   * opens the modal with its texts. Without the modal or its form on the page, or for a URL that is not of the site,
+   * nothing is done.
    *
    * @return {void}
    */
   askUrl() {
+    const url = this.element.dataset.confirmUrl ?? "";
+    if (!Confirm.isSameOrigin(url)) {
+      Debug.log("Confirm - data-confirm-url is not a URL of the site: " + url);
+      return;
+    }
     const modal = document.getElementById(Confirm.MODAL_ID);
     const form = modal?.querySelector("[data-confirm-form]");
     if (!form) {
-      Debug.log("Confirm - No form [data-confirm-form] in #" + Confirm.MODAL_ID + ": " + (this.element.dataset.confirmUrl ?? ""));
+      Debug.log("Confirm - No form [data-confirm-form] in #" + Confirm.MODAL_ID + ": " + url);
       return;
     }
     Confirm.bindModal();
-    form.setAttribute("action", this.element.dataset.confirmUrl ?? "");
+    form.setAttribute("action", url);
     form.removeAttribute("data-confirm-sent");
     this.open(modal, null);
   }

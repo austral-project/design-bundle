@@ -42,33 +42,33 @@
 //   soft / soft-hover          background of the soft button (and of the ghost button on hover), and on hover
 $button-colors: (
   primary: (
-    solid:         var(--section-color-1-md),
-    solid-hover:   var(--section-color-1-sg),
+    solid:         var(--section-color-1-sg),
+    solid-hover:   var(--section-color-1-md),
     solid-additional:        var(--section-color-1-lg),
     outline:       var(--section-color-1-md),
     outline-hover: var(--section-color-1-sg),
     soft:       var(--color-1-10),
-    soft-hover: var(--color-1-50),
+    soft-hover: var(--color-1-100),
     picto-background: var(--color-2-10)
   ),
   secondary: (
-    solid:         var(--section-color-3-md),
-    solid-hover:   var(--section-color-3-sg),
+    solid:         var(--section-color-3-sg),
+    solid-hover:   var(--section-color-3-md),
     solid-additional:        var(--section-color-3-lg),
     outline:       var(--section-color-3-md),
     outline-hover: var(--section-color-3-sg),
     soft:       var(--color-3-10),
-    soft-hover: var(--color-3-50),
+    soft-hover: var(--color-3-100),
     picto-background: var(--color-3-10)
   ),
   tertiary: (
-    solid:         var(--section-color-5-md),
-    solid-hover:   var(--section-color-5-sg),
+    solid:         var(--section-color-5-sg),
+    solid-hover:   var(--section-color-5-md),
     solid-additional:        var(--section-color-5-lg),
     outline:       var(--section-color-5-md),
     outline-hover: var(--section-color-5-sg),
     soft:       var(--color-5-10),
-    soft-hover: var(--color-5-50),
+    soft-hover: var(--color-5-100),
     picto-background: var(--color-5-10)
   ),
 );
@@ -87,7 +87,7 @@ $button-themes: (
   ),
   outline: (
     default: (background-color: var(--others-neutral-light-opacity-0), border-size: 1px, border-color: outline, border-extra-size: 0px, entitled-color: outline, additional-color: outline, icon-color: outline),
-    hover:   (background-color: var(--others-neutral-light-opacity-0), border-size: 1px, border-color: outline-hover, border-extra-size: 2px, entitled-color: outline-hover, additional-color: outline-hover, icon-color: outline-hover),
+    hover:   (background-color: var(--others-neutral-light-opacity-0), border-size: 1px, border-color: outline-hover, border-extra-size: 1px, entitled-color: outline-hover, additional-color: outline-hover, icon-color: outline-hover),
     disable: (background-color: var(--others-neutral-light-opacity-0), border-size: 1px, border-color: var(--section-base-lg), border-extra-size: 0px, entitled-color: var(--section-base-md), additional-color: var(--section-base-md), icon-color: var(--section-base-md), opacity: var(--opacity-lg)),
   ),
   ghost: (
@@ -97,7 +97,7 @@ $button-themes: (
   ),
   link: (
     default: (background-color: transparent, picto-background: transparent, border-size: 0px, border-color: transparent, entitled-color: var(--section-neutral-dark), additional-color: outline, icon-color: var(--section-neutral-dark), underline-color: transparent, underline-offset: 1px, underline-thickness: 1px),
-    hover:   (background-color: transparent, picto-background: picto-background, border-size: 0px, border-color: transparent, entitled-color: var(--section-neutral-dark), additional-color: outline, icon-color: var(--section-neutral-dark), underline-color: var(--section-neutral-dark), underline-offset: 4.5px),
+    hover:   (background-color: transparent, picto-background: picto-background, border-size: 0px, border-color: transparent, entitled-color: var(--section-neutral-dark), additional-color: outline, icon-color: outline-hover, underline-color: var(--section-neutral-dark), underline-offset: 4.5px),
     disable: (background-color: transparent, picto-background: transparent, border-size: 0px, border-color: transparent, entitled-color: var(--section-base-md), additional-color: var(--section-base-md), icon-color: var(--section-neutral-dark), opacity: var(--opacity-lg)),
   ),
 );

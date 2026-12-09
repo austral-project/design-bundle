@@ -82,7 +82,8 @@ $collection-mobile: (
   .collection-embed-fields-master {
     @include flex.display();
     @include flex.direction(column);
-    gap: var(--margin-xl);
+    width: 100%;
+    gap: 0;
     --element-embed-element-delete-border-size: var(--field-delete-border-size);
     --element-embed-element-delete-color: var(--field-delete-color);
     --element-embed-element-delete-border-color: var(--field-delete-border-color);
@@ -92,6 +93,16 @@ $collection-mobile: (
   }
 
   .add-new-collection-embed {
+    .button {
+      height: 4.8rem;
+    }
+    &.top {
+      border-bottom: var(--field-border-size, 1px) solid var(--section-background-color);
+    }
+    &.bottom {
+      border-top: var(--field-border-size, 1px) solid var(--section-background-color);
+    }
+
     &.hide {
       display:none;
     }
@@ -100,12 +111,13 @@ $collection-mobile: (
   .collection-embed-forms {
     @include flex.display();
     @include flex.direction(column);
-    gap: var(--margin-2xl);
-    padding: var(--margin-2xl);
-    background: var(--base-50);
+    gap: var(--margin-sm);
+    padding: var(--field-padding);
+    margin: var(--spacing-1);
+    background: var(--color-1-10);
     > .collection-embed-element {
       border-bottom: var(--field-border-size, 1px) solid var(--field-separator-color);
-      padding-bottom: var(--margin-2xl);
+      padding-bottom: var(--margin-sm);
       &:last-child {
         border-bottom: 0;
         padding-bottom: 0;
@@ -118,8 +130,31 @@ $collection-mobile: (
     border: 0;
     background: transparent;
     padding: 0;
+    > .field-content {
+      padding: 0;
+      background: var(--neutral-light);
+    }
     .fieldset {
       margin: 0;
+    }
+
+    .collection-embed-element {
+      &:hover {
+        > .hover {
+          background: red;
+          > .collection-embed-form {
+            > .delete-content {
+              padding-left: 2.2rem;
+              opacity: 1;
+            }
+          }
+        }
+      }
+    }
+    .collection-embed-element {
+      > .hover {
+        @include global.transition-default();
+      }
     }
 
     .collection-embed-form {
@@ -128,19 +163,18 @@ $collection-mobile: (
       gap: var(--margin-md);
       position:relative;
       .delete-content {
-        padding: 0.5rem;
-        border-radius: var(--element-embed-element-delete-border-radius);
-        border: var(--element-embed-element-delete-border-size) solid var(--element-embed-element-delete-border-color);
+        @include global.transition-default();
+        height: 100%;
         cursor:pointer;
         position:absolute;
-        top: -2rem;
-        right: -3rem;
-        .picto {
-          --picto-width: 1.2rem;
-          --picto-height: 1.2rem;
-          --picto-svg-color: var(--element-embed-element-delete-color);
-        }
+        top: 0;
+        padding: 1rem 0 0 1.8rem;
+        left: 100%;
+        opacity: 0;
       }
+    }
+    .fieldset-content {
+      padding: var(--margin-md);
     }
     .field-collection {
       @include flex.display();

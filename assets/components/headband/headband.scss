@@ -52,7 +52,8 @@ $headband: (
     top: calc(-1 * var(--sticky-offset, 0px));
     &.sticky {
       .headband-main {
-        --headband-padding: var(--margin-xs) 0 var(--margin-md);
+        @include flex.align-items(center);
+        --headband-padding: var(--margin-3xs);
         .title-area.title-xl .title .value {
           --font-size: var(--fonts-font-1-xl-size);
           --font-line-height: var(--fonts-font-1-xl-line-height);

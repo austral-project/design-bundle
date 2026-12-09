@@ -64,8 +64,8 @@
     .field-container {
       .field-content {
         > label {
-          top: -3.5rem !important;
-          left: -1rem !important;
+          top: var(--field-row-label-position-default-active-top) !important;
+          left: var(--field-row-label-position-default-active-left) !important;
         }
       }
     }
@@ -128,8 +128,8 @@
         > label {
           @include global.transition-default();
           pointer-events: none;
-          left: 0;
-          top: 0.3rem;
+          top: var(--field-row-label-position-default-top);
+          left: var(--field-row-label-position-default-left);
           position: absolute;
         }
       }

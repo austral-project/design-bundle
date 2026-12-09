@@ -133,7 +133,6 @@ export default class Response {
 
     if (this.refreshDom) {
       Config.dom.body.dataset.uri = this.responseDom.body.dataset.uri;
-      Config.dom.body.dataset.mercure = this.responseDom.body.dataset.mercure;
       if (this.refreshElements) {
         this.refreshBodyClass();
         this.executeRefreshElementsClass();
