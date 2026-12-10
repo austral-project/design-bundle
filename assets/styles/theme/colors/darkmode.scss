@@ -7,167 +7,166 @@
  * file that was distributed with this source code.
  */
 /* 🌈 Colors - Darkmode */
-// Dark palette of the Austral administration. It is not a reversed copy of the lightmode: each scale keeps the
-// hue of the lightmode but is rebuilt for a dark background (steps computed in OKLCH, with a smooth lightness curve).
+// Dark palette of the Austral administration, in the spirit of GitHub and Bitbucket: a deep background, surfaces
+// separated by borders, saturated colors for the text and pale tinted backgrounds for the statuses.
 // - 10 is always the step closest to the background, 900 the closest to the text, as in lightmode.
-// - The background is a soft slate (never pure black) and the text an off-white (never pure white).
-// - Steps 10 to 300 are tinted surfaces (the hue mixed into the background), steps 400 to 900 the readable colors,
-//   desaturated so that they never glare on a dark background.
-// - The black of the lightmode (color-1) is not reversed to white: it becomes a soft periwinkle, so the main actions
-//   stay visible without a white block on a dark screen.
+// - Steps 10 to 200 of the colors are their hue blended at 15, 25, 35 and 55 % on the background (opaque, so that a
+//   toast or a notification over the content stays readable), 300 the solid fill, 400 to 900 the readable colors.
+// - The black of the lightmode (color-1) is split: neutral surfaces for the soft buttons and the selected items, blue
+//   for the links. The solid buttons are blue, green or red with a white text (variables at the end of this file).
 
 
-// Base (greys): a slate with a hint of blue, from the background (10) to the off-white of the text (900)
-$base-10: rgba(25, 28, 33, 1.00);
-$base-50: rgba(31, 35, 41, 1.00);
-$base-100: rgba(40, 43, 50, 1.00);
-$base-200: rgba(58, 63, 71, 1.00);
-$base-300: rgba(76, 81, 90, 1.00);
-$base-400: rgba(127, 133, 143, 1.00);
-$base-500: rgba(153, 159, 168, 1.00);
-$base-600: rgba(179, 184, 192, 1.00);
-$base-700: rgba(203, 207, 215, 1.00);
-$base-800: rgba(220, 224, 230, 1.00);
-$base-900: rgba(231, 234, 239, 1.00);
+// Base (greys): page (10), cards and list headers (50), raised surfaces (100), borders (200, 300), secondary text (400), text (900)
+$base-10: rgba(15, 20, 25, 1.00);
+$base-50: rgba(21, 27, 35, 1.00);
+$base-100: rgba(27, 35, 48, 1.00);
+$base-200: rgba(48, 54, 61, 1.00);
+$base-300: rgba(61, 68, 77, 1.00);
+$base-400: rgba(145, 152, 161, 1.00);
+$base-500: rgba(183, 189, 200, 1.00);
+$base-600: rgba(201, 209, 217, 1.00);
+$base-700: rgba(209, 215, 224, 1.00);
+$base-800: rgba(230, 237, 243, 1.00);
+$base-900: rgba(240, 246, 252, 1.00);
 
-$base-opacity-0: rgba(127, 133, 143, 0.00);
-$base-opacity-sf: rgba(127, 133, 143, 0.10);
-$base-opacity-lg: rgba(127, 133, 143, 0.25);
-$base-opacity-md: rgba(127, 133, 143, 0.50);
-$base-opacity-sg: rgba(127, 133, 143, 0.75);
+$base-opacity-0: rgba(145, 152, 161, 0.00);
+$base-opacity-sf: rgba(145, 152, 161, 0.10);
+$base-opacity-lg: rgba(145, 152, 161, 0.25);
+$base-opacity-md: rgba(145, 152, 161, 0.50);
+$base-opacity-sg: rgba(145, 152, 161, 0.75);
 
-// Color 1 (the black of the lightmode): a soft periwinkle, the color of the main actions and links
-$color-1-10: rgba(31, 35, 45, 1.00);
-$color-1-50: rgba(38, 43, 57, 1.00);
-$color-1-100: rgba(46, 53, 70, 1.00);
-$color-1-200: rgba(60, 68, 91, 1.00);
-$color-1-300: rgba(81, 93, 122, 1.00);
-$color-1-400: rgba(147, 164, 206, 1.00);
-$color-1-500: rgba(173, 189, 229, 1.00);
-$color-1-600: rgba(192, 205, 239, 1.00);
-$color-1-700: rgba(207, 218, 246, 1.00);
-$color-1-800: rgba(220, 228, 249, 1.00);
-$color-1-900: rgba(231, 237, 251, 1.00);
+// Color 1 (the black of the lightmode): neutral surfaces for the soft buttons and the selected items (10 to 100), the blue of the links and actions (400)
+$color-1-10: rgba(33, 40, 48, 1.00);
+$color-1-50: rgba(38, 44, 54, 1.00);
+$color-1-100: rgba(61, 68, 77, 1.00);
+$color-1-200: rgba(22, 61, 120, 1.00);
+$color-1-300: rgba(31, 111, 235, 1.00);
+$color-1-400: rgba(68, 147, 248, 1.00);
+$color-1-500: rgba(121, 184, 255, 1.00);
+$color-1-600: rgba(165, 214, 255, 1.00);
+$color-1-700: rgba(198, 226, 255, 1.00);
+$color-1-800: rgba(221, 238, 255, 1.00);
+$color-1-900: rgba(238, 246, 255, 1.00);
 
-$color-1-opacity-0: rgba(147, 164, 206, 0.00);
-$color-1-opacity-sf: rgba(147, 164, 206, 0.10);
-$color-1-opacity-lg: rgba(147, 164, 206, 0.25);
-$color-1-opacity-md: rgba(147, 164, 206, 0.50);
-$color-1-opacity-sg: rgba(147, 164, 206, 0.75);
+$color-1-opacity-0: rgba(68, 147, 248, 0.00);
+$color-1-opacity-sf: rgba(68, 147, 248, 0.10);
+$color-1-opacity-lg: rgba(68, 147, 248, 0.25);
+$color-1-opacity-md: rgba(68, 147, 248, 0.50);
+$color-1-opacity-sg: rgba(68, 147, 248, 0.75);
 
-// Color 2 (main of 3.1): the blue of 3.1, softened. 10 is the background of the secondary section
-$color-2-10: rgba(28, 35, 44, 1.00);
-$color-2-50: rgba(33, 43, 56, 1.00);
-$color-2-100: rgba(38, 52, 69, 1.00);
-$color-2-200: rgba(47, 65, 87, 1.00);
-$color-2-300: rgba(62, 87, 118, 1.00);
-$color-2-400: rgba(122, 161, 211, 1.00);
-$color-2-500: rgba(151, 186, 231, 1.00);
-$color-2-600: rgba(177, 205, 242, 1.00);
-$color-2-700: rgba(196, 218, 245, 1.00);
-$color-2-800: rgba(213, 229, 249, 1.00);
-$color-2-900: rgba(226, 236, 249, 1.00);
+// Color 2 (structure): surfaces of the secondary section, list headers and tiles (10 to 300), blue text (400 to 900)
+$color-2-10: rgba(21, 27, 35, 1.00);
+$color-2-50: rgba(27, 35, 48, 1.00);
+$color-2-100: rgba(33, 40, 48, 1.00);
+$color-2-200: rgba(48, 54, 61, 1.00);
+$color-2-300: rgba(61, 68, 77, 1.00);
+$color-2-400: rgba(68, 147, 248, 1.00);
+$color-2-500: rgba(121, 184, 255, 1.00);
+$color-2-600: rgba(165, 214, 255, 1.00);
+$color-2-700: rgba(198, 226, 255, 1.00);
+$color-2-800: rgba(221, 238, 255, 1.00);
+$color-2-900: rgba(238, 246, 255, 1.00);
 
-$color-2-opacity-0: rgba(122, 161, 211, 0.00);
-$color-2-opacity-sf: rgba(122, 161, 211, 0.10);
-$color-2-opacity-lg: rgba(122, 161, 211, 0.25);
-$color-2-opacity-md: rgba(122, 161, 211, 0.50);
-$color-2-opacity-sg: rgba(122, 161, 211, 0.75);
+$color-2-opacity-0: rgba(68, 147, 248, 0.00);
+$color-2-opacity-sf: rgba(68, 147, 248, 0.10);
+$color-2-opacity-lg: rgba(68, 147, 248, 0.25);
+$color-2-opacity-md: rgba(68, 147, 248, 0.50);
+$color-2-opacity-sg: rgba(68, 147, 248, 0.75);
 
 // Color 3 (green, success)
-$color-3-10: rgba(28, 43, 30, 1.00);
-$color-3-50: rgba(32, 51, 34, 1.00);
-$color-3-100: rgba(37, 63, 41, 1.00);
-$color-3-200: rgba(46, 81, 51, 1.00);
-$color-3-300: rgba(63, 112, 71, 1.00);
-$color-3-400: rgba(121, 198, 133, 1.00);
-$color-3-500: rgba(154, 218, 163, 1.00);
-$color-3-600: rgba(180, 231, 186, 1.00);
-$color-3-700: rgba(201, 239, 205, 1.00);
-$color-3-800: rgba(216, 244, 219, 1.00);
-$color-3-900: rgba(229, 248, 231, 1.00);
+$color-3-10: rgba(20, 41, 31, 1.00);
+$color-3-50: rgba(23, 55, 36, 1.00);
+$color-3-100: rgba(26, 69, 40, 1.00);
+$color-3-200: rgba(32, 97, 48, 1.00);
+$color-3-300: rgba(35, 134, 54, 1.00);
+$color-3-400: rgba(63, 185, 80, 1.00);
+$color-3-500: rgba(86, 211, 100, 1.00);
+$color-3-600: rgba(126, 231, 135, 1.00);
+$color-3-700: rgba(175, 245, 180, 1.00);
+$color-3-800: rgba(209, 248, 214, 1.00);
+$color-3-900: rgba(233, 251, 236, 1.00);
 
-$color-3-opacity-0: rgba(121, 198, 133, 0.00);
-$color-3-opacity-sf: rgba(121, 198, 133, 0.10);
-$color-3-opacity-lg: rgba(121, 198, 133, 0.25);
-$color-3-opacity-md: rgba(121, 198, 133, 0.50);
-$color-3-opacity-sg: rgba(121, 198, 133, 0.75);
+$color-3-opacity-0: rgba(63, 185, 80, 0.00);
+$color-3-opacity-sf: rgba(63, 185, 80, 0.10);
+$color-3-opacity-lg: rgba(63, 185, 80, 0.25);
+$color-3-opacity-md: rgba(63, 185, 80, 0.50);
+$color-3-opacity-sg: rgba(63, 185, 80, 0.75);
 
 // Color 4 (yellow, warning)
-$color-4-10: rgba(46, 37, 19, 1.00);
-$color-4-50: rgba(57, 44, 18, 1.00);
-$color-4-100: rgba(70, 53, 19, 1.00);
-$color-4-200: rgba(90, 68, 20, 1.00);
-$color-4-300: rgba(125, 94, 28, 1.00);
-$color-4-400: rgba(231, 181, 81, 1.00);
-$color-4-500: rgba(245, 202, 122, 1.00);
-$color-4-600: rgba(252, 217, 153, 1.00);
-$color-4-700: rgba(255, 228, 180, 1.00);
-$color-4-800: rgba(255, 236, 202, 1.00);
-$color-4-900: rgba(255, 242, 218, 1.00);
+$color-4-10: rgba(41, 36, 23, 1.00);
+$color-4-50: rgba(58, 47, 21, 1.00);
+$color-4-100: rgba(75, 58, 19, 1.00);
+$color-4-200: rgba(110, 79, 16, 1.00);
+$color-4-300: rgba(158, 106, 3, 1.00);
+$color-4-400: rgba(210, 153, 34, 1.00);
+$color-4-500: rgba(227, 179, 65, 1.00);
+$color-4-600: rgba(242, 204, 96, 1.00);
+$color-4-700: rgba(248, 227, 161, 1.00);
+$color-4-800: rgba(251, 239, 201, 1.00);
+$color-4-900: rgba(253, 247, 228, 1.00);
 
-$color-4-opacity-0: rgba(231, 181, 81, 0.00);
-$color-4-opacity-sf: rgba(231, 181, 81, 0.10);
-$color-4-opacity-lg: rgba(231, 181, 81, 0.25);
-$color-4-opacity-md: rgba(231, 181, 81, 0.50);
-$color-4-opacity-sg: rgba(231, 181, 81, 0.75);
+$color-4-opacity-0: rgba(210, 153, 34, 0.00);
+$color-4-opacity-sf: rgba(210, 153, 34, 0.10);
+$color-4-opacity-lg: rgba(210, 153, 34, 0.25);
+$color-4-opacity-md: rgba(210, 153, 34, 0.50);
+$color-4-opacity-sg: rgba(210, 153, 34, 0.75);
 
-// Color 5 (red, error): a coral rather than a pure red
-$color-5-10: rgba(52, 33, 30, 1.00);
-$color-5-50: rgba(64, 38, 34, 1.00);
-$color-5-100: rgba(79, 46, 41, 1.00);
-$color-5-200: rgba(102, 58, 51, 1.00);
-$color-5-300: rgba(141, 79, 71, 1.00);
-$color-5-400: rgba(244, 147, 133, 1.00);
-$color-5-500: rgba(255, 176, 164, 1.00);
-$color-5-600: rgba(255, 200, 192, 1.00);
-$color-5-700: rgba(255, 217, 210, 1.00);
-$color-5-800: rgba(255, 228, 224, 1.00);
-$color-5-900: rgba(255, 237, 234, 1.00);
+// Color 5 (red, error)
+$color-5-10: rgba(50, 29, 32, 1.00);
+$color-5-50: rgba(73, 35, 37, 1.00);
+$color-5-100: rgba(97, 41, 42, 1.00);
+$color-5-200: rgba(143, 54, 51, 1.00);
+$color-5-300: rgba(218, 54, 51, 1.00);
+$color-5-400: rgba(248, 81, 73, 1.00);
+$color-5-500: rgba(255, 123, 114, 1.00);
+$color-5-600: rgba(255, 161, 152, 1.00);
+$color-5-700: rgba(255, 193, 186, 1.00);
+$color-5-800: rgba(255, 220, 215, 1.00);
+$color-5-900: rgba(255, 238, 236, 1.00);
 
-$color-5-opacity-0: rgba(244, 147, 133, 0.00);
-$color-5-opacity-sf: rgba(244, 147, 133, 0.10);
-$color-5-opacity-lg: rgba(244, 147, 133, 0.25);
-$color-5-opacity-md: rgba(244, 147, 133, 0.50);
-$color-5-opacity-sg: rgba(244, 147, 133, 0.75);
+$color-5-opacity-0: rgba(248, 81, 73, 0.00);
+$color-5-opacity-sf: rgba(248, 81, 73, 0.10);
+$color-5-opacity-lg: rgba(248, 81, 73, 0.25);
+$color-5-opacity-md: rgba(248, 81, 73, 0.50);
+$color-5-opacity-sg: rgba(248, 81, 73, 0.75);
 
 // Color 6 (blue, info)
-$color-6-10: rgba(30, 39, 53, 1.00);
-$color-6-50: rgba(34, 46, 66, 1.00);
-$color-6-100: rgba(40, 56, 82, 1.00);
-$color-6-200: rgba(51, 72, 107, 1.00);
-$color-6-300: rgba(70, 99, 148, 1.00);
-$color-6-400: rgba(132, 178, 253, 1.00);
-$color-6-500: rgba(167, 201, 255, 1.00);
-$color-6-600: rgba(193, 217, 255, 1.00);
-$color-6-700: rgba(211, 228, 255, 1.00);
-$color-6-800: rgba(224, 236, 255, 1.00);
-$color-6-900: rgba(234, 242, 255, 1.00);
+$color-6-10: rgba(21, 38, 59, 1.00);
+$color-6-50: rgba(25, 50, 82, 1.00);
+$color-6-100: rgba(29, 62, 105, 1.00);
+$color-6-200: rgba(38, 85, 150, 1.00);
+$color-6-300: rgba(31, 111, 235, 1.00);
+$color-6-400: rgba(68, 147, 248, 1.00);
+$color-6-500: rgba(121, 184, 255, 1.00);
+$color-6-600: rgba(165, 214, 255, 1.00);
+$color-6-700: rgba(198, 226, 255, 1.00);
+$color-6-800: rgba(221, 238, 255, 1.00);
+$color-6-900: rgba(238, 246, 255, 1.00);
 
-$color-6-opacity-0: rgba(132, 178, 253, 0.00);
-$color-6-opacity-sf: rgba(132, 178, 253, 0.10);
-$color-6-opacity-lg: rgba(132, 178, 253, 0.25);
-$color-6-opacity-md: rgba(132, 178, 253, 0.50);
-$color-6-opacity-sg: rgba(132, 178, 253, 0.75);
+$color-6-opacity-0: rgba(68, 147, 248, 0.00);
+$color-6-opacity-sf: rgba(68, 147, 248, 0.10);
+$color-6-opacity-lg: rgba(68, 147, 248, 0.25);
+$color-6-opacity-md: rgba(68, 147, 248, 0.50);
+$color-6-opacity-sg: rgba(68, 147, 248, 0.75);
 
 // Color 7 (purple, highlight)
-$color-7-10: rgba(42, 35, 50, 1.00);
-$color-7-50: rgba(50, 41, 62, 1.00);
-$color-7-100: rgba(62, 49, 77, 1.00);
-$color-7-200: rgba(80, 62, 100, 1.00);
-$color-7-300: rgba(110, 86, 138, 1.00);
-$color-7-400: rgba(195, 157, 238, 1.00);
-$color-7-500: rgba(214, 183, 252, 1.00);
-$color-7-600: rgba(226, 204, 255, 1.00);
-$color-7-700: rgba(234, 219, 255, 1.00);
-$color-7-800: rgba(240, 230, 255, 1.00);
-$color-7-900: rgba(245, 238, 255, 1.00);
+$color-7-10: rgba(33, 30, 56, 1.00);
+$color-7-50: rgba(46, 37, 76, 1.00);
+$color-7-100: rgba(58, 43, 96, 1.00);
+$color-7-200: rgba(82, 57, 137, 1.00);
+$color-7-300: rgba(137, 87, 229, 1.00);
+$color-7-400: rgba(171, 125, 248, 1.00);
+$color-7-500: rgba(188, 140, 255, 1.00);
+$color-7-600: rgba(210, 168, 255, 1.00);
+$color-7-700: rgba(226, 197, 255, 1.00);
+$color-7-800: rgba(239, 223, 255, 1.00);
+$color-7-900: rgba(247, 239, 255, 1.00);
 
-$color-7-opacity-0: rgba(195, 157, 238, 0.00);
-$color-7-opacity-sf: rgba(195, 157, 238, 0.10);
-$color-7-opacity-lg: rgba(195, 157, 238, 0.25);
-$color-7-opacity-md: rgba(195, 157, 238, 0.50);
-$color-7-opacity-sg: rgba(195, 157, 238, 0.75);
+$color-7-opacity-0: rgba(171, 125, 248, 0.00);
+$color-7-opacity-sf: rgba(171, 125, 248, 0.10);
+$color-7-opacity-lg: rgba(171, 125, 248, 0.25);
+$color-7-opacity-md: rgba(171, 125, 248, 0.50);
+$color-7-opacity-sg: rgba(171, 125, 248, 0.75);
 
 $neutral-light: $base-10;
 $neutral-dark: $base-900;
@@ -180,7 +179,7 @@ $others-neutral-light-opacity-sg: rgba(255, 255, 255, 0.75);
 
 // Stronger than in lightmode: a black shadow or overlay hardly shows on a dark background.
 $others-neutral-dark-opacity-0: rgba(0, 0, 0, 0.00);
-$others-neutral-dark-opacity-sf: rgba(0, 0, 0, 0.30);
+$others-neutral-dark-opacity-sf: rgba(1, 4, 9, 0.30);
 $others-neutral-dark-opacity-lg: rgba(0, 0, 0, 0.45);
 $others-neutral-dark-opacity-md: rgba(0, 0, 0, 0.65);
 $others-neutral-dark-opacity-sg: rgba(0, 0, 0, 0.80);
@@ -190,7 +189,7 @@ $base-lg: $base-200;
 $base-md: $base-400;
 $base-sg: $base-500;
 
-// Color 1: the periwinkle 400 replaces the black (900 of the lightmode), the hover is lighter (500).
+// Color 1: the blue 400 replaces the black (900 of the lightmode), the hover is lighter (500).
 $color-1-lg: $color-1-100;
 $color-1-md: $color-1-400;
 $color-1-sg: $color-1-500;
@@ -246,3 +245,39 @@ $others-info-info-sg: $color-6-500;
 $others-info-highlight-lg: $color-7-50;
 $others-info-highlight-md: $color-7-400;
 $others-info-highlight-sg: $color-7-500;
+
+
+// Solid buttons: a saturated fill with a white text, as on GitHub (the default fill, color 400 with the text of the
+// background, would be too light). Read by components/button/button.scss (--button-<theme>-<color>-<property>).
+$button-solid-primary-background-color: rgba(47, 111, 209, 1.00);
+$button-solid-primary-border-color: rgba(47, 111, 209, 1.00);
+$button-solid-primary-background-color-hover: rgba(59, 123, 224, 1.00);
+$button-solid-primary-border-color-hover: rgba(59, 123, 224, 1.00);
+$button-solid-primary-entitled-color: rgba(255, 255, 255, 1.00);
+$button-solid-primary-icon-color: rgba(255, 255, 255, 1.00);
+$button-solid-primary-additional-color: rgba(255, 255, 255, 0.75);
+$button-solid-primary-entitled-color-hover: rgba(255, 255, 255, 1.00);
+$button-solid-primary-icon-color-hover: rgba(255, 255, 255, 1.00);
+$button-solid-primary-additional-color-hover: rgba(255, 255, 255, 0.75);
+
+$button-solid-secondary-background-color: rgba(35, 134, 54, 1.00);
+$button-solid-secondary-border-color: rgba(35, 134, 54, 1.00);
+$button-solid-secondary-background-color-hover: rgba(46, 160, 67, 1.00);
+$button-solid-secondary-border-color-hover: rgba(46, 160, 67, 1.00);
+$button-solid-secondary-entitled-color: rgba(255, 255, 255, 1.00);
+$button-solid-secondary-icon-color: rgba(255, 255, 255, 1.00);
+$button-solid-secondary-additional-color: rgba(255, 255, 255, 0.75);
+$button-solid-secondary-entitled-color-hover: rgba(255, 255, 255, 1.00);
+$button-solid-secondary-icon-color-hover: rgba(255, 255, 255, 1.00);
+$button-solid-secondary-additional-color-hover: rgba(255, 255, 255, 0.75);
+
+$button-solid-tertiary-background-color: rgba(182, 35, 36, 1.00);
+$button-solid-tertiary-border-color: rgba(182, 35, 36, 1.00);
+$button-solid-tertiary-background-color-hover: rgba(218, 54, 51, 1.00);
+$button-solid-tertiary-border-color-hover: rgba(218, 54, 51, 1.00);
+$button-solid-tertiary-entitled-color: rgba(255, 255, 255, 1.00);
+$button-solid-tertiary-icon-color: rgba(255, 255, 255, 1.00);
+$button-solid-tertiary-additional-color: rgba(255, 255, 255, 0.75);
+$button-solid-tertiary-entitled-color-hover: rgba(255, 255, 255, 1.00);
+$button-solid-tertiary-icon-color-hover: rgba(255, 255, 255, 1.00);
+$button-solid-tertiary-additional-color-hover: rgba(255, 255, 255, 0.75);

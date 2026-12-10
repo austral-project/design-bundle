@@ -38,6 +38,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
+- The darkmode palette (`theme/colors/darkmode.scss`) is in the spirit of GitHub and Bitbucket: a deep background (#0f1419), surfaces separated by borders (`base-200`, also used by the borders of the primary section in dark), saturated colors for the text and links (#4493f8), opaque tinted backgrounds for the statuses, and solid buttons with a white text (blue, green, red). Variable names do not change.
 - **BREAKING** Every PHP file is in strict mode (`declare(strict_types=1)`): a scalar of the wrong type given to a method of the bundle (an `int` for a `string`, a numeric string for an `int`…) throws a `TypeError` instead of being converted
 - **BREAKING** `Austral:Navigation`: the option `active` of an item is replaced by two states, `current` (the item of the page: `is-current` on the item, `current` and `aria-current="page"` on the link) and `open` (its sub menu is open: `is-open` on the item, `open` on the sub menu); the parents of the current item are open, not current. The class `is-active` is removed. The hidden label of the button of a sub menu is translated (`navigation.toggle`, it was an empty key)
 - ReloadTrigger: a form whose URL is its `action` is sent to its current `action` (it can change after the initialization, e.g. the form of the confirmation modal); a URL given by `data-reload-trigger-options` is kept

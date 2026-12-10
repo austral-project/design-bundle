@@ -135,6 +135,12 @@ body,
   background-color: var(--section-background-color);
   padding: var(--section-padding-default);
 }
+// Darkmode: the borders of the primary section read the borders of the greys (in lightmode, color-2-10), which
+// separate the surfaces as on GitHub.
+body.dark,
+body.dark .section-theme-primary {
+  --content-border-color: var(--base-200);
+}
 .gap-row-3xl {
   --grid-gap-row: var(--margin-3xl);
 }
