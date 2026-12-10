@@ -12,7 +12,7 @@
 <ul {{ attributes.defaults({class: 'tiles-area'}) }}>
   {%- for tile in tiles -%}
     <li class="tile tile--color-{{ tile.color }}{{ tile.keyname ? ' tile--' ~ tile.keyname }}">
-      <a class="tile-link" href="{{ tile.url }}"{% for name, value in tile.attributes %} {{ name }}="{{ value }}"{% endfor %}>
+      <a data-reload-trigger class="tile-link" href="{{ tile.url }}"{% for name, value in tile.attributes %} {{ name }}="{{ value }}"{% endfor %}>
         {%- if tile.image -%}
           <span class="tile-image"><img src="{{ tile.image }}" alt=""></span>
         {%- elseif tile.illustration -%}
