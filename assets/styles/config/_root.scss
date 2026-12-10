@@ -109,6 +109,7 @@ body.dark {
   }
   // Native controls of the browser (scrollbars, date and color pickers...) in dark too.
   color-scheme: dark;
+  --svg-logo-color-black: var(--neutral-dark);
 }
 
 body,

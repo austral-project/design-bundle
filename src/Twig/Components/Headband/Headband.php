@@ -19,7 +19,8 @@ use Symfony\UX\TwigComponent\Attribute\PreMount;
 /**
  * Austral Headband.
  *
- * The top bar of a page: the title (escaped), its subtitle, a picto or an image and the actions of the page (block
+ * The top bar of a page: the title (escaped), its subtitle, a picto or an image (or, with "backUrl", a back button
+ * in their place: the page of an element, back to its list) and the actions of the page (block
  * "actions"), a line under it (block "bottom": the languages...). With "sticky", the bar stays at the top
  * of the window when the page is scrolled and is reduced to its main line (components/sticky).
  *
@@ -57,6 +58,20 @@ final class Headband
   public ?string $image = null;
 
   /**
+   * URL of the back button shown instead of the picto or the image (page of an element: its list), null for none.
+   *
+   * @var string|null
+   */
+  public ?string $backUrl = null;
+
+  /**
+   * Label of the back button (aria-label and title), null for "actions.back" of the domain austral.
+   *
+   * @var string|null
+   */
+  public ?string $backLabel = null;
+
+  /**
    * @var bool
    */
   public bool $sticky = true;
@@ -85,6 +100,12 @@ final class Headband
 
     $resolver->setDefault('image', null)
       ->setAllowedTypes('image', ['null', 'string']);
+
+    $resolver->setDefault('backUrl', null)
+      ->setAllowedTypes('backUrl', ['null', 'string']);
+
+    $resolver->setDefault('backLabel', null)
+      ->setAllowedTypes('backLabel', ['null', 'string']);
 
     $resolver->setDefault('sticky', true)
       ->setAllowedTypes('sticky', ['bool']);

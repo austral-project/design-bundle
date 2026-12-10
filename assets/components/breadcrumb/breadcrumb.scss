@@ -56,6 +56,14 @@ $breadcrumb: (
       }
       > .button {
         --button-min-width: auto;
+        .entitled {
+          overflow: hidden;
+          white-space: nowrap;
+          max-width: 30rem;
+          text-overflow: ellipsis;
+          overflow-x: clip;
+          overflow-y: visible;
+        }
       }
     }
   }

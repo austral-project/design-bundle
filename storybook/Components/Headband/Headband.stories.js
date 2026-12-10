@@ -47,6 +47,18 @@ export const TitleOnly = {
   }),
 };
 
+export const WithBack = {
+  render: () => ({
+    template: twig`
+      <div class="area-container area-storybook-demo section-theme-primary">
+        <div class="section-storybook-demo">
+          <twig:Austral:Headband title="John Doe" subTitle="Users" backUrl="#" sticky="{{ false }}"/>
+        </div>
+      </div>
+    `
+  }),
+};
+
 export const WithBottom = {
   render: () => ({
     template: twig`

@@ -8,31 +8,41 @@
  #}
 {#
  # Headband: the top bar of a page. Above [data-sticky-keep]: the subtitle, hidden when the bar is sticky; the main
- # line (picto, title, actions) stays visible. Styles: assets/components/headband.
+ # line (picto, title, actions) stays visible. backUrl: a back button in the place of the picto or the image (page of
+ # an element, back to its list), label backLabel or actions.back. Styles: assets/components/headband.
  #}
 {%- set actionsHtml -%}{% block actions %}{% endblock %}{%- endset -%}
 {%- set bottomHtml -%}{% block bottom %}{% endblock %}{%- endset -%}
 <header {{ attributes.defaults({class: 'headband'}) }}{% if sticky %} data-sticky-bandeau=""{% endif %}>
-  <div class="headband-main" data-sticky-keep="">
-    {%- if image -%}
-      <div class="headband-visual"><img src="{{ image }}" alt=""></div>
-    {%- elseif picto -%}
-      <div class="headband-visual headband-visual--picto"><twig:Austral:Picto name="{{ picto }}"/></div>
-    {%- endif -%}
-    <div class="headband-title">
-      <twig:Austral:Title htmlTag="{{ htmlTag }}" size="xl" value="{{ title|e }}">
-        <twig:block name="before">
-          {%- if subTitle -%}
-              <span class="subtitle">{{ subTitle }}</span>
-          {%- endif -%}
-        </twig:block>
-      </twig:Austral:Title>
+  <div class="headband-content" data-sticky-keep="">
+    <div class="headband-main">
+      {%- if backUrl -%}
+        {%- set back_label = backLabel ?: 'actions.back'|trans({}, 'austral') -%}
+        <div class="headband-visual headband-visual--back">
+          <twig:Austral:Button href="{{ backUrl }}" entitled="{{ back_label }}" title="{{ back_label }}" aria-label="{{ back_label }}" hideEntitled="{{ true }}" theme="ghost" color="primary" size="sm" class="headband-back">
+            <twig:block name="picto"><twig:Austral:Picto name="austral-picto/arrow-left"/></twig:block>
+          </twig:Austral:Button>
+        </div>
+      {%- elseif image -%}
+        <div class="headband-visual"><img src="{{ image }}" alt=""></div>
+      {%- elseif picto -%}
+        <div class="headband-visual headband-visual--picto"><twig:Austral:Picto name="{{ picto }}"/></div>
+      {%- endif -%}
+      <div class="headband-title">
+        <twig:Austral:Title htmlTag="{{ htmlTag }}" size="xl" value="{{ title|e }}">
+          <twig:block name="before">
+            {%- if subTitle -%}
+                <span class="subtitle">{{ subTitle }}</span>
+            {%- endif -%}
+          </twig:block>
+        </twig:Austral:Title>
+      </div>
+      {%- if actionsHtml|trim -%}
+        <div class="headband-actions">{{ actionsHtml }}</div>
+      {%- endif -%}
     </div>
-    {%- if actionsHtml|trim -%}
-      <div class="headband-actions">{{ actionsHtml }}</div>
+    {%- if bottomHtml|trim -%}
+      <div class="headband-bottom">{{ bottomHtml }}</div>
     {%- endif -%}
   </div>
-  {%- if bottomHtml|trim -%}
-    <div class="headband-bottom">{{ bottomHtml }}</div>
-  {%- endif -%}
 </header>

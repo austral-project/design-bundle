@@ -21,12 +21,23 @@ import abstractComponent from "@austral/design/core/abstract/abstractComponent";
  * The CSS variable --sticky-offset of the element is the position of its part [data-sticky-keep]: with
  * "top: calc(-1 * var(--sticky-offset))", only this part stays visible. The element gets the class "sticky" and the
  * body "is-bandeau-sticky" when it reaches its top (stuck, or scrolled past when a parent hides the overflow).
+ *
+ * The bar is smaller when it is sticky (padding, title): the browser must not move the scroll to keep the content
+ * in place (scroll anchoring of Firefox, disabled by components/headband), otherwise the bar jumps. The class is
+ * removed a few pixels after the threshold where it is added, so that it never switches back and forth.
  */
 export default class Sticky extends abstractComponent {
 
   static initComponent() {
     super.initComponent("sticky-bandeau");
   }
+
+  /**
+   * Pixels between the threshold where the class "sticky" is added and the one where it is removed.
+   *
+   * @type {number}
+   */
+  static HYSTERESIS = 6;
 
   create() {
     this.ticking = false;
@@ -39,6 +50,11 @@ export default class Sticky extends abstractComponent {
     // On the window: removed when the component is destroyed (reload of the content), see abstractComponent
     this.addExternalListener("scroll", () => this.requestUpdate(), window, {passive: true});
     this.addExternalListener("resize", () => {
+      this.updateOffset();
+      this.requestUpdate();
+    }, window, {passive: true});
+    // The fonts and the images change the position measured at the creation
+    this.addExternalListener("load", () => {
       this.updateOffset();
       this.requestUpdate();
     }, window, {passive: true});
@@ -69,8 +85,9 @@ export default class Sticky extends abstractComponent {
    * @return {void}
    */
   updateOffset() {
-    const keep = this.element.querySelector("[data-sticky-keep]");
-    this.element.style.setProperty("--sticky-offset", (keep ? keep.offsetTop : 0)+"px");
+    const element = this.element;
+    const keep = element.querySelector("[data-sticky-keep]");
+    element.style.setProperty("--sticky-offset", (keep ? keep.offsetTop : 0)+"px");
   }
 
   /**
@@ -78,7 +95,8 @@ export default class Sticky extends abstractComponent {
    */
   update() {
     const top = parseFloat(window.getComputedStyle(this.element).top);
-    const sticky = window.scrollY > 0 && this.element.getBoundingClientRect().top <= (Number.isNaN(top) ? 0 : top) + 1;
+    const threshold = (Number.isNaN(top) ? 0 : top) + 1 + (this.element.classList.contains("sticky") ? Sticky.HYSTERESIS : 0);
+    const sticky = window.scrollY > 0 && this.element.getBoundingClientRect().top <= threshold;
     this.element.classList.toggle("sticky", sticky);
     document.body.classList.toggle("is-bandeau-sticky", sticky);
   }

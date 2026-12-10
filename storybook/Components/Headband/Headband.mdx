@@ -6,7 +6,7 @@ import * as Headband from './Headband.stories.js';
 
 # Headband
 
-The top bar of a page (<code>Austral:Headband</code>): its title, subtitle, picto or image and actions. The way back is the breadcrumb of the page. Sticky by default: when the page is scrolled, only its main line stays at the top of the window.
+The top bar of a page (<code>Austral:Headband</code>): its title, subtitle, picto or image and actions. On the page of an element (form, detail), <code>backUrl</code> puts a back button in the place of the picto or the image. Sticky by default: when the page is scrolled, only its main line stays at the top of the window.
 
 ## Examples
 
@@ -15,6 +15,9 @@ The top bar of a page (<code>Austral:Headband</code>): its title, subtitle, pict
 
 ### Title only
 <Canvas of={Headband.TitleOnly} />
+
+### With a back button
+<Canvas of={Headband.WithBack} />
 
 ### With a line under it
 <Canvas of={Headband.WithBottom} />
@@ -62,6 +65,16 @@ The top bar of a page (<code>Austral:Headband</code>): its title, subtitle, pict
       <td><code>image</code></td>
       <td><code>null</code></td>
       <td>URL of an image, in place of the picto</td>
+    </tr>
+    <tr>
+      <td><code>backUrl</code></td>
+      <td><code>null</code></td>
+      <td>URL of a back button shown in place of the picto or the image (page of an element: back to its list)</td>
+    </tr>
+    <tr>
+      <td><code>backLabel</code></td>
+      <td><code>null</code></td>
+      <td>label of the back button (<code>aria-label</code>, <code>title</code>); <code>actions.back</code> (domain <code>austral</code>) when null</td>
     </tr>
     <tr>
       <td><code>sticky</code></td>

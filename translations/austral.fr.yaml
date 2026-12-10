@@ -1,4 +1,5 @@
 actions:
+  back:                                         Retour
   new_window:                                   "%label% (nouvelle fenêtre)"
 
 notification:

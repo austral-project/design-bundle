@@ -26,13 +26,18 @@ $headband: (
     border-color:             var(--content-border-color),
     z-index:                  100,
     subtitle-color:           var(--section-base-md),
-    visual-size:              5rem,
+    visual-size:              4rem,
     visual-radius:            var(--radius-md),
     visual-background-color:  var(--color-1-10),
     sticky-shadow-color:      var(--others-neutral-dark-opacity-md),
     duration:                 .25s,
   ),
 );
+
+// A page with a sticky bar: no scroll anchoring (Firefox moves the scroll when the bar changes height, the bar jumps)
+html:has(.headband[data-sticky-bandeau]) {
+  overflow-anchor: none;
+}
 
 // The bar keeps its height when it sticks: its top (the subtitle) goes above the window, by a negative top
 // (--sticky-offset: position of [data-sticky-keep], set by components/sticky). The page under it does not move.
@@ -46,24 +51,36 @@ $headband: (
   border-bottom: 1px solid transparent;
   background: var(--headband-background-color);
   transition: border-color var(--headband-duration) linear, box-shadow var(--headband-duration) linear;
-
+  .headband-content {
+    padding: var(--headband-padding);
+  }
   &[data-sticky-bandeau] {
     position: sticky;
     top: calc(-1 * var(--sticky-offset, 0px));
     &.sticky {
+      --headband-padding: var(--margin-2xs) 0 var(--margin-3xs);
       .headband-main {
         @include flex.align-items(center);
-        --headband-padding: var(--margin-3xs);
-        .title-area.title-xl .title .value {
-          --font-size: var(--fonts-font-1-xl-size);
-          --font-line-height: var(--fonts-font-1-xl-line-height);
-        }
-        .title-area.title-xl .title .before {
-          --font-size: var(--fonts-font-1-xs-size);
-          --font-line-height: var(--fonts-font-1-xs-line-height);
+        .title-area.title-xl {
+          .title {
+            .value {
+              --font-size: var(--fonts-font-1-xl-size);
+              --font-line-height: var(--fonts-font-1-xl-line-height);
+            }
+            .before {
+              --font-size: var(--fonts-font-1-xs-size);
+              --font-line-height: var(--fonts-font-1-xs-line-height);
+            }
+          }
         }
         .headband-title {
           min-height: auto;
+        }
+        .headband-visual--back {
+          max-width: var(--headband-visual-size);
+          margin-right: 0;
+          opacity: 1;
+          visibility: visible;
         }
       }
     }
@@ -83,13 +100,17 @@ $headband: (
 
   .headband-main {
     @include flex.display();
-    @include flex.align-items(flex-end);
+    @include flex.align-items(center);
     transition: padding var(--headband-duration) linear;
     gap: var(--headband-gap);
-    padding: var(--headband-padding);
-    .title-area.title-xl .title .value,
-    .title-area.title-xl .title .before {
-      @include global.transition-default();
+    .title-area.title-xl {
+      .title {
+        --title-gap: 0;
+        .value,
+        .before {
+          @include global.transition-default();
+        }
+      }
     }
   }
   .headband-visual {
@@ -110,18 +131,39 @@ $headband: (
     &.headband-visual--picto {
       background: var(--headband-visual-background-color);
     }
+    &.headband-visual--back {
+      @include global.transition-default();
+      flex: 0 0 auto;
+      max-width: 0;
+      margin-right: calc(-1 * var(--headband-gap));
+      overflow: hidden;
+      opacity: 0;
+      visibility: hidden;
+    }
   }
   .headband-title {
     @include flex.display();
-    @include flex.align-items(flex-end);
+    @include flex.align-items(center);
     transition: min-height var(--headband-duration) linear;
     min-height: 4.8rem;
     flex: 1 1 auto;
     min-width: 0;
+    .title-area {
+      width: 100%;
+      .title {
+        width: 100%;
+        .value {
+          text-overflow: ellipsis;
+          white-space: nowrap;
+          width: 100%;
+          overflow-x: clip;
+          overflow-y: visible;
+        }
+      }
+    }
   }
   .headband-actions {
     @include flex.display();
-    @include flex.wrap(wrap);
     @include flex.align-items(center);
     @include flex.justify-content(flex-end);
     gap: var(--margin-2xs);
@@ -144,5 +186,8 @@ $headband: (
   .headband,
   .headband * {
     transition: none;
+    .headband-visual--back {
+      transition: none;
+    }
   }
 }
