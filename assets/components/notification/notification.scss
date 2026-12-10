@@ -1,0 +1,118 @@
+/*!
+ * This file is part of the Austral Design Bundle package.
+ *
+ * (c) Austral <support@austral.dev>
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+
+@use "sass:map";
+@use "./../../styles/mixin/global" as global;
+@use "./../../styles/config/config" as config;
+@use "./../../styles/mixin/declaration";
+
+// -------------------------------------------------------------------
+// Declaration of the notifications (module Notification: [data-notifications], [data-notification])
+// -------------------------------------------------------------------
+// A stack fixed on the screen (top right, full width on mobile), one notification by flash message.
+// Variables of the theme: --notification-<variant>-<property> (e.g. $notification-default-width: 36rem;).
+// Variants: success, info, warning, error (colors of the status, as Austral:Status).
+$notification: (
+  default: (
+    width:            36rem,
+    offset:           2rem,
+    gap:              1rem,
+    padding:          1.2rem 1.6rem,
+    radius:           var(--radius-md),
+    background-color: var(--section-neutral-light),
+    color:            var(--section-neutral-dark),
+    border-color:     var(--section-neutral-dark),
+    shadow-color:     var(--others-neutral-dark-opacity-sf),
+    duration:         .25s,
+    z-index:          1100,
+  ),
+  success: (border-color: var(--others-info-succes-sg), background-color: var(--others-info-succes-lg), color: var(--others-info-succes-sg)),
+  info:    (border-color: var(--others-info-info-sg), background-color: var(--others-info-info-lg), color: var(--others-info-info-sg)),
+  warning: (border-color: var(--others-info-warning-sg), background-color: var(--others-info-warning-lg), color: var(--others-info-warning-sg)),
+  error:   (border-color: var(--others-info-error-sg), background-color: var(--others-info-error-lg), color: var(--others-info-error-sg)),
+);
+
+.notifications {
+  @include declaration.declaration(notification, (default: map.get($notification, default)));
+  position: fixed;
+  z-index: var(--notification-z-index);
+  top: var(--notification-offset);
+  right: var(--notification-offset);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--notification-gap);
+  width: var(--notification-width);
+  max-width: calc(100vw - 2 * var(--notification-offset));
+  pointer-events: none;
+  @media #{config.$media-mobile-max} {
+    left: var(--notification-offset);
+    width: auto;
+  }
+  &:empty {
+    display: none;
+  }
+}
+
+.notification {
+  @include declaration.declaration(notification, $notification, (
+    success: "&.notification-success",
+    info:    "&.notification-info",
+    warning: "&.notification-warning",
+    error:   "&.notification-error",
+  ));
+  @include global.box-shadow-arguments(0 0 2rem 0 var(--notification-shadow-color));
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  box-sizing: border-box;
+  width: 100%;
+  padding: var(--notification-padding);
+  border-left: .4rem solid var(--notification-border-color);
+  border-radius: var(--notification-radius);
+  background: var(--notification-background-color);
+  color: var(--notification-color);
+  pointer-events: auto;
+  opacity: 0;
+  transform: translateX(1.5rem);
+  transition: opacity var(--notification-duration) linear, transform var(--notification-duration) ease-out;
+  &.is-visible {
+    opacity: 1;
+    transform: none;
+  }
+  .notification-text {
+    flex: 1;
+    margin: 0;
+  }
+  .notification-close {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.4rem;
+    height: 2.4rem;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-sm, .4rem);
+    background: transparent;
+    color: inherit;
+    font-size: 1.8rem;
+    line-height: 1;
+    cursor: pointer;
+    &:focus-visible {
+      outline: .2rem solid currentColor;
+      outline-offset: .2rem;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    transform: none;
+    transition: none;
+  }
+}

@@ -26,6 +26,23 @@ return [
 
 ## Breaking changes
 
+### Notifications instead of SweetAlert2
+
+The module `AlertSwal` and SweetAlert2 are removed (inline styles blocked by the CSP, outside the design system).
+Remove `sweetalert2` from the `package.json` of the project if nothing else uses it.
+
+| 3.1 | 4.0 |
+|-----|-----|
+| `<div data-message-text="…" data-message-status="success">` | `{{ include('@AustralDesign/components/notification/notifications.html.twig', {flashes: app.flashes}) }}` |
+| `utils.alert.showToast({title, icon})`, event `alertSwal::showToast` | `notify({text, status})` of `@austral/design/utils/notification`, event `notification::show` |
+| `utils.alert.showPopup()`, event `alertSwal::showPopup` | no replacement: confirmation modal (`data-confirm`) |
+| `Config.disableModule("AlertSwal")`, hook `alertSwal.initialise` | `Config.disableModule("Notification")`, hook `notification.initialise` |
+| `LibLoader.sweetalert()` | removed |
+
+```bash
+grep -rn "AlertSwal\|alertSwal\|sweetalert\|utils/alert\|data-message-text" assets templates
+```
+
 ### Styles and scripts
 
 The bundle ships no compiled build anymore, and WebpackEncoreBundle with its build configuration is no longer

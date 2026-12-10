@@ -1,0 +1,24 @@
+{#-
+ # Notifications of the page (flash messages), behaviour by the module Notification of the design system.
+ #
+ #   {{ include('@AustralDesign/components/notification/notifications.html.twig', {flashes: app.flashes}) }}
+ #
+ # flashes: messages by type, already translated (type success, info, warning or error; notice is info, danger is
+ # error, another type is info). error stays until it is closed, the others leave after a few seconds.
+ # The stack is also used for the notifications of a script (event notification::show).
+-#}
+{%- set statuses = {success: 'success', info: 'info', notice: 'info', warning: 'warning', error: 'error', danger: 'error'} -%}
+{%- set closeLabel = 'notification.close'|trans({}, 'austral') -%}
+<div class="notifications" data-notifications data-notifications-close="{{ closeLabel }}">
+  {%- for type, messages in flashes|default({}) -%}
+    {%- set status = statuses[type] ?? 'info' -%}
+    {%- for message in messages -%}
+      <div class="notification notification-{{ status }}" role="{{ status == 'error' ? 'alert' : 'status' }}" data-notification="{{ status }}">
+        <p class="notification-text">{{ message }}</p>
+        <button type="button" class="notification-close" data-notification-close aria-label="{{ closeLabel }}">
+          <twig:Austral:Picto name="austral-picto/cross" size="sm"/>
+        </button>
+      </div>
+    {%- endfor -%}
+  {%- endfor -%}
+</div>

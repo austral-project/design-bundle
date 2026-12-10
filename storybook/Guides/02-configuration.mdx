@@ -35,7 +35,6 @@ A common pattern is to enable Storybook-only modules conditionally:
 
 ```js
 if (window.STORYBOOK === undefined) {
-  Config.disableModule("AlertSwal");
   Config.disableModule("Storybook");
 }
 ```
@@ -51,8 +50,8 @@ if (window.STORYBOOK === undefined) {
   </thead>
   <tbody>
     <tr>
-      <td><code>AlertSwal</code></td>
-      <td>Alert / toast / confirmation dialogs (SweetAlert-based).</td>
+      <td><code>Notification</code></td>
+      <td>Notifications fixed on the screen: the flash messages of the page and <code>notification::show</code> (no library).</td>
     </tr>
     <tr>
       <td><code>Components</code></td>

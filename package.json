@@ -58,7 +58,6 @@
     "js-beautify": "^1.15.0",
     "sortablejs": "^1.15.7",
     "suneditor": "^3.4.3",
-    "sweetalert2": "^11.0.0",
     "uuid": "^13.0.0"
   },
   "peerDependenciesMeta": {
@@ -93,9 +92,6 @@
       "optional": true
     },
     "suneditor": {
-      "optional": true
-    },
-    "sweetalert2": {
       "optional": true
     },
     "uuid": {

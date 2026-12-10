@@ -148,7 +148,7 @@ export default class Page extends abstractModule {
     this.gsap.globalTimeline.clear();
     await Config.getModule("Components")?.initilizeComponents(0);
     await Config.getModule("ReloadTrigger")?.loadReloadTriggers();
-    Config.getModule("AlertSwal")?.initFlashMessages(document);
+    Config.getModule("Notification")?.init(document);
     DomEventManager.dispatch("lazy-loading::refresh");
     FocusManager.restoreCurrentFocus();
     await Hook.run('page.init.end', {

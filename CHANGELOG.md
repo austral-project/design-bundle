@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- Notifications (module `Notification`, template `@AustralDesign/components/notification/notifications.html.twig`, styles `assets/components/notification`, variables `--notification-*`): the flash messages of the page in a stack fixed on the screen (top right, full width on mobile), in the colors of the statuses; `success` / `info` leave after 5 s, `warning` after 8 s, `error` stays until it is closed (`data-notification-timeout`), the time stops while hovered or focused; close button (`notification.close`, domain `austral`, en/fr), roles `status` / `alert`, `prefers-reduced-motion`; also after a ReloadTrigger. From a script: event `notification::show` or `notify()` of `@austral/design/utils/notification`; story Components/Notification
 - List theme: `body_attr` of the view (list-bundle) on the `<tbody>` / `<ol>` of the rows; styles of a sortable list (`.austral-list-sort`, handle `.austral-list-sort-handle`)
 - Component `sortable`: `data-sortable-form` (selector of a form) sends the new order by that form after a move, its fields `data-sortable-form-field` (`ids[]`) written with the `data-sortable-id` of the elements (POST + CSRF, ReloadTrigger), instead of the JSON `positions` of `data-sortable-update`
 - List theme: `is_internal` and `target` of an action (list-bundle) are given to `Austral:Button`: a link with `is_internal` false or the target `_blank` is a normal link (in the same tab without target), the others are loaded by the ReloadTrigger module
@@ -87,6 +88,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Removed
 
+- **BREAKING** The module `AlertSwal` and SweetAlert2 (`sweetalert2` removed from the `peerDependencies`, `LibLoader.sweetalert()` removed): its styles were injected inline (blocked by the CSP) and not those of the design system. The flash messages are shown by the module `Notification`; `utils/alert` (`showToast()`, `showPopup()`) is replaced by `utils/notification` (`notify()`), the hook `alertSwal.initialise` by `notification.initialise`, the elements `[data-message-text]` by the template of the notifications; the component `clipboard` shows its message by `Notification`. No replacement for `showPopup()`: use the confirmation modal (`data-confirm`)
 - The templates of 3.1 (`Components/*`, `Guidelines/*`, `SVG/*`) and the popin, replaced by the Twig components
 - The scripts of the guideline of the content blocks (`guideline`, `guideline-components`: CodeMirror view of the code, preview of the website in an iframe), no longer used
 - The global `window.Austral` of 3.1: import from `@austral/design`

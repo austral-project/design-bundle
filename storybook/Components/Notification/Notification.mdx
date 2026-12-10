@@ -1,0 +1,48 @@
+import { Canvas, Meta } from '@storybook/addon-docs';
+
+import * as Notification from './Notification.stories.js';
+
+<Meta of={Notification} title="Components/Notification"/>
+
+# Notification
+
+The flash messages of the page, in a stack fixed on the screen (top right, full width on mobile). The module
+`Notification` gives them their behaviour at each initialization of the page, also after a ReloadTrigger. It replaces
+the module `AlertSwal` and SweetAlert2 (4.0).
+
+<Canvas of={Notification.FlashMessages} />
+
+## Template
+
+```twig
+{{ include('@AustralDesign/components/notification/notifications.html.twig', {flashes: app.flashes}) }}
+```
+
+`flashes`: the messages by type, already translated. Types: `success`, `info` (`notice`), `warning`, `error`
+(`danger`); another type is `info`.
+
+| Status | Time on screen | Role |
+|--------|----------------|------|
+| `success`, `info` | 5 s | `status` |
+| `warning` | 8 s | `status` |
+| `error` | until it is closed | `alert` |
+
+`data-notification-timeout` (ms, `0`: stays) changes the time of one notification. The time stops while the pointer
+is over the notification or the focus is in it. Each one has a close button (`notification.close`, domain `austral`).
+No movement with `prefers-reduced-motion`.
+
+## From a script
+
+```js
+import { notify } from "@austral/design/utils/notification";
+
+notify({ text: "Copied.", status: "success" });
+// or: DomEventManager.dispatch("notification::show", { text, status, timeout });
+```
+
+The text is written with `textContent` (never HTML).
+
+## Theme
+
+Variables `--notification-<variant>-<property>` (variants `success`, `info`, `warning`, `error`), e.g.
+`$notification-default-width: 40rem;`.

@@ -28,7 +28,6 @@ await LibLoader.loadGSAPPlugin('SplitText');
 await LibLoader.loadGSAPPlugin('ScrollTrigger');
 await LibLoader.loadGSAPPlugin('InertiaPlugin');
 await LibLoader.clipboard();
-await LibLoader.sweetalert();
 
 export default {
   render: (args) => ({

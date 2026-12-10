@@ -58,14 +58,6 @@ export default class LibLoader {
     return this._loadedPlugins[name];
   }
 
-  static async sweetalert() {
-    if (!this._swal) {
-      const { default: Swal } = await import(/* webpackChunkName: "sweetalert2" */ "sweetalert2");
-      this._swal = Swal;
-    }
-    return this._swal;
-  }
-
   static async clipboard() {
     if (!this._clipboard) {
       const { default: ClipboardJS } = await import(/* webpackChunkName: "clipboard" */ "clipboard");

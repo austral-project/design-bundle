@@ -1,6 +1,9 @@
 actions:
   new_window:                                   "%label% (nouvelle fenêtre)"
 
+notification:
+  close:                                        Fermer
+
 confirm:
   title:                                        Confirmer ?
   'yes':                                        Confirmer
