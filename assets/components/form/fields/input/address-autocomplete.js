@@ -270,20 +270,7 @@ export default class AddressAutocomplete extends abstractField {
       "state": ""
     }, addressParameters);
 
-    let button = document.createElement("button");
-    button.setAttribute("type", "button");
-
-    const pictoLeftContent = IconRegistry.get("austral-picto/pin")?.source;
-    let pictoLeft;
-    if(pictoLeftContent)
-    {
-      pictoLeft = document.createElement("span");
-      pictoLeft.classList.add("picto");
-      pictoLeft.classList.add("stroke");
-      pictoLeft.innerHTML = pictoLeftContent;
-    }
-
-    button.innerHTML = (pictoLeft ? pictoLeft.innerHTML : "") + "<span class='entitled'>"+addressParameters.entitled+"</span>";
+    let button = this.createChoiceButton(addressParameters.entitled);
     let autocompleteElement = document.createElement("div");
     autocompleteElement.classList.add('autocomplete-element');
     if (nbElement === 0) {
@@ -341,6 +328,39 @@ export default class AddressAutocomplete extends abstractField {
 
   }
 
+
+  /**
+   * createChoiceButton
+   * The button of a suggestion: a clone of the Austral:Button (picto pin) of the <template data-address-autocomplete-template>
+   * rendered by the Input template, its entitled and title written with textContent; a minimal button without template.
+   *
+   * @param {string} entitled
+   *
+   * @return {HTMLElement}
+   */
+  createChoiceButton(entitled) {
+    const template = this.element.closest(".field")?.querySelector("template[data-address-autocomplete-template]");
+    const model = template?.content.querySelector("button");
+    let button;
+    let entitledElement = null;
+    if(model) {
+      button = model.cloneNode(true);
+      entitledElement = button.querySelector(".entitled");
+    }
+    else {
+      button = document.createElement("button");
+      button.setAttribute("type", "button");
+    }
+    if(!entitledElement) {
+      entitledElement = document.createElement("span");
+      entitledElement.classList.add("entitled");
+      button.appendChild(entitledElement);
+    }
+    entitledElement.textContent = entitled;
+    button.setAttribute("title", entitled);
+
+    return button;
+  }
 
   open() {
     this.autocompleteContainer.classList.add("view");

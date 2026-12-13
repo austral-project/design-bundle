@@ -1,0 +1,68 @@
+/*!
+ * This file is part of the Austral Design Bundle package.
+ *
+ * (c) Austral <support@austral.dev>
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+@use "./../../styles/mixin/global" as global;
+@use "./../../styles/mixin/flex" as flex;
+@use "./../../styles/config/font" as font;
+@use "./../../styles/mixin/declaration";
+
+// -------------------------------------------------------------------
+// Declaration of the tag (Austral:Tag): a neutral tag, its picto and its text
+// -------------------------------------------------------------------
+// Variables of the theme: --tag-<variant>-<property> (e.g. $tag-primary-background-color: var(--color-1-10);).
+// Variants: size-sm (smaller), size-lg (larger), color-primary, color-secondary (the colors; neutral by default).
+// font: class of the font of the text (not a variable).
+$tag: (
+  default: (
+    gap:              var(--margin-3xs),
+    padding:          .4rem 1.2rem,
+    radius:           var(--radius-lg),
+    background-color: var(--color-2-10),
+    color:            var(--base-400),
+    picto-size:       1.6rem,
+    font:             font-1-sm,
+  ),
+  size-sm: (padding: .2rem .8rem, picto-size: 1.4rem),
+  size-lg: (padding: .6rem 1.6rem, picto-size: 2rem, font: font-1-md),
+  color-primary: (background-color: var(--color-1-10), color: var(--section-color-1-md)),
+  color-secondary: (background-color: var(--color-3-10), color: var(--color-3-400)),
+);
+
+.tag-area {
+  @include declaration.declaration(tag, $tag, (
+    size-sm:         "&.size-sm",
+    size-lg:         "&.size-lg",
+    color-primary:   "&.color-primary",
+    color-secondary: "&.color-secondary",
+  ), (), (font: "&"));
+  @include flex.display(inline-flex);
+  @include flex.align-items(center);
+  gap: var(--tag-gap);
+  @include global.box-sizing(border-box);
+  max-width: 100%;
+  padding: var(--tag-padding);
+  @include global.radius(var(--tag-radius));
+  background: var(--tag-background-color);
+  color: var(--tag-color);
+  white-space: nowrap;
+
+  .tag-picto {
+    @include flex.display(inline-flex);
+    @include flex.shrink(0);
+    .picto {
+      --picto-svg-color: var(--tag-color);
+      --picto-width: var(--tag-picto-size);
+      --picto-height: var(--tag-picto-size);
+    }
+  }
+
+  .tag-value {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}

@@ -8,6 +8,7 @@
  */
 @use "./../../styles/mixin/global" as global;
 @use "./../../styles/mixin/flex" as flex;
+@use "./../../styles/mixin/grid" as grid;
 @use "./../../styles/config/font" as font;
 @use "./../../styles/mixin/declaration";
 @use "./../../styles/config/variables/austral" as austral;
@@ -20,6 +21,15 @@
 // Variants color-1 to color-6: background of the tile, by its position (blue, yellow, red, green, purple, grey), and
 // background of a picto of the design system (a picto without illustration: white, on the dark tone of the color, its
 // shadow towards the bottom and the right in the light tone, as the illustrations).
+// Variants size-sm and size-lg (class size-<size>, md by default): width, spacing, pictos, images and title.
+// Variant size-xs (class size-xs): tiles of a picto only (e.g. a library of pictos), the title visually hidden; width
+// is the min width of a tile, as many tiles by row as the width allows (a grid), the picto or the image centred.
+// Variant theme-outline (class theme-outline, soft by default): neutral background, a border and a radius, the picto of
+// the design system in a neutral color, whatever the color of the tile.
+// Variant picto-background-none (class picto-background-none, prop pictoBackground false): a picto of the design system
+// without its coloured square and its shadow, in the color of the titles, whatever the color or the theme of the tile.
+// current-color: border of the current tile (a button aria-pressed="true", a link aria-current), e.g. the value of a
+// choice.
 // title-font: class of the font of the title (not a variable).
 $tiles: (
   default: (
@@ -31,8 +41,13 @@ $tiles: (
     image-size:         8rem,
     image-radius:       1.5rem,
     background-color:   var(--color-2-10),
+    border-width:       0,
+    border-color:       transparent,
+    border-color-hover: transparent,
+    radius:             0,
     title-color:        var(--content-title-color),
     focus-color:        var(--content-border-color-active),
+    current-color:      var(--content-border-color-active),
     shadow-color:       var(--others-neutral-dark-opacity-sf),
     design-picto-size:  3.8rem,
     design-picto-radius: 1.5rem,
@@ -42,12 +57,66 @@ $tiles: (
     design-picto-shadow-color: var(--color-2-300),
     title-font:         font-1-xl,
   ),
+  size-xs: (
+    width:              5.6rem,
+    gap:                .8rem,
+    padding:            .8rem,
+    picto-size:         2.4rem,
+    picto-illustration: 3.2rem,
+    image-size:         2.4rem,
+    image-radius:       0,
+    design-picto-size:  2rem,
+    design-picto-radius: .6rem,
+    design-picto-shadow-offset: 0,
+  ),
+  size-sm: (
+    width:              calc((100% - (var(--tiles-gap) * 5)) / 6),
+    gap:                1.2rem,
+    padding:            1.6rem,
+    picto-size:         3.6rem,
+    picto-illustration: 4.8rem,
+    image-size:         4.8rem,
+    image-radius:       1rem,
+    design-picto-size:  2.2rem,
+    design-picto-radius: 1rem,
+    design-picto-shadow-offset: .3rem,
+    title-font:         font-1-md,
+  ),
+  size-lg: (
+    width:              calc((100% - (var(--tiles-gap) * 3)) / 4),
+    gap:                2.4rem,
+    padding:            4.5rem,
+    picto-size:         8rem,
+    picto-illustration: 10.4rem,
+    image-size:         10.4rem,
+    image-radius:       2rem,
+    design-picto-size:  5rem,
+    design-picto-radius: 2rem,
+    design-picto-shadow-offset: .6rem,
+    title-font:         font-1-2xl,
+  ),
+  theme-outline: (
+    background-color:   var(--section-neutral-light),
+    border-width:       1px,
+    border-color:       var(--content-border-color),
+    border-color-hover: var(--content-border-color-hover),
+    radius:             var(--radius-md),
+    design-picto-color: var(--content-title-color),
+    design-picto-background-color: var(--color-2-10),
+    design-picto-shadow-offset: 0,
+  ),
   color-1: (background-color: var(--color-6-50), design-picto-background-color: var(--color-6-400), design-picto-shadow-color: var(--color-6-300)),
   color-2: (background-color: var(--color-4-10), design-picto-background-color: var(--color-4-400), design-picto-shadow-color: var(--color-4-300)),
   color-3: (background-color: var(--color-5-10), design-picto-background-color: var(--color-5-400), design-picto-shadow-color: var(--color-5-300)),
   color-4: (background-color: var(--color-3-10), design-picto-background-color: var(--color-3-400), design-picto-shadow-color: var(--color-3-300)),
   color-5: (background-color: var(--color-7-50), design-picto-background-color: var(--color-7-400), design-picto-shadow-color: var(--color-7-300)),
   color-6: (background-color: var(--color-2-10), design-picto-background-color: var(--color-2-400), design-picto-shadow-color: var(--color-2-300)),
+  picto-background-none: (
+    design-picto-color: var(--content-title-color),
+    design-picto-background-color: transparent,
+    design-picto-shadow-offset: 0,
+    design-picto-radius: 0,
+  ),
 );
 
 // Two tiles by row below this width
@@ -55,12 +124,19 @@ $tiles-media-small: "screen and (max-width: #{austral.$breakpoints-md})";
 
 .tiles-area {
   @include declaration.declaration(tiles, $tiles, (
+    size-xs: "&.size-xs",
+    size-sm: "&.size-sm",
+    size-lg: "&.size-lg",
     color-1: "& .tile--color-1",
     color-2: "& .tile--color-2",
     color-3: "& .tile--color-3",
     color-4: "& .tile--color-4",
     color-5: "& .tile--color-5",
     color-6: "& .tile--color-6",
+    // On the tile too: it wins over the color of the tile (higher specificity)
+    theme-outline: "&.theme-outline, &.theme-outline .tile",
+    // After theme-outline: it wins over the color and the theme
+    picto-background-none: "&.picto-background-none, &.picto-background-none .tile",
   ), (), (title-font: ".tile-title"));
   @include flex.display();
   @include flex.wrap(wrap);
@@ -80,20 +156,37 @@ $tiles-media-small: "screen and (max-width: #{austral.$breakpoints-md})";
     @include flex.display();
     @include flex.direction(column);
     @include global.transition-default(all, 200ms);
-    box-sizing: border-box;
+    @include global.box-sizing(border-box);
     height: 100%;
     aspect-ratio: 1;
     padding: var(--tiles-padding);
+    border: var(--tiles-border-width) solid var(--tiles-border-color);
+    @include global.radius(var(--tiles-radius));
     background: var(--tiles-background-color);
     color: var(--tiles-title-color);
     text-decoration: none;
     &:hover {
+      border-color: var(--tiles-border-color-hover);
       box-shadow: 0 1rem 2rem var(--tiles-shadow-color);
-      transform: translateY(-.2rem);
+      @include global.transform(translateY(-.2rem));
     }
     &:focus-visible {
       outline: 3px solid var(--tiles-focus-color);
       outline-offset: 3px;
+    }
+    // The current tile: the value of a choice (aria-pressed), the current page (aria-current)
+    &[aria-pressed="true"],
+    &[aria-current]:not([aria-current="false"]) {
+      border-color: var(--tiles-current-color);
+      box-shadow: inset 0 0 0 1px var(--tiles-current-color);
+    }
+    // A tile that is a button (htmlTag button): the look of a link
+    &.tile-button {
+      width: 100%;
+      margin: 0;
+      font: inherit;
+      text-align: left;
+      cursor: pointer;
     }
     @media #{$tiles-media-small} {
       padding: calc(var(--tiles-padding) / 2);
@@ -101,7 +194,7 @@ $tiles-media-small: "screen and (max-width: #{austral.$breakpoints-md})";
     @media (prefers-reduced-motion: reduce) {
       transition: none;
       &:hover {
-        transform: none;
+        @include global.transform(none);
       }
     }
   }
@@ -130,7 +223,7 @@ $tiles-media-small: "screen and (max-width: #{austral.$breakpoints-md})";
       @include flex.display();
       @include flex.align-items(center);
       @include flex.justify-content(center);
-      border-radius: var(--tiles-design-picto-radius);
+      @include global.radius(var(--tiles-design-picto-radius));
       background: var(--tiles-design-picto-background-color);
       box-shadow: var(--tiles-design-picto-shadow-offset) var(--tiles-design-picto-shadow-offset) 0 var(--tiles-design-picto-shadow-color);
       .picto {
@@ -145,7 +238,7 @@ $tiles-media-small: "screen and (max-width: #{austral.$breakpoints-md})";
     overflow: hidden;
     width: var(--tiles-image-size);
     height: var(--tiles-image-size);
-    border-radius: var(--tiles-image-radius);
+    @include global.radius(var(--tiles-image-radius));
     img {
       @include global.image-cover(cover);
     }
@@ -156,5 +249,35 @@ $tiles-media-small: "screen and (max-width: #{austral.$breakpoints-md})";
     width: 100%;
     font-weight: var(--fonts-font-1-weight-sb, 600);
     word-break: break-word;
+  }
+}
+
+// -------------------------------------------------------------------
+// Size xs: a picto only, centred, as many tiles by row as the width allows
+// -------------------------------------------------------------------
+.tiles-area.size-xs {
+  @include grid.display();
+  @include grid.template-columns(repeat(auto-fill, minmax(var(--tiles-width), 1fr)));
+
+  > .tile {
+    width: auto;
+    @media #{$tiles-media-small} {
+      width: auto;
+    }
+  }
+
+  .tile-link {
+    @include flex.align-items(center);
+    @include flex.justify-content(center);
+    // The title visually hidden stays in the tile
+    position: relative;
+    width: 100%;
+    @media #{$tiles-media-small} {
+      padding: var(--tiles-padding);
+    }
+  }
+
+  .tile-image img {
+    object-fit: contain;
   }
 }

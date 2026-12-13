@@ -22,9 +22,9 @@ export const Default = {
         <div class="collapse-demo" data-collapse="faq-1">
           <div class="collapse-top">
             <twig:Austral:Title htmlTag="h3" value="How do I change my password?" data-collapse-trigger="faq-1"/>
-            <button type="button" class="collapse-button" data-collapse-trigger="faq-1" aria-controls="faq-1-content" aria-expanded="false" aria-label="How do I change my password?">
-              <twig:Austral:Picto name="austral-picto/arrow-down"/>
-            </button>
+            <twig:Austral:Button htmlTag="button" type="button" theme="link" color="primary" hideEntitled="{{ true }}" class="collapse-button" entitled="How do I change my password?" aria-label="How do I change my password?" data-collapse-trigger="faq-1" aria-controls="faq-1-content" aria-expanded="false">
+              <twig:block name="picto"><twig:Austral:Picto name="austral-picto/simply-down"/></twig:block>
+            </twig:Austral:Button>
           </div>
           <div id="faq-1-content" class="collapse-content">
             <div><twig:Austral:Text value="Open your account, then the tab Security."/></div>

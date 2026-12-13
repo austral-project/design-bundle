@@ -97,7 +97,7 @@ $upload-mobile: (
       @include flex.display();
       @include flex.flex(1);
       position: relative;
-      align-self: stretch;
+      @include flex.align-self(stretch);
     }
   }
 }
@@ -115,7 +115,7 @@ $upload-mobile: (
   position: relative;
   min-height: var(--field-height);
   border: .2rem solid var(--field-drop-border-color);
-  border-radius: var(--field-radius);
+  @include global.radius(var(--field-radius));
   overflow: hidden;
   cursor: pointer;
   z-index: 10;
@@ -180,7 +180,7 @@ $upload-mobile: (
       opacity: 1;
       height: 3.6rem;
       width: 3.6rem;
-      border-radius: 100%;
+      @include global.radius(100%);
       background: var(--field-icon-background-color);
       .picto {
         --picto-svg-color: var(--field-icon-color);
@@ -193,7 +193,7 @@ $upload-mobile: (
         display: block;
         width: 100%;
         height: 100%;
-        border-radius: 50%;
+        @include global.radius(50%);
         background: var(--field-icon-background-color);
         position: absolute;
         z-index: -1;
@@ -227,7 +227,7 @@ $upload-mobile: (
       position: relative;
       height: 5rem;
       width: 5rem;
-      border-radius: 100%;
+      @include global.radius(100%);
       background: var(--field-icon-background-color);
       .picto {
         --picto-svg-color: var(--field-error-color);
@@ -295,16 +295,16 @@ $upload-mobile: (
     @include global.transition-default();
   }
   .upload-picto-left-to {
-    transform: translate(24.5px, 26.5px);
+    @include global.transform(translate(24.5px, 26.5px));
   }
   .upload-picto-left-tr {
-    transform: rotate(-13deg);
+    @include global.rotate(-13deg);
   }
   .upload-picto-right-to {
-    transform: translate(45.5px, 30.5px);
+    @include global.transform(translate(45.5px, 30.5px));
   }
   .upload-picto-right-tr {
-    transform: rotate(7deg);
+    @include global.rotate(7deg);
   }
 
   // States
@@ -313,16 +313,16 @@ $upload-mobile: (
       opacity: 1;
     }
     .upload-picto-left-to {
-      transform: translate(21.5px, 21.5px);
+      @include global.transform(translate(21.5px, 21.5px));
     }
     .upload-picto-left-tr {
-      transform: rotate(-18deg);
+      @include global.rotate(-18deg);
     }
     .upload-picto-right-to {
-      transform: translate(50.5px, 26.5px);
+      @include global.transform(translate(50.5px, 26.5px));
     }
     .upload-picto-right-tr {
-      transform: rotate(12deg);
+      @include global.rotate(12deg);
     }
   }
   &.edit {
@@ -390,14 +390,14 @@ $upload-mobile: (
 @keyframes upload-sonar {
   0% {
     opacity: 0;
-    transform: scale(1) translate(-50%, -50%);
+    @include global.transform(scale(1) translate(-50%, -50%));
   }
   50% {
     opacity: .5;
   }
   100% {
     opacity: 0;
-    transform: scale(1.5) translate(-50%, -50%);
+    @include global.transform(scale(1.5) translate(-50%, -50%));
   }
 }
 
@@ -409,23 +409,7 @@ $upload-mobile: (
   top: 0;
   right: 0;
   z-index: 30;
-  .file-upload-helper-button {
-    @include flex.display();
-    @include flex.align-items(center);
-    @include flex.justify-content(center);
-    height: 2.2rem;
-    width: 2.2rem;
-    padding: 0;
-    border: 0;
-    background: var(--field-info-background-color);
-    cursor: help;
-    border-top-right-radius: var(--radius-lg);
-    .picto {
-      --picto-svg-color: var(--field-info-color);
-      --picto-width: 1.2rem;
-      --picto-height: 1.2rem;
-    }
-  }
+  // The button: an icon-only Austral:Button (its own styles), its tooltip on hover and focus
   .file-upload-info {
     @include global.position-middle-y();
     @include global.transition-default();
@@ -499,7 +483,7 @@ $upload-mobile: (
       padding: 0 1.2rem;
       position: relative;
       min-height: 4.8rem;
-      border-radius: var(--radius-lg);
+      @include global.radius(var(--radius-lg));
       background: var(--base-50);
       .button {
         @include global.position-middle-y();

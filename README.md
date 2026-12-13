@@ -117,10 +117,20 @@ pictos of the bundle are always available.
 austral_design:
   picto:
     paths: ['%kernel.project_dir%/assets/svg']   # name="my-folder/my-picto" → assets/svg/my-folder/my-picto.svg
-    default: austral-picto/circle-help            # picto rendered without name (default value)
+    default: austral-picto/circle-help            # picto rendered without name, or for an unknown name (default value)
+    sources: ['/my-pictos.json']                  # JSON of other libraries for the field of a picto (default: none)
 ```
 
-Only SVG files are read: the component writes the file into the page.
+Only SVG files are read: the component writes the file into the page. A picto that is not a file of these folders is
+asked to the providers of pictos (services tagged `austral.design.picto_provider`, implementing
+`Austral\DesignBundle\Picto\PictoProviderInterface`), then the default picto is rendered.
+
+The field of a picto, `<twig:Austral:Form:Fields:Picto id="form_picto" name="form[picto]" value="{{ keyname }}"/>`,
+chooses a picto in a selector shared by the fields of the page: the library `austral-picto` of the bundle, the JSON
+files of `picto.sources` (format of `assets/svg/svg.json`) and the pictos registered in JavaScript (`IconRegistry`,
+event `icon-registry::register`). [graphic-items-bundle](https://github.com/austral-project/graphic-items-bundle/tree/4.x)
+adds its libraries (Simple Icons, libraries of the project, custom pictos) by itself. See the story
+Components/Form/Fields/Picto.
 
 The default values of the components (sizes, themes, colors) are the parameter `austral_design.component_default_value`.
 

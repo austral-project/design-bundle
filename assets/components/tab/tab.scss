@@ -15,18 +15,15 @@
 // -------------------------------------------------------------------
 // Declaration of the tabs (tab.js: [data-tabs], [data-tab-choice], [data-tab])
 // -------------------------------------------------------------------
-// Variables of the theme: --tabs-<variant>-<property> (e.g. $tabs-default-choice-active-color: var(--color-2-500);).
-// gap: between the choices and the panels; choice-*: the buttons of the tabs (the active one: class is-open,
-// aria-selected), border-color: the line under the choices.
+// Variables of the theme: --tabs-<variant>-<property> (e.g. $tabs-default-choice-active-border-color: var(--color-2-500);).
+// gap: between the choices and the panels; border-color: the line under the choices; choice-active-*: the underline
+// of the active choice (class is-open, aria-selected). The choices are Austral:Buttons (their own styles, the active
+// one in the current state of the button).
 $tabs: (
   default: (
     gap:                          var(--margin-md),
     choices-gap:                  var(--margin-sm),
     border-color:                 var(--content-border-color),
-    choice-padding:               var(--margin-2xs) 0,
-    choice-color:                 var(--section-base-md),
-    choice-hover-color:           var(--section-neutral-dark),
-    choice-active-color:          var(--section-neutral-dark),
     choice-active-border-color:   var(--section-color-1-md),
     choice-active-border-size:    2px,
   ),
@@ -37,23 +34,17 @@ $tabs: (
   @include flex.display();
   @include flex.direction(column);
   gap: var(--tabs-gap);
-  // The choices: the buttons with role tab (the first group of buttons of the tabs, .tabs-choices)
+  // The choices: the Austral:Buttons with role tab (the first group of buttons of the tabs, .tabs-choices)
   .tabs-choices {
     @include flex.display();
     @include flex.wrap(wrap);
     gap: var(--tabs-choices-gap);
     border-bottom: 1px solid var(--tabs-border-color);
   }
+  // The underline of the active choice, on the line of .tabs-choices (::before: ::after of the button draws its focus)
   *[data-tab-choice] {
-    @include global.transition-default();
     position: relative;
-    padding: var(--tabs-choice-padding);
-    border: 0;
-    background: none;
-    color: var(--tabs-choice-color);
-    font: inherit;
-    cursor: pointer;
-    &::after {
+    &::before {
       @include global.transition-default();
       content: "";
       position: absolute;
@@ -63,17 +54,8 @@ $tabs: (
       height: var(--tabs-choice-active-border-size);
       background: transparent;
     }
-    &:hover {
-      color: var(--tabs-choice-hover-color);
-    }
-    &:focus-visible {
-      outline: var(--highlight-size) solid var(--section-highlight-color);
-    }
-    &.is-open {
-      color: var(--tabs-choice-active-color);
-      &::after {
-        background: var(--tabs-choice-active-border-color);
-      }
+    &.is-open::before {
+      background: var(--tabs-choice-active-border-color);
     }
   }
   // The panels: hidden except the open one

@@ -151,9 +151,14 @@ abstract class Action
     }
     if ($this->isInternal)
     {
+      // Only a link with an href is loaded by the ReloadTrigger module by default: a button or a span without href
+      // never gets data-reload-trigger, unless it is given
       if (!array_key_exists('data-reload-trigger', $data))
       {
-        $data['data-reload-trigger'] = '';
+        if ('a' === $this->htmlTag && array_key_exists('href', $data))
+        {
+          $data['data-reload-trigger'] = '';
+        }
       }
       elseif (is_array($data['data-reload-trigger']))
       {

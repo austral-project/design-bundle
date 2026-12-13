@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace Austral\DesignBundle\Twig\Components\Picto;
 
+use Austral\DesignBundle\Picto\PictoProviderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\UX\TwigComponent\Attribute\PostMount;
 use Symfony\UX\TwigComponent\Attribute\PreMount;
@@ -31,11 +32,20 @@ final class Picto
   private array $componentPictoParameters;
 
   /**
-   * @param array{path: list<string>, formats: list<string>, default: string} $componentPictoParameters
+   * Providers of the pictos that are not files (tag austral.design.picto_provider), asked after the files.
+   *
+   * @var iterable<PictoProviderInterface>
    */
-  public function __construct(array $componentPictoParameters)
+  private iterable $providers;
+
+  /**
+   * @param array{path: list<string>, formats: list<string>, default: string} $componentPictoParameters
+   * @param iterable<PictoProviderInterface>                                  $providers
+   */
+  public function __construct(array $componentPictoParameters, iterable $providers = [])
   {
     $this->componentPictoParameters = $componentPictoParameters;
+    $this->providers = $providers;
   }
 
   /**
@@ -68,6 +78,10 @@ final class Picto
   }
 
   /**
+   * postMount
+   * The value of the picto (when it is not given): its file in the folders of austral_design.picto (the first folder
+   * that has it wins), else the markup of the first provider that has it, else the file of the default picto.
+   *
    * @param array<string, mixed> $data
    *
    * @return array<string, mixed>
@@ -81,22 +95,70 @@ final class Picto
     }
     if (!$this->value)
     {
-      foreach ($this->componentPictoParameters['path'] as $path)
+      if (!$this->name)
       {
-        if (!$this->name)
-        {
-          $this->name = $this->componentPictoParameters['default'];
-        }
-
-        $filepath = $path.'/'.$this->name.'.'.$this->format;
-        if (!$this->value && $this->isInFolder($filepath, $path))
-        {
-          $this->value = file_get_contents($filepath) ?: null;
-        }
+        $this->name = $this->componentPictoParameters['default'];
+      }
+      $this->value = $this->readFile($this->name) ?? $this->provide($this->name);
+      if (!$this->value && $this->name !== $this->componentPictoParameters['default'])
+      {
+        $this->value = $this->readFile($this->componentPictoParameters['default']);
       }
     }
 
     return $data;
+  }
+
+  /**
+   * readFile
+   * The content of the file of the picto in the first folder of austral_design.picto that has it.
+   *
+   * @param string $name
+   *
+   * @return string|null
+   */
+  private function readFile(string $name): ?string
+  {
+    foreach ($this->componentPictoParameters['path'] as $path)
+    {
+      $filepath = $path.'/'.$name.'.'.$this->format;
+      if ($this->isInFolder($filepath, $path))
+      {
+        $content = file_get_contents($filepath);
+        if (false !== $content && '' !== $content)
+        {
+          return $content;
+        }
+      }
+    }
+
+    return null;
+  }
+
+  /**
+   * provide
+   * The markup of the picto given by the first provider that has it.
+   *
+   * @param string $name
+   *
+   * @return string|null
+   */
+  private function provide(string $name): ?string
+  {
+    if (str_contains($name, "\0"))
+    {
+      return null;
+    }
+    foreach ($this->providers as $provider)
+    {
+      $markup = $provider->find($name);
+      if (null !== $markup && '' !== $markup)
+      {
+        return $markup;
+      }
+    }
+
+    return null;
   }
 
   /**

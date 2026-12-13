@@ -21,8 +21,9 @@ use Twig\Environment;
 
 /**
  * The notifications of the page (@AustralDesign/components/notification/notifications.html.twig): one notification by
- * flash message, in the status of its type, with a translated close button; the stack is always rendered (it also
- * receives the notifications of the scripts).
+ * flash message, in the status of its type, with a translated close button (an icon-only Austral:Button); the stack is
+ * always rendered (it also receives the notifications of the scripts, whose close button is cloned from the template
+ * data-notification-template).
  */
 final class NotificationsTemplateTest extends KernelTestCase
 {
@@ -90,6 +91,27 @@ final class NotificationsTemplateTest extends KernelTestCase
 
     self::assertSame(1, $xpath->query('//div[@data-notifications]')->length);
     self::assertSame(0, $xpath->query('//div[@data-notification]')->length);
+    self::assertSame(0, $xpath->query('//div[@data-notifications]/*')->length, 'The template is out of the stack: an empty stack stays :empty.');
+  }
+
+  public function testTheCloseButtonIsAnIconOnlyAustralButton(): void
+  {
+    $xpath = $this->render(['flashes' => ['success' => ['Saved.']]]);
+
+    foreach (['//div[@data-notification]/button[@data-notification-close]', '//template[@data-notification-template]/button[@data-notification-close]'] as $query)
+    {
+      self::assertSame(1, $xpath->query($query)->length, $query);
+      $classes = explode(' ', $xpath->evaluate('string('.$query.'/@class)'));
+      foreach (['button', 'notification-close', 'theme-link', 'color-primary', 'hide-entitled'] as $class)
+      {
+        self::assertContains($class, $classes, $query);
+      }
+      self::assertSame('button', $xpath->evaluate('string('.$query.'/@type)'));
+      self::assertSame('Close', $xpath->evaluate('string('.$query.'/@aria-label)'));
+      self::assertSame(1, $xpath->query($query.'//span[contains(@class, "picto")]/svg')->length, 'The picto austral-picto/cross.');
+      self::assertSame(0, $xpath->query($query.'[@data-reload-trigger]')->length);
+    }
+    self::assertSame(1, $xpath->query('//div[@data-notifications]/following-sibling::template[@data-notification-template]')->length, 'The template after the stack.');
   }
 
   /**

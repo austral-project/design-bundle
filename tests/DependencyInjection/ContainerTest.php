@@ -14,8 +14,15 @@ declare(strict_types=1);
 namespace Austral\DesignBundle\Tests\DependencyInjection;
 
 use Austral\DesignBundle\DependencyInjection\AustralDesignExtension;
+use Austral\DesignBundle\Picto\PictoProviderInterface;
+use Austral\DesignBundle\Picto\PictoSelectorTracker;
+use Austral\DesignBundle\Tests\Fixtures\ProviderFixture;
+use Austral\DesignBundle\Twig\Components\Form\Fields\Picto as PictoField;
+use Austral\DesignBundle\Twig\Components\Form\Fields\PictoSelector;
+use Austral\DesignBundle\Twig\Components\Picto\Picto as PictoComponent;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\DependencyInjection\Argument\TaggedIteratorArgument;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Definition;
 use Symfony\Component\Translation\IdentityTranslator;
@@ -36,14 +43,21 @@ final class ContainerTest extends TestCase
    * The components of the bundle: class => [key, template].
    */
   private const array COMPONENTS = [
+    self::COMPONENT_NAMESPACE.'Aside\\Aside' => ['Austral:Aside', '@AustralDesign/components/aside/aside.html.twig'],
     self::COMPONENT_NAMESPACE.'Avatar\\Avatar' => ['Austral:Avatar', '@AustralDesign/components/avatar/avatar.html.twig'],
     self::COMPONENT_NAMESPACE.'Breadcrumb\\Breadcrumb' => ['Austral:Breadcrumb', '@AustralDesign/components/breadcrumb/breadcrumb.html.twig'],
     self::COMPONENT_NAMESPACE.'Button\\Button' => ['Austral:Button', '@AustralDesign/components/button/button.html.twig'],
     self::COMPONENT_NAMESPACE.'Button\\Buttons' => ['Austral:Buttons', '@AustralDesign/components/button/buttons.html.twig'],
+    self::COMPONENT_NAMESPACE.'Card\\Card' => ['Austral:Card', '@AustralDesign/components/card/card.html.twig'],
     self::COMPONENT_NAMESPACE.'Details\\Details' => ['Austral:Details', '@AustralDesign/components/details/details.html.twig'],
     self::COMPONENT_NAMESPACE.'Filter\\FilterView' => ['Austral:Filter', '@AustralDesign/components/filter/filter.html.twig'],
     self::COMPONENT_NAMESPACE.'Form\\Fields\\ChoiceList' => ['Austral:Form:Fields:ChoiceList', '@AustralDesign/components/form/fields/choice-list.html.twig'],
+    self::COMPONENT_NAMESPACE.'Form\\Fields\\Collection' => ['Austral:Form:Fields:Collection', '@AustralDesign/components/form/fields/collection.html.twig'],
+    self::COMPONENT_NAMESPACE.'Form\\Fields\\CollectionEntry' => ['Austral:Form:Fields:CollectionEntry', '@AustralDesign/components/form/fields/collection-entry.html.twig'],
     self::COMPONENT_NAMESPACE.'Form\\Fields\\Input' => ['Austral:Form:Fields:Input', '@AustralDesign/components/form/fields/input.html.twig'],
+    self::COMPONENT_NAMESPACE.'Form\\Fields\\Picker' => ['Austral:Form:Fields:Picker', '@AustralDesign/components/form/fields/picker.html.twig'],
+    self::COMPONENT_NAMESPACE.'Form\\Fields\\Picto' => ['Austral:Form:Fields:Picto', '@AustralDesign/components/form/fields/picto.html.twig'],
+    self::COMPONENT_NAMESPACE.'Form\\Fields\\PictoSelector' => ['Austral:Form:Fields:PictoSelector', '@AustralDesign/components/form/fields/picto-selector.html.twig'],
     self::COMPONENT_NAMESPACE.'Form\\Fields\\Select' => ['Austral:Form:Fields:Select', '@AustralDesign/components/form/fields/select.html.twig'],
     self::COMPONENT_NAMESPACE.'Form\\Fields\\Switcher' => ['Austral:Form:Fields:Switcher', '@AustralDesign/components/form/fields/switcher.html.twig'],
     self::COMPONENT_NAMESPACE.'Form\\Fields\\Textarea' => ['Austral:Form:Fields:Textarea', '@AustralDesign/components/form/fields/textarea.html.twig'],
@@ -63,6 +77,7 @@ final class ContainerTest extends TestCase
     self::COMPONENT_NAMESPACE.'Spacer\\Spacer' => ['Austral:Spacer', '@AustralDesign/components/spacer/spacer.html.twig'],
     self::COMPONENT_NAMESPACE.'Text\\Text' => ['Austral:Text', '@AustralDesign/components/text/text.html.twig'],
     self::COMPONENT_NAMESPACE.'Status\\Status' => ['Austral:Status', '@AustralDesign/components/status/status.html.twig'],
+    self::COMPONENT_NAMESPACE.'Tag\\Tag' => ['Austral:Tag', '@AustralDesign/components/tag/tag.html.twig'],
     self::COMPONENT_NAMESPACE.'Tiles\\Tiles' => ['Austral:Tiles', '@AustralDesign/components/tiles/tiles.html.twig'],
     self::COMPONENT_NAMESPACE.'Title\\Title' => ['Austral:Title', '@AustralDesign/components/title/title.html.twig'],
   ];
@@ -187,6 +202,57 @@ final class ContainerTest extends TestCase
     // the pictos of the bundle are always searched, last
     self::assertSame(['/project/assets/svg', '/project/pictos', \dirname(__DIR__, 2).'/assets/svg'], $picto['path'] ?? null);
     self::assertSame('project/logo', $picto['default'] ?? null);
+  }
+
+  public function testTheSourcesOfPictosAreEmptyByDefault(): void
+  {
+    $container = self::loadExtension();
+
+    self::assertSame([], $container->getParameter('austral_design.picto_sources'));
+    self::assertSame('%austral_design.picto_sources%', $container->getDefinition(PictoSelector::class)->getArgument('$sources'));
+  }
+
+  public function testTheSourcesOfPictosAreConfigured(): void
+  {
+    $container = self::loadExtension([
+      ['picto' => ['sources' => ['/graphic-items/libraries/simple-icons.json']]],
+      ['picto' => ['sources' => ['/my-pictos.json', '/graphic-items/libraries/simple-icons.json']]],
+    ]);
+
+    // the sources of every configuration (a bundle prepends its own), each URL once
+    self::assertSame(['/graphic-items/libraries/simple-icons.json', '/my-pictos.json'], $container->getParameter('austral_design.picto_sources'));
+  }
+
+  public function testThePictoAsksTheTaggedProviders(): void
+  {
+    $argument = self::loadExtension()->getDefinition(PictoComponent::class)->getArgument('$providers');
+
+    self::assertInstanceOf(TaggedIteratorArgument::class, $argument);
+    self::assertSame(PictoProviderInterface::TAG, $argument->getTag());
+    self::assertSame('austral.design.picto_provider', PictoProviderInterface::TAG);
+  }
+
+  public function testAProviderIsGivenToThePicto(): void
+  {
+    $container = self::loadExtension();
+    $container->setDefinition('app.picto_provider', new Definition(ProviderFixture::class))->addTag(PictoProviderInterface::TAG);
+    $container->getDefinition(PictoComponent::class)->setPublic(true);
+    $container->compile();
+
+    $picto = $container->get(PictoComponent::class);
+    self::assertInstanceOf(PictoComponent::class, $picto);
+    $data = $picto->preMount(['name' => 'brands/github']);
+    $picto->name = $data['name'];
+    $picto->postMount($data);
+    self::assertSame('<svg id="brands-github"/>', $picto->value);
+  }
+
+  public function testTheSelectorIsRenderedOnceByRequest(): void
+  {
+    $container = self::loadExtension();
+
+    self::assertSame([['method' => 'reset']], $container->getDefinition(PictoSelectorTracker::class)->getTag('kernel.reset'));
+    self::assertSame(PictoSelectorTracker::class, (string) $container->getDefinition(PictoField::class)->getArgument('$selectorTracker'));
   }
 
   /**

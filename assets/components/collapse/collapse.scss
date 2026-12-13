@@ -7,6 +7,7 @@
  * file that was distributed with this source code.
  */
 
+@use "./../../styles/mixin/grid" as grid;
 @use "./../../styles/mixin/global" as global;
 @use "./../../styles/mixin/flex" as flex;
 @use "./../../styles/config/config" as config;
@@ -16,14 +17,12 @@
 // Declaration of the collapse (collapse.js: [data-collapse="<id>"], class is-open)
 // -------------------------------------------------------------------
 // Variables of the theme: --collapse-<variant>-<property> (e.g. $collapse-default-duration: .4s;).
-// duration: of the opening and of the closing; button-*: the round button of the picto (.collapse-button).
+// duration: of the opening and of the closing. The button of the picto (.collapse-button) is an icon-only Austral:Button
+// (its own styles): only its picto turns when the block is open.
 // The fieldsets of the forms have their own declaration (components/form/form.scss).
 $collapse: (
   default: (
     duration:                300ms,
-    button-size:             3.6rem,
-    button-background-color: var(--section-neutral-light),
-    button-color:            var(--section-neutral-dark),
   ),
 );
 
@@ -43,27 +42,14 @@ $collapse: (
     gap: var(--margin-sm);
   }
   .collapse-button {
-    @include flex.display();
-    @include flex.align-items(center);
-    @include flex.justify-content(center);
-    flex-shrink: 0;
-    height: var(--collapse-button-size);
-    width: var(--collapse-button-size);
-    padding: 0;
-    border: 0;
-    border-radius: 100%;
-    background: var(--collapse-button-background-color);
+    @include flex.shrink(0);
     .picto {
       @include global.transition-default();
-      --picto-svg-color: var(--collapse-button-color);
-    }
-    &:focus-visible {
-      outline: var(--highlight-size) solid var(--section-highlight-color);
     }
   }
   .collapse-content {
-    display: grid;
-    grid-template-rows: 0fr;
+    @include grid.display();
+    @include grid.template-rows(0fr);
     visibility: hidden;
     transition: grid-template-rows var(--collapse-duration) cubic-bezier(0.65, 0, 0.35, 1), visibility 0s var(--collapse-duration);
     > * {
@@ -74,10 +60,10 @@ $collapse: (
   &.is-open {
     > .collapse-top .collapse-button .picto,
     .collapse-button[aria-expanded="true"] .picto {
-      transform: rotate(-180deg);
+      @include global.rotate(-180deg);
     }
     .collapse-content {
-      grid-template-rows: 1fr;
+      @include grid.template-rows(1fr);
       visibility: visible;
       transition: grid-template-rows var(--collapse-duration) cubic-bezier(0.65, 0, 0.35, 1), visibility 0s;
     }

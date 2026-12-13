@@ -8,6 +8,7 @@
  */
 
 @use "sass:map";
+@use "./../../styles/mixin/flex" as flex;
 @use "./../../styles/mixin/global" as global;
 @use "./../../styles/config/config" as config;
 @use "./../../styles/mixin/declaration";
@@ -44,9 +45,9 @@ $notification: (
   z-index: var(--notification-z-index);
   top: var(--notification-offset);
   right: var(--notification-offset);
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
+  @include flex.display();
+  @include flex.direction(column);
+  @include flex.align-items(flex-end);
   gap: var(--notification-gap);
   width: var(--notification-width);
   max-width: calc(100vw - 2 * var(--notification-offset));
@@ -69,50 +70,34 @@ $notification: (
   ));
   @include global.box-shadow-arguments(0 0 2rem 0 var(--notification-shadow-color));
   position: relative;
-  display: flex;
-  align-items: flex-start;
+  @include flex.display();
+  @include flex.align-items(flex-start);
   gap: 1rem;
-  box-sizing: border-box;
+  @include global.box-sizing(border-box);
   width: 100%;
   padding: var(--notification-padding);
   border-left: .4rem solid var(--notification-border-color);
-  border-radius: var(--notification-radius);
+  @include global.radius(var(--notification-radius));
   background: var(--notification-background-color);
   color: var(--notification-color);
   pointer-events: auto;
   opacity: 0;
-  transform: translateX(1.5rem);
+  @include global.transform(translateX(1.5rem));
   transition: opacity var(--notification-duration) linear, transform var(--notification-duration) ease-out;
   &.is-visible {
     opacity: 1;
-    transform: none;
+    @include global.transform(none);
   }
   .notification-text {
-    flex: 1;
+    @include flex.flex(1);
     margin: 0;
   }
+  // The close button: an icon-only Austral:Button (its own styles), on the right of the text
   .notification-close {
-    flex: none;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 2.4rem;
-    height: 2.4rem;
-    padding: 0;
-    border: 0;
-    border-radius: var(--radius-sm, .4rem);
-    background: transparent;
-    color: inherit;
-    font-size: 1.8rem;
-    line-height: 1;
-    cursor: pointer;
-    &:focus-visible {
-      outline: .2rem solid currentColor;
-      outline-offset: .2rem;
-    }
+    @include flex.flex(none);
   }
   @media (prefers-reduced-motion: reduce) {
-    transform: none;
+    @include global.transform(none);
     transition: none;
   }
 }

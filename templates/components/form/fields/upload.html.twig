@@ -65,9 +65,9 @@
   </div>
   {% if hasInfos %}
     <div class="file-upload-helper">
-      <button type="button" class="file-upload-helper-button" aria-describedby="{{ infosId }}" aria-label="{{ "form.upload.informations"|trans({}, "austral") }}">
-        <twig:Austral:Picto name="austral-picto/info"/>
-      </button>
+      <twig:Austral:Button htmlTag="button" type="button" theme="link" color="primary" size="sm" hideEntitled="{{ true }}" class="file-upload-helper-button" entitled="{{ "form.upload.informations"|trans({}, "austral") }}" aria-label="{{ "form.upload.informations"|trans({}, "austral") }}" aria-describedby="{{ infosId }}">
+        <twig:block name="picto"><twig:Austral:Picto name="austral-picto/info"/></twig:block>
+      </twig:Austral:Button>
       <div id="{{ infosId }}" class="file-upload-info" role="tooltip">
         {%- if widget.extensions|default([]) -%}
           <p>{{ "form.upload.extensions"|trans({"%extensions%": widget.extensions|join(" ")}, "austral") }}</p>

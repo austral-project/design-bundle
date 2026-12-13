@@ -130,6 +130,35 @@ final class FormThemeTest extends KernelTestCase
     self::assertStringContainsString(' field-row-title ', $class);
   }
 
+  public function testTheTypeOfTheRowGivenByTheFormType(): void
+  {
+    // The variable austral_type_field of the view (set by a form type in buildView) is the type of the row, before the
+    // rules of the field class and of the block prefixes
+    $factory = self::getContainer()->get('form.factory');
+    self::assertInstanceOf(FormFactoryInterface::class, $factory);
+    $twig = self::getContainer()->get('twig');
+    self::assertInstanceOf(Environment::class, $twig);
+    $austral = ['field_class' => 'switchField', 'widget' => [], 'label_position' => null, 'helper' => null, 'before' => null, 'after' => null, 'container_class' => '', 'size' => ''];
+    $render = static function (array $vars) use ($factory, $twig, $austral): \DOMXPath {
+      $view = $factory->createBuilder(FormType::class)->add('title', TextType::class)->getForm()->createView();
+      $html = $twig->createTemplate("{% form_theme form '@AustralDesign/form/austral-layout.html.twig' %}<ul>{{ form_row(form.title, vars) }}</ul>")
+        ->render(['form' => $view, 'vars' => $vars + ['austral' => $austral]]);
+      $document = new \DOMDocument();
+      $document->loadHTML('<?xml encoding="utf-8"?><body>'.$html.'</body>', \LIBXML_NOERROR | \LIBXML_NOWARNING);
+
+      return new \DOMXPath($document);
+    };
+    $row = '//li[contains(concat(" ", @class, " "), " field-row ")]';
+
+    $class = ' '.$this->attribute($render(['austral_type_field' => 'graphic-item']), $row, 'class').' ';
+    self::assertStringContainsString(' field-row-graphic-item ', $class);
+    self::assertStringNotContainsString(' field-row-toggle ', $class, 'Before the rule of the field class.');
+
+    self::assertStringContainsString(' field-row-toggle ', ' '.$this->attribute($render([]), $row, 'class').' ', 'Without it, the rules of the theme.');
+    self::assertStringContainsString(' field-row-toggle ', ' '.$this->attribute($render(['austral_type_field' => '']), $row, 'class').' ', 'An empty type is no type.');
+    self::assertStringContainsString(' field-row-toggle ', ' '.$this->attribute($render(['austral_type_field' => ['graphic-item']]), $row, 'class').' ', 'Only a string.');
+  }
+
   public function testTheRequiredSelectWithoutPlaceholder(): void
   {
     $xpath = $this->render(['status' => ['choices' => ['Draft' => 'draft', 'Published' => 'published'], 'required' => true]]);

@@ -1,0 +1,112 @@
+/*!
+ * This file is part of the Austral Design Bundle package.
+ *
+ * (c) Austral <support@austral.dev>
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+@use "./../../../../styles/mixin/flex" as flex;
+@use "./../../../../styles/mixin/grid" as grid;
+@use "./../../../../styles/mixin/declaration";
+@use "./../../../../styles/config/config" as config;
+
+// -------------------------------------------------------------------
+// Selector of the pictos of the field Austral:Form:Fields:Picto (Austral:Form:Fields:PictoSelector), as in 3.1: an
+// Austral:Modal "full", the libraries on the left, the search and the pictos (Austral:Tiles xs) on the right. The field
+// itself is the Austral:Form:Fields:Picker (appearance box), the components keep their own styles.
+// -------------------------------------------------------------------
+// Variables of the theme: --picto-selector-default-<property> (e.g. $picto-selector-default-libraries-width: 30rem;).
+//   libraries-width (column of the libraries), gap (between the columns), libraries-gap (between the title, the
+//   libraries and the button "delete"), libraries-list-gap (between the libraries), pictos-gap (between the search
+//   and the libraries of pictos), group-gap (between the title of a library and its pictos).
+$picto-selector: (
+  default: (
+    libraries-width:    24rem,
+    gap:                var(--margin-xl),
+    libraries-gap:      var(--margin-md),
+    libraries-list-gap: .4rem,
+    pictos-gap:         var(--margin-md),
+    group-gap:          var(--margin-xs),
+  ),
+);
+
+$picto-selector-mobile: (
+  default: (
+    libraries-width: 100%,
+  ),
+);
+
+.picto-selector-modal {
+  @include declaration.declaration(picto-selector, $picto-selector, (), $picto-selector-mobile);
+
+  // The columns take the height of the modal, the pictos scroll
+  .modal-content {
+    overflow: hidden;
+  }
+
+  .picto-selector-layout {
+    @include grid.display();
+    @include grid.template-columns(var(--picto-selector-libraries-width) minmax(0, 1fr));
+    @include flex.flex(1);
+    gap: var(--picto-selector-gap);
+    min-height: 0;
+    overflow: auto;
+    @media #{config.$media-desktop-max} {
+      @include grid.template-columns(minmax(0, 1fr));
+      @include grid.template-rows(auto minmax(0, 1fr));
+    }
+  }
+
+  // Libraries, "delete the picto" at the bottom
+  .picto-selector-libraries {
+    @include flex.display();
+    @include flex.direction(column);
+    position: sticky;
+    top:0;
+    gap: var(--picto-selector-libraries-gap);
+    min-height: 0;
+  }
+
+  .picto-selector-library-list {
+    @include flex.display();
+    @include flex.direction(column);
+    @include flex.align-items(flex-start);
+    gap: var(--picto-selector-libraries-list-gap);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    @media #{config.$media-desktop-max} {
+      @include flex.direction(row);
+      @include flex.wrap(wrap);
+    }
+  }
+
+  .picto-selector-clear {
+    margin-top: auto;
+  }
+
+  // Search and pictos
+  .picto-selector-pictos {
+    @include flex.display();
+    @include flex.direction(column);
+    gap: var(--picto-selector-pictos-gap);
+    min-height: 0;
+  }
+
+  .picto-selector-groups {
+    @include flex.display();
+    @include flex.direction(column);
+    gap: var(--picto-selector-pictos-gap);
+  }
+
+  .picto-selector-group {
+    @include flex.display();
+    @include flex.direction(column);
+    gap: var(--picto-selector-group-gap);
+  }
+
+  [hidden] {
+    display: none !important;
+  }
+}

@@ -1,0 +1,35 @@
+{#
+  Entry of a collection (Austral:Form:Fields:Collection): data-embed-id (its key, the placeholder of a template), its
+  handle of sort (sortable, .sortable-handle), its button that deletes it (deletable, data-delete, collection.js) and
+  its fields.
+  Blocks:
+    content  The fields of the entry (and its errors). In this block, a variable that has the name of a prop of the
+             entry (class, error, sortable...) reads the prop.
+#}
+{%- set entry_sortable_label = sortableLabel ?? "form.collection.sortable"|trans({}, "austral") -%}
+{%- set entry_delete_label = deleteLabel ?? "form.collection.delete"|trans({}, "austral") -%}
+<div data-embed-id="{{ entryId }}" class="collection-embed-element attachement no-between-insert {{ class }}{{ error ? " error" }}" {{ attributes }}>
+  <div class="hover">
+    <div class="collection-embed-form">
+      {%- if sortable -%}
+        <div class="sortable-content" >
+          <twig:Austral:Button class="sortable-handle" theme="link" color="primary" htmlTag="button" full="{{ true }}" hideEntitled="{{ true }}" size="sm" type="button" entitled="{{ entry_sortable_label }}">
+            <twig:block name="picto">
+              <twig:Austral:Picto name="austral-picto/move"/>
+            </twig:block>
+          </twig:Austral:Button>
+        </div>
+      {%- endif -%}
+      {%- if deletable -%}
+        <div class="delete-content" >
+          <twig:Austral:Button data-delete=".collection-embed-element" theme="link" color="tertiary" htmlTag="button" full="{{ true }}" hideEntitled="{{ true }}" size="sm" type="button" entitled="{{ entry_delete_label }}">
+            <twig:block name="picto">
+              <twig:Austral:Picto name="austral-picto/trash"/>
+            </twig:block>
+          </twig:Austral:Button>
+        </div>
+      {%- endif -%}
+      {%- block content %}{% endblock -%}
+    </div>
+  </div>
+</div>

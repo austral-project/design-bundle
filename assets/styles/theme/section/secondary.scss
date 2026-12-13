@@ -81,6 +81,10 @@ $content-border-color-active: var(--section-color-1-md);
 // Declare here only a value to change, e.g. $button-ghost-primary-entitled-color-hover: var(--color-1-300);
 $button-link-primary-picto-background-hover: var(--base-10);
 
+/** TAG **/
+// The neutral tag reads the grey of the background of this section: on the light color instead.
+$tag-default-background-color: var(--neutral-light);
+
 /** FORM **/
 // Each type of field has its own declaration in components/form/fields (input, textarea, choice, select...).
 // Declare here only a value to change: $form-<type>-<property>[-<state>], e.g. $form-choice-border-color-checked: var(--color-2-500);

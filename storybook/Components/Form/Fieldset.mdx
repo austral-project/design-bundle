@@ -8,7 +8,8 @@ import * as Fieldset from './Fieldset.stories';
 
 Fieldset of form-bundle (`$mapper->addFieldset('name', 'label')`), rendered by the component `Austral:Form:Fieldset`:
 title (`label`, `setShowLabel()`), `theme` (`setTheme()`: `secondary` by default or `primary`, the section of the
-fieldset), `collapse` (`setCollapse()`: folded by its title, closed by default) and the fields
+fieldset), `collapse` (`setCollapse()`: folded by its title and its button, closed by default; the button is an
+icon-only `Austral:Button`, theme `link`, color `primary`, picto `austral-picto/simply-down`) and the fields
 in the block `content`. Variables of the theme: `--fieldset-default-<property>`, see `assets/components/form/form.scss`.
 
 ## Demo
@@ -212,21 +213,6 @@ A theme of the project declares only what it changes, as a variable of <code>ass
     <tr>
       <td><code>title-color</code></td>
       <td><code>var(--content-title-color)</code></td>
-      <td></td>
-    </tr>
-    <tr>
-      <td><code>button-size</code></td>
-      <td><code>3.6rem</code></td>
-      <td></td>
-    </tr>
-    <tr>
-      <td><code>button-background-color</code></td>
-      <td><code>var(--section-neutral-light)</code></td>
-      <td><code>var(--color-2-10)</code></td>
-    </tr>
-    <tr>
-      <td><code>button-color</code></td>
-      <td><code>var(--section-neutral-dark)</code></td>
       <td></td>
     </tr>
   </tbody>

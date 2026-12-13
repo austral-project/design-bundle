@@ -14,12 +14,16 @@ import abstractComponent from "@austral/design/core/abstract/abstractComponent";
  * Tabs.
  *
  *   <div data-tabs="">
- *     <button type="button" data-tab-choice="general">General</button>
- *     <button type="button" data-tab-choice="seo">SEO</button>
+ *     <div class="tabs-choices">
+ *       <twig:Austral:Button htmlTag="button" type="button" theme="link" entitled="General" data-tab-choice="general"/>
+ *       <twig:Austral:Button htmlTag="button" type="button" theme="link" entitled="SEO" data-tab-choice="seo"/>
+ *     </div>
  *     <div data-tab="general" class="open">…</div>
  *     <div data-tab="seo">…</div>
  *   </div>
  *
+ * The choices are Austral:Buttons: the selected one gets the current state of the button (class current) with the
+ * class is-open, aria-selected true and tabindex 0.
  * The roles tablist / tab / tabpanel and aria-selected are set; the arrows, Home and End move between the tabs.
  * Events: component::action.open {tabId} / component::action.close {tabId} (on the element),
  * component::open.finish / component::close.finish.
@@ -136,6 +140,7 @@ export default class Tab extends abstractComponent {
   setChoiceState(tabId, open) {
     this.choices.filter((choice) => choice.dataset.tabChoice === tabId).forEach((choice) => {
       choice.classList.toggle("is-open", open);
+      choice.classList.toggle("current", open);
       choice.setAttribute("aria-selected", open ? "true" : "false");
       choice.setAttribute("tabindex", open ? "0" : "-1");
     });

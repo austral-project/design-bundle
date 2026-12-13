@@ -32,7 +32,9 @@ const TIMEOUTS = {success: 5000, info: 5000, warning: 8000, error: 0};
  *
  * - success and info leave after 5 s, warning after 8 s, error stays (data-notification-timeout in ms, 0: stays);
  * - the time stops while the pointer is over the notification or the focus is in it;
- * - each one has a close button (keyboard); the texts are written with textContent (never HTML);
+ * - each one has a close button (keyboard): for a notification of a script, a clone of the Austral:Button of the
+ *   <template data-notification-template> of the server (a minimal button without template); the texts are written
+ *   with textContent (never HTML);
  * - roles status / alert (the screen readers announce them), no movement with prefers-reduced-motion.
  *
  * Hooks: "notification.initialise" ({module}). Event: notification::show.
@@ -94,17 +96,34 @@ export default class Notification extends abstractModule {
     paragraph.className = "notification-text";
     paragraph.textContent = text;
     element.appendChild(paragraph);
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "notification-close";
-    button.setAttribute("data-notification-close", "");
-    button.setAttribute("aria-label", this.closeLabel);
-    button.textContent = "×";
-    element.appendChild(button);
+    element.appendChild(this.closeButton());
     this.stack().appendChild(element);
     this.bind(element);
 
     return element;
+  }
+
+  /**
+   * closeButton
+   * The close button of a notification: a clone of the icon-only Austral:Button of the template rendered by the server
+   * (<template data-notification-template>); a minimal button when the page has no template.
+   *
+   * @return {HTMLElement}
+   */
+  closeButton() {
+    const template = document.querySelector("template[data-notification-template]");
+    const button = template?.content.querySelector("[data-notification-close]");
+    if (button) {
+      return button.cloneNode(true);
+    }
+    const fallback = document.createElement("button");
+    fallback.type = "button";
+    fallback.className = "notification-close";
+    fallback.setAttribute("data-notification-close", "");
+    fallback.setAttribute("aria-label", this.closeLabel);
+    fallback.textContent = "×";
+
+    return fallback;
   }
 
   /**

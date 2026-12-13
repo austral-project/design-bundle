@@ -6,7 +6,7 @@ import * as Tabs from './Tabs.stories.js';
 
 # Tabs
 
-Tabs (<code>[data-tabs]</code>): buttons (<code>[data-tab-choice]</code>) and their panels (<code>[data-tab]</code>).
+Tabs (<code>[data-tabs]</code>): buttons (<code>[data-tab-choice]</code>, <code>Austral:Button</code> theme <code>link</code>) and their panels (<code>[data-tab]</code>).
 
 ## Examples
 
@@ -18,15 +18,15 @@ Tabs (<code>[data-tabs]</code>): buttons (<code>[data-tab-choice]</code>) and th
 ```twig
 <div data-tabs="">
   <div class="tabs-choices">
-    <button type="button" data-tab-choice="general">General</button>
-    <button type="button" data-tab-choice="seo">SEO</button>
+    <twig:Austral:Button htmlTag="button" type="button" theme="link" entitled="General" data-tab-choice="general"/>
+    <twig:Austral:Button htmlTag="button" type="button" theme="link" entitled="SEO" data-tab-choice="seo"/>
   </div>
   <div data-tab="general" class="open">…</div>
   <div data-tab="seo">…</div>
 </div>
 ```
 
-The parent of the choices is the <code>tablist</code> (<code>.tabs-choices</code>, its line). The panel with <code>open</code> is selected at the loading, else the first one.
+The parent of the choices is the <code>tablist</code> (<code>.tabs-choices</code>, its line). The choices keep the styles of the button; the selected one gets the current state of the button (class <code>current</code>) and the underline of the tabs. The panel with <code>open</code> is selected at the loading, else the first one.
 
 ## JavaScript
 
@@ -47,7 +47,7 @@ The parent of the choices is the <code>tablist</code> (<code>.tabs-choices</code
     <tr>
       <td><code>data-tab-choice=&quot;&lt;tabId&gt;&quot;</code></td>
       <td>a button</td>
-      <td>selects its panel; role <code>tab</code>, <code>aria-selected</code>, <code>aria-controls</code>, class <code>is-open</code></td>
+      <td>selects its panel; role <code>tab</code>, <code>aria-selected</code>, <code>aria-controls</code>, classes <code>is-open</code> and <code>current</code></td>
     </tr>
     <tr>
       <td><code>data-tab=&quot;&lt;tabId&gt;&quot;</code></td>
@@ -104,22 +104,6 @@ A theme of the project declares only what it changes, as a variable of <code>ass
     <tr>
       <td><code>border-color</code></td>
       <td><code>var(--content-border-color)</code></td>
-    </tr>
-    <tr>
-      <td><code>choice-padding</code></td>
-      <td><code>var(--margin-2xs) 0</code></td>
-    </tr>
-    <tr>
-      <td><code>choice-color</code></td>
-      <td><code>var(--section-base-md)</code></td>
-    </tr>
-    <tr>
-      <td><code>choice-hover-color</code></td>
-      <td><code>var(--section-neutral-dark)</code></td>
-    </tr>
-    <tr>
-      <td><code>choice-active-color</code></td>
-      <td><code>var(--section-neutral-dark)</code></td>
     </tr>
     <tr>
       <td><code>choice-active-border-color</code></td>

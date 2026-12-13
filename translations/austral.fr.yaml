@@ -1,4 +1,6 @@
 actions:
+  toggle:                                       Afficher ou masquer
+  close:                                        Fermer
   back:                                         Retour
   new_window:                                   "%label% (nouvelle fenêtre)"
 
@@ -43,7 +45,22 @@ popin:
     title:                                      Sélecteur de page
 form:
   collection:
+    add:                                        Ajouter
     delete:                                     Supprimer
+    sortable:                                   Déplacer
+  picker:
+    choose:                                     Choisir
+    clear:                                      Vider
+    edit:                                       Modifier
+  picto:
+    choose:                                     Sélectionner un picto
+    edit:                                       Éditer le picto
+    modal:                                      Sélectionner un picto
+    libraries:                                  Sélecteur de catégorie
+    search:                                     Rechercher
+    delete:                                     Supprimer le picto
+    library:
+      austral-picto:                            Austral
   select:
     remove:                                     "Retirer « %label% »"
     values:                                     Valeurs choisies

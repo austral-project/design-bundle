@@ -15,6 +15,7 @@ import { Timepicker } from './timepicker';
 import { Colorpicker } from './colorpicker';
 import { Upload } from './upload';
 import { Collection } from './collection';
+import { PictoField, PictoSelector } from './picto';
 import { ViewByChoice } from './view-by-choice';
 
 export {
@@ -40,5 +41,7 @@ export {
   Upload,
 
   Collection,
+  PictoField,
+  PictoSelector,
   ViewByChoice
 };

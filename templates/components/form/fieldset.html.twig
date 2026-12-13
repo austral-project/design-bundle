@@ -1,6 +1,7 @@
 {#
   Fieldset of a form: title (and button of the collapse) then the fields, in the block content (li.field-row,
-  li.groups-fields). Collapsible: data-collapse (collapse.js), the title and the button open and close it.
+  li.groups-fields). Collapsible: data-collapse (collapse.js), the title and the button (an icon-only Austral:Button)
+  open and close it.
 #}
 {% set collapsible = this.collapsible %}
 {% set contentId = id ~ "-fields" %}
@@ -11,9 +12,9 @@
       <div class="fieldset-top">
         {% if collapsible %}
           <twig:Austral:Title htmlTag="h2" size="lg" value="{{ label }}" class="fieldset-title" data-collapse-trigger="{{ id }}"/>
-          <button type="button" class="fieldset-collapse-button" data-collapse-trigger="{{ id }}" aria-controls="{{ contentId }}" aria-expanded="{{ open ? "true" : "false" }}" aria-label="{{ label }}">
-            <twig:Austral:Picto name="austral-picto/arrow-down"/>
-          </button>
+          <twig:Austral:Button htmlTag="button" type="button" theme="link" color="primary" hideEntitled="{{ true }}" class="fieldset-collapse-button" entitled="{{ label }}" aria-label="{{ label }}" data-collapse-trigger="{{ id }}" aria-controls="{{ contentId }}" aria-expanded="{{ open ? "true" : "false" }}">
+            <twig:block name="picto"><twig:Austral:Picto name="austral-picto/simply-down"/></twig:block>
+          </twig:Austral:Button>
         {% else %}
           <twig:Austral:Title htmlTag="h2" size="lg" value="{{ label }}" class="fieldset-title"/>
         {% endif %}

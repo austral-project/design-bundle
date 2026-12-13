@@ -1,0 +1,38 @@
+{#
+  Collection (CollectionEmbedField of form-bundle): the entries and the buttons that add one above and below them, read
+  by collection.js (data-collection: keyname and templates; data-collection-container, data-collection-add,
+  data-replace-id). With sortable, the entries are sorted by sortable.js (handle .sortable-handle, the input
+  data-collection-sortabled of an entry). Without template, no button "add"; the button below the entries is hidden
+  without entry (toggle-view, shown by collection.js).
+  Blocks:
+    entries    The entries (Austral:Form:Fields:CollectionEntry). In this block, a variable that has the name of a prop
+               of the collection (id, name, sortable...) reads the prop.
+    prototype  The template of a new entry (an Austral:Form:Fields:CollectionEntry, its key: prototypeName), in place of
+               the prop templates for the key name (e.g. a story: no {% set %} in its template).
+#}
+{%- set collection_add_label = addLabel ?? "form.collection.add"|trans({}, "austral") -%}
+{%- set prototype_html -%}{%- block prototype -%}{%- endblock -%}{%- endset -%}
+{%- set entry_templates = prototype_html|trim is not empty ? templates|merge({(name): prototype_html|trim}) : templates -%}
+<div id="{{ id }}-content-embed" class="collection-embed-fields collection-embed-fields-master" data-collection="{{ this.options|merge({templates: entry_templates})|json_encode }}" {{ attributes }}>
+  {%- if entry_templates is not empty -%}
+    <div class="collections-add-content add-new-collection-embed top">
+      <twig:Austral:Button theme="link" color="secondary" htmlTag="button" full="{{ true }}" size="sm" type="button" entitled="{{ collection_add_label }}" data-collection-add="{{ name }}">
+        <twig:block name="picto">
+          <twig:Austral:Picto name="austral-picto/plus"/>
+        </twig:block>
+      </twig:Austral:Button>
+    </div>
+  {%- endif -%}
+  <div class="collection-embed-forms form-{{ name }}" data-collection-container="{{ name }}" data-replace-id="{{ prototypeName }}"{% if sortable %} data-sortable="" data-sortable-draggable=".collection-embed-element" data-sortable-handle=".sortable-handle" data-sortable-input="*[data-collection-sortabled]"{% endif %}>
+    {%- block entries %}{% endblock -%}
+  </div>
+  {%- if entry_templates is not empty -%}
+    <div class="collections-add-content add-new-collection-embed bottom toggle-view{{ hasEntries ? "" : " hide" }}">
+      <twig:Austral:Button theme="link" color="secondary" htmlTag="button" full="{{ true }}" size="sm" type="button" entitled="{{ collection_add_label }}" data-collection-add="{{ name }}">
+        <twig:block name="picto">
+          <twig:Austral:Picto name="austral-picto/plus"/>
+        </twig:block>
+      </twig:Austral:Button>
+    </div>
+  {%- endif -%}
+</div>

@@ -7,12 +7,111 @@
  * file that was distributed with this source code.
  */
 
+// Tag: a neutral tag (a type, a category, a keyword), with an optional picto.
 // Aside: a side panel (aside.js), opened by its buttons [data-aside-container].
 import { twig } from '@sensiolabs/storybook-symfony-webpack5';
 
 export default {
-  viewMode: 'docs',
+  viewMode: 'canvas',
   tags: ['autodocs'],
+  render: (args) => ({
+    template: twig`
+      <div class="section-container section-storybook-demo {{ sectionTheme }}">
+        <twig:Austral:Button htmlTag="button" type="button" isInternal="{{ false }}" entitled="Open the panel" data-aside-container="#{{ id }}"/>
+        <twig:Austral:Aside id="{{ id }}" title="{{ title }}" titleTag="{{ titleTag }}" position="{{ position }}" closable="{{ closable }}" class="{{ size }} {{ dark ? 'dark' : '' }}">
+          <twig:block name="content">
+            <twig:Austral:Text value="{{ content }}"/>
+          </twig:block>
+          ${args.footer ? `<twig:block name="footer">
+            <twig:Austral:Button htmlTag="button" type="button" isInternal="{{ false }}" entitled="Done" data-aside-close=""/>
+          </twig:block>` : ''}
+        </twig:Austral:Aside>
+      </div>
+    `
+  })
+};
+
+const argTypes = {
+  sectionTheme: {
+    name: 'Section color theme',
+    description: 'Change the area color',
+    options: ['section-theme-primary', 'section-theme-secondary'],
+    control: {type: 'select', required: true},
+    table: {type: {summary: 'string'}, defaultValue: {summary: 'section-theme-primary'}}
+  },
+  id: {
+    name: 'Id',
+    description: 'Id of the panel (required), opened by [data-aside-container="#<id>"]',
+    control: {type: 'text'},
+    table: {type: {summary: 'string'}}
+  },
+  title: {
+    name: 'Title',
+    description: 'The title (escaped), label of the dialog',
+    control: {type: 'text'},
+    table: {type: {summary: 'string'}, defaultValue: {summary: 'null'}}
+  },
+  titleTag: {
+    name: 'Title tag',
+    description: 'Tag of the title',
+    options: ['h2', 'h3', 'h4', 'h5', 'h6', 'span'],
+    control: {type: 'select', required: true},
+    table: {type: {summary: 'string'}, defaultValue: {summary: 'h2'}}
+  },
+  position: {
+    name: 'Position',
+    description: 'Side of the panel',
+    options: ['left', 'right'],
+    control: {type: 'radio', required: true},
+    table: {type: {summary: 'string'}, defaultValue: {summary: 'left'}}
+  },
+  closable: {
+    name: 'Closable',
+    description: 'The close button (icon-only Austral:Button)',
+    control: {type: 'boolean'},
+    table: {type: {summary: 'boolean'}, defaultValue: {summary: 'true'}}
+  },
+  size: {
+    name: 'Size (class)',
+    description: 'Width of the panel',
+    options: ['', 'size-md', 'size-lg'],
+    control: {type: 'select', required: false},
+    table: {type: {summary: 'string'}, defaultValue: {summary: "''"}}
+  },
+  dark: {
+    name: 'Dark (class)',
+    description: 'Dark colors',
+    control: {type: 'boolean'},
+  },
+  footer: {
+    name: 'Footer',
+    description: 'A button in the block footer (Storybook only)',
+    control: {type: 'boolean'},
+  },
+  content: {
+    name: 'Content',
+    description: 'Text in the block content (Storybook only)',
+    control: {type: 'text'},
+  },
+};
+
+const args = {
+  sectionTheme: "section-theme-primary",
+  id: "aside-default",
+  title: "Add a block",
+  titleTag: "h2",
+  position: "right",
+  closable: true,
+  size: "",
+  dark: false,
+  footer: true,
+  content: "The content of the panel: fields, tiles, a list...",
+};
+
+export const Default = {
+  tags:     ['autodocs', '!dev'],
+  argTypes: argTypes,
+  args:     args,
 };
 
 export const Left = {

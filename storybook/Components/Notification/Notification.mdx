@@ -28,7 +28,10 @@ the module `AlertSwal` and SweetAlert2 (4.0).
 | `error` | until it is closed | `alert` |
 
 `data-notification-timeout` (ms, `0`: stays) changes the time of one notification. The time stops while the pointer
-is over the notification or the focus is in it. Each one has a close button (`notification.close`, domain `austral`).
+is over the notification or the focus is in it. Each one has a close button (`notification.close`, domain `austral`): an icon-only `Austral:Button` (theme `link`,
+color `primary`, picto `austral-picto/cross`, `[data-notification-close]`). The template also renders it in a
+`<template data-notification-template>` (after the stack): a notification shown by a script gets a clone of it (a
+minimal button when the page has no template).
 No movement with `prefers-reduced-motion`.
 
 ## From a script

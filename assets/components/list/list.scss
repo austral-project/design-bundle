@@ -20,8 +20,9 @@
 // Variables of the theme: --list-<variant>-<property> (e.g. $list-default-header-background-color: var(--color-1-10);).
 // gap: between the list and the pagination; header-*: the head of the table; cell-*: the cells;
 // row-*: the rows (hover: the row under the mouse); depth-indent: indentation of a child by level;
-// choice-*: the choices of a column (current: the value of the row). The switch of a column is the toggle of the
-// forms (variables --form-toggle-*), the pagination is Austral:Pagination, the actions are Austral:Buttons.
+// choice-*: the choices of a column drawn by a theme itself (current: the value of the row; the choices of this theme
+// are Austral:Buttons). The switch of a column is the toggle of the forms (Austral:Form:Fields:Toggle, variables
+// --form-toggle-*), the pagination is Austral:Pagination, the actions are Austral:Buttons.
 $list: (
   default: (
     gap:                                var(--margin-md),
@@ -69,7 +70,7 @@ $list: (
     gap: var(--margin-xs);
     padding: var(--margin-xl) var(--margin-md);
     border: 1px dashed var(--list-empty-border-color);
-    border-radius: var(--list-radius);
+    @include global.radius(var(--list-radius));
     color: var(--list-empty-color);
     text-align: center;
     .picto {
@@ -82,7 +83,7 @@ $list: (
   // -------------------------------------------------------------------
   .austral-list-table-container {
     border: 1px solid var(--list-border-color);
-    border-radius: var(--list-radius);
+    @include global.radius(var(--list-radius));
     background: var(--list-background-color);
   }
   .austral-list-table {
@@ -155,7 +156,7 @@ $list: (
         @include global.position-middle();
         height: 3rem;
         width: 3rem;
-        border-radius: 100%;
+        @include global.radius(100%);
         content: '';
         position: absolute;
         background: var(--color-2-50);
@@ -216,7 +217,7 @@ $list: (
   .austral-list-items {
     overflow: hidden;
     border: 1px solid var(--list-border-color);
-    border-radius: var(--list-radius);
+    @include global.radius(var(--list-radius));
     background: var(--list-background-color);
   }
   .austral-list-row-content {
@@ -231,13 +232,13 @@ $list: (
       background: var(--list-row-hover-background-color);
     }
     .austral-list-cell {
-      flex: 1;
+      @include flex.flex(1);
       &--image {
-        flex: 0 0 auto;
+        @include flex.flex(0 0 auto);
       }
     }
     .austral-list-actions {
-      flex: 0 0 auto;
+      @include flex.flex(0 0 auto);
     }
   }
   .austral-list-items > .austral-list-row:first-child > .austral-list-row-content {
@@ -259,12 +260,14 @@ $list: (
       display: block;
       width: var(--list-image-size);
       height: var(--list-image-size);
-      border-radius: var(--radius-md);
+      @include global.radius(var(--radius-md));
       object-fit: cover;
     }
   }
 
-  // Choices: a badge by choice, the value of the row highlighted
+  // Choices: an Austral:Button by choice (its own styles, the value of the row in the current state of the button).
+  // A theme that renders a choice itself (a link, a span, a button of a form without the class button): a badge, the
+  // value of the row highlighted
   .austral-list-choices {
     @include flex.display();
     @include flex.wrap(wrap);
@@ -274,16 +277,16 @@ $list: (
     list-style: none;
   }
   .austral-list-choice {
-    > a,
-    > span,
-    > form > button {
+    > a:not(.button),
+    > span:not(.button),
+    > form > button:not(.button) {
       @include flex.display(inline-flex);
       @include flex.align-items(center);
       @include global.transition-default();
       gap: var(--margin-3xs);
       padding: .4rem 1rem;
       border: 0;
-      border-radius: var(--radius-lg);
+      @include global.radius(var(--radius-lg));
       background: var(--list-choice-background-color);
       color: var(--list-choice-color);
       font: inherit;
@@ -293,7 +296,7 @@ $list: (
         background: var(--list-row-hover-background-color);
       }
     }
-    &.is-current > span {
+    &.is-current > span:not(.button) {
       background: var(--list-choice-background-color-current);
       color: var(--list-choice-color-current);
       cursor: default;
@@ -305,8 +308,45 @@ $list: (
     display: contents;
   }
 
-  // Switch: a link or a button to the other value, drawn as the toggle of the forms: its variables --toggle-* read the
-  // variables of the theme --form-toggle-* (and the colors of a SwitchColumn), checked: .is-checked
+  // Switch: the component Austral:Form:Fields:Toggle (.field-toggle, checked: .tails, set by toggle.js), out of the
+  // row of a form: its variables --toggle-* read the variables of the theme --form-toggle-* (and the colors of a
+  // SwitchColumn, style of .field-toggle), its checkbox out of the screen; disabled without URL (.is-disabled)
+  .austral-list-toggle {
+    @include flex.display(inline-flex);
+    @include flex.align-items(center);
+    gap: var(--margin-2xs);
+    .field-toggle {
+      @each $property, $value in map.get(choice.$toggle, default) {
+        --toggle-#{$property}: var(--form-toggle-#{$property}, #{$value});
+      }
+      @include choice.toggle-button(".tails");
+      position: relative;
+      &.tails {
+        @each $property, $value in map.get(choice.$toggle, checked) {
+          --toggle-#{$property}: var(--form-toggle-#{$property}-checked, #{$value});
+        }
+      }
+      &:has(input:focus-visible) .toggle-button {
+        outline: var(--highlight-size) solid var(--section-highlight-color);
+        outline-offset: 2px;
+      }
+      input {
+        position: absolute;
+        left: calc(var(--width-vw) * -1);
+        top: 0;
+      }
+    }
+    &.is-disabled {
+      opacity: var(--opacity-md);
+      cursor: not-allowed;
+      .toggle-button-content {
+        pointer-events: none;
+      }
+    }
+  }
+
+  // Switch drawn by a theme that renders it itself (a link or a button to the other value, block
+  // austral_list_switch_label): drawn as the toggle of the forms, checked: .is-checked
   .austral-list-switch {
     @each $property, $value in map.get(choice.$toggle, default) {
       --toggle-#{$property}: var(--form-toggle-#{$property}, #{$value});

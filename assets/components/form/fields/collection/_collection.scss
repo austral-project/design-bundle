@@ -116,11 +116,18 @@ $collection-mobile: (
     margin: var(--spacing-1);
     background: var(--color-1-10);
     > .collection-embed-element {
-      border-bottom: var(--field-border-size, 1px) solid var(--field-separator-color);
-      padding-bottom: var(--margin-sm);
+      margin: 0 -6rem;
+      padding: 0 6rem;
+      > .hover {
+        @include global.transition-default();
+        padding-bottom: var(--margin-sm);
+        border-bottom: var(--field-border-size, 1px) solid var(--field-separator-color);
+      }
       &:last-child {
-        border-bottom: 0;
-        padding-bottom: 0;
+        > .hover {
+          padding-bottom: 0;
+          border-bottom: 0;
+        }
       }
     }
   }
@@ -141,19 +148,17 @@ $collection-mobile: (
     .collection-embed-element {
       &:hover {
         > .hover {
-          background: red;
           > .collection-embed-form {
             > .delete-content {
               padding-left: 2.2rem;
               opacity: 1;
             }
+            > .sortable-content {
+              padding-right: 2.2rem;
+              opacity: 1;
+            }
           }
         }
-      }
-    }
-    .collection-embed-element {
-      > .hover {
-        @include global.transition-default();
       }
     }
 
@@ -162,6 +167,7 @@ $collection-mobile: (
       @include flex.direction(column);
       gap: var(--margin-md);
       position:relative;
+      .sortable-content,
       .delete-content {
         @include global.transition-default();
         height: 100%;
@@ -169,8 +175,13 @@ $collection-mobile: (
         position:absolute;
         top: 0;
         padding: 1rem 0 0 1.8rem;
-        left: 100%;
         opacity: 0;
+      }
+      .sortable-content {
+        right: 100%;
+      }
+      .delete-content {
+        left: 100%;
       }
     }
     .fieldset-content {

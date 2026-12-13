@@ -1,0 +1,289 @@
+import { Canvas, Meta, Primary, Controls } from '@storybook/addon-docs';
+
+import * as Picto from './Picto.stories';
+
+<Meta of={Picto} title="Components/Form/Fields/Picto"/>
+
+# Picto
+
+`Austral:Form:Fields:Picto`: the field of a picto, in a row `typeField="picker"` or the row of the form type that uses
+it. The value is the name of a picto, `<library>/<name>` (`austral-picto/cog`), in a hidden input. The field is the
+`Austral:Form:Fields:Picker` of the design system in its appearance `box` (as in 3.1): the whole box is the button that
+opens the selector of the pictos; without picto, an illustration and the label "choose"; with a picto, the picto large
+and centred, a veil and the label "edit" on hover and focus.
+
+<Primary />
+<Controls />
+
+## Examples
+
+### Without value
+<Canvas of={Picto.WithoutValue} />
+
+### Disabled
+<Canvas of={Picto.Disabled} />
+
+## How it works
+
+- **Preview.** The picto of the value is rendered on the server by `Austral:Picto` (its file in the folders of
+  `austral_design.picto`, else a provider of pictos, else the default picto), then in the browser from the
+  `IconRegistry` after a choice.
+- **Selector.** One selector for every field of the page, as in 3.1: an `Austral:Modal` "full"; on the left an
+  `Austral:Title`, an `Austral:Button` link by library (the current one in the current state) and "Delete the picto"
+  (tertiary link, at the bottom); on the right the search (`Austral:Form:Row`, `Austral:Form:Label`,
+  `Austral:Form:Fields:Input` type `search`) and, by library, an `Austral:Title` and an `Austral:Tiles` (size `xs`, theme
+  `outline`, a button by picto; the picto of the value is pressed, `aria-pressed="true"`). Without search, the current
+  library is shown; the search looks in every library; a library chosen empties the search. A tile writes the name in
+  the field and closes the selector.
+- **Rendered by Twig, filled by the script.** The first field rendered in a request renders the selector
+  (`Austral:Form:Fields:PictoSelector`): the static frame and the templates of its parts (the button of a library, a
+  library, the tile of a picto, the tile of an image, the picto of the preview) in a `<template>`. The script of the
+  field adds the modal to the body at the first opening and fills it with clones of these templates: the script never
+  writes the classes of the design system. The tiles of a library are created when the library is shown.
+- **Libraries.** The libraries are the categories of the `IconRegistry`: `austral-picto` (the pictos of the bundle,
+  `assets/svg/svg.json`, loaded on demand at the first opening), then the pictos of the channel below.
+
+## Twig components
+
+<code>Austral:Form:Fields:Picto</code>: the attributes that are not props are added to the container of the picker
+(<code>div.picker.appearance-box.picto-field[data-picto-field]</code>).
+
+<table>
+  <thead>
+    <tr>
+      <th>Prop</th>
+      <th>Type</th>
+      <th>Default</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>id</code></td>
+      <td><code>string</code></td>
+      <td>required</td>
+      <td>id of the hidden input</td>
+    </tr>
+    <tr>
+      <td><code>name</code></td>
+      <td><code>string</code></td>
+      <td><code>&#x27;&#x27;</code></td>
+      <td>name of the hidden input</td>
+    </tr>
+    <tr>
+      <td><code>value</code></td>
+      <td><code>string</code>, <code>null</code></td>
+      <td><code>null</code></td>
+      <td>name of the picto chosen, <code>&lt;library&gt;/&lt;name&gt;</code></td>
+    </tr>
+    <tr>
+      <td><code>disabled</code></td>
+      <td><code>bool</code></td>
+      <td><code>false</code></td>
+      <td>the input and the box are disabled</td>
+    </tr>
+    <tr>
+      <td><code>chooseLabel</code></td>
+      <td><code>string</code>, <code>null</code></td>
+      <td><code>null</code></td>
+      <td>label of the box without picto; <code>null</code>: <code>form.picto.choose</code> of the domain <code>austral</code></td>
+    </tr>
+    <tr>
+      <td><code>editLabel</code></td>
+      <td><code>string</code>, <code>null</code></td>
+      <td><code>null</code></td>
+      <td>label "edit" of the box with a picto; <code>null</code>: <code>form.picto.edit</code> of the domain <code>austral</code></td>
+    </tr>
+    <tr>
+      <td><code>inputAttr</code></td>
+      <td><code>array</code></td>
+      <td><code>[]</code></td>
+      <td>attributes of the hidden input (the <code>attr</code> of a form type)</td>
+    </tr>
+  </tbody>
+</table>
+
+```twig
+<twig:Austral:Form:Fields:Picto id="form_picto" name="form[picto]" value="{{ keyname }}"/>
+```
+
+<code>Austral:Form:Fields:PictoSelector</code> (prop <code>modalId</code>, <code>picto-selector</code> by default): the
+selector, rendered by the first field of the request. A page that loads its fields later (in a modal, by AJAX) can place
+it once itself; a second selector with the same id is ignored by the script. Its texts: <code>form.picto.modal</code>
+(name of the modal), <code>form.picto.libraries</code> (title), <code>form.picto.search</code>,
+<code>form.picto.delete</code>, <code>form.picto.library.austral-picto</code> (domain <code>austral</code>, en/fr).
+
+## The channel: more pictos in the selector
+
+The design system owns the pictos and the field; other libraries come through a channel, in JavaScript (the
+selector) and in PHP (`Austral:Picto`, the preview).
+
+### JSON of a library
+
+The format of `assets/svg/svg.json`: the pictos by name.
+
+```json
+{
+  "simple-icons/github": {
+    "keyname": "simple-icons/github",
+    "category": "simple-icons",
+    "categoryEntitled": "Simple Icon",
+    "entitled": "GitHub",
+    "source": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\">…</svg>"
+  },
+  "custom/logo": {
+    "keyname": "custom/logo",
+    "category": "custom-default",
+    "categoryEntitled": "Custom",
+    "entitled": "Logo",
+    "url": "/graphic-items/icons/custom/logo.svg"
+  }
+}
+```
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>keyname</code></td>
+      <td>name of the picto, <code>&lt;library&gt;/&lt;name&gt;</code> (the key of the object by default)</td>
+    </tr>
+    <tr>
+      <td><code>category</code></td>
+      <td>the library of the selector (the folder of the name by default)</td>
+    </tr>
+    <tr>
+      <td><code>categoryEntitled</code></td>
+      <td>optional, the label of the library in the selector (the first picto of the library that has one gives it; the name of the library by default)</td>
+    </tr>
+    <tr>
+      <td><code>entitled</code></td>
+      <td>optional, the label of the picto (title of its tile, searched with its name)</td>
+    </tr>
+    <tr>
+      <td><code>source</code></td>
+      <td>the markup of the SVG, inserted as it is: sanitized by the library that gives it</td>
+    </tr>
+    <tr>
+      <td><code>url</code></td>
+      <td>without <code>source</code>: the URL of an image (a picture of an external library), shown in an <code>&lt;img&gt;</code></td>
+    </tr>
+  </tbody>
+</table>
+
+### Configuration
+
+The URLs of the JSON files are given to the selector (`data-picto-selector-template`) and loaded into the
+`IconRegistry` at the first opening, each URL once:
+
+```yaml
+# config/packages/austral_design.yaml
+austral_design:
+  picto:
+    sources:
+      - '/my-pictos.json'
+```
+
+A bundle adds its URLs in the `prepend()` of its extension
+(`$container->prependExtensionConfig('austral_design', ['picto' => ['sources' => [...]]])`).
+
+### JavaScript
+
+```js
+import { IconRegistry } from "@austral/design";
+
+IconRegistry.register("my-icons/star", "<svg …></svg>", {entitled: "Star", categoryEntitled: "My icons"});
+IconRegistry.registerMany({"my-icons/arrow": {keyname: "my-icons/arrow", category: "my-icons", source: "<svg …></svg>"}});
+await IconRegistry.loadFromJson(["/my-pictos.json", "/other-pictos.json"]);   // each URL once, true when all loaded
+
+// Without importing the registry: an event on the document
+document.dispatchEvent(new CustomEvent("icon-registry::register", {detail: {icons: {"my-icons/star": {source: "<svg …></svg>"}}}}));
+document.dispatchEvent(new CustomEvent("icon-registry::register", {detail: {name: "my-icons/star", source: "<svg …></svg>"}}));
+```
+
+The pictos registered after the first opening are shown at the next one. The field dispatches
+`picto-field::change` (detail `{value, icon}`) on its element after a choice, and `change` on its input.
+
+### PHP: a provider of pictos
+
+`Austral:Picto` (the preview of the field, and everywhere else) reads its files first, then asks the providers, then
+renders the default picto (`austral_design.picto.default`). A provider implements
+`Austral\DesignBundle\Picto\PictoProviderInterface` and is an explicit service with the tag
+`austral.design.picto_provider`:
+
+```php
+use Austral\DesignBundle\Picto\PictoProviderInterface;
+
+final class MyPictoProvider implements PictoProviderInterface
+{
+  public function find(string $name): ?string
+  {
+    // The markup of the picto, sanitized by the provider (an <svg>, or an <img> for a picture), null when unknown
+  }
+}
+```
+
+```yaml
+services:
+  App\Picto\MyPictoProvider:
+    tags:
+      - { name: austral.design.picto_provider }
+```
+
+## More pictos: graphic-items-bundle
+
+[graphic-items-bundle](https://github.com/austral-project/graphic-items-bundle/tree/4.x) brings more libraries to the
+field: the icons of [Simple Icons](https://simpleicons.org) (`simple-icons/<slug>`, with the color of the brand), the
+libraries of SVG files of the project (`austral_graphic_items.extend_libraries_picto`) and the custom pictos uploaded in
+the admin (`custom/<keyname>`, an SVG cleaned or a picture). It feeds the channel by itself: its extension adds the
+URLs of the JSON of its libraries to `austral_design.picto.sources` and its provider of pictos is tagged
+`austral.design.picto_provider`; nothing to configure in design-bundle.
+
+Installation (see its README):
+
+```bash
+composer require austral/graphic-items-bundle
+```
+
+If you do not use Symfony Flex (its recipe registers the bundle), register the bundle in `config/bundles.php`:
+
+```php
+return [
+    // ...
+    Austral\GraphicItemsBundle\AustralGraphicItemsBundle::class => ['all' => true],
+];
+```
+
+Import the routes of the pictos, without prefix (the JSON of the libraries of the selector are among them):
+
+```yaml
+# config/routes/austral_graphic_items.yaml
+austral_graphic_items:
+  resource: '@AustralGraphicItemsBundle/config/routes.yaml'
+```
+
+Create the two entities of the application from the skeletons `src/Skeleton/Entity/Item.php` and
+`src/Skeleton/Entity/ItemCategory.php` of the bundle, then update the database schema:
+
+```bash
+php bin/console doctrine:migrations:diff
+php bin/console doctrine:migrations:migrate
+```
+
+The JSON of the libraries need the role `ROLE_ADMIN_ACCESS`: cover `/graphic-items/libraries/` with a firewall that
+shares the security context of the admin. Assets: graphic-items-bundle ships no script; the field and its selector are
+in the build of design-bundle (the build of the administration, `npm run build`).
+
+## Theme variables
+
+The field: the variables of the picker, appearance box (`--picker-box-*`, see the Picker of the design system). The
+selector (`$picto-selector`): <code>--picto-selector-default-libraries-width</code> (<code>24rem</code>, column of the
+libraries, <code>100%</code> on mobile), <code>--picto-selector-default-gap</code> (between the columns),
+<code>--picto-selector-default-libraries-gap</code>, <code>--picto-selector-default-libraries-list-gap</code>,
+<code>--picto-selector-default-pictos-gap</code> (between the search and the libraries of pictos),
+<code>--picto-selector-default-group-gap</code> (between the title of a library and its pictos).

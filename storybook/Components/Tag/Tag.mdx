@@ -1,0 +1,57 @@
+import { Canvas, Meta, Primary, Controls } from '@storybook/addon-docs';
+
+import * as Tag from './Tag.stories.js';
+
+<Meta of={Tag} title="Components/Tag"/>
+
+# Tag
+
+A neutral tag (<code>Austral:Tag</code>): a type, a category, a keyword, its text and an optional picto. A status has
+its own component: <a href="/?path=/docs/components-status--documentation" target="_top">Status</a>.
+
+<Primary />
+<Controls />
+
+## Variants
+
+<Canvas of={Tag.Variants} />
+
+## Twig component
+
+```twig
+<twig:Austral:Tag value="Title" size="sm" color="primary">
+  <twig:block name="picto"><twig:Austral:Picto name="austral-picto/text"/></twig:block>
+</twig:Austral:Tag>
+```
+
+<table>
+  <thead>
+    <tr>
+      <th>Prop</th>
+      <th>Default</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>value</code></td>
+      <td><code>''</code></td>
+      <td>the text, escaped</td>
+    </tr>
+    <tr>
+      <td><code>size</code></td>
+      <td><code>md</code></td>
+      <td><code>sm</code>, <code>md</code>, <code>lg</code></td>
+    </tr>
+    <tr>
+      <td><code>color</code></td>
+      <td><code>neutral</code></td>
+      <td><code>neutral</code>, <code>primary</code>, <code>secondary</code></td>
+    </tr>
+  </tbody>
+</table>
+
+Block <code>picto</code>: an <code>Austral:Picto</code>, in the color of the text. Other attributes (class, data-*) go to the tag.
+
+Styles: <code>assets/components/tag</code>, variables <code>--tag-*</code> (<code>$tag-default-radius</code>,
+<code>$tag-color-primary-background-color</code>…; variants <code>size-sm</code>, <code>size-lg</code>, <code>color-primary</code>, <code>color-secondary</code>); <code>font</code>: class of the font of the text.

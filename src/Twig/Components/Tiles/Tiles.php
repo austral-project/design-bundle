@@ -27,7 +27,20 @@ use Symfony\UX\TwigComponent\Attribute\PreMount;
  *   <twig:Austral:Tiles tiles="{{ [{entitled: 'Redirections', url: '/seo/redirections', picto: 'link'}] }}"/>
  *
  * A tile: entitled (required), url, keyname (class tile--<keyname>), translate (entitled is a translation key of
- * translationDomain), picto, image, color (1 to 6, its position by default), attributes (of the link).
+ * translationDomain), picto, image, color (1 to 6, its position by default), attributes (of the link or the button).
+ *
+ * htmlTag: "a" (links, loaded by the ReloadTrigger module) or "button" (tiles that are choices handled by a script,
+ * e.g. the types of an add panel: <button type="button">, no url, their attributes such as data-* or draggable).
+ *
+ *   <twig:Austral:Tiles htmlTag="button" tiles="{{ [{entitled: 'Text', picto: 'austral-picto/text', attributes: {'data-type': 'text'}}] }}"/>
+ *
+ * size: "sm", "md" (default) or "lg", the width of the tiles, their spacing, pictos, images and title; "xs": small
+ * square tiles of a picto only (e.g. a library of pictos), many by row, the picto or the image centred, the title
+ * visually hidden (read by the screen readers) and in the attribute title of the tile.
+ * theme: "soft" (default, the color of their position) or "outline" (neutral background, a border and a radius, the
+ * picto of the design system in a neutral color).
+ * pictoBackground: true (default) a picto of the design system on a coloured square with its shadow; false the picto
+ * alone, in the color of the titles (e.g. a library of pictos).
  *
  * @author Matthieu Beurel <matthieu@austral.dev>
  */
@@ -36,6 +49,9 @@ final class Tiles
   public const int COLORS = 6;
   public const string ILLUSTRATIONS = 'bundles/australdesign/images/tile-picto';
   public const string DEFAULT_PICTO = 'folder';
+  public const array HTML_TAGS = ['a', 'button'];
+  public const array SIZES = ['xs', 'sm', 'md', 'lg'];
+  public const array THEMES = ['soft', 'outline'];
 
   /**
    * Tiles normalized: the options of a tile, its color and its illustration (path of the asset, null for an image or a
@@ -46,6 +62,27 @@ final class Tiles
   public array $tiles = [];
 
   public string $translationDomain = 'austral';
+
+  /**
+   * Element of a tile: a link (a) or a button.
+   */
+  public string $htmlTag = 'a';
+
+  /**
+   * Size of the tiles (xs, sm, md, lg): their width, spacing, pictos, images and title (xs: picto only, the title
+   * visually hidden).
+   */
+  public string $size = 'md';
+
+  /**
+   * Theme of the tiles: soft (the color of their position) or outline (neutral, a border and a radius).
+   */
+  public string $theme = 'soft';
+
+  /**
+   * A picto of the design system on a coloured square (true) or alone (false).
+   */
+  public bool $pictoBackground = true;
 
   /**
    * @param array<string, mixed> $data
@@ -62,6 +99,17 @@ final class Tiles
       ->setNormalizer('tiles', static fn ($options, array $tiles): array => self::normalize($tiles));
     $resolver->setDefault('translationDomain', 'austral')
       ->setAllowedTypes('translationDomain', ['string']);
+    $resolver->setDefault('htmlTag', 'a')
+      ->setAllowedTypes('htmlTag', ['string'])
+      ->setAllowedValues('htmlTag', self::HTML_TAGS);
+    $resolver->setDefault('size', 'md')
+      ->setAllowedTypes('size', ['string'])
+      ->setAllowedValues('size', self::SIZES);
+    $resolver->setDefault('theme', 'soft')
+      ->setAllowedTypes('theme', ['string'])
+      ->setAllowedValues('theme', self::THEMES);
+    $resolver->setDefault('pictoBackground', true)
+      ->setAllowedTypes('pictoBackground', ['bool']);
 
     return $resolver->resolve($data) + $data;
   }

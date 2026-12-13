@@ -67,7 +67,7 @@
 {%- block form_row -%}
   {%- if austral is defined and austral is not null -%}
     {%- import _self as macros -%}
-    {%- set type_field = macros.type_field(austral, block_prefixes)|trim -%}
+    {%- set type_field = macros.type_field(austral, block_prefixes, austral_type_field ?? null)|trim -%}
     {%- set label_position = austral.label_position ?: 'external' -%}
     {%- set widget_vars = austral.helper ? {attr: attr|merge({'aria-describedby': id ~ '_helper'})} : {} -%}
     {%- if not valid -%}
@@ -131,6 +131,16 @@
     {{- block('base_form_row') -}}
   {%- endif -%}
 {%- endblock form_row -%}
+
+{# A hidden field (HiddenType: Symfony renders its widget only, block hidden_row). With a presentation slot before or
+ # after it, it is a row of the form like the others, so that the slots are rendered. #}
+{%- block hidden_row -%}
+  {%- if austral is defined and austral is not null and (austral.before is not null or austral.after is not null) -%}
+    {{- block('form_row') -}}
+  {%- else -%}
+    {{- form_widget(form) -}}
+  {%- endif -%}
+{%- endblock hidden_row -%}
 
 {#- Repeated field (PasswordField of form-bundle: the password and its confirmation): a group of fields (li.groups-fields,
  # the inputs side by side) with a row of the design system for each input in its ul, with its label and, for a
@@ -293,24 +303,26 @@
   {%- endif -%}
 {%- endblock choice_widget_expanded -%}
 
-{# CollectionEmbedField: the entries, the prototype given to the JS component (data-collection) and the buttons #}
+{# CollectionEmbedField: the entries (Austral:Form:Fields:CollectionEntry), the prototype given to the JS component
+ # (data-collection) and the buttons, in Austral:Form:Fields:Collection. The prototype and the entries are rendered
+ # before the component: its blocks do not see the macros of this theme. #}
 {%- block collection_widget -%}
   {%- if (austral.field_class ?? null) == 'collectionEmbedField' -%}
     {%- import _self as macros -%}
     {%- set widget = austral.widget -%}
     {%- set templates = {} -%}
     {%- if (widget.allow.add ?? false) and prototype is defined and not (widget.master_children ?? false) -%}
-      {%- set templates = {(name): macros.collection_entry(prototype, widget, 'init-form')} -%}
+      {#- The root of the template is the entry (collection.js adds the first node of the template) -#}
+      {%- set templates = {(name): macros.collection_entry(prototype, widget, 'init-form')|trim} -%}
     {%- endif -%}
-    <div id="{{ id }}-content-embed" class="collection-embed-fields collection-embed-fields-master" data-collection="{{ {keyname: name, templates: templates}|json_encode }}">
-      {{- macros.collection_add(name, widget, translation_domain, 'top', templates is not empty) -}}
-      <div class="collection-embed-forms form-{{ name }}" data-collection-container="{{ name }}" data-replace-id="{{ widget.prototype_name }}"{% if widget.sortable %} data-sortable="" data-sortable-draggable=".collection-embed-element" data-sortable-handle=".sortable-handle" data-sortable-input="*[data-collection-sortabled]"{% endif %}>
-        {%- for entry in form -%}
-          {{- macros.collection_entry(entry, widget, '') -}}
-        {%- endfor -%}
-      </div>
-      {{- macros.collection_add(name, widget, translation_domain, 'bottom toggle-view' ~ (form|length > 0 ? '' : ' hide'), templates is not empty) -}}
-    </div>
+    {%- set entries_html -%}
+      {%- for entry in form -%}
+        {{- macros.collection_entry(entry, widget, '') -}}
+      {%- endfor -%}
+    {%- endset -%}
+    <twig:Austral:Form:Fields:Collection id="{{ id }}" name="{{ name }}" sortable="{{ widget.sortable ? true : false }}" addLabel="{{ widget.button ? widget.button|trans({}, translation_domain) : '' }}" templates="{{ templates }}" prototypeName="{{ widget.prototype_name }}" hasEntries="{{ form|length > 0 }}">
+      <twig:block name="entries">{{- entries_html -}}</twig:block>
+    </twig:Austral:Form:Fields:Collection>
   {%- else -%}
     {{- block('form_widget') -}}
   {%- endif -%}
@@ -330,10 +342,13 @@
 
 {# ---- Macros ---- #}
 
-{# Type of the row (CSS class field-row-<type>), from the Austral field class or the Symfony block prefixes #}
-{% macro type_field(austral, block_prefixes) -%}
+{# Type of the row (CSS class field-row-<type>): the one given by the form type (variable austral_type_field of its view,
+ # a string), else from the Austral field class or the Symfony block prefixes #}
+{% macro type_field(austral, block_prefixes, type = null) -%}
   {%- set widget = austral.widget ?? {} -%}
-  {%- if austral.field_class == 'choiceField' -%}
+  {%- if type is not iterable and type is not empty -%}
+    {{- type -}}
+  {%- elseif austral.field_class == 'choiceField' -%}
     {{- (widget.direction ?? null) == 'vertical' ? 'switcher' : 'choice-list' -}}
   {%- elseif (widget.theme ?? null) == 'choiceElement' -%}
     choice-element
@@ -361,7 +376,8 @@
       <twig:block name="content">{{- children_html -}}</twig:block>
     </twig:Austral:Form:Fieldset>
   {%- elseif node.type == 'group' -%}
-    <li id="{{ node.id }}" class="groups-fields {{ [node.name, node.direction, node.size, node.style]|filter(value => value)|join(' ') }}"{{ austral.attributes(attributes) }}>
+    {#- The class of the attributes (Group::setAttr()) joins the classes of the group: one attribute class -#}
+    <li id="{{ node.id }}" class="groups-fields {{ [node.name, node.direction, node.size, node.style, attributes.class ?? null]|filter(value => value)|join(' ') }}"{{ austral.attributes(attributes|filter((value, name) => name != 'class')) }}>
       {%- if node.label is not same as(false) and node.label is not null -%}
         <twig:Austral:Title htmlTag="h4" theme="title-4" value="{{ node.label|trans({}, translation_domain) }}" class="field-group-entitled"/>
       {%- endif -%}
@@ -432,43 +448,18 @@
   {%- endif -%}
 {%- endmacro %}
 
-{# An entry of a CollectionEmbedField (form.vars.austral_entry: sortable value) #}
+{# An entry of a CollectionEmbedField (form.vars.austral_entry: sortable value), in Austral:Form:Fields:CollectionEntry:
+ # its errors and its fields. Also used by other bundles for the templates of an entry. #}
 {% macro collection_entry(entry, widget, class) -%}
-  <div data-embed-id="{{ entry.vars.name }}" class="collection-embed-element attachement no-between-insert {{ class }}{{ entry.vars.errors|length > 0 ? ' error' }}">
-    <div class="hover">
-      <div class="collection-embed-form">
-        {%- if widget.sortable -%}
-          <span class="sortable-content"><span class="sortable-handle"><twig:Austral:Picto name="austral-picto/move"/></span></span>
-        {%- endif -%}
-        {%- if widget.allow.delete ?? false -%}
-        <div class="delete-content" >
-          <twig:Austral:Button data-delete=".collection-embed-element" theme="link" color="tertiary" htmlTag="button" full="{{ true }}" hideEntitled="{{ true }}" size="sm" type="button" entitled="{{ 'form.collection.delete'|trans({}, 'austral') }}">
-            <twig:block name="picto">
-              <twig:Austral:Picto name="austral-picto/trash"/>
-            </twig:block>
-          </twig:Austral:Button>
-        </div>
-        {%- endif -%}
-        {%- if entry.vars.errors|length > 0 -%}
-          <div class="error-content master">{{ form_errors(entry) }}</div>
-        {%- endif -%}
-        {{- form_widget(entry) -}}
-      </div>
-    </div>
-  </div>
-{%- endmacro %}
-
-{# Button that adds an entry to a CollectionEmbedField #}
-{% macro collection_add(name, widget, translation_domain, class, enabled) -%}
-  {%- if enabled -%}
-    <div class="collections-add-content add-new-collection-embed {{ class }}">
-      <twig:Austral:Button theme="link" color="secondary" htmlTag="button" full="{{ true }}" size="sm" type="button" entitled="{{ widget.button ? widget.button|trans({}, translation_domain) : '' }}" data-collection-add="{{ name }}">
-        <twig:block name="picto">
-          <twig:Austral:Picto name="austral-picto/plus"/>
-        </twig:block>
-      </twig:Austral:Button>
-    </div>
-  {%- endif -%}
+  {%- set entry_has_errors = entry.vars.errors|length > 0 -%}
+  <twig:Austral:Form:Fields:CollectionEntry entryId="{{ entry.vars.name }}" class="{{ class }}" sortable="{{ widget.sortable ? true : false }}" deletable="{{ (widget.allow.delete ?? false) ? true : false }}" error="{{ entry_has_errors }}">
+    <twig:block name="content">
+      {%- if entry_has_errors -%}
+        <div class="error-content master">{{ form_errors(entry) }}</div>
+      {%- endif -%}
+      {{- form_widget(entry) -}}
+    </twig:block>
+  </twig:Austral:Form:Fields:CollectionEntry>
 {%- endmacro %}
 
 {% macro attributes(attributes) -%}

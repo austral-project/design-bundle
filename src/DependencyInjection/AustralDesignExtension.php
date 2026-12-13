@@ -23,7 +23,12 @@ use Symfony\Component\DependencyInjection\Loader\YamlFileLoader;
  * - austral_design.component_default_value: default sizes, themes and colors of the components;
  * - austral_design.picto: folders where the Austral:Picto component looks for the SVG files, the accepted formats
  *   and the picto used without name, built from the configuration austral_design.picto: the folders of the project
- *   first, then always assets/svg of the bundle (a picto is named by its path in a folder: austral-picto/check).
+ *   first, then always assets/svg of the bundle (a picto is named by its path in a folder: austral-picto/check);
+ * - austral_design.picto_sources: URLs of the JSON files of other libraries of pictos, loaded by the selector of the
+ *   field Austral:Form:Fields:Picto (configuration austral_design.picto.sources, added by the bundles that provide
+ *   pictos, e.g. graphic-items-bundle).
+ * The pictos that are not files are given by the services tagged austral.design.picto_provider
+ * (PictoProviderInterface), asked by Austral:Picto after its files.
  * The application overrides austral_design.component_default_value as a parameter.
  *
  * @author Matthieu Beurel <matthieu@austral.dev>
@@ -46,6 +51,7 @@ class AustralDesignExtension extends Extension
       'formats' => ['svg'],
       'default' => $config['picto']['default'],
     ]);
+    $container->setParameter('austral_design.picto_sources', array_values(array_unique($config['picto']['sources'])));
   }
 
   /**

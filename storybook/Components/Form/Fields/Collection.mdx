@@ -1,0 +1,177 @@
+import { Canvas, Meta, Primary, Controls } from '@storybook/addon-docs';
+
+import * as Collection from './Collection.stories';
+
+<Meta of={Collection} title="Components/Form/Fields/Collection"/>
+
+# Collection
+
+`Austral:Form:Fields:Collection` and its entries `Austral:Form:Fields:CollectionEntry`, in a row
+`typeField="collection"`: the entries of a `CollectionEmbedField` of form-bundle, rendered by the form theme
+(block `collection_widget`). The buttons "add" (above and below the entries) add the template of a new entry, its key
+replaced by a new one (`collection.js`); with `sortable`, the entries are sorted by drag and drop (`sortable.js`).
+
+<Primary />
+<Controls />
+
+## Examples
+
+### Without add, sort and delete
+<Canvas of={Collection.WithoutAdd} />
+
+## Twig components
+
+### Austral:Form:Fields:Collection
+
+<code>div.collection-embed-fields.collection-embed-fields-master</code> (id <code>&lt;id&gt;-content-embed</code>,
+<code>data-collection</code>: <code>keyname</code> and <code>templates</code>), the container of the entries
+<code>div.collection-embed-forms</code> (<code>data-collection-container</code>, <code>data-replace-id</code>, the
+attributes <code>data-sortable*</code> with <code>sortable</code>) and the buttons "add"
+(<code>.add-new-collection-embed</code> <code>top</code>, <code>bottom toggle-view</code>, <code>data-collection-add</code>),
+rendered only with a template. Block <code>entries</code>: the entries. Every other attribute is added to the container.
+
+<table>
+  <thead>
+    <tr>
+      <th>Prop</th>
+      <th>Type</th>
+      <th>Default</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>id</code></td>
+      <td><code>string</code></td>
+      <td>required</td>
+      <td>id of the collection (the container is <code>&lt;id&gt;-content-embed</code>)</td>
+    </tr>
+    <tr>
+      <td><code>name</code></td>
+      <td><code>string</code></td>
+      <td>required</td>
+      <td>keyname of <code>collection.js</code>: its container of entries, its buttons "add" and the name of its template</td>
+    </tr>
+    <tr>
+      <td><code>sortable</code></td>
+      <td><code>bool</code></td>
+      <td><code>false</code></td>
+      <td>the entries are sorted by drag and drop (handle <code>.sortable-handle</code>, the input <code>data-collection-sortabled</code> of an entry)</td>
+    </tr>
+    <tr>
+      <td><code>addLabel</code></td>
+      <td><code>string</code>, <code>null</code></td>
+      <td><code>null</code></td>
+      <td>label of the buttons "add"; <code>null</code>: <code>form.collection.add</code> of the domain <code>austral</code></td>
+    </tr>
+    <tr>
+      <td><code>templates</code></td>
+      <td><code>array</code></td>
+      <td><code>[]</code></td>
+      <td>templates of entry by name, HTML already rendered whose root is the entry (no whitespace before it); empty: no button "add"</td>
+    </tr>
+    <tr>
+      <td><code>prototypeName</code></td>
+      <td><code>string</code></td>
+      <td><code>__name__</code></td>
+      <td>placeholder of the key of an entry in the templates (<code>data-replace-id</code>)</td>
+    </tr>
+    <tr>
+      <td><code>hasEntries</code></td>
+      <td><code>bool</code></td>
+      <td><code>false</code></td>
+      <td>the collection has entries: the button "add" below them is shown (then toggled by <code>collection.js</code>)</td>
+    </tr>
+  </tbody>
+</table>
+
+### Austral:Form:Fields:CollectionEntry
+
+<code>div.collection-embed-element</code> (<code>data-embed-id</code>, class <code>error</code> with errors), its handle
+of sort (<code>.sortable-content</code>, <code>Austral:Button.sortable-handle</code>, picto <code>austral-picto/move</code>)
+and its button that deletes it (<code>.delete-content</code>, <code>data-delete</code>, picto
+<code>austral-picto/trash</code>, <code>tertiary</code>). Block <code>content</code>: the fields of the entry (and its
+errors). Every other attribute is added to the entry.
+
+<table>
+  <thead>
+    <tr>
+      <th>Prop</th>
+      <th>Type</th>
+      <th>Default</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>entryId</code></td>
+      <td><code>string</code>, <code>int</code></td>
+      <td>required</td>
+      <td>key of the entry (<code>data-embed-id</code>): the name of its form, the placeholder of a template</td>
+    </tr>
+    <tr>
+      <td><code>sortable</code></td>
+      <td><code>bool</code></td>
+      <td><code>false</code></td>
+      <td>the handle of sort</td>
+    </tr>
+    <tr>
+      <td><code>deletable</code></td>
+      <td><code>bool</code></td>
+      <td><code>false</code></td>
+      <td>the button that deletes the entry</td>
+    </tr>
+    <tr>
+      <td><code>error</code></td>
+      <td><code>bool</code></td>
+      <td><code>false</code></td>
+      <td>the entry has errors (class <code>error</code>)</td>
+    </tr>
+    <tr>
+      <td><code>class</code></td>
+      <td><code>string</code></td>
+      <td><code>&#x27;&#x27;</code></td>
+      <td>classes added to the entry (<code>init-form</code> for a template)</td>
+    </tr>
+    <tr>
+      <td><code>deleteLabel</code></td>
+      <td><code>string</code>, <code>null</code></td>
+      <td><code>null</code></td>
+      <td>hidden label of the button that deletes; <code>null</code>: <code>form.collection.delete</code> of the domain <code>austral</code></td>
+    </tr>
+    <tr>
+      <td><code>sortableLabel</code></td>
+      <td><code>string</code>, <code>null</code></td>
+      <td><code>null</code></td>
+      <td>hidden label of the handle of sort; <code>null</code>: <code>form.collection.sortable</code> of the domain <code>austral</code></td>
+    </tr>
+  </tbody>
+</table>
+
+In the blocks <code>entries</code>, <code>prototype</code> and <code>content</code>, a variable that has the name of a prop of the component
+(<code>name</code>, <code>sortable</code>, <code>class</code>...) reads the prop: give the content its own variables.
+
+```twig
+<twig:Austral:Form:Fields:Collection id="form_items" name="items" addLabel="Add an item" hasEntries="{{ form.items|length > 0 }}">
+  <twig:block name="entries">…</twig:block>
+  <twig:block name="prototype">
+    <twig:Austral:Form:Fields:CollectionEntry entryId="__name__" class="init-form" deletable="{{ true }}">
+      <twig:block name="content">{{ form_widget(form.items.vars.prototype) }}</twig:block>
+    </twig:Austral:Form:Fields:CollectionEntry>
+  </twig:block>
+</twig:Austral:Form:Fields:Collection>
+```
+
+The block <code>prototype</code> is the template of a new entry for the key <code>name</code> (or the prop
+<code>templates</code>, HTML already rendered, e.g. by the form theme).
+
+The form theme renders a `CollectionEmbedField` with them (its option `button`: `addLabel`, `allow.add`: the template,
+`allow.delete`: `deletable`, `sortable`, `prototype_name`).
+
+## JavaScript
+
+<code>collection.js</code> (<code>[data-collection]</code>): a button <code>data-collection-add</code> adds the template
+of its name, its key (<code>__name__</code>) replaced by a new one, and loads the components of the entry; a button
+<code>data-delete</code> of an entry removes it (event <code>component::delete</code> on the container of the entries
+before). The button "add" below the entries (<code>toggle-view</code>) is hidden without entry.
+<code>sortable.js</code> (<code>data-sortable</code> of the container) sorts the entries by their handle.

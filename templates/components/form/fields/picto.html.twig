@@ -1,0 +1,28 @@
+{#
+  Picto field: Austral:Form:Fields:Picker in its appearance box, the hidden input of the name of the picto
+  (<library>/<name>, data-picker-input), the picto chosen in the preview (Austral:Picto, rendered on the server: its file,
+  else a provider of austral.design.picto_provider), the box that opens the selector (data-picker-choose). The script
+  of the field (assets/components/form/fields/picto) is found by data-picto-field. The first field of the request
+  renders the shared selector (Austral:Form:Fields:PictoSelector, a <template>). The name of the picto is in its own
+  variable: in the block preview, "value" would be the prop of the picker.
+#}
+{%- set picto_field_keyname = value -%}
+<twig:Austral:Form:Fields:Picker
+  appearance="box"
+  id="{{ id }}"
+  name="{{ name }}"
+  value="{{ value }}"
+  disabled="{{ disabled }}"
+  chooseLabel="{{ chooseLabel ?? 'form.picto.choose'|trans({}, 'austral') }}"
+  editLabel="{{ editLabel ?? 'form.picto.edit'|trans({}, 'austral') }}"
+  inputAttr="{{ inputAttr }}"
+  {{ ...attributes.defaults({class: 'picto-field'}).all }}
+  data-picto-field=""
+>
+  <twig:block name="preview">
+    <twig:Austral:Picto name="{{ picto_field_keyname }}" theme="fill"/>
+  </twig:block>
+</twig:Austral:Form:Fields:Picker>
+{%- if this.hasSelector -%}
+  <twig:Austral:Form:Fields:PictoSelector/>
+{%- endif -%}

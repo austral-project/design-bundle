@@ -20,7 +20,8 @@ export default class ButtonAnimate extends abstractComponent {
       return SplitText;
     });
     this.gsap = await LibLoader.gsap();
-    await LibLoader.loadGSAPPlugin('SplitText');
+    // The plugin returned by LibLoader: the import above is local to its loader
+    const SplitText = await LibLoader.loadGSAPPlugin('SplitText');
 
     if(!utils.dom.isMobileSize()) {
 

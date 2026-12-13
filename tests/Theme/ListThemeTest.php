@@ -196,18 +196,60 @@ final class ListThemeTest extends KernelTestCase
       ])],
     ]));
 
-    $switch = '//td[@id="articles-enabled-1"]/a';
-    self::assertSame('/enabled/1/0', $this->attribute($xpath, $switch, 'href'), 'A link to the other value.');
-    self::assertSame('austral-list-switch is-checked', $this->attribute($xpath, $switch, 'class'));
-    self::assertSame('true', $this->attribute($xpath, $switch, 'aria-checked'));
-    self::assertSame('--form-toggle-indicator-color-checked: green;', $this->attribute($xpath, $switch, 'style'));
-    self::assertSame(1, $xpath->query($switch.'/span[@class="toggle-button-content"]/span[@class="toggle-button"]/span[@class="indicator"]')->length, 'Drawn as the toggle of the forms.');
-    self::assertSame('switch.value.1', $xpath->evaluate('string('.$switch.'/span[@class="visually-hidden"])'));
+    // The switch: the component Austral:Form:Fields:Toggle, role switch, the URL of the other value for list-switch.js
+    $switch = '//td[@id="articles-enabled-1"]/div[@class="austral-list-toggle"]';
+    self::assertSame(1, $xpath->query($switch)->length);
+    $toggle = $switch.'/div[contains(@class, "field-toggle")][@data-field-toggle]';
+    self::assertSame('--form-toggle-indicator-color-checked: green;', $this->attribute($xpath, $toggle, 'style'), 'The colors of the SwitchColumn.');
+    self::assertSame(1, $xpath->query($toggle.'/div[@class="toggle-button-content"]/span[@class="toggle-button"]/span[@class="indicator"]')->length, 'The toggle of the forms.');
+    $input = $toggle.'/input[@type="checkbox"][@id="articles-enabled-1-switch"]';
+    self::assertSame('switch', $this->attribute($xpath, $input, 'role'));
+    self::assertSame('checked', $this->attribute($xpath, $input, 'checked'), 'Checked: the value of the row.');
+    self::assertNull($this->attribute($xpath, $input, 'disabled'));
+    self::assertSame('/enabled/1/0', $this->attribute($xpath, $input, 'data-list-switch'), 'The URL of the other value.');
+    self::assertSame('switch.value.1', $xpath->evaluate('string('.$switch.'/label[@for="articles-enabled-1-switch"][@class="visually-hidden"])'), 'Its label, visually hidden.');
 
-    self::assertSame('/status/1/draft', $this->attribute($xpath, '//td[@id="articles-status-1"]//li[@class="austral-list-choice"]/a', 'href'));
+    // The choices: Austral:Buttons, the current one in the current state of the button
+    $link = '//td[@id="articles-status-1"]//li[@class="austral-list-choice"]/a';
+    self::assertSame('/status/1/draft', $this->attribute($xpath, $link, 'href'));
+    self::assertStringContainsString('theme-link', (string) $this->attribute($xpath, $link, 'class'));
+    self::assertSame('', $this->attribute($xpath, $link, 'data-reload-trigger'), 'An internal link: loaded by the ReloadTrigger module.');
+    self::assertSame('Draft', trim($xpath->evaluate('string('.$link.'//span[@class="entitled"])')));
     $current = '//td[@id="articles-status-1"]//li[@class="austral-list-choice is-current"]/span[@aria-current="true"]';
-    self::assertSame('Published', $xpath->evaluate('string('.$current.'/span[@class="austral-list-choice-label"])'));
-    self::assertSame(1, $xpath->query($current.'/span[contains(@class, "picto")]/svg')->length, 'The picto of the choice (austral-picto/check).');
+    self::assertSame(1, $xpath->query($current.'[contains(concat(" ", @class, " "), " current ")][contains(@class, "theme-link")]')->length, 'The current state of Austral:Button.');
+    self::assertNull($this->attribute($xpath, $current, 'data-reload-trigger'));
+    self::assertSame('Published', trim($xpath->evaluate('string('.$current.'//span[@class="entitled"])')));
+    self::assertSame(1, $xpath->query($current.'//span[contains(@class, "picto")]/svg')->length, 'The picto of the choice (austral-picto/check).');
+    self::assertSame(0, $xpath->query($link.'//span[contains(@class, "picto")]')->length, 'No picto: none rendered.');
+  }
+
+  public function testASwitchWithoutUrlIsDisabledAndAChoiceWithoutUrlToo(): void
+  {
+    $xpath = $this->render(self::view([
+      'rows' => [self::row('1', [
+        self::cell('enabled', 0, ['widget' => 'switch', 'vars' => [
+          'checked' => false, 'on_url' => null, 'off_url' => '/enabled/1/0', 'on_label' => 'switch.value.1', 'off_label' => 'switch.value.0',
+          'show_label' => true, 'title' => 'Enabled', 'style' => null,
+        ]]),
+        self::cell('status', 'published', ['widget' => 'choices', 'vars' => ['granted' => true, 'current_label' => 'Published', 'choices' => [
+          ['value' => 'draft', 'label' => 'Draft', 'picto' => null, 'class' => null, 'style' => null, 'url' => '/status/1/draft', 'current' => false],
+          ['value' => 'archived', 'label' => 'Archived', 'picto' => null, 'class' => null, 'style' => null, 'url' => null, 'current' => false],
+        ]]]),
+      ])],
+    ]));
+
+    $switch = '//td[@id="articles-enabled-1"]/div[@class="austral-list-toggle is-disabled"]';
+    self::assertSame('Enabled', $this->attribute($xpath, $switch, 'title'));
+    $input = $switch.'//input[@id="articles-enabled-1-switch"]';
+    self::assertNull($this->attribute($xpath, $input, 'checked'));
+    self::assertNotNull($this->attribute($xpath, $input, 'disabled'), 'No URL: disabled.');
+    self::assertNull($this->attribute($xpath, $input, 'data-list-switch'));
+    self::assertNull($this->attribute($xpath, $switch.'/div[contains(@class, "field-toggle")]', 'style'));
+    self::assertSame('switch.value.0', $xpath->evaluate('string('.$switch.'/label[@for="articles-enabled-1-switch"][@class="austral-list-switch-label"])'), 'Its label, shown.');
+
+    $disabled = '//td[@id="articles-status-1"]//li[@class="austral-list-choice"]/span[contains(@class, "button")]';
+    self::assertSame('true', $this->attribute($xpath, $disabled, 'aria-disabled'), 'A choice without URL: a disabled span.');
+    self::assertSame('Archived', trim($xpath->evaluate('string('.$disabled.'//span[@class="entitled"])')));
   }
 
   public function testTheListLayoutWithChildren(): void

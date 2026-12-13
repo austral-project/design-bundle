@@ -14,6 +14,7 @@ import Modal from './modal';
 import Aside from './aside';
 import Collapse from './collapse';
 import Confirm from './confirm';
+import ListSwitch from './list';
 import ContextMenu from './context-menu';
 import MultiUser from './multi-user';
 import Search from './search';
@@ -32,6 +33,7 @@ export {
   Aside,
   Collapse,
   Confirm,
+  ListSwitch,
   ContextMenu,
   MultiUser,
   Search,

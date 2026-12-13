@@ -1,4 +1,4 @@
-import { Canvas, Meta } from '@storybook/addon-docs';
+import { Canvas, Meta, Primary, Controls } from '@storybook/addon-docs';
 
 import * as Aside from './Aside.stories.js';
 
@@ -10,11 +10,72 @@ A side panel (<code>.aside-container</code>, <code>[data-aside]</code>) that sli
 
 ## Examples
 
+### Twig component
+<Primary />
+<Controls />
+
 ### Left
 <Canvas of={Aside.Left} />
 
 ### Right
 <Canvas of={Aside.Right} />
+
+## Twig component
+
+```twig
+<twig:Austral:Aside id="add-aside" title="Add a block" position="right" class="size-md">
+  <twig:block name="header">…</twig:block>
+  <twig:block name="content">…</twig:block>
+  <twig:block name="footer">…</twig:block>
+</twig:Austral:Aside>
+```
+
+The markup below, written by the component: a <code>&lt;section role="dialog"&gt;</code> labelled by its title
+(<code>&lt;id&gt;-title</code>, <code>[data-aside-title]</code>), its header (the title, the block <code>header</code>, the close
+button: an icon-only <code>Austral:Button</code> <code>[data-aside-close]</code>), <code>.aside-content</code> (block
+<code>content</code>) and <code>.aside-footer</code> (block <code>footer</code>). The other attributes (class, data-*) go to the panel.
+
+<table>
+  <thead>
+    <tr>
+      <th>Prop</th>
+      <th>Default</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>id</code></td>
+      <td>required</td>
+      <td>the buttons <code>[data-aside-container="#&lt;id&gt;"]</code> open it</td>
+    </tr>
+    <tr>
+      <td><code>title</code></td>
+      <td><code>null</code></td>
+      <td>the title (escaped), label of the dialog</td>
+    </tr>
+    <tr>
+      <td><code>titleTag</code></td>
+      <td><code>h2</code></td>
+      <td><code>h2</code> to <code>h6</code>, <code>span</code></td>
+    </tr>
+    <tr>
+      <td><code>position</code></td>
+      <td><code>left</code></td>
+      <td><code>left</code>, <code>right</code></td>
+    </tr>
+    <tr>
+      <td><code>closable</code></td>
+      <td><code>true</code></td>
+      <td>the close button</td>
+    </tr>
+    <tr>
+      <td><code>closeLabel</code></td>
+      <td><code>null</code></td>
+      <td>its label, <code>actions.close</code> (domain austral) by default</td>
+    </tr>
+  </tbody>
+</table>
 
 ## Markup
 
@@ -160,6 +221,13 @@ A theme of the project declares only what it changes, as a variable of <code>ass
     <tr>
       <td><code>padding</code></td>
       <td><code>var(--margin-lg) var(--margin-md)</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>gap</code></td>
+      <td><code>var(--margin-md)</code></td>
       <td></td>
       <td></td>
       <td></td>

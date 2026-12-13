@@ -23,6 +23,7 @@ use Symfony\Component\Config\Definition\ConfigurationInterface;
  *     picto:
  *       paths:   ['%kernel.project_dir%/assets/svg']   # folders of the project, before the pictos of the bundle
  *       default: austral-picto/circle-help
+ *       sources: ['/graphic-items/libraries/simple-icons.json']   # JSON of other libraries, read by the Picto field
  *
  * @author Matthieu Beurel <matthieu@austral.dev>
  */
@@ -46,9 +47,13 @@ class Configuration implements ConfigurationInterface
               ->scalarPrototype()->cannotBeEmpty()->end()
             ->end()
             ->scalarNode('default')
-              ->info('Picto rendered when the component has no name')
+              ->info('Picto rendered when the component has no name, or a name that no folder and no provider has')
               ->cannotBeEmpty()
               ->defaultValue('austral-picto/circle-help')
+            ->end()
+            ->arrayNode('sources')
+              ->info('URLs of JSON files of pictos (format of assets/svg/svg.json) loaded by the selector of the field Austral:Form:Fields:Picto, after austral-picto')
+              ->scalarPrototype()->cannotBeEmpty()->end()
             ->end()
           ->end()
         ->end()

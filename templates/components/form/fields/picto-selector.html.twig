@@ -1,0 +1,67 @@
+{#
+  Selector of the pictos, shared by the fields Austral:Form:Fields:Picto of the page: everything is in a <template>
+  (inert, rendered once), the script of the field (assets/components/form/fields/picto) adds the modal to the body at
+  the first opening and fills it from the IconRegistry.
+  data-picto-selector-template (JSON): modal (id of the modal), sources (URLs of austral_design.picto.sources),
+  libraries (labels of the libraries of the bundle), hiddenLibraries (categories of the IconRegistry not shown).
+  The modal (as in 3.1, an Austral:Modal "full", data-picto-selector):
+    left   Austral:Title, the list of the libraries (data-picto-selector-libraries, filled with the template
+           data-picto-selector-library-template: an Austral:Button link by library, the current one in the current
+           state) and "Delete the picto" (data-picto-selector-clear)
+    right  the search (data-picto-selector-search) and the libraries (data-picto-selector-groups, filled with the
+           template data-picto-selector-group-template: an Austral:Title and an Austral:Tiles xs outline)
+  The other templates: a tile with a picto (data-picto-selector-tile-template), a tile with an image
+  (data-picto-selector-tile-image-template), the picto of the preview of a field (data-picto-selector-preview-template).
+  The content is rendered before the modal: in a block of a component, a variable named as one of its props would
+  read the prop.
+#}
+{%- set selector_options = {
+  modal: modalId,
+  sources: this.sources,
+  libraries: {'austral-picto': 'form.picto.library.austral-picto'|trans({}, 'austral')},
+  hiddenLibraries: ['loader']
+} -%}
+{%- set selector_title = 'form.picto.libraries'|trans({}, 'austral') -%}
+{%- set selector_search_label = 'form.picto.search'|trans({}, 'austral') -%}
+{%- set selector_search_id = modalId ~ '-search' -%}
+{%- set selector_content_html -%}
+  <div class="picto-selector-layout">
+    <div class="picto-selector-libraries">
+      <twig:Austral:Title htmlTag="h2" size="sm" value="{{ selector_title|e }}"/>
+      <ul class="picto-selector-library-list" data-picto-selector-libraries=""></ul>
+      <div class="picto-selector-clear">
+        <twig:Austral:Button htmlTag="button" type="button" theme="link" color="tertiary" size="sm" align="default" entitled="{{ 'form.picto.delete'|trans({}, 'austral') }}" data-picto-selector-clear=""/>
+      </div>
+    </div>
+    <div class="picto-selector-pictos">
+      <twig:Austral:Form:Row typeField="text" name="{{ selector_search_id }}" class="picto-selector-search">
+        <twig:block name="label_external"><twig:Austral:Form:Label tag="label" entitled="{{ selector_search_label }}" for="{{ selector_search_id }}"/></twig:block>
+        <twig:block name="field"><twig:Austral:Form:Fields:Input type="search" id="{{ selector_search_id }}" autocomplete="off" data-picto-selector-search="" data-modal-autofocus=""/></twig:block>
+      </twig:Austral:Form:Row>
+      <div class="picto-selector-groups" data-picto-selector-groups=""></div>
+    </div>
+  </div>
+{%- endset -%}
+<template data-picto-selector-template="{{ selector_options|json_encode }}">
+  <twig:Austral:Modal modalId="{{ modalId }}" theme="full" hasLoader="{{ false }}" classValue="picto-selector-modal" aria-label="{{ 'form.picto.modal'|trans({}, 'austral') }}" data-picto-selector="">
+    <twig:block name="content">{{ selector_content_html }}</twig:block>
+  </twig:Austral:Modal>
+  <template data-picto-selector-library-template="">
+    <li><twig:Austral:Button htmlTag="button" type="button" theme="link" color="primary" size="sm" align="default" class="picto-selector-library" entitled="" aria-current="false" data-picto-selector-library=""/></li>
+  </template>
+  <template data-picto-selector-group-template="">
+    <section class="picto-selector-group" data-picto-selector-group="" hidden>
+      <twig:Austral:Title htmlTag="h3" size="xs" value="" data-picto-selector-group-title=""/>
+      <twig:Austral:Tiles htmlTag="button" size="xs" theme="outline" class="picto-selector-list" tiles="{{ [] }}" data-picto-selector-tiles=""/>
+    </section>
+  </template>
+  <template data-picto-selector-tile-template="">
+    <twig:Austral:Tiles htmlTag="button" size="xs" theme="outline" tiles="{{ [{entitled: 'picto', picto: 'austral-picto/circle-help', attributes: {'data-picto-selector-value': '', 'aria-pressed': 'false'} }] }}"/>
+  </template>
+  <template data-picto-selector-tile-image-template="">
+    <twig:Austral:Tiles htmlTag="button" size="xs" theme="outline" tiles="{{ [{entitled: 'picto', image: 'data:,', attributes: {'data-picto-selector-value': '', 'aria-pressed': 'false'} }] }}"/>
+  </template>
+  <template data-picto-selector-preview-template="">
+    <twig:Austral:Picto name="austral-picto/circle-help" theme="fill"/>
+  </template>
+</template>

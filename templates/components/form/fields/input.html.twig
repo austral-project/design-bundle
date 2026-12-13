@@ -10,4 +10,12 @@
     </div>
   {% endif %}
   <input type="{{ type }}" id="{{ id }}" name="{{ name }}" {{ attributes }} {% if value is defined %}value="{{ value }}"{% endif %} />
+  {% if attributes.has('data-address-autocomplete') %}
+    {# A suggestion of the address autocomplete (address-autocomplete.js): cloned for each address, its entitled set by the script #}
+    <template data-address-autocomplete-template>
+      <twig:Austral:Button htmlTag="button" type="button" theme="link" color="primary" align="default" full="{{ true }}" class="autocomplete-choice" entitled="">
+        <twig:block name="picto"><twig:Austral:Picto name="austral-picto/pin"/></twig:block>
+      </twig:Austral:Button>
+    </template>
+  {% endif %}
 </div>

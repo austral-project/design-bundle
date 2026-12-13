@@ -60,15 +60,9 @@
   position:relative;
   width: 100%;
 
-  &.active {
-    .field-container {
-      .field-content {
-        > label {
-          top: var(--field-row-label-position-default-active-top) !important;
-          left: var(--field-row-label-position-default-active-left) !important;
-        }
-      }
-    }
+  &.field-row-hidden {
+    position:absolute;
+    left: -100vw;
   }
   &.focus:not(.field-row-switcher):not(.field-row-choice-list) {
     z-index: 20;
@@ -125,12 +119,30 @@
   &.animate {
     .field-container {
       .field-content {
+        @include flex.align(flex-end);
+        padding-bottom: 0.5rem;
         > label {
           @include global.transition-default();
           pointer-events: none;
           top: var(--field-row-label-position-default-top);
           left: var(--field-row-label-position-default-left);
           position: absolute;
+        }
+      }
+    }
+    &.active {
+      --field-row-label-size:           var(--fonts-font-1-sm-size);
+      --field-row-label-line-height:    var(--fonts-font-1-sm-line-height);
+      --field-row-label-letter-spacing: var(--fonts-font-1-letter-spacing-sm);
+
+      .field-container {
+        .field-content {
+          > label {
+            color: var(--field-row-label-color-active, var(--color-1-600));
+
+            top: var(--field-row-label-position-default-active-top) !important;
+            left: var(--field-row-label-position-default-active-left) !important;
+          }
         }
       }
     }
@@ -229,6 +241,5 @@
     @include flex.align-items(flex-start);
     position: relative;
     flex: 1;
-    height: 100%;
   }
 }

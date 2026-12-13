@@ -1,0 +1,118 @@
+/*!
+ * This file is part of the Austral Design Bundle package.
+ *
+ * (c) Austral <support@austral.dev>
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+@use "./../../styles/mixin/grid" as grid;
+@use "./../../styles/mixin/global" as global;
+@use "./../../styles/mixin/flex" as flex;
+@use "./../../styles/mixin/declaration";
+
+// -------------------------------------------------------------------
+// Declaration of the card (Austral:Card): a header (title, actions) and a body, collapsible (collapse.js:
+// [data-collapse], class is-open)
+// -------------------------------------------------------------------
+// Variables of the theme: --card-<variant>-<property> (e.g. $card-default-radius: 0;).
+// The title is an Austral:Title, the toggle an icon-only Austral:Button (their own styles). The rules of a card apply
+// to its own header and body only (child selectors): a card in a card keeps its own state.
+$card: (
+  default: (
+    gap:                  var(--margin-sm),
+    padding:              var(--margin-sm) var(--margin-md),
+    body-padding-x:       var(--margin-md),
+    body-padding-bottom:  var(--margin-md),
+    radius:               var(--radius-md),
+    background-color:     var(--section-neutral-light),
+    border-color:         var(--content-border-color),
+    duration:             300ms,
+  ),
+);
+
+.card-area {
+  @include declaration.declaration(card, $card);
+  position: relative;
+  min-width: 0;
+  border: 1px solid var(--card-border-color);
+  @include global.radius(var(--card-radius));
+  background: var(--card-background-color);
+
+  > .card-header {
+    @include flex.display();
+    @include flex.align-items(center);
+    gap: var(--card-gap);
+    padding: var(--card-padding);
+    > .card-title {
+      @include flex.display();
+      @include flex.align-items(center);
+      gap: var(--card-gap);
+      @include flex.flex(1);
+      min-width: 0;
+      margin: 0;
+      &[data-collapse-trigger] {
+        cursor: pointer;
+      }
+    }
+    > .card-toggle {
+      @include flex.shrink(0);
+      .picto {
+        @include global.transition-default();
+      }
+    }
+    > .card-actions {
+      @include flex.display();
+      @include flex.align-items(center);
+      @include flex.shrink(0);
+      gap: var(--margin-3xs);
+    }
+  }
+
+  > .card-body {
+    padding: 0 var(--card-body-padding-x) var(--card-body-padding-bottom);
+    > .card-content {
+      @include flex.display();
+      @include flex.direction(column);
+      gap: var(--card-gap);
+      min-width: 0;
+    }
+  }
+
+  // Collapsible: the body from 0 to the height of its content (rows of a grid from 0fr to 1fr); closed, out of the
+  // tab order (visibility: hidden at the end of the closing)
+  &.is-collapsible {
+    > .card-body {
+      @include grid.display();
+      @include grid.template-rows(0fr);
+      visibility: hidden;
+      padding-bottom: 0;
+      transition: grid-template-rows var(--card-duration) cubic-bezier(0.65, 0, 0.35, 1), visibility 0s var(--card-duration), padding var(--card-duration);
+      > .card-content {
+        min-height: 0;
+        overflow: hidden;
+      }
+    }
+    &.is-open {
+      > .card-body {
+        @include grid.template-rows(1fr);
+        visibility: visible;
+        padding-bottom: var(--card-body-padding-bottom);
+        transition: grid-template-rows var(--card-duration) cubic-bezier(0.65, 0, 0.35, 1), visibility 0s, padding var(--card-duration);
+        > .card-content {
+          overflow: visible;
+        }
+      }
+      > .card-header > .card-toggle .picto {
+        @include global.rotate(-180deg);
+      }
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &.is-collapsible > .card-body,
+    > .card-header > .card-toggle .picto {
+      transition: none;
+    }
+  }
+}

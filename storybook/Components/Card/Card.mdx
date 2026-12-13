@@ -1,0 +1,99 @@
+import { Canvas, Meta, Primary, Controls } from '@storybook/addon-docs';
+
+import * as Card from './Card.stories.js';
+
+<Meta of={Card} title="Components/Card"/>
+
+# Card
+
+A card (<code>Austral:Card</code>): its header (the title or the block <code>header</code>, then the block
+<code>actions</code>) and its body (block <code>content</code>). Collapsible, it is a disclosure of the
+<a href="/?path=/docs/components-collapse--documentation" target="_top">Collapse</a> component: the toggle is an icon-only
+<code>Austral:Button</code> (theme <code>link</code>, color <code>primary</code>, picto <code>austral-picto/simply-down</code>) after the actions (<code>.card-toggle</code>, <code>[data-collapse-trigger]</code>, <code>aria-expanded</code>,
+<code>aria-controls</code> of the body), a click on the title toggles it too; the card <code>[data-collapse]</code> gets the class
+<code>is-open</code>. The title is an <code>Austral:Title</code> (size <code>sm</code>). A card in a card keeps
+its own state (child selectors).
+
+<Primary />
+<Controls />
+
+## A header of its own, a card in a card
+<Canvas of={Card.HeaderAndNested} />
+
+## Twig component
+
+```twig
+<twig:Austral:Card id="block-12" title="Text" collapsible="{{ true }}" open="{{ false }}" class="my-card" data-block="12">
+  <twig:block name="actions">…buttons…</twig:block>
+  <twig:block name="content">…</twig:block>
+</twig:Austral:Card>
+```
+
+<table>
+  <thead>
+    <tr>
+      <th>Prop</th>
+      <th>Default</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>id</code></td>
+      <td><code>null</code></td>
+      <td>id of the card, its body <code>&lt;id&gt;-body</code> (generated for a collapsible card)</td>
+    </tr>
+    <tr>
+      <td><code>title</code></td>
+      <td><code>null</code></td>
+      <td>the title (escaped)</td>
+    </tr>
+    <tr>
+      <td><code>titleTag</code></td>
+      <td><code>h3</code></td>
+      <td><code>h2</code> to <code>h6</code>, <code>span</code></td>
+    </tr>
+    <tr>
+      <td><code>collapsible</code></td>
+      <td><code>false</code></td>
+      <td>the body opens and closes</td>
+    </tr>
+    <tr>
+      <td><code>open</code></td>
+      <td><code>true</code></td>
+      <td>open by default (collapsible)</td>
+    </tr>
+    <tr>
+      <td><code>toggleLabel</code></td>
+      <td><code>null</code></td>
+      <td>label of the toggle, <code>actions.toggle</code> (domain austral) by default</td>
+    </tr>
+  </tbody>
+</table>
+
+<table>
+  <thead>
+    <tr>
+      <th>Block</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>header</code></td>
+      <td>in place of the title (no link, no button when collapsible: a click on it toggles the card)</td>
+    </tr>
+    <tr>
+      <td><code>actions</code></td>
+      <td>after the title (buttons, a toolbar)</td>
+    </tr>
+    <tr>
+      <td><code>content</code></td>
+      <td>the body</td>
+    </tr>
+  </tbody>
+</table>
+
+Styles: <code>assets/components/card</code>, variables <code>--card-*</code> (<code>$card-default-radius</code>,
+<code>$card-default-border-color</code>, <code>$card-default-duration</code>…). The title and the toggle keep the styles of
+<code>Austral:Title</code> and <code>Austral:Button</code>.

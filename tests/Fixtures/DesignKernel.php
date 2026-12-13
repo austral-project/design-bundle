@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace Austral\DesignBundle\Tests\Fixtures;
 
 use Austral\DesignBundle\AustralDesignBundle;
+use Austral\DesignBundle\Picto\PictoProviderInterface;
 use Austral\ToolsBundle\AustralToolsBundle;
 use Psr\Log\NullLogger;
 use Symfony\Bundle\FrameworkBundle\FrameworkBundle;
@@ -27,7 +28,8 @@ use Symfony\UX\TwigComponent\TwigComponentBundle;
 
 /**
  * Application of the rendering tests: Twig, the Twig components and the design system, to render the templates of
- * the bundle (themes, components) as an application does.
+ * the bundle (themes, components) as an application does. The channel of the pictos: a JSON of another library
+ * (austral_design.picto.sources) and a provider of the pictos "brands/*" (ProviderFixture).
  */
 final class DesignKernel extends Kernel implements CompilerPassInterface
 {
@@ -77,6 +79,9 @@ final class DesignKernel extends Kernel implements CompilerPassInterface
       $container->loadFromExtension('twig_component', ['anonymous_template_directory' => 'components/']);
       // No log on the output of the tests (the default logger writes the debug messages of the Twig components)
       $container->register('logger', NullLogger::class);
+      // The channel of the pictos: a JSON of another library for the selector, a provider of the library "brands"
+      $container->loadFromExtension('austral_design', ['picto' => ['sources' => ['/my-pictos.json']]]);
+      $container->register(ProviderFixture::class, ProviderFixture::class)->addTag(PictoProviderInterface::TAG);
     });
   }
 

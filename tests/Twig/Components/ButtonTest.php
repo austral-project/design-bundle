@@ -26,6 +26,7 @@ use Twig\Environment;
  *
  * Internal or external link of Austral:Button (Base\Action): an internal link is loaded by the ReloadTrigger module
  * (data-reload-trigger); target "_blank" always makes the link external; isInternal false no longer forces a target.
+ * Only an action with an href gets data-reload-trigger by default: never a button, a span or a link without href.
  *
  * @author Matthieu Beurel <matthieu@austral.dev>
  */
@@ -159,6 +160,54 @@ final class ButtonTest extends KernelTestCase
   }
 
   /**
+   * testAButtonWithoutHrefHasNoReloadTrigger
+   *
+   * @return void
+   */
+  public function testAButtonWithoutHrefHasNoReloadTrigger(): void
+  {
+    $button = $this->element('<twig:Austral:Button htmlTag="button" type="button" entitled="Open" />', 'button');
+
+    self::assertFalse($button->hasAttribute('data-reload-trigger'), 'A button is never loaded by the ReloadTrigger module by default.');
+    self::assertFalse($button->hasAttribute('href'));
+  }
+
+  /**
+   * testASpanHasNoReloadTrigger
+   *
+   * @return void
+   */
+  public function testASpanHasNoReloadTrigger(): void
+  {
+    self::assertFalse($this->element('<twig:Austral:Button htmlTag="span" entitled="Label" />', 'span[contains(concat(" ", @class, " "), " button ")]')->hasAttribute('data-reload-trigger'));
+    self::assertFalse($this->element('<twig:Austral:Button htmlTag="span" href="/pages" entitled="Label" />', 'span[contains(concat(" ", @class, " "), " button ")]')->hasAttribute('data-reload-trigger'), 'A span never keeps an href.');
+  }
+
+  /**
+   * testALinkWithoutHrefHasNoReloadTrigger
+   *
+   * @return void
+   */
+  public function testALinkWithoutHrefHasNoReloadTrigger(): void
+  {
+    self::assertFalse($this->link('<twig:Austral:Button entitled="Pages" />')->hasAttribute('data-reload-trigger'));
+    self::assertFalse($this->link('<twig:Austral:Button href="" entitled="Pages" />')->hasAttribute('data-reload-trigger'), 'An empty href is no href.');
+  }
+
+  /**
+   * testAnExplicitReloadTriggerIsKept
+   *
+   * @return void
+   */
+  public function testAnExplicitReloadTriggerIsKept(): void
+  {
+    $link = $this->link('<twig:Austral:Button entitled="Pages" data-reload-trigger="" :reloadTriggerOptions="{pathUrl: \'/pages\'}" />');
+
+    self::assertTrue($link->hasAttribute('data-reload-trigger'), 'data-reload-trigger given without href is kept.');
+    self::assertSame(['pathUrl' => '/pages'], json_decode($link->getAttribute('data-reload-trigger-options'), true));
+  }
+
+  /**
    * link
    * Renders the template and returns its only link.
    *
@@ -168,18 +217,32 @@ final class ButtonTest extends KernelTestCase
    */
   private function link(string $template): \DOMElement
   {
+    return $this->element($template, 'a');
+  }
+
+  /**
+   * element
+   * Renders the template and returns its only element matching the XPath step.
+   *
+   * @param string $template
+   * @param string $step
+   *
+   * @return \DOMElement
+   */
+  private function element(string $template, string $step): \DOMElement
+  {
     $twig = self::getContainer()->get('twig');
     self::assertInstanceOf(Environment::class, $twig);
     $html = $twig->createTemplate($template)->render();
 
     $document = new \DOMDocument();
     $document->loadHTML('<?xml encoding="utf-8"?><body>'.$html.'</body>', \LIBXML_NOERROR | \LIBXML_NOWARNING);
-    $links = new \DOMXPath($document)->query('//a');
-    self::assertNotFalse($links);
-    self::assertCount(1, $links, $html);
-    $link = $links->item(0);
-    self::assertInstanceOf(\DOMElement::class, $link);
+    $elements = new \DOMXPath($document)->query('//'.$step);
+    self::assertNotFalse($elements);
+    self::assertCount(1, $elements, $html);
+    $element = $elements->item(0);
+    self::assertInstanceOf(\DOMElement::class, $element);
 
-    return $link;
+    return $element;
   }
 }

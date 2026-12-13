@@ -1,0 +1,63 @@
+{#
+  Picker: a value chosen elsewhere (a modal, a library...). The hidden input of the value (data-picker-input), the
+  preview of the value (data-picker-preview, block preview rendered when there is a value), the buttons "choose"
+  (data-picker-choose) and "clear" (data-picker-clear, icon-only, hidden without value). No behaviour of its own: the
+  bundle that uses the picker brings its script. The other attributes are on the container.
+  Appearances (class appearance-<appearance>):
+    inline  The preview and the buttons on one line.
+    box     As in 3.1: the whole box is the button "choose" (data-picker-choose), the preview large and centred in it.
+            Without value (the zone of the preview empty), an illustration and the label "choose"; with a value, on
+            hover and focus, a veil and the label "edit" (an Austral:Button span, the box being the button). No button
+            "clear": the bundle brings it in its choice. The state follows the zone of the preview (empty or not,
+            styles), so a script only writes or empties the preview.
+  Blocks:
+    preview  The value shown (a picto, a picture, a label...). In this block, a variable that has the name of a prop
+             of the picker (id, name, value...) reads the prop: give the preview its own variables.
+#}
+{%- set picker_has_value = this.hasValue -%}
+{%- set picker_choose_label = chooseLabel ?? "form.picker.choose"|trans({}, "austral") -%}
+{%- set picker_clear_label = clearLabel ?? "form.picker.clear"|trans({}, "austral") -%}
+{%- set picker_clear_attributes = picker_has_value ? {} : {hidden: true} -%}
+{%- set picker_preview_html -%}
+  {%- if picker_has_value -%}
+    {% block preview %}{% endblock %}
+  {%- endif -%}
+{%- endset -%}
+<div {{ attributes.defaults({class: "picker appearance-" ~ appearance ~ (disabled ? " disabled")}) }}>
+  <input type="hidden" id="{{ id }}" name="{{ name }}" value="{{ value }}" data-picker-input=""
+    {%- for attr_name, attr_value in inputAttr -%}
+      {%- if attr_value is same as(true) %} {{ attr_name }}="{{ attr_name }}"{% elseif attr_value is not same as(false) and attr_value is not null %} {{ attr_name }}="{{ attr_value }}"{% endif -%}
+    {%- endfor -%}
+    {%- if disabled %} disabled="disabled"{% endif %}/>
+  {%- if appearance == "box" -%}
+    {%- set picker_edit_label = editLabel ?? "form.picker.edit"|trans({}, "austral") -%}
+    <button type="button" class="picker-box" data-picker-choose=""{% if disabled or chooseDisabled %} disabled="disabled"{% endif %}>
+      <span class="picker-preview" data-picker-preview="">{{- picker_preview_html -}}</span>
+      <span class="picker-empty">
+        <span class="picker-empty-picto">{{ include("@AustralDesign/svg/picker-empty.svg.twig") }}</span>
+        <span class="picker-empty-label">{{ picker_choose_label }}</span>
+      </span>
+      <span class="picker-edit">
+        <twig:Austral:Button htmlTag="span" size="sm" theme="solid" color="primary" entitled="{{ picker_edit_label }}" class="picker-edit-button">
+          <twig:block name="picto">
+            <twig:Austral:Picto name="austral-picto/edit"/>
+          </twig:block>
+        </twig:Austral:Button>
+      </span>
+    </button>
+  {%- else -%}
+    <div class="picker-preview" data-picker-preview="">{{- picker_preview_html -}}</div>
+    <div class="picker-actions">
+      <twig:Austral:Button htmlTag="button" type="button" size="sm" entitled="{{ picker_choose_label }}" disabled="{{ disabled or chooseDisabled }}" data-picker-choose="">
+        <twig:block name="picto">
+          <twig:Austral:Picto name="austral-picto/cog"/>
+        </twig:block>
+      </twig:Austral:Button>
+      <twig:Austral:Button htmlTag="button" type="button" size="sm" theme="ghost" color="tertiary" hideEntitled="{{ true }}" entitled="{{ picker_clear_label }}" title="{{ picker_clear_label }}" disabled="{{ disabled }}" data-picker-clear="" {{ ...picker_clear_attributes }}>
+        <twig:block name="picto">
+          <twig:Austral:Picto name="austral-picto/trash"/>
+        </twig:block>
+      </twig:Austral:Button>
+    </div>
+  {%- endif -%}
+</div>

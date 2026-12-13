@@ -66,7 +66,7 @@ A theme of the application extends it and overrides some blocks (e.g. the admin:
     </tr>
     <tr>
       <td><code>austral_list_switch_label</code>, <code>austral_list_choice_label</code></td>
-      <td>content of a switch, of a choice</td>
+      <td>content of a switch, of a choice drawn by a theme itself (e.g. the button of a form); not used by this theme</td>
     </tr>
     <tr>
       <td><code>austral_list_pagination</code></td>
@@ -75,7 +75,7 @@ A theme of the application extends it and overrides some blocks (e.g. the admin:
   </tbody>
 </table>
 
-The theme reuses the components: the actions are <code>Austral:Buttons</code>, the pagination is <a href="/?path=/docs/components-pagination--documentation" target="_top"><code>Austral:Pagination</code></a> with the URLs of the view (<code>urls</code>, <code>previousUrl</code>, <code>nextUrl</code>), the switch is drawn as the toggle of the forms: its colors are the variables <code>--form-toggle-*</code>, also set by the colors of a <code>SwitchColumn</code> (<code>button_colors</code>, <code>background_colors</code>).
+The theme reuses the components: the actions are <code>Austral:Buttons</code>, the pagination is <a href="/?path=/docs/components-pagination--documentation" target="_top"><code>Austral:Pagination</code></a> with the URLs of the view (<code>urls</code>, <code>previousUrl</code>, <code>nextUrl</code>), the choices are <code>Austral:Buttons</code> (theme <code>link</code>, size <code>sm</code>, with their picto: a link to the choice, the current choice in the current state of the button with <code>aria-current</code>, a choice without URL disabled), the switch is the component <code>Austral:Form:Fields:Toggle</code> (role <code>switch</code>, disabled without URL, its label shown or visually hidden): its colors are the variables <code>--form-toggle-*</code>, also set by the colors of a <code>SwitchColumn</code> (<code>button_colors</code>, <code>background_colors</code>). Changing the switch goes to the URL of the other value (<code>data-list-switch</code> on its checkbox, JavaScript component <code>list-switch</code>: by the ReloadTrigger module when the page uses it, else a navigation).
 
 ## Theme variables
 

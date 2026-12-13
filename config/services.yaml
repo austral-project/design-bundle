@@ -26,9 +26,20 @@ parameters:
 
 services:
 
+  ##### Pictos: the field Austral:Form:Fields:Picto renders the shared selector once by request. The pictos that are not
+  ##### files are given by the services tagged austral.design.picto_provider (PictoProviderInterface), asked by
+  ##### Austral:Picto after its files.
+  Austral\DesignBundle\Picto\PictoSelectorTracker:
+    tags:
+      - { name: kernel.reset, method: reset }
+
   ##### Twig components (symfony/ux-twig-component): declared only by their tag (no #[AsTwigComponent] attribute, no
   ##### autoconfiguration); without expose_public_props, the public properties are not passed to the template.
   ##### Templates: templates/components/<component>/, the folders of src/Twig/Components in lowercase kebab-case.
+
+  Austral\DesignBundle\Twig\Components\Aside\Aside:
+    tags:
+      - { name: twig.component, key: 'Austral:Aside', template: '@AustralDesign/components/aside/aside.html.twig', expose_public_props: true }
 
   Austral\DesignBundle\Twig\Components\Avatar\Avatar:
     tags:
@@ -48,6 +59,10 @@ services:
     tags:
       - { name: twig.component, key: 'Austral:Buttons', template: '@AustralDesign/components/button/buttons.html.twig', expose_public_props: true }
 
+  Austral\DesignBundle\Twig\Components\Card\Card:
+    tags:
+      - { name: twig.component, key: 'Austral:Card', template: '@AustralDesign/components/card/card.html.twig', expose_public_props: true }
+
   Austral\DesignBundle\Twig\Components\Filter\FilterView:
     tags:
       - { name: twig.component, key: 'Austral:Filter', template: '@AustralDesign/components/filter/filter.html.twig', expose_public_props: true }
@@ -56,9 +71,33 @@ services:
     tags:
       - { name: twig.component, key: 'Austral:Form:Fields:ChoiceList', template: '@AustralDesign/components/form/fields/choice-list.html.twig', expose_public_props: true }
 
+  Austral\DesignBundle\Twig\Components\Form\Fields\Collection:
+    tags:
+      - { name: twig.component, key: 'Austral:Form:Fields:Collection', template: '@AustralDesign/components/form/fields/collection.html.twig', expose_public_props: true }
+
+  Austral\DesignBundle\Twig\Components\Form\Fields\CollectionEntry:
+    tags:
+      - { name: twig.component, key: 'Austral:Form:Fields:CollectionEntry', template: '@AustralDesign/components/form/fields/collection-entry.html.twig', expose_public_props: true }
+
   Austral\DesignBundle\Twig\Components\Form\Fields\Input:
     tags:
       - { name: twig.component, key: 'Austral:Form:Fields:Input', template: '@AustralDesign/components/form/fields/input.html.twig', expose_public_props: true }
+
+  Austral\DesignBundle\Twig\Components\Form\Fields\Picker:
+    tags:
+      - { name: twig.component, key: 'Austral:Form:Fields:Picker', template: '@AustralDesign/components/form/fields/picker.html.twig', expose_public_props: true }
+
+  Austral\DesignBundle\Twig\Components\Form\Fields\Picto:
+    arguments:
+      $selectorTracker: '@Austral\DesignBundle\Picto\PictoSelectorTracker'
+    tags:
+      - { name: twig.component, key: 'Austral:Form:Fields:Picto', template: '@AustralDesign/components/form/fields/picto.html.twig', expose_public_props: true }
+
+  Austral\DesignBundle\Twig\Components\Form\Fields\PictoSelector:
+    arguments:
+      $sources: '%austral_design.picto_sources%'
+    tags:
+      - { name: twig.component, key: 'Austral:Form:Fields:PictoSelector', template: '@AustralDesign/components/form/fields/picto-selector.html.twig', expose_public_props: true }
 
   Austral\DesignBundle\Twig\Components\Form\Fields\Select:
     tags:
@@ -125,6 +164,7 @@ services:
   Austral\DesignBundle\Twig\Components\Picto\Picto:
     arguments:
       $componentPictoParameters: '%austral_design.picto%'
+      $providers:                !tagged_iterator austral.design.picto_provider
     tags:
       - { name: twig.component, key: 'Austral:Picto', template: '@AustralDesign/components/picto/picto.html.twig', expose_public_props: true }
 
@@ -150,6 +190,10 @@ services:
   Austral\DesignBundle\Twig\Components\Status\Status:
     tags:
       - { name: twig.component, key: 'Austral:Status', template: '@AustralDesign/components/status/status.html.twig', expose_public_props: true }
+
+  Austral\DesignBundle\Twig\Components\Tag\Tag:
+    tags:
+      - { name: twig.component, key: 'Austral:Tag', template: '@AustralDesign/components/tag/tag.html.twig', expose_public_props: true }
 
   Austral\DesignBundle\Twig\Components\Tiles\Tiles:
     tags:

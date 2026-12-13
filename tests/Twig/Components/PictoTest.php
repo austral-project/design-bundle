@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace Austral\DesignBundle\Tests\Twig\Components;
 
+use Austral\DesignBundle\Picto\PictoProviderInterface;
 use Austral\DesignBundle\Twig\Components\Picto\Picto;
 use PHPUnit\Framework\TestCase;
 
@@ -93,35 +94,99 @@ final class PictoTest extends TestCase
     self::assertSame(file_get_contents(self::BUNDLE_PICTOS.'/austral-picto/circle-help.svg'), $picto->value);
   }
 
-  public function testAnUnknownPictoRendersNothing(): void
+  public function testAnUnknownPictoRendersTheDefaultOne(): void
   {
-    self::assertNull($this->picto([self::BUNDLE_PICTOS], 'austral-picto/does-not-exist')->value);
+    $picto = $this->picto([self::BUNDLE_PICTOS], 'austral-picto/does-not-exist');
+
+    self::assertSame(file_get_contents(self::BUNDLE_PICTOS.'/austral-picto/circle-help.svg'), $picto->value);
   }
 
   public function testANameGoingUpDoesNotReadAFileOutsideTheFolders(): void
   {
     file_put_contents(\dirname($this->projectPictos).'/'.$this->outsidePicto.'.svg', '<svg id="outside"/>');
 
+    // the default picto is not in the folder of the project: nothing
     self::assertNull($this->picto([$this->projectPictos], '../'.$this->outsidePicto)->value);
   }
 
-  public function testANameWithANullByteReadsNothing(): void
+  public function testANameWithANullByteReadsNoFile(): void
   {
-    self::assertNull($this->picto([$this->projectPictos, self::BUNDLE_PICTOS], "austral-picto/check\0")->value);
+    $picto = $this->picto([$this->projectPictos, self::BUNDLE_PICTOS], "austral-picto/check\0", [$this->provider(["austral-picto/check\0" => '<svg id="provided"/>'])]);
+
+    self::assertSame(file_get_contents(self::BUNDLE_PICTOS.'/austral-picto/circle-help.svg'), $picto->value, 'Neither the file nor a provider: the default picto.');
+  }
+
+  public function testAProviderGivesThePictosThatAreNotFiles(): void
+  {
+    $providers = [$this->provider([]), $this->provider(['brands/github' => '<svg id="first"/>']), $this->provider(['brands/github' => '<svg id="second"/>'])];
+
+    self::assertSame('<svg id="first"/>', $this->picto([self::BUNDLE_PICTOS], 'brands/github', $providers)->value, 'The first provider that has it.');
+  }
+
+  public function testTheFilesAreReadBeforeTheProviders(): void
+  {
+    $picto = $this->picto([$this->projectPictos, self::BUNDLE_PICTOS], 'project/logo', [$this->provider(['project/logo' => '<svg id="provided"/>'])]);
+
+    self::assertSame('<svg id="project-logo"/>', $picto->value);
+  }
+
+  public function testWithoutFileNorProviderTheDefaultPicto(): void
+  {
+    $picto = $this->picto([self::BUNDLE_PICTOS], 'brands/unknown', [$this->provider(['brands/github' => '<svg/>'])]);
+
+    self::assertSame('brands/unknown', $picto->name);
+    self::assertSame(file_get_contents(self::BUNDLE_PICTOS.'/austral-picto/circle-help.svg'), $picto->value);
+  }
+
+  public function testAGivenValueIsKept(): void
+  {
+    $picto = new Picto(['path' => [self::BUNDLE_PICTOS], 'formats' => ['svg'], 'default' => 'austral-picto/circle-help'], [$this->provider(['brands/github' => '<svg id="provided"/>'])]);
+    $data = $picto->preMount(['name' => 'brands/github']);
+    $picto->name = $data['name'];
+    $picto->value = '<svg id="given"/>';
+    $picto->postMount($data);
+
+    self::assertSame('<svg id="given"/>', $picto->value);
+  }
+
+  /**
+   * provider
+   * A provider of pictos with these pictos by name.
+   *
+   * @param array<string, string> $pictos
+   *
+   * @return PictoProviderInterface
+   */
+  private function provider(array $pictos): PictoProviderInterface
+  {
+    return new class($pictos) implements PictoProviderInterface {
+      /**
+       * @param array<string, string> $pictos
+       */
+      public function __construct(private readonly array $pictos)
+      {
+      }
+
+      public function find(string $name): ?string
+      {
+        return $this->pictos[$name] ?? null;
+      }
+    };
   }
 
   /**
    * picto
    * A component mounted with these folders and this name, as symfony/ux-twig-component mounts it.
    *
-   * @param list<string> $paths
-   * @param string|null  $name
+   * @param list<string>                 $paths
+   * @param string|null                  $name
+   * @param list<PictoProviderInterface> $providers
    *
    * @return Picto
    */
-  private function picto(array $paths, ?string $name): Picto
+  private function picto(array $paths, ?string $name, array $providers = []): Picto
   {
-    $picto = new Picto(['path' => $paths, 'formats' => ['svg'], 'default' => 'austral-picto/circle-help']);
+    $picto = new Picto(['path' => $paths, 'formats' => ['svg'], 'default' => 'austral-picto/circle-help'], $providers);
     $data = $picto->preMount(['name' => $name]);
     $picto->name = $data['name'];
     $picto->postMount($data);

@@ -17,10 +17,12 @@
 // -------------------------------------------------------------------
 // Variables of the theme: --aside-<variant>-<property> (e.g. $aside-default-width: 36rem;).
 // Variants: right (on the right side), size-md / size-lg (width), dark (colors).
+// gap: between the header, the content and the footer of Austral:Aside, and between the elements of its content.
 $aside: (
   default: (
     width:            30rem,
     padding:          var(--margin-lg) var(--margin-md),
+    gap:              var(--margin-md),
     background-color: var(--section-neutral-light),
     color:            var(--section-neutral-dark),
     shadow-color:     var(--others-neutral-dark-opacity-sf),
@@ -54,17 +56,17 @@ $aside: (
   color: var(--aside-color);
   opacity: 0;
   visibility: hidden;
-  transform: translateX(-100%);
+  @include global.transform(translateX(-100%));
   transition: transform var(--aside-duration) linear, opacity var(--aside-duration) linear, visibility 0s var(--aside-duration);
   &.right {
     left: auto;
     right: 0;
-    transform: translateX(100%);
+    @include global.transform(translateX(100%));
   }
   &.open {
     opacity: 1;
     visibility: visible;
-    transform: translateX(0);
+    @include global.transform(translateX(0));
     transition: transform var(--aside-duration) linear, opacity var(--aside-duration) linear, visibility 0s;
   }
   @media (prefers-reduced-motion: reduce) {
@@ -75,5 +77,38 @@ $aside: (
     position: absolute;
     top: var(--margin-xs);
     right: var(--margin-xs);
+  }
+  // Austral:Aside: its header (title, block header, close button on the right), its content and its footer, one
+  // below the other
+  &:has(> .aside-header, > .aside-content) {
+    @include flex.display();
+    @include flex.direction(column);
+    gap: var(--aside-gap);
+  }
+  > .aside-header {
+    @include flex.display();
+    @include flex.align-items(center);
+    gap: var(--margin-sm);
+    .aside-title {
+      @include flex.flex(1);
+      min-width: 0;
+    }
+    .aside-close {
+      position: static;
+      @include flex.shrink(0);
+      margin-left: auto;
+    }
+  }
+  > .aside-content {
+    @include flex.display();
+    @include flex.direction(column);
+    gap: var(--aside-gap);
+    min-height: 0;
+  }
+  > .aside-footer {
+    @include flex.display();
+    @include flex.justify-content(flex-end);
+    gap: var(--margin-sm);
+    margin-top: auto;
   }
 }

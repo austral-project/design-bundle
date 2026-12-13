@@ -5,20 +5,28 @@
  #
  # flashes: messages by type, already translated (type success, info, warning or error; notice is info, danger is
  # error, another type is info). error stays until it is closed, the others leave after a few seconds.
- # The stack is also used for the notifications of a script (event notification::show).
+ # The stack is also used for the notifications of a script (event notification::show): their close button is cloned
+ # from the <template data-notification-template> (an icon-only Austral:Button), after the stack so that an empty
+ # stack stays :empty.
 -#}
 {%- set statuses = {success: 'success', info: 'info', notice: 'info', warning: 'warning', error: 'error', danger: 'error'} -%}
 {%- set closeLabel = 'notification.close'|trans({}, 'austral') -%}
+{%- set closeButton -%}
+  <twig:Austral:Button htmlTag="button" type="button" theme="link" color="primary" hideEntitled="{{ true }}" class="notification-close" entitled="{{ closeLabel }}" aria-label="{{ closeLabel }}" data-notification-close="">
+    <twig:block name="picto"><twig:Austral:Picto name="austral-picto/cross" size="sm"/></twig:block>
+  </twig:Austral:Button>
+{%- endset -%}
 <div class="notifications" data-notifications data-notifications-close="{{ closeLabel }}">
   {%- for type, messages in flashes|default({}) -%}
     {%- set status = statuses[type] ?? 'info' -%}
     {%- for message in messages -%}
       <div class="notification notification-{{ status }}" role="{{ status == 'error' ? 'alert' : 'status' }}" data-notification="{{ status }}">
         <p class="notification-text">{{ message }}</p>
-        <button type="button" class="notification-close" data-notification-close aria-label="{{ closeLabel }}">
-          <twig:Austral:Picto name="austral-picto/cross" size="sm"/>
-        </button>
+        {{- closeButton -}}
       </div>
     {%- endfor -%}
   {%- endfor -%}
 </div>
+<template data-notification-template>
+  {{- closeButton -}}
+</template>

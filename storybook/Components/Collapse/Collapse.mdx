@@ -19,13 +19,17 @@ A block folded by its title (<code>[data-collapse]</code>, class <code>is-open</
 <div data-collapse="faq-1">
   <div class="collapse-top">
     <h3 data-collapse-trigger="faq-1">How do I change my password?</h3>
-    <button type="button" class="collapse-button" data-collapse-trigger="faq-1" aria-controls="faq-1-content" aria-expanded="false">…</button>
+    <twig:Austral:Button htmlTag="button" type="button" theme="link" color="primary" hideEntitled="{{ true }}" class="collapse-button" entitled="How do I change my password?" aria-label="How do I change my password?" data-collapse-trigger="faq-1" aria-controls="faq-1-content" aria-expanded="false">
+      <twig:block name="picto"><twig:Austral:Picto name="austral-picto/simply-down"/></twig:block>
+    </twig:Austral:Button>
   </div>
   <div id="faq-1-content" class="collapse-content">
     <div>…</div>
   </div>
 </div>
 ```
+
+The button is an icon-only <a href="/?path=/docs/components-button-button--documentation" target="_top">Austral:Button</a> (theme <code>link</code>, color <code>primary</code>, <code>hideEntitled</code>, picto <code>austral-picto/simply-down</code>, class <code>collapse-button</code>): it keeps the styles of the button, its picto turns when the block is open.
 
 <code>.collapse-content</code> must have a single child: it is cut while the block is closed (the height is animated by a grid from <code>0fr</code> to <code>1fr</code>). Add <code>is-open</code> to open it at the loading.
 
@@ -90,18 +94,6 @@ A theme of the project declares only what it changes, as a variable of <code>ass
     <tr>
       <td><code>duration</code></td>
       <td><code>300ms</code></td>
-    </tr>
-    <tr>
-      <td><code>button-size</code></td>
-      <td><code>3.6rem</code></td>
-    </tr>
-    <tr>
-      <td><code>button-background-color</code></td>
-      <td><code>var(--section-neutral-light)</code></td>
-    </tr>
-    <tr>
-      <td><code>button-color</code></td>
-      <td><code>var(--section-neutral-dark)</code></td>
     </tr>
   </tbody>
 </table>

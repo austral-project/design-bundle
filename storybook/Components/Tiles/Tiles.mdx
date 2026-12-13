@@ -1,4 +1,4 @@
-import { Canvas, Meta } from '@storybook/addon-docs';
+import { Canvas, Meta, Primary, Controls } from '@storybook/addon-docs';
 
 import * as Tiles from './Tiles.stories.js';
 
@@ -8,13 +8,25 @@ import * as Tiles from './Tiles.stories.js';
 
 Squares linking to a page (<code>Austral:Tiles</code>), as in 3.1: the children of a module, the variants of a level (one tile per domain), the modules of a dashboard. A tile takes the color of its position (6 colors, then again), its image or the illustration of its picto in that color, and its title at the bottom.
 
+<Primary />
+<Controls />
+
 ## Examples
+
+### Sizes and themes
+<Canvas of={Tiles.SizesAndThemes} />
 
 ### Illustrations
 <Canvas of={Tiles.Illustrations} />
 
 ### A picto of the design system, a given color
 <Canvas of={Tiles.ImageAndPicto} />
+
+### Buttons (choices handled by a script)
+<Canvas of={Tiles.Buttons} />
+
+### A picto only (size xs)
+<Canvas of={Tiles.PictoOnly} />
 
 ## Twig component
 
@@ -43,6 +55,26 @@ Squares linking to a page (<code>Austral:Tiles</code>), as in 3.1: the children 
       <td><code>translationDomain</code></td>
       <td><code>austral</code></td>
       <td>domain of the entitled of a tile with <code>translate</code></td>
+    </tr>
+    <tr>
+      <td><code>size</code></td>
+      <td><code>md</code></td>
+      <td><code>sm</code>, <code>md</code>, <code>lg</code>: width of the tiles (6, 5, 4 by row), spacing, pictos, images and font of the title; <code>xs</code>: square tiles of a picto only (a library of pictos), as many by row as the width allows (min width <code>--tiles-width</code>, <code>5.6rem</code>), the picto or the image centred, the title visually hidden (read by the screen readers) and in the attribute <code>title</code> of the tile (unless its <code>attributes</code> have one)</td>
+    </tr>
+    <tr>
+      <td><code>theme</code></td>
+      <td><code>soft</code></td>
+      <td><code>soft</code>: the color of their position; <code>outline</code>: neutral background, a border and a radius, the picto of the design system in a neutral color</td>
+    </tr>
+    <tr>
+      <td><code>pictoBackground</code></td>
+      <td><code>true</code></td>
+      <td>a picto of the design system on its coloured square with its shadow; <code>false</code>: the picto alone, in the color of the titles (class <code>picto-background-none</code>)</td>
+    </tr>
+    <tr>
+      <td><code>htmlTag</code></td>
+      <td><code>a</code></td>
+      <td><code>a</code>: links (ReloadTrigger module); <code>button</code>: <code>&lt;button type="button"&gt;</code> without url, its <code>attributes</code> (data-*, draggable) read by a script</td>
     </tr>
   </tbody>
 </table>
@@ -94,9 +126,9 @@ Squares linking to a page (<code>Austral:Tiles</code>), as in 3.1: the children 
     <tr>
       <td><code>attributes</code></td>
       <td><code>{'{}'}</code></td>
-      <td>attributes of the link</td>
+      <td>attributes of the link or the button</td>
     </tr>
   </tbody>
 </table>
 
-Styles: <code>assets/components/tiles</code>, variables <code>--tiles-*</code> (<code>$tiles-default-width</code>, <code>$tiles-color-1-background-color</code>…).
+Styles: <code>assets/components/tiles</code>, variables <code>--tiles-*</code> (<code>$tiles-default-width</code>, <code>$tiles-size-sm-width</code>, <code>$tiles-size-xs-width</code>, <code>$tiles-theme-outline-border-color</code>, <code>$tiles-color-1-background-color</code>…).
