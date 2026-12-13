@@ -36,6 +36,27 @@ return [
 ];
 ```
 
+## Configuration
+
+```yaml
+# config/packages/austral_design.yaml
+austral_design:
+  picto:
+    paths: ['%kernel.project_dir%/assets/svg']   # name="my-folder/my-picto" → assets/svg/my-folder/my-picto.svg
+    default: austral-picto/circle-help            # picto rendered without name, or for an unknown name (default value)
+    sources: ['/my-pictos.json']                  # JSON of other libraries for the field of a picto (default: none)
+```
+
+- `picto.paths`: folders of SVG pictos of the project, searched before `assets/svg` of the bundle.
+- `picto.default`: the picto rendered without name, or for a name that no folder and no provider has.
+- `picto.sources`: URLs of JSON files of pictos (format of `assets/svg/svg.json`) loaded by the selector of the field
+  of a picto; other bundles add theirs (graphic-items-bundle adds its libraries). Parameter
+  `austral_design.picto_sources`.
+
+A service that gives pictos that are not files implements `Austral\DesignBundle\Picto\PictoProviderInterface`
+(`find(string $name): ?string`, the SVG markup, sanitized by the provider) and has the tag
+`austral.design.picto_provider`.
+
 ## Usage
 
 ### Styles and scripts
@@ -78,7 +99,13 @@ add `data-reload-trigger-ignore` to exclude another element:
 <twig:Austral:Modal modalId="confirm">...</twig:Austral:Modal>
 ```
 
-Components: `Austral:Button`, `Austral:Buttons`, `Austral:Link`, `Austral:Modal`, `Austral:Pagination`, `Austral:Picto`, `Austral:Picture`, `Austral:Spacer`, `Austral:Text`, `Austral:Title`, `Austral:Headband`, `Austral:Breadcrumb`, `Austral:Tiles`, `Austral:Status`, `Austral:Details`, `Austral:List`, `Austral:Filter`, `Austral:Form` and its fields (`Austral:Form:Row`, `Austral:Form:Label`, `Austral:Form:Fields:*`).
+Components: `Austral:Aside`, `Austral:Avatar`, `Austral:Breadcrumb`, `Austral:Button`, `Austral:Buttons`, `Austral:Card`,
+`Austral:Details`, `Austral:Filter`, `Austral:Headband`, `Austral:List`, `Austral:Modal`, `Austral:Navigation`,
+`Austral:Pagination`, `Austral:Picto`, `Austral:Picture`, `Austral:Spacer`, `Austral:Status`, `Austral:Tag`,
+`Austral:Text`, `Austral:Tiles`, `Austral:Title`, `Austral:Form` and its parts (`Austral:Form:Row`,
+`Austral:Form:Label`, `Austral:Form:Fieldset`, `Austral:Form:Fields:*`: `ChoiceList`, `Collection`,
+`CollectionEntry`, `Input`, `Picto`, `Select`, `Switcher`, `Textarea`, `Toggle`, `Upload`). `Austral:Form:Fields:Picker`
+and `Austral:Form:Fields:PictoSelector` are internal parts of the field of a picto.
 
 ```twig
 {# Tiles linking to a page, as in 3.1: the color of their position, the illustration of their picto #}
@@ -87,7 +114,24 @@ Components: `Austral:Button`, `Austral:Buttons`, `Austral:Link`, `Austral:Modal`
 <twig:Austral:Status status="success" value="Enabled"/>
 {# A card of lines label / value, read only (a configuration, the detail of an element) #}
 <twig:Austral:Details title="Messenger" items="{{ [{label: 'Command', value: 'messenger:consume'}, {label: 'Status', status: 'success', statusLabel: 'Enabled'}] }}"/>
+{# Tiles that are choices handled by a script: buttons, small, outlined #}
+<twig:Austral:Tiles htmlTag="button" size="sm" theme="outline" tiles="{{ [{entitled: 'Text', picto: 'austral-picto/text', attributes: {'data-type': 'text'}}] }}"/>
+{# A tag: sizes sm, md, lg; colors neutral, primary, secondary #}
+<twig:Austral:Tag value="Text" size="sm" color="primary"/>
+{# A collapsible card: the toggle is an icon-only Austral:Button #}
+<twig:Austral:Card id="seo" title="SEO" collapsible="{{ true }}" open="{{ false }}">
+  <twig:block name="content">…</twig:block>
+</twig:Austral:Card>
+{# A side panel of the JavaScript component aside (left or right), with its close button #}
+<twig:Austral:Aside id="aside-add" title="Add" position="right">
+  <twig:block name="content">…</twig:block>
+</twig:Austral:Aside>
 ```
+
+The buttons drawn by the components (collapse, collapsible fieldset and card, aside, notifications, tabs, upload,
+address suggestions, choices of the lists) are `Austral:Button`s. An internal `Austral:Button` gets
+`data-reload-trigger` only when it is a link with an `href`; give the attribute to a `button` that must be sent by
+the ReloadTrigger module.
 
 The props of each component are documented in the Storybook (`Components/*`).
 
@@ -110,16 +154,7 @@ The pictos are SVG files, named by their path without extension in a folder of p
 `<twig:Austral:Picto name="austral-picto/check" />` renders `assets/svg/austral-picto/check.svg` of the bundle,
 `name="loader/spinner"` its loader. The project adds its own folders, searched **before** the pictos of the bundle:
 a file of the project replaces the picto of the bundle with the same name (`austral-picto/check.svg`), and the
-pictos of the bundle are always available.
-
-```yaml
-# config/packages/austral_design.yaml
-austral_design:
-  picto:
-    paths: ['%kernel.project_dir%/assets/svg']   # name="my-folder/my-picto" → assets/svg/my-folder/my-picto.svg
-    default: austral-picto/circle-help            # picto rendered without name, or for an unknown name (default value)
-    sources: ['/my-pictos.json']                  # JSON of other libraries for the field of a picto (default: none)
-```
+pictos of the bundle are always available (see [Configuration](#configuration)).
 
 Only SVG files are read: the component writes the file into the page. A picto that is not a file of these folders is
 asked to the providers of pictos (services tagged `austral.design.picto_provider`, implementing
@@ -147,7 +182,10 @@ twig:
 The `<form>` is sent by the ReloadTrigger module by default (`data-reload-trigger`): an attribute `data-reload-trigger`
 given to the form wins, `false` removes it (`FormMapper::setAttr()` of form-bundle, or the `attr` of `form_start`), its
 options are `data-reload-trigger-options`. The `row_attr` of a field are the attributes of its row (`.field-row`), their
-class added to the size of the row. A file field is deletable when the form has the hidden input `<name>DeleteFile` of
+class added to the size of the row; the class given to a group of fields (`Group::setAttr()`) joins the classes of
+the group. The type of a row (class `field-row-<type>`) can be given by the form type with the view variable
+`austral_type_field` (e.g. `picker` for a field rendered by `Austral:Form:Fields:Picto`). A hidden field with a
+presentation slot `before` or `after` is rendered as a row, with its slots. A file field is deletable when the form has the hidden input `<name>DeleteFile` of
 austral/entity-file-bundle: its modal has a button that sets it to 1, the file is deleted at the save.
 
 ### List and filter themes

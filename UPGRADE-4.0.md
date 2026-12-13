@@ -152,6 +152,53 @@ of the administration.
 > `_top` and without `isInternal=false` is now loaded by the ReloadTrigger module (a request of the script instead of a
 > navigation): give it `isInternal=false` or `target="_blank"`.
 
+### `data-reload-trigger` of `Austral:Button`
+
+An internal `Austral:Button` (the default) gets `data-reload-trigger` only when it is a link (`htmlTag` `a`) with an
+`href`. In an earlier 4.x-dev, a `button` or a `span` got it too. A button that must be sent by the ReloadTrigger
+module gives the attribute itself:
+
+```diff
+- <twig:Austral:Button htmlTag="button" type="button" entitled="Refresh" data-reload-trigger-options="{{ {pathUrl: url}|json_encode }}"/>
++ <twig:Austral:Button htmlTag="button" type="button" entitled="Refresh" data-reload-trigger="" data-reload-trigger-options="{{ {pathUrl: url}|json_encode }}"/>
+```
+
+### Buttons of the components and theme variables
+
+The buttons drawn by the components are `Austral:Button`s with their own styles: the button of `collapse`
+(`.collapse-button`), of a collapsible fieldset (`.fieldset-collapse-button`), the close button of a notification,
+the information button of the upload field, the choices of the tabs, the suggestions of the address autocomplete and
+the choices of the list theme. Their theme variables are removed; a project theme that declares them styles the
+button with the variables of `Austral:Button` instead (or a rule on the class of the button):
+
+| Removed variable | 4.0 |
+|------------------|-----|
+| `$collapse-<variant>-button-size`, `-button-background-color`, `-button-color` | the markup of a collapse writes its button as an icon-only `Austral:Button` (theme `link`, color `primary`, class `collapse-button`, see the story Components/Collapse) |
+| `$fieldset-<variant>-button-size`, `-button-background-color`, `-button-color` | an icon-only `Austral:Button` (theme `link`, color `primary`) |
+| `$tabs-<variant>-choice-padding`, `-choice-color`, `-choice-hover-color`, `-choice-active-color` | an `Austral:Button` (theme `link`), the selected one with the class `current`; `choice-active-border-color` and `choice-active-border-size` stay (the underline) |
+
+A script that adds a notification or a suggestion of the address autocomplete clones the button of
+`<template data-notification-template>` (template of the notifications) or of `<template data-address-autocomplete-template>`
+(rendered by `Austral:Form:Fields:Input` with `data-address-autocomplete`): a project that overrides these templates
+keeps the `<template>`.
+
+The switch of the list theme (block `austral_list_cell_switch`) is an `Austral:Form:Fields:Toggle` in a
+`div.austral-list-toggle`; the change goes to the URL of the other value through `data-list-switch` (component
+`list-switch`):
+
+```diff
+- <a href="{{ url }}" class="austral-list-switch is-checked" role="switch" aria-checked="true">…</a>
++ <div class="austral-list-toggle">
++   <input type="checkbox" role="switch" data-list-switch="{{ url }}" …>
++   <label for="…">…</label>
++ </div>
+```
+
+A list theme of the project that styles `.austral-list-switch` or overrides the block keeps this markup.
+
+> **Warning:** no error is raised: a removed variable is ignored by the build, a button rendered by a script without
+> the `<template>` falls back to a minimal button.
+
 ### Form theme
 
 The forms of austral/form-bundle 4 are rendered by the form theme of the bundle:
