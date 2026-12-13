@@ -34,7 +34,7 @@ const ASSETS = path.resolve(__dirname, "assets");
  *                                          assets/styles/theme.
  * @param {boolean} [options.exports]       Generates the exports read by the stories of the Storybook (default:
  *                                          false): picto.json, colors.json, fonts.json and illustrations.json in
- *                                          options.exportPath, and assets/svg/svg.json of the bundle.
+ *                                          options.exportPath.
  * @param {string}  [options.exportPath]    Folder of the exports (default: assets/export of the working directory).
  * @param {Array<{url: string, category?: string, background?: string}>} [options.illustrations]
  *                                          Illustrations of the project shown in the Storybook, after the logo of
@@ -61,9 +61,13 @@ export default function configureAustralDesign(Encore, options = {})
       definitions.__DEBUG_CONTEXT__ = JSON.stringify(debugContext);
     });
 
+  // The pictos of the bundle (assets/svg/svg.json, not versioned) are imported by the selector of the field
+  // Austral:Form:Fields:Picto: the plugin writes the file when it is created, at each build, exports or not.
+  const exportPath = options.exportPath ?? path.resolve(process.cwd(), "assets/export");
+  const pictoList = new GenerateJsonPictoList(path.join(ASSETS, "svg"), path.join(exportPath, "picto.json"), path.join(ASSETS, "svg/svg.json"));
+
   if (options.exports === true)
   {
-    const exportPath = options.exportPath ?? path.resolve(process.cwd(), "assets/export");
     fs.mkdirSync(exportPath, { recursive: true });
 
     // Styles read for the colors and the fonts: those of the bundle, then the theme of the project (read last, its
@@ -71,7 +75,7 @@ export default function configureAustralDesign(Encore, options = {})
     const stylePaths = [path.join(ASSETS, "styles"), themePath].filter((folder) => fs.existsSync(folder));
 
     Encore
-      .addPlugin(new GenerateJsonPictoList(path.join(ASSETS, "svg"), path.join(exportPath, "picto.json"), path.join(ASSETS, "svg/svg.json")))
+      .addPlugin(pictoList)
       .addPlugin(new GenerateJsonColors(stylePaths, path.join(exportPath, "colors.json")))
       .addPlugin(new GenerateFontsList(stylePaths, path.join(exportPath, "fonts.json")))
       .addPlugin(new GenerateJsonIllustrations(path.join(exportPath, "illustrations.json"), options.illustrations ?? []));
