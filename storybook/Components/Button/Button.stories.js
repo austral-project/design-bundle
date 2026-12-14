@@ -309,7 +309,7 @@ export const Tags = option(
 export const States = option(
   ["Solid", "Link"],
   [
-    ["animate", [button('entitled="Hover me" animate="{{ true }}"'), button('theme="link" entitled="Hover me" animate="{{ true }}"')]],
+    ["animate", [button('entitled="Hover me"'), button('theme="link" entitled="Hover me"')]],
     ["current", [button('entitled="Current" class="current"'), button('theme="link" entitled="Current" class="current"', plus)]],
   ],
 );

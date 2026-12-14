@@ -30,7 +30,11 @@
       <twig:Austral:Title htmlTag="h2" size="sm" value="{{ selector_title|e }}"/>
       <ul class="picto-selector-library-list" data-picto-selector-libraries=""></ul>
       <div class="picto-selector-clear">
-        <twig:Austral:Button htmlTag="button" type="button" theme="link" color="tertiary" size="sm" align="default" entitled="{{ 'form.picto.delete'|trans({}, 'austral') }}" data-picto-selector-clear=""/>
+        <twig:Austral:Button htmlTag="button" type="button" theme="outline" color="tertiary" size="sm" align="extended" entitled="{{ 'form.picto.delete'|trans({}, 'austral') }}" data-picto-selector-clear="">
+          <twig:block name="picto">
+            <twig:Austral:Picto name="austral-picto/trash" />
+          </twig:block>
+        </twig:Austral:Button>
       </div>
     </div>
     <div class="picto-selector-pictos">
@@ -47,12 +51,12 @@
     <twig:block name="content">{{ selector_content_html }}</twig:block>
   </twig:Austral:Modal>
   <template data-picto-selector-library-template="">
-    <li><twig:Austral:Button htmlTag="button" type="button" theme="link" color="primary" size="sm" align="default" class="picto-selector-library" entitled="" aria-current="false" data-picto-selector-library=""/></li>
+    <li><twig:Austral:Button htmlTag="button" type="button" theme="link" color="primary" size="sm" align="extended" class="picto-selector-library" entitled="" aria-current="false" data-picto-selector-library=""/></li>
   </template>
   <template data-picto-selector-group-template="">
     <section class="picto-selector-group" data-picto-selector-group="" hidden>
       <twig:Austral:Title htmlTag="h3" size="xs" value="" data-picto-selector-group-title=""/>
-      <twig:Austral:Tiles htmlTag="button" size="xs" theme="outline" class="picto-selector-list" tiles="{{ [] }}" data-picto-selector-tiles=""/>
+      <twig:Austral:Tiles htmlTag="button" size="xs" theme="outline" pictoBackground="{{ false }}" class="picto-selector-list" tiles="{{ [] }}" data-picto-selector-tiles=""/>
     </section>
   </template>
   <template data-picto-selector-tile-template="">

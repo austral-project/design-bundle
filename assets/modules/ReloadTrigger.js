@@ -40,6 +40,21 @@ export default class ReloadTrigger extends abstractModule {
    */
   async load() {
     let initialise = document.body.hasAttribute("data-reload-trigger-enabled");
+    let reloadTriggerEnabled  = document.body.dataset.reloadTriggerEnabled;
+    if(reloadTriggerEnabled === undefined)
+    {
+      reloadTriggerEnabled = "{}";
+    }
+    this.reloadTriggerOptions = Object.assign({
+      refresh:              {
+        "default":    "body"
+      },
+      refreshElementsClass: [
+        "#header-area"
+      ]
+    }, JSON.parse(reloadTriggerEnabled));
+    this.reloadTriggerElements = {};
+
     if(Config.getParameter("storybook", false) === true)
     {
       document.querySelectorAll(".sbdocs-preview a").forEach((reloadTriggerElement) => {
@@ -50,18 +65,10 @@ export default class ReloadTrigger extends abstractModule {
         }, reloadTriggerElement);
       });
     }
-    else if(initialise)
+
+    if(initialise)
     {
       Debug.log("ReloadTrigger - Load");
-      this.reloadTriggerOptions = Object.assign({
-        refresh:              {
-          "default":    "body"
-        },
-        refreshElementsClass: [
-          "#header-area"
-        ]
-      }, JSON.parse(document.body.dataset.reloadTriggerEnabled));
-      this.reloadTriggerElements = {};
       if(this.isLoading)
       {
         DomEventManager.addListener("reload-trigger::load", this.loadReloadTriggers.bind(this));
@@ -197,7 +204,7 @@ export default class ReloadTrigger extends abstractModule {
     else
     {
       let refreshKey = reloadTriggerElementOptions.refreshKey;
-      if(!refreshKey && !(refreshKey in this.reloadElements['refresh']))
+      if(!refreshKey && !(refreshKey in this.reloadTriggerOptions['refresh']))
       {
         refreshKey = "default";
       }
