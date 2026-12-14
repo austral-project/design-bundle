@@ -114,7 +114,7 @@ class Upload extends BaseField
     {
       return $data;
     }
-    $this->file = self::currentFile($widget['file'] ?? null);
+    $this->file = $this->currentFile($widget['file'] ?? null);
     $this->typeFile = $widget['type_file'] ?? match ($this->fieldname)
     {
       'image' => self::TYPE_PICTURE,
@@ -146,7 +146,7 @@ class Upload extends BaseField
    *
    * @return array<string, mixed>|null
    */
-  private static function currentFile(mixed $file): ?array
+  private function currentFile(mixed $file): ?array
   {
     if (!\is_array($file))
     {

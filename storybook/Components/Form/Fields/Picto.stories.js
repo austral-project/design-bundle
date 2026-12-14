@@ -46,7 +46,7 @@ const argTypes = {
   },
   picto: {
     name: 'Value',
-    description: 'Name of the picto chosen (<library>/<name>), in the hidden input and rendered in the box by Austral:Picto (empty: the illustration and the label "choose")',
+    description: 'Name of the picto chosen (`<library>/<name>`), in the hidden input and rendered in the box by Austral:Picto (empty: the illustration and the label "choose")',
     options: PictoParser.getsKey("austral-picto", true),
     control: {type: 'select'},
     table: {type: {summary: 'string'}, defaultValue: {summary: 'null'}},

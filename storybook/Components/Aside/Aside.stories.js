@@ -41,7 +41,7 @@ const argTypes = {
   },
   id: {
     name: 'Id',
-    description: 'Id of the panel (required), opened by [data-aside-container="#<id>"]',
+    description: 'Id of the panel (required), opened by `[data-aside-container="#<id>"]`',
     control: {type: 'text'},
     table: {type: {summary: 'string'}}
   },

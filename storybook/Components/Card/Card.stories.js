@@ -45,7 +45,7 @@ const argTypes = {
   },
   id: {
     name: 'Id',
-    description: 'Id of the card, its body <id>-body (generated for a collapsible card)',
+    description: 'Id of the card, its body `<id>-body` (generated for a collapsible card)',
     control: {type: 'text'},
     table: {type: {summary: 'string'}, defaultValue: {summary: 'null'}}
   },
