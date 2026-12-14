@@ -176,7 +176,9 @@ final class PictoFieldTest extends KernelTestCase
     self::assertSame('Select a picto', $content->evaluate('string('.$modal.'/@aria-label)'));
     self::assertSame('Select category', trim($content->evaluate('string('.$modal.'//*[contains(@class, "picto-selector-libraries")]//h2)')));
     self::assertSame(1, $content->query($modal.'//ul[@data-picto-selector-libraries][not(*)]')->length, 'The libraries, filled by the script.');
-    self::assertSame('Delete picto', trim($content->evaluate('string('.$modal.'//button[@data-picto-selector-clear][contains(@class, "theme-link")][contains(@class, "color-tertiary")]//*[contains(@class, "entitled")])')));
+    $clear = $modal.'//button[@data-picto-selector-clear][contains(@class, "theme-outline")][contains(@class, "color-tertiary")][contains(@class, "align-extended")]';
+    self::assertSame('Delete picto', trim($content->evaluate('string('.$clear.'//*[contains(@class, "entitled")])')));
+    self::assertSame(1, $content->query($clear.'//svg')->length, 'The picto trash of the button.');
     self::assertSame(1, $content->query($modal.'//input[@type="search"][@id="my-selector-search"][@data-picto-selector-search][@data-modal-autofocus]')->length);
     self::assertSame('Search', trim($content->evaluate('string('.$modal.'//label[@for="my-selector-search"])')));
     self::assertSame(1, $content->query($modal.'//*[@data-picto-selector-groups][not(*)]')->length);
