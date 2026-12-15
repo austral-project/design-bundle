@@ -54,6 +54,13 @@ form {
       margin-top: var(--margin-md);
     }
   }
+  &.austral-admin-form {
+    @include flex.display();
+    flex: 1;
+    .austral-admin-form-main {
+      width: calc(100% - var(--austral-admin-aside-width, 30rem));
+    }
+  }
 }
 
 .form-reload {
