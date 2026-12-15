@@ -8,6 +8,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- Form theme: the layout node `rows` (a default fieldset not wrapped, form-bundle): its rows in a `ul.fields-rows-container`, without fieldset.
+- `Austral:Form:Fields:Collection`: props `keyPrefix` (key of a new entry: the prefix followed by 16 lowercase letters and digits, a UUID without it) and `max` (the buttons "add" are disabled at the limit); `collection.js` dispatches `component::collection.change` (action `add` or `delete`, bubbles) and `elementAdd()` returns the entry.
+- Sortable: `data-sortable-pull` (`clone`: a list of models), `data-sortable-put`, `data-sortable-sort` and `data-sortable-multi-drag` (`false`); events `component::sortable.move` (cancelable: `preventDefault()` refuses the place) and `component::sortable.end`, dispatched on the list where the element goes (bubbles).
+- Confirm: a button `data-confirm` without `data-confirm-url` confirms an action of the page: `confirm::accepted` is dispatched on it (bubbles) when the user confirms.
+- `DomEventManager::dispatch()`: option `bubbles`; returns `false` when a listener called `preventDefault()`.
 - Twig component `Austral:Aside`: the markup of the JavaScript component `aside` (`[data-aside]`, role `dialog`); props `id` (required), `title` (an `Austral:Title`, the label of the dialog), `titleTag` (`h2` by default), `position` (`left` by default, or `right`), `closable` (true by default: an icon-only `Austral:Button` `[data-aside-close]`, picto `austral-picto/cross`), `closeLabel` (default `actions.close` of the domain `austral`, en/fr); blocks `header`, `content`, `footer`; styles `assets/components/aside`; story Components/Aside
 - Twig component `Austral:Card`: a header (`title` rendered by an `Austral:Title`, `titleTag` `h3` by default, or the block `header`; block `actions`) and a body (block `content`); `collapsible` (false by default) uses the component `collapse` (`data-collapse`), its toggle is an icon-only `Austral:Button` (theme `link`, color `primary`, picto `austral-picto/simply-down`, `aria-expanded`, `aria-controls`), label `toggleLabel` (default `actions.toggle` of the domain `austral`, en/fr); `open` (true by default); a collapsible card without `id` gets a random one; styles `assets/components/card` (variables `--card-*`); story Components/Card
 - Twig component `Austral:Tag`: a short label (prop `value`, block `picto`), `size` `sm`, `md` (default) or `lg`, `color` `neutral` (default), `primary` or `secondary`; in a secondary section the neutral tag has the light neutral background (`$tag-default-background-color`); styles `assets/components/tag` (variables `--tag-*`); story Components/Tag
@@ -93,6 +98,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- `collection.js`: the placeholder of the key in a template is `data-replace-id` (the prop `prototypeName`), no longer always `__name__`; the delete buttons of an entry no longer include those of a collection inside it (the outer entry was deleted too).
+- `view-by-choice.js`: the elements of the form are found without fieldset too.
 - `button-animate`: `SplitText` was used outside its loader (the import is local to the loader given to `LibLoader.addGSAPPlugin()`); the component now uses the plugin returned by `LibLoader.loadGSAPPlugin('SplitText')`
 - Form theme, `CollectionEmbedField`: the button that deletes an entry read a variable `translation_domain` that the macro `collection_entry` does not have (Twig error "Variable \"translation_domain\" does not exist" with `allow.delete`), and took the label of the add button; its hidden label is `form.collection.delete` (domain `austral`, en/fr)
 - `Austral:Navigation`: an item without picto was refused (default `false`, type `null` or `string`); the default is `null` and no picto is drawn

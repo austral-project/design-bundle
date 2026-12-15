@@ -84,6 +84,18 @@ final class CollectionTest extends KernelTestCase
     new CollectionEntry()->preMount([]);
   }
 
+  public function testThePrefixOfTheKeyAndTheMaximumOfEntries(): void
+  {
+    $xpath = $this->render(<<<'TWIG'
+      <twig:Austral:Form:Fields:Collection id="form_rows" name="rows" keyPrefix="n" max="{{ 3 }}"/>
+      TWIG);
+
+    $options = json_decode($xpath->evaluate('string(//div[@id="form_rows-content-embed"]/@data-collection)'), true);
+    self::assertIsArray($options);
+    self::assertSame('n', $options['keyPrefix'], 'The key of a new entry: "n" followed by letters and digits (collection.js).');
+    self::assertSame(3, $options['max'], 'The buttons "add" are disabled at 3 entries (collection.js).');
+  }
+
   public function testACollectionWithATemplate(): void
   {
     $xpath = $this->render(<<<'TWIG'
@@ -97,7 +109,7 @@ final class CollectionTest extends KernelTestCase
       TWIG);
 
     $collection = '//div[@id="form_items-content-embed"][contains(@class, "collection-embed-fields-master")]';
-    self::assertSame(['keyname' => 'items', 'templates' => ['items' => '<div data-embed-id="__key__"></div>']], json_decode($xpath->evaluate('string('.$collection.'/@data-collection)'), true));
+    self::assertSame(['keyname' => 'items', 'templates' => ['items' => '<div data-embed-id="__key__"></div>'], 'keyPrefix' => null, 'max' => 0], json_decode($xpath->evaluate('string('.$collection.'/@data-collection)'), true));
     $container = $collection.'/div[@data-collection-container="items"][@data-replace-id="__key__"][contains(@class, "form-items")]';
     self::assertSame('.sortable-handle', $xpath->evaluate('string('.$container.'/@data-sortable-handle)'));
     self::assertSame('.collection-embed-element', $xpath->evaluate('string('.$container.'/@data-sortable-draggable)'));

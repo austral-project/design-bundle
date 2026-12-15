@@ -375,6 +375,12 @@
     <twig:Austral:Form:Fieldset {{ ...attributes }} id="{{ node.id }}" name="{{ node.name }}" label="{{ label }}" position="{{ node.position }}" theme="{{ node.theme ?? 'secondary' }}" collapse="{{ node.collapse }}">
       <twig:block name="content">{{- children_html -}}</twig:block>
     </twig:Austral:Form:Fieldset>
+  {%- elseif node.type == 'rows' -%}
+    {#- The default fieldset of a mapper that does not wrap it (FormMapper::setDefaultFieldsetWrapped(false)): its rows
+     # only, in the list of rows of the form -#}
+    <ul id="{{ node.id }}" class="fields-rows-container">
+      {{- austral.children(node.children, form) -}}
+    </ul>
   {%- elseif node.type == 'group' -%}
     {#- The class of the attributes (Group::setAttr()) joins the classes of the group: one attribute class -#}
     <li id="{{ node.id }}" class="groups-fields {{ [node.name, node.direction, node.size, node.style, attributes.class ?? null]|filter(value => value)|join(' ') }}"{{ austral.attributes(attributes|filter((value, name) => name != 'class')) }}>

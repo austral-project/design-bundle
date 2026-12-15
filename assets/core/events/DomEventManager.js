@@ -22,14 +22,16 @@ export default class DomEventManager {
    * @param {string|null} type - The type of the event to dispatch. Defaults to null.
    * @param {Object} data - The data to include in the event's detail. Defaults to an empty object.
    * @param {EventTarget} target - The target on which to dispatch the event. Defaults to the document.
-   * @return {void} - Does not return a value.
+   * @param {{bubbles?: boolean}} options - bubbles: the event goes up to the ancestors of the target (default false).
+   * @return {boolean} False when a listener called preventDefault() (the event is cancelable), true otherwise.
    */
-  static dispatch(type = null, data ={}, target = document) {
-    if (!type || !target) return;
-    target.dispatchEvent(
+  static dispatch(type = null, data ={}, target = document, options = {}) {
+    if (!type || !target) return true;
+    return target.dispatchEvent(
       new CustomEvent(type, {
         detail: data,
         cancelable: true,
+        bubbles: options.bubbles ?? false,
       })
     );
   }

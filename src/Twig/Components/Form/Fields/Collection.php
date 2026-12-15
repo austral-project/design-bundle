@@ -72,6 +72,16 @@ final class Collection
   public bool $hasEntries = false;
 
   /**
+   * Prefix of the key of a new entry (followed by 16 lowercase letters and digits), null: a UUID.
+   */
+  public ?string $keyPrefix = null;
+
+  /**
+   * The most entries (the buttons "add" are disabled at the limit), 0: no limit.
+   */
+  public int $max = 0;
+
+  /**
    * optionsResolver
    *
    * @param OptionsResolver $resolver
@@ -95,6 +105,10 @@ final class Collection
       ->setNormalizer('prototypeName', static fn (Options $options, ?string $prototypeName): string => $prototypeName ?? '');
     $resolver->setDefault('hasEntries', false)
       ->setAllowedTypes('hasEntries', ['bool']);
+    $resolver->setDefault('keyPrefix', null)
+      ->setAllowedTypes('keyPrefix', ['null', 'string']);
+    $resolver->setDefault('max', 0)
+      ->setAllowedTypes('max', ['int']);
 
     return $resolver;
   }
@@ -113,12 +127,13 @@ final class Collection
   }
 
   /**
-   * Options of collection.js (data-collection): the keyname and the templates of entry.
+   * Options of collection.js (data-collection): the keyname, the templates of entry, the prefix of a new key and the
+   * maximum of entries.
    *
-   * @return array{keyname: string, templates: array<string, string>}
+   * @return array{keyname: string, templates: array<string, string>, keyPrefix: string|null, max: int}
    */
   public function getOptions(): array
   {
-    return ['keyname' => $this->name, 'templates' => $this->templates];
+    return ['keyname' => $this->name, 'templates' => $this->templates, 'keyPrefix' => $this->keyPrefix, 'max' => $this->max];
   }
 }

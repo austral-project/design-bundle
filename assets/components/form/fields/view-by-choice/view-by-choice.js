@@ -57,7 +57,9 @@ export default class ViewByChoice extends abstractField {
     }
     else {
       this.elementsViewByChoices = [];
-      [].forEach.call(this.element.closest(".fieldset-content").querySelectorAll(this.viewClassChildren), (el) => {
+      // The section of its fieldset, or its form when its rows have no fieldset (a default fieldset not wrapped)
+      const container = this.element.closest(".fieldset-content") ?? this.element.closest(".fields-container");
+      [].forEach.call(container ? container.querySelectorAll(this.viewClassChildren) : [], (el) => {
         if(el.closest(".group-col")) {
           this.elementsViewByChoices.push(el.closest(".group-col"));
         }

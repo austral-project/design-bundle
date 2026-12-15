@@ -29,6 +29,12 @@ import abstractComponent from "@austral/design/core/abstract/abstractComponent";
  * POST. It is sent once until the next opening. data-confirm is required (the component is found by it). Without the
  * modal or its form on the page, the button does nothing (Debug log).
  *
+ *   <button type="button" data-confirm="Delete this block?" data-confirm-yes="Delete" data-confirm-no="Cancel">
+ *
+ * An action of the page (no form, no URL, e.g. the removal of an element in an editor): the click opens the modal; when
+ * the user confirms, "confirm::accepted" is dispatched on the button, up to its ancestors (bubbles), where the page
+ * does the action. Without the modal on the page, the confirmation of the browser is used.
+ *
  * The texts come from the template (translated by Twig): no inline script, compatible with a strict CSP.
  * The color and the style of the confirm button of the modal are given by the element, as its texts:
  * data-confirm-color (primary, secondary, tertiary: the danger color, e.g. a deletion) and data-confirm-theme (solid,
@@ -46,7 +52,8 @@ export default class Confirm extends abstractComponent {
   // Id of the confirmation modal (Austral:Modal)
   static MODAL_ID = "modal-confirm";
 
-  // Form [data-confirm] waiting for the answer of the user; null: the form of the modal is sent (data-confirm-url)
+  // Form [data-confirm] or button of an action of the page waiting for the answer of the user; null: the form of the
+  // modal is sent (data-confirm-url)
   static current = null;
 
   static initComponent() {
@@ -124,6 +131,13 @@ export default class Confirm extends abstractComponent {
       });
       return;
     }
+    if (this.element.tagName !== "FORM") {
+      this.element.addEventListener("click", (event) => {
+        event.preventDefault();
+        this.askAction();
+      });
+      return;
+    }
     this.element.addEventListener("submit", (event) => {
       if (this.confirmed) {
         this.confirmed = false;
@@ -186,10 +200,31 @@ export default class Confirm extends abstractComponent {
   }
 
   /**
+   * An action of the page (a button without URL): opens the modal with its texts, the action is done at the
+   * confirmation (send()). The action of the form of the modal is removed: only this button is answered. Without the
+   * modal, the confirmation of the browser.
+   *
+   * @return {void}
+   */
+  askAction() {
+    const modal = document.getElementById(Confirm.MODAL_ID);
+    if (!modal?.querySelector("[data-confirm-form]")) {
+      if (window.confirm(this.element.dataset.confirm ?? "")) {
+        this.send();
+      }
+      return;
+    }
+    Confirm.bindModal();
+    modal.querySelector("[data-confirm-form]").removeAttribute("action");
+    this.open(modal, this);
+  }
+
+  /**
    * Writes the texts of the element in the modal and opens it.
    *
    * @param {HTMLElement} modal
-   * @param {Confirm|null} current - The form to send at the confirmation, null for the form of the modal
+   * @param {Confirm|null} current - The form to send (or the action to do) at the confirmation, null for the form of
+   *                                 the modal
    * @return {void}
    */
   open(modal, current) {
@@ -259,11 +294,16 @@ export default class Confirm extends abstractComponent {
   }
 
   /**
-   * Sends the form: requestSubmit (validation, submit event, button that sent it), else submit().
+   * Sends the form: requestSubmit (validation, submit event, button that sent it), else submit(). For an action of the
+   * page (a button without URL): "confirm::accepted" on the button, up to its ancestors.
    *
    * @return {void}
    */
   send() {
+    if (this.element.tagName !== "FORM") {
+      DomEventManager.dispatch("confirm::accepted", {button: this.element}, this.element, {bubbles: true});
+      return;
+    }
     this.confirmed = true;
     if (typeof this.element.requestSubmit === "function") {
       this.element.requestSubmit(this.submitter?.form === this.element ? this.submitter : null);

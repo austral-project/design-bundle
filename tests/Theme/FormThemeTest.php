@@ -227,6 +227,16 @@ final class FormThemeTest extends KernelTestCase
     self::assertSame(0, $xpath->query($container.'/li')->length, 'No li at the root of the form.');
   }
 
+  public function testTheRowsOfADefaultFieldsetNotWrapped(): void
+  {
+    $xpath = $this->renderLayout([['type' => 'rows', 'id' => 'form-fieldset-default', 'name' => 'default', 'children' => ['title']], self::fieldset('status', 'master', ['status'])]);
+
+    $container = '//div[@id="form"][@class="fields-container"]';
+    self::assertSame(1, $xpath->query($container.'/ul[@id="form-fieldset-default"][@class="fields-rows-container"]//input[@name="form[title]"]')->length, 'Its rows in a list of rows, at the root of the form.');
+    self::assertSame(0, $xpath->query('//fieldset[@id="form-fieldset-default"]')->length, 'No fieldset.');
+    self::assertSame(1, $xpath->query($container.'/fieldset[@id="fieldset-status"]//input[@name="form[status]"]')->length, 'The other fieldsets keep their frame.');
+  }
+
   public function testTheButtonsOfACollectionAreTranslated(): void
   {
     $factory = self::getContainer()->get('form.factory');

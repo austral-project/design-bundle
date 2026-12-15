@@ -20,6 +20,15 @@ SortableJs.mount(new AutoScroll(), new Swap(), new MultiDrag());
  * in the new order, with the value data-sortable-id of the element (or of an element inside it), then the form is sent
  * (requestSubmit: the ReloadTrigger module sends it when it has data-reload-trigger). Without data-sortable-form,
  * data-sortable-update gives the URL of a POST "positions" (JSON).
+ *
+ * Lists of the same data-sortable-group exchange their elements. data-sortable-pull "clone" (a list of models: its
+ * elements are copied into the other lists, they stay in it) or "false", data-sortable-put "false" (nothing is dropped
+ * into it), data-sortable-sort "false" (its order is fixed), data-sortable-multi-drag "false" (one element at a time).
+ *
+ * Events, dispatched on the list where the element goes, up to its ancestors (bubbles), so that a page with several
+ * lists listens once: "component::sortable.move" (detail: item, from, to, related) before an element enters a place,
+ * preventDefault() refuses the place; "component::sortable.end" (detail: item, from, to, oldIndex, newIndex, clone:
+ * true when the element is a copy of a model) after the drop.
  */
 export default class Sortable extends abstractComponent {
 
@@ -33,21 +42,24 @@ export default class Sortable extends abstractComponent {
     let put = true;
     if(sortableGroup)
     {
-      if(sortableGroup)
-      {
-        put = (to, from)=>{
-          return (to.el.dataset.sortableGroup === from.el.dataset.sortableGroup);
-        };
-      }
+      put = (to, from)=>{
+        return (to.el.dataset.sortableGroup === from.el.dataset.sortableGroup);
+      };
     }
+    if(this.element.dataset.sortablePut === "false")
+    {
+      put = false;
+    }
+    const pull = this.element.dataset.sortablePull === "clone" ? "clone" : this.element.dataset.sortablePull !== "false";
 
     this.options = {
       group: {
         name: sortableGroup ? sortableGroup : this.element.dataset.componentUuid,
         put: put,
-        pull: true,
+        pull: pull,
       },
-      multiDrag: true,
+      sort: this.element.dataset.sortableSort !== "false",
+      multiDrag: this.element.dataset.sortableMultiDrag !== "false",
       selectedClass: 'selected',
       animation: 150,
       ghostClass: 'blue-background-class',
@@ -77,6 +89,9 @@ export default class Sortable extends abstractComponent {
     this.options["onChange"] = (evt) => {
       this.initInput();
     };
+    this.options["onMove"] = (evt) => {
+      return DomEventManager.dispatch("component::sortable.move", {item: evt.dragged, from: evt.from, to: evt.to, related: evt.related}, evt.to, {bubbles: true});
+    };
     this.options["onSort"] = (evt) => {
       evt.item.classList.add('hover');
       if(this.element.dataset.sortableForm)
@@ -101,6 +116,7 @@ export default class Sortable extends abstractComponent {
     };
     this.options["onEnd"] = (evt) => {
       this.element.classList.remove('sortable-enabled');
+      DomEventManager.dispatch("component::sortable.end", {item: evt.item, from: evt.from, to: evt.to, oldIndex: evt.oldIndex, newIndex: evt.newIndex, clone: evt.pullMode === "clone"}, evt.to, {bubbles: true});
       for (let i in evt.items) {
         SortableJs.utils.deselect(evt.items[i]);
       }

@@ -178,6 +178,11 @@ final class CollectionThemeTest extends KernelTestCase
           $options = json_decode($value, true);
           self::assertIsArray($options);
           $options['templates'] = array_map(static fn (string $template): array => self::structure($template), $options['templates']);
+          // Options added after the macros (collection.js), at their default values: not in the fixtures
+          if (null === ($options['keyPrefix'] ?? null) && 0 === ($options['max'] ?? 0))
+          {
+            unset($options['keyPrefix'], $options['max']);
+          }
           $value = $options;
         }
         $attributes[$attribute->name] = $value;
