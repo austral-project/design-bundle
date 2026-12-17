@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- Select: option `source` (`{url, from}`, `select_options.source` of form-bundle) of `data-select-options`: the choices are loaded again from the JSON of `url` (`[{value, label}]`, `{value}` replaced by the value of the field `from` of the same form) when the field `from` changes; the current value is kept when it is still a choice, else the first one is selected, and `change` is dispatched.
 - Form theme: the layout node `rows` (a default fieldset not wrapped, form-bundle): its rows in a `ul.fields-rows-container`, without fieldset.
 - `Austral:Form:Fields:Collection`: props `keyPrefix` (key of a new entry: the prefix followed by 16 lowercase letters and digits, a UUID without it) and `max` (the buttons "add" are disabled at the limit); `collection.js` dispatches `component::collection.change` (action `add` or `delete`, bubbles) and `elementAdd()` returns the entry.
 - Sortable: `data-sortable-pull` (`clone`: a list of models), `data-sortable-put`, `data-sortable-sort` and `data-sortable-multi-drag` (`false`); events `component::sortable.move` (cancelable: `preventDefault()` refuses the place) and `component::sortable.end`, dispatched on the list where the element goes (bubbles).
@@ -98,6 +99,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- Checkbox and radio alone (not in a choice list): the hover is shown only on the box or on the label, no longer on the whole width of the row; the label is as wide as its text (`flex: 0 1 auto`), so a click on the empty width of the row no longer checks the box.
+- Form theme: a hidden field in a list of rows (`ul.fields-rows-container`) is an `<li class="field-row field-row-hidden field-row-<name>" hidden>` with its input, instead of a `div` (not allowed in a `ul`); out of a list (`form_rest`, root of the form) the input alone. The input of a hidden field has no box any more (`div.field` of `Austral:Form:Fields:Input`).
 - `collection.js`: the placeholder of the key in a template is `data-replace-id` (the prop `prototypeName`), no longer always `__name__`; the delete buttons of an entry no longer include those of a collection inside it (the outer entry was deleted too).
 - `view-by-choice.js`: the elements of the form are found without fieldset too.
 - `button-animate`: `SplitText` was used outside its loader (the import is local to the loader given to `LibLoader.addGSAPPlugin()`); the component now uses the plugin returned by `LibLoader.loadGSAPPlugin('SplitText')`

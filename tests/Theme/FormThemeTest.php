@@ -19,6 +19,7 @@ use Symfony\Component\ErrorHandler\ErrorHandler;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\CollectionType;
 use Symfony\Component\Form\Extension\Core\Type\FormType;
+use Symfony\Component\Form\Extension\Core\Type\HiddenType;
 use Symfony\Component\Form\Extension\Core\Type\PasswordType;
 use Symfony\Component\Form\Extension\Core\Type\RepeatedType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
@@ -235,6 +236,32 @@ final class FormThemeTest extends KernelTestCase
     self::assertSame(1, $xpath->query($container.'/ul[@id="form-fieldset-default"][@class="fields-rows-container"]//input[@name="form[title]"]')->length, 'Its rows in a list of rows, at the root of the form.');
     self::assertSame(0, $xpath->query('//fieldset[@id="form-fieldset-default"]')->length, 'No fieldset.');
     self::assertSame(1, $xpath->query($container.'/fieldset[@id="fieldset-status"]//input[@name="form[status]"]')->length, 'The other fieldsets keep their frame.');
+  }
+
+  public function testAHiddenFieldIsAHiddenLiInAListOfRows(): void
+  {
+    $factory = self::getContainer()->get('form.factory');
+    self::assertInstanceOf(FormFactoryInterface::class, $factory);
+    $view = $factory->createBuilder(FormType::class)
+      ->add('title', TextType::class)
+      ->add('parent', HiddenType::class, ['data' => 'node-1', 'attr' => ['data-parent' => '']])
+      ->add('position', HiddenType::class, ['data' => '2'])
+      ->getForm()
+      ->createView();
+
+    $twig = self::getContainer()->get('twig');
+    self::assertInstanceOf(Environment::class, $twig);
+    $html = $twig->createTemplate("{% form_theme form '@AustralDesign/form/austral-layout.html.twig' %}{{ block('austral_form_widget', '@AustralDesign/form/austral-layout.html.twig') }}")
+      ->render(['form' => $view, 'id' => 'form', 'attr' => [], 'austral_layout' => [self::fieldset('general', 'master', ['title', 'parent'])]]);
+    $document = new \DOMDocument();
+    $document->loadHTML('<?xml encoding="utf-8"?><body>'.$html.'</body>', \LIBXML_NOERROR | \LIBXML_NOWARNING);
+    $xpath = new \DOMXPath($document);
+
+    $rows = '//fieldset[@id="fieldset-general"]//ul[@class="fields-rows-container"]';
+    self::assertSame(0, $xpath->query($rows.'/div//input[@name="form[parent]"]')->length, 'No div around the hidden field in the list of rows.');
+    self::assertSame(1, $xpath->query($rows.'/li[@hidden][contains(concat(" ", @class, " "), " field-row-hidden ")][contains(concat(" ", @class, " "), " field-row-parent ")]/input[@type="hidden"][@name="form[parent]"][@value="node-1"][@data-parent]')->length, 'In a list of rows: the input alone in a hidden li, with its attributes.');
+    self::assertSame(0, $xpath->query('//input[@name="form[parent]"]/parent::div')->length, 'No box around the input.');
+    self::assertSame(1, $xpath->query('//div[@id="form"]/input[@type="hidden"][@name="form[position]"][@value="2"]')->length, 'Out of the layout (form_rest): the input alone.');
   }
 
   public function testTheButtonsOfACollectionAreTranslated(): void

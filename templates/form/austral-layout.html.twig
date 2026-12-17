@@ -14,7 +14,7 @@
  #   twig:
  #     form_themes: ['@AustralDesign/form/austral-layout.html.twig']
  #}
-{% use 'form_div_layout.html.twig' with form_row as base_form_row, form_start as base_form_start %}
+{% use 'form_div_layout.html.twig' with form_row as base_form_row, form_start as base_form_start, form_widget_simple as base_form_widget_simple %}
 
 {# The <form>: sent by the ReloadTrigger module (data-reload-trigger) by default. An attribute data-reload-trigger
  # given to the form wins: false removes it (FormMapper::setAttr(['data-reload-trigger' => false]) of form-bundle, or
@@ -133,10 +133,14 @@
 {%- endblock form_row -%}
 
 {# A hidden field (HiddenType: Symfony renders its widget only, block hidden_row). With a presentation slot before or
- # after it, it is a row of the form like the others, so that the slots are rendered. #}
+ # after it, it is a row of the form like the others, so that the slots are rendered. In a list of rows (tag "li",
+ # macro children: ul.fields-rows-container), its input is in a hidden li, the only child allowed in a ul; elsewhere
+ # (form_rest, root of the form) the input alone. #}
 {%- block hidden_row -%}
   {%- if austral is defined and austral is not null and (austral.before is not null or austral.after is not null) -%}
     {{- block('form_row') -}}
+  {%- elseif (tag ?? null) == 'li' -%}
+    <li class="field-row field-row-hidden field-row-{{ name }}" hidden>{{- form_widget(form) -}}</li>
   {%- else -%}
     {{- form_widget(form) -}}
   {%- endif -%}
@@ -177,9 +181,8 @@
     {%- set deletable = form.parent is not null and form.parent.children[name ~ 'DeleteFile'] is defined -%}
     <twig:Austral:Form:Fields:Upload field="{{ austral ?? null }}" fieldname="{{ name }}" type="{{ type }}" id="{{ id }}" name="{{ full_name }}" required="{{ required }}" disabled="{{ disabled }}" deletable="{{ deletable }}" datas="{{ attr }}" value="{{ value }}"/>
   {%- elseif type == 'hidden' -%}
-    <div class="field-row field-row-hidden field-row-{{ name }}">
-      <twig:Austral:Form:Fields:Input field="{{ austral ?? null }}" type="{{ type }}" id="{{ id }}" name="{{ full_name }}" required="{{ required }}" disabled="{{ disabled }}" datas="{{ attr }}" value="{{ value }}"/>
-    </div>
+    {#- The input alone, without box (no div.field): its row, if any, is given by hidden_row -#}
+    {{- block('base_form_widget_simple') -}}
   {%- else -%}
     <twig:Austral:Form:Fields:Input field="{{ austral ?? null }}" type="{{ type }}" id="{{ id }}" name="{{ full_name }}" required="{{ required }}" disabled="{{ disabled }}" datas="{{ attr }}" value="{{ value }}"/>
   {%- endif -%}

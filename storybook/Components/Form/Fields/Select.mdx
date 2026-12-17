@@ -252,6 +252,18 @@ Every other attribute is added to the input. The row (<code>Austral:Form:Row</co
       <td><code>false</code></td>
       <td>the choices are sorted</td>
     </tr>
+    <tr>
+      <td><code>select_options.source</code></td>
+      <td><code>?array</code></td>
+      <td><code>null</code></td>
+      <td><code>&#123;url, from&#125;</code>: the choices loaded again from the JSON of <code>url</code> when the field <code>from</code> of the same form changes (see JavaScript)</td>
+    </tr>
+    <tr>
+      <td><code>dynamic_choices</code></td>
+      <td><code>?Closure</code></td>
+      <td><code>null</code></td>
+      <td><code>SelectField</code>: choices for the data of the parent form (the object, then the submitted array), added to <code>choices</code> and checked on submit</td>
+    </tr>
   </tbody>
 </table>
 
@@ -269,7 +281,11 @@ gives `searchEnabled`, `searchResultLimit`, `placeholder`, `placeholderValue`, `
 - the search is shown only from 20 options (except for a select of tags, `tag: true`);
 - an empty option is added when the select is not required, or with `data-value-null`; its label: `data-select-null-label`;
 - the event `select:choice` with `{value}` on the select selects a value;
-- each change dispatches `component::form.change` on the form.
+- each change dispatches `component::form.change` on the form;
+- with `source` (`{url, from}`), the choices are loaded again when the field `from` of the same form changes (the
+  field of the same name with its last `[...]` replaced): `{value}` in `url` is replaced by its value, the URL returns
+  `[{value, label}]`; the current value is kept when it is still a choice, else the first choice is selected, and a
+  `change` is dispatched on the select.
 
 The dropdown opens at `--field-dropdown-gap` (1rem) under the box of the field, as the panels of the datepicker and of
 the timepicker.

@@ -30,6 +30,9 @@ export default class Select extends abstractField {
     else {
       this.options = {};
     }
+    // Choices loaded from a URL (initSource()): not an option of Choices.js
+    this.source = this.options['source'] ?? null;
+    delete this.options['source'];
     if(this.options['searchEnabled'] !== undefined && (this.options['tag'] !== undefined && this.options['tag'] === false)) {
       if(this.element.querySelectorAll("option").length < 20) {
         this.options['searchEnabled'] = false;
@@ -90,6 +93,49 @@ export default class Select extends abstractField {
     }
     this.viewByChoice = null;
     this.addEventListenerChoice();
+    this.initSource();
+  }
+
+  /**
+   * Choices loaded from a URL (option "source" of data-select-options: {url, from}): when the field "from" of the same
+   * form changes (the field of the same parent: the last part of the name of the select replaced by "from"), the
+   * choices are those of the JSON of the URL, its "{value}" replaced by the value of the field: [{value, label}]. The
+   * current value is kept when it is still a choice, the first choice is chosen otherwise.
+   *
+   * @return {void}
+   */
+  initSource() {
+    if (!this.source?.url || !this.source?.from || !this.element.form) {
+      return;
+    }
+    const name = this.element.name.replace(/\[[^\]]*\](\[\])?$/, "[" + this.source.from + "]");
+    const from = this.element.form.querySelector("[name=\"" + CSS.escape(name) + "\"]");
+    if (!from) {
+      return;
+    }
+    DomEventManager.addListener("change", () => this.loadSource(from.value), from);
+  }
+
+  /**
+   * Replaces the choices by those of the URL of the option "source" for a value of its field "from".
+   *
+   * @param {string} value
+   * @return {Promise<void>}
+   */
+  async loadSource(value) {
+    const response = await fetch(this.source.url.replace("{value}", encodeURIComponent(value)), {
+      headers: {"Accept": "application/json"},
+      credentials: "same-origin"
+    });
+    if (!response.ok) {
+      return;
+    }
+    const choices = (await response.json()).map((choice) => ({value: String(choice.value), label: String(choice.label)}));
+    const current = this.choices.getValue(true);
+    const kept = choices.some((choice) => choice.value === current) ? current : (choices[0]?.value ?? "");
+    this.choices.clearStore();
+    this.choices.setChoices(choices.map((choice) => ({...choice, selected: choice.value === kept})), "value", "label", true);
+    this.element.dispatchEvent(new Event("change", {bubbles: true}));
   }
 
   /**

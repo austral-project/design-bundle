@@ -58,14 +58,24 @@ $choice-mobile: (
 );
 
 // In a choice list, the hover, the focus and the error are not those of the row: each item has its own (below).
+// Hover: only when the pointer is on the box or on the label of the row, not on the rest of its width. :where(), so
+// that the priority of the states does not change (the checked state wins). Error, hover and focus with child
+// combinators (>): a row that holds other rows (group, list, collection) never gives them to the checkboxes inside it.
 $choice-states: map.merge(field.$field-states, (
   error: ".field-row.error:where(:not(.field-row-choice-list))",
-  hover: ".field-row:hover:where(:not(.field-row-choice-list))",
+  hover: ".field-row:hover:where(:not(.field-row-choice-list)):where(:has(> .field-container > .field-content > .field:hover, > label:hover))",
   focus: ".field-row.focus:where(:not(.field-row-choice-list))",
 ));
 
-@include field.field-declaration(choice, ".field-container .field-checkbox", $choice, field-choice, $choice-mobile, $states: $choice-states);
-@include field.field-declaration(choice, ".field-container .field-radio", $choice, field-choice, $choice-mobile, $states: $choice-states);
+// In the order of priority: the default (also read by the items of a choice list, below), then error, hover and focus
+// of the box of the row itself (child combinators; .field-content in :where(), so that the selector keeps the priority
+// of the default one and the checked state still wins), then disable and checked.
+@each $box in (checkbox, radio)
+{
+  @include field.field-declaration(choice, ".field-container .field-#{$box}", $choice, field-choice, $choice-mobile, $states: (default: null));
+  @include field.field-declaration(choice, "> .field-container > :where(.field-content) > .field-#{$box}", $choice, field-choice, $states: map.remove($choice-states, default, disable, checked));
+  @include field.field-declaration(choice, ".field-container .field-#{$box}", $choice, field-choice, $states: (disable: map.get($choice-states, disable), checked: null));
+}
 
 // In a choice list, the checkboxes and radios have the same declaration, with the states of their item (hover, focus,
 // disabled) and the error of the row. Same priority as above (:where()): the checked state wins, as for a checkbox alone.
@@ -207,6 +217,39 @@ $toggle: (
       pointer-events: all !important;
     }
   }
+  // The label of a checkbox or a radio as wide as its text: the empty width of the row neither checks the box nor
+  // shows its hover
+  &.field-row-radio,
+  &.field-row-checkbox {
+    label {
+      flex: 0 1 auto;
+    }
+  }
+
+  &.field-row-toggle {
+    &.animate {
+      .field-container-type-toggle {
+        height: 100%;
+        .field-content {
+          @include flex.direction(column);
+          @include flex.align(flex-start);
+          @include flex.justify-content(space-between);
+          height: 100%;
+          gap: 0;
+          padding: 0;
+          label {
+            position:relative;
+            top:0 !important;
+            left:0 !important;
+          }
+          .field {
+            order: 1;
+          }
+        }
+      }
+    }
+  }
+
 }
 .field-container {
   &.field-container-type-toggle,
