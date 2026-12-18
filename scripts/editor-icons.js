@@ -21,7 +21,7 @@ const TARGET = path.join(ROOT, "assets/components/form/fields/textarea/wysiwyg/i
 const NAMES = [
   "align-center", "align-justify", "align-left", "align-right", "bold", "code", "content-left",
   "corner-forward", "corner-rearward", "indent-less", "indent-more", "italic", "link", "link-2", "list-ol",
-  "list-ul", "maximize", "minimize", "minus", "strike", "superior", "underline"
+  "list-ul", "maximize", "minimize", "minus", "percent", "strike", "superior", "underline"
 ];
 
 const clean = (svg) => svg

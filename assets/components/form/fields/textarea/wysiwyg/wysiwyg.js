@@ -18,6 +18,10 @@ import icons from "./icons";
  * "icons" (button => picto class) and "tagStyles" (CSS properties allowed per tag, added to the defaults of
  * SunEditor). Their names are translated to SunEditor below. SunEditor and CodeMirror are
  * loaded by LibLoader only when a page has a wysiwyg field.
+ *
+ * "variables" ([{key, label, group}], option variables of the field) adds the button "variables" at the end of the
+ * toolbar (or where the toolbar puts it): a dropdown of the variables, by group, which inserts %key% at the cursor.
+ * Its texts come from data-wysiwyg-labels (form theme of the bundle), in English by default.
  */
 export default class Wysiwyg extends abstractComponent {
 
@@ -42,7 +46,8 @@ export default class Wysiwyg extends abstractComponent {
     "unlink": null,
     "codeview": "codeView",
     "fullscreen": "fullScreen",
-    "showblocks": "showBlocks"
+    "showblocks": "showBlocks",
+    "variables": "variables"
   };
 
   // Icons of the field => icons of SunEditor.
@@ -102,6 +107,15 @@ export default class Wysiwyg extends abstractComponent {
     "indent": "austral-picto-indent-more"
   };
 
+  // Key of a variable: the characters of VARIABLE_KEY_PATTERN of the Wysiwyg field of austral/form-bundle.
+  static VARIABLE_KEY = /^[A-Za-z0-9_.-]+$/;
+
+  // Texts of the button of the variables when the field gives none (data-wysiwyg-labels).
+  static DEFAULT_LABELS = {
+    "variables": "Insert a variable",
+    "variablesOther": "Other"
+  };
+
   // Tags kept when pasting.
   static PASTE_TAGS = ["p", "ul", "ol", "li", "br", "b", "i", "u", "strong", "em", "span"];
 
@@ -120,7 +134,7 @@ export default class Wysiwyg extends abstractComponent {
    * @return {Promise<void>}
    */
   async initEditor() {
-    const { SunEditor, plugins, langs, CodeMirror } = await LibLoader.suneditor();
+    const { SunEditor, plugins, langs, interfaces, CodeMirror } = await LibLoader.suneditor();
     this.formContainer = this.element.closest("form");
     this.field = this.element.closest(".field");
     let options = {};
@@ -131,9 +145,20 @@ export default class Wysiwyg extends abstractComponent {
       options = {};
     }
 
-    const buttonList = Wysiwyg.buttonList(options.toolbar ?? Wysiwyg.DEFAULT_TOOLBAR);
-    this.editor = SunEditor.create(this.element, {
-      plugins: Wysiwyg.usedPlugins(plugins, buttonList),
+    let labels = {};
+    try {
+      labels = this.element.dataset.wysiwygLabels ? JSON.parse(this.element.dataset.wysiwygLabels) : {};
+    }
+    catch(e) {
+      labels = {};
+    }
+    labels = { ...Wysiwyg.DEFAULT_LABELS, ...labels };
+
+    const variables = Wysiwyg.variables(options.variables);
+    const buttonList = Wysiwyg.buttonList(options.toolbar ?? Wysiwyg.DEFAULT_TOOLBAR, variables.length > 0);
+    const editorPlugins = variables.length > 0 ? { ...plugins, variables: Wysiwyg.variablesPlugin(interfaces.PluginDropdown) } : plugins;
+    let editorOptions = {
+      plugins: Wysiwyg.usedPlugins(editorPlugins, buttonList),
       buttonList: buttonList,
       icons: Wysiwyg.icons(options.icons ?? Wysiwyg.DEFAULT_ICONS),
       externalLibs: {
@@ -162,18 +187,28 @@ export default class Wysiwyg extends abstractComponent {
         },
         onPaste: ({ data }) => Wysiwyg.cleanPaste(data)
       }
-    });
+    };
+    // Options of the plugin "variables" (only with variables: SunEditor knows this key only with the plugin)
+    if(variables.length > 0) {
+      editorOptions.variables = { items: variables, labels: labels };
+    }
+    this.editor = SunEditor.create(this.element, editorOptions);
   }
 
   /**
    * Toolbar of the field ([[group, [buttons]], ...]) => buttonList of SunEditor ([[buttons], ...]).
+   * With variables, the button "variables" is kept where the toolbar puts it, or else added in its own group at the
+   * end; without variables, it is removed.
    */
-  static buttonList(toolbar) {
+  static buttonList(toolbar, withVariables = false) {
     let buttonList = [];
     toolbar.forEach((group) => {
       let buttons = [];
       (Array.isArray(group) ? (group[1] ?? []) : []).forEach((name) => {
         let button = Wysiwyg.BUTTONS[name];
+        if(button === "variables" && !withVariables) {
+          return;
+        }
         if(button && !buttons.includes(button)) {
           buttons.push(button);
         }
@@ -182,7 +217,131 @@ export default class Wysiwyg extends abstractComponent {
         buttonList.push(buttons);
       }
     });
-    return buttonList.length > 0 ? buttonList : Wysiwyg.buttonList(Wysiwyg.DEFAULT_TOOLBAR);
+    if(buttonList.length === 0) {
+      return Wysiwyg.buttonList(Wysiwyg.DEFAULT_TOOLBAR, withVariables);
+    }
+    if(withVariables && !buttonList.flat().includes("variables")) {
+      buttonList.push(["variables"]);
+    }
+    return buttonList;
+  }
+
+  /**
+   * Variables of the field ([{key, label, group}]): only the entries whose key is valid, the label being the key
+   * by default.
+   *
+   * @return {Array<{key: string, label: string, group: ?string}>}
+   */
+  static variables(variables) {
+    if(!Array.isArray(variables)) {
+      return [];
+    }
+    let result = [];
+    variables.forEach((variable) => {
+      const key = variable && typeof variable.key === "string" ? variable.key : "";
+      if(!Wysiwyg.VARIABLE_KEY.test(key)) {
+        return;
+      }
+      result.push({
+        key: key,
+        label: variable.label !== undefined && variable.label !== null && String(variable.label) !== "" ? String(variable.label) : key,
+        group: variable.group !== undefined && variable.group !== null && String(variable.group) !== "" ? String(variable.group) : null
+      });
+    });
+    return result;
+  }
+
+  /**
+   * Items of the dropdown of the variables: by group (in the order of their first variable, the variables without
+   * group under "Other" at the end), each group headed by a disabled item. Texts escaped: SunEditor writes them as
+   * HTML.
+   *
+   * @return {Array<Object>}
+   */
+  static variablesItems(variables, labels) {
+    let groups = new Map();
+    variables.forEach((variable, index) => {
+      const group = variable.group ?? "";
+      if(!groups.has(group)) {
+        groups.set(group, []);
+      }
+      groups.get(group).push({ variable: variable, index: index });
+    });
+    if(groups.has("")) {
+      const other = groups.get("");
+      groups.delete("");
+      groups.set("", other);
+    }
+    const withHeaders = groups.size > 1 || !groups.has("");
+    let items = [];
+    groups.forEach((entries, group) => {
+      if(withHeaders) {
+        const title = Wysiwyg.escape(group !== "" ? group : labels.variablesOther);
+        items.push({
+          command: "variables",
+          title: title,
+          innerHTML: title,
+          className: "wysiwyg-variables-group",
+          attrs: { "disabled": "disabled", "aria-disabled": "true" }
+        });
+      }
+      entries.forEach(({ variable, index }) => {
+        const label = Wysiwyg.escape(variable.label);
+        items.push({
+          command: "variables",
+          value: String(index),
+          title: label + " (%" + variable.key + "%)",
+          innerHTML: label + " <code class=\"wysiwyg-variables-key\">%" + variable.key + "%</code>"
+        });
+      });
+    });
+    return items;
+  }
+
+  /**
+   * Plugin "variables" of SunEditor: a dropdown of the variables of the field (option "variables" of the editor:
+   * {items, labels}), which inserts %key% at the cursor.
+   *
+   * @param {Function} PluginDropdown base class of the dropdown plugins of SunEditor 3
+   * @return {Function}
+   */
+  static variablesPlugin(PluginDropdown) {
+    return class extends PluginDropdown {
+      static key = "variables";
+      static className = "";
+
+      constructor(kernel, pluginOptions) {
+        super(kernel);
+        const labels = pluginOptions.labels ?? Wysiwyg.DEFAULT_LABELS;
+        this.title = labels.variables;
+        this.icon = "variables";
+        this.items = pluginOptions.items ?? [];
+        this.$.menu.initDropdownTarget(this.constructor, Wysiwyg.variablesItems(this.items, labels));
+      }
+
+      action(target) {
+        const value = target.getAttribute("data-value");
+        const variable = value !== null ? this.items[Number(value)] : null;
+        if(variable && Wysiwyg.VARIABLE_KEY.test(variable.key)) {
+          this.$.html.insert("%" + variable.key + "%", { selectInserted: false, skipCharCount: false, skipCleaning: false });
+        }
+        this.$.menu.dropdownOff();
+      }
+    };
+  }
+
+  /**
+   * Text => HTML text: SunEditor writes the title and the content of the items of a dropdown as HTML.
+   *
+   * @return {string}
+   */
+  static escape(text) {
+    return String(text)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#039;");
   }
 
   // Plugins of SunEditor without their menu of styles (arrow next to the button): one list type only, as in 3.1.
@@ -222,7 +381,8 @@ export default class Wysiwyg extends abstractComponent {
     let result = {
       expansion: icons["maximize"],
       reduction: icons["minimize"],
-      show_blocks: icons["content-left"]
+      show_blocks: icons["content-left"],
+      variables: icons["percent"]
     };
     Object.entries(fieldIcons).forEach(([name, pictoClass]) => {
       let key = Wysiwyg.ICONS[name];

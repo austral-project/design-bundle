@@ -221,6 +221,23 @@ $wysiwyg-editor: (
   }
 }
 
+// Dropdown of the variables (plugin "variables" of wysiwyg.js): a header by group, not clickable, and the %key% of
+// each variable after its label.
+:root .sun-editor .se-list-inner {
+  .se-btn-list.wysiwyg-variables-group {
+    @extend .font-1-xs;
+    --font-color: var(--wysiwyg-editor-navigation-color);
+    cursor: default;
+    opacity: 1;
+    background-color: transparent;
+  }
+  .wysiwyg-variables-key {
+    @extend .font-1-xs;
+    --font-color: var(--wysiwyg-editor-navigation-color);
+    margin-left: .8rem;
+  }
+}
+
 // Dark theme (class dark on the body): no shadow around the modals
 :root .dark .sun-editor .se-modal .se-modal-inner .se-modal-content {
   box-shadow: initial;

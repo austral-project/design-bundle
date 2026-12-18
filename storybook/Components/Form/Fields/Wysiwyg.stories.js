@@ -69,3 +69,35 @@ export const WithError = {
   argTypes: argTypes,
   args:     {...args, id: "wysiwyg_error", name: "wysiwyg_error", errorValue: "Error message"},
 };
+
+// Button "Insert a variable" (option variables of the Wysiwyg field of austral/form-bundle): inserts %key% at the cursor.
+const variables = [
+  { key: "site.name", label: "Name of the site", group: "Site" },
+  { key: "contact.email", label: "Email of contact", group: "Contact" },
+  { key: "contact.phone", label: "Phone of contact", group: "Contact" },
+  { key: "dateNow.year", label: "Current year", group: null },
+];
+
+export const WithVariables = {
+  tags:     ['autodocs'],
+  argTypes: {...argTypes, ...hidden("wysiwygOptions", "wysiwygLabels")},
+  args:     {
+    ...args,
+    id: "wysiwyg_variables",
+    name: "wysiwyg_variables",
+    helperValue: "The button % inserts a variable",
+    wysiwygOptions: JSON.stringify({ variables: variables }),
+    wysiwygLabels: JSON.stringify({ variables: "Insert a variable", variablesOther: "Other" }),
+  },
+  render: (args) => ({
+    template: twig`
+      <div class="area-container area-storybook-demo {{ sectionTheme }}">
+        <twig:Austral:Form:Row tag="div" name="{{ name }}" typeField="wysiwyg" required="{{ required }}" disabled="{{ disabled }}" errorValue="{{ errorValue }}" helperValue="{{ helperValue }}">
+          ${labelBlock(args)}
+          <twig:block name="field">
+            <twig:Austral:Form:Fields:Textarea id="{{ id }}" name="{{ name }}" required="{{ required }}" disabled="{{ disabled }}" value="{{ value }}" data-wysiwyg="true" data-wysiwyg-options="{{ wysiwygOptions }}" data-wysiwyg-labels="{{ wysiwygLabels }}"/>
+          </twig:block>
+        </twig:Austral:Form:Row>
+      </div>`
+  }),
+};

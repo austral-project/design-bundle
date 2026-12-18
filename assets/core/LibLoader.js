@@ -109,17 +109,18 @@ export default class LibLoader {
   }
 
   /**
-   * SunEditor 3, its plugins, its languages and CodeMirror 5 (source code view), with their styles: loaded only
-   * when a page has a wysiwyg field (data-wysiwyg). The main module of SunEditor 3 exports the factory (default),
-   * the plugins and the languages; its styles are split into the editor and the contents.
+   * SunEditor 3, its plugins, its languages, its base classes of plugins and CodeMirror 5 (source code view), with
+   * their styles: loaded only when a page has a wysiwyg field (data-wysiwyg). The main module of SunEditor 3 exports
+   * the factory (default), the plugins, the languages and the interfaces (PluginDropdown...); its styles are split
+   * into the editor and the contents.
    *
-   * @returns {Promise<{SunEditor: Object, plugins: Object, langs: Object, CodeMirror: Function}>}
+   * @returns {Promise<{SunEditor: Object, plugins: Object, langs: Object, interfaces: Object, CodeMirror: Function}>}
    */
   static async suneditor() {
     if(!this._suneditor)
     {
       const [
-        { default: SunEditor, plugins, langs },
+        { default: SunEditor, plugins, langs, interfaces },
         { default: CodeMirror }
       ] = await Promise.all([
         import(/* webpackChunkName: "suneditor" */ "suneditor"),
@@ -129,7 +130,7 @@ export default class LibLoader {
         import(/* webpackChunkName: "suneditor" */ "suneditor/css/editor"),
         import(/* webpackChunkName: "suneditor" */ "suneditor/css/contents")
       ]);
-      this._suneditor = { SunEditor, plugins, langs, CodeMirror };
+      this._suneditor = { SunEditor, plugins, langs, interfaces, CodeMirror };
     }
     return this._suneditor;
   }

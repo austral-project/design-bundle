@@ -171,6 +171,10 @@
 {%- endblock repeated_row -%}
 
 {%- block textarea_widget -%}
+  {#- Wysiwyg field (austral/form-bundle): texts of the button of the variables, read by wysiwyg.js -#}
+  {%- if attr['data-wysiwyg'] is defined -%}
+    {%- set attr = attr|merge({'data-wysiwyg-labels': {variables: "form.wysiwyg.variables.title"|trans({}, "austral"), variablesOther: "form.wysiwyg.variables.other"|trans({}, "austral")}|json_encode}) -%}
+  {%- endif -%}
   <twig:Austral:Form:Fields:Textarea field="{{ austral ?? null }}" id="{{ id }}" required="{{ required }}" disabled="{{ disabled }}" name="{{ full_name }}" datas="{{ attr }}" value="{{ value }}"/>
 {%- endblock textarea_widget -%}
 

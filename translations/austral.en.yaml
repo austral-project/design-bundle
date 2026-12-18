@@ -99,3 +99,7 @@ form:
       max_size:                                 "The file is %size%, the maximum size is %limit%"
       dimension_min:                            "The picture is %dimension% px, the minimum is %limit% px"
       dimension_max:                            "The picture is %dimension% px, the maximum is %limit% px"
+  wysiwyg:
+    variables:
+      title:                                    Insert a variable
+      other:                                    Other
