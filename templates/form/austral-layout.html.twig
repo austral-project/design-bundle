@@ -171,6 +171,13 @@
 {%- endblock repeated_row -%}
 
 {%- block textarea_widget -%}
+  {#- The placeholder and the title are translation keys, translated as Symfony does (the attributes are given to the
+   # component, not to the block attributes of form_div_layout) -#}
+  {%- for attrname in ['placeholder', 'title'] -%}
+    {%- if attr[attrname] is defined and attr[attrname] is not null and translation_domain is not same as(false) -%}
+      {%- set attr = attr|merge({(attrname): attr[attrname]|trans(attr_translation_parameters|default({}), translation_domain)}) -%}
+    {%- endif -%}
+  {%- endfor -%}
   {#- Wysiwyg field (austral/form-bundle): texts of the button of the variables, read by wysiwyg.js -#}
   {%- if attr['data-wysiwyg'] is defined -%}
     {%- set attr = attr|merge({'data-wysiwyg-labels': {variables: "form.wysiwyg.variables.title"|trans({}, "austral"), variablesOther: "form.wysiwyg.variables.other"|trans({}, "austral")}|json_encode}) -%}
@@ -180,6 +187,13 @@
 
 {%- block form_widget_simple -%}
   {%- set type = type|default('text') -%}
+  {#- The placeholder and the title are translation keys, translated as Symfony does (the attributes are given to the
+   # component, not to the block attributes of form_div_layout) -#}
+  {%- for attrname in ['placeholder', 'title'] -%}
+    {%- if attr[attrname] is defined and attr[attrname] is not null and translation_domain is not same as(false) -%}
+      {%- set attr = attr|merge({(attrname): attr[attrname]|trans(attr_translation_parameters|default({}), translation_domain)}) -%}
+    {%- endif -%}
+  {%- endfor -%}
   {%- if type == 'file' -%}
     {#- The file can be deleted when the form has its input of deletion (<name>DeleteFile, entity-file-bundle) -#}
     {%- set deletable = form.parent is not null and form.parent.children[name ~ 'DeleteFile'] is defined -%}
