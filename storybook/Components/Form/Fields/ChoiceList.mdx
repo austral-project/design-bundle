@@ -126,7 +126,7 @@ Every other attribute is added to the input. The row (<code>Austral:Form:Row</co
 
 ## form-bundle
 
-<code>ChoiceField::create(name, choices, options)</code> (<code>ChoiceType</code>, expanded): radios, or checkboxes with <code>multiple</code>; rendered as a choice list, or as a <a href="/?path=/docs/components-form-fields-switcher--documentation" target="_top">switcher</a> with <code>direction</code> <code>vertical</code>. A <code>SelectField</code> with <code>theme.name</code> <code>THEME_CHOICE_LIST</code> is also rendered as a choice list.
+<code>ChoiceField::create(name, choices, options)</code> (<code>ChoiceType</code>, expanded): radios, or checkboxes with <code>multiple</code>, rendered as a choice list (row <code>choice-list</code>). The radios side by side are the <code>SwitcherField</code>, see <a href="/?path=/docs/components-form-fields-switcher--documentation" target="_top">Switcher</a>. A <code>SelectField</code> with <code>theme.name</code> <code>THEME_CHOICE_LIST</code> is also rendered as a choice list.
 
 <table>
   <thead>
@@ -149,12 +149,6 @@ Every other attribute is added to the input. The row (<code>Austral:Form:Row</co
       <td><code>bool</code></td>
       <td><code>false</code></td>
       <td>checkboxes</td>
-    </tr>
-    <tr>
-      <td><code>direction</code></td>
-      <td><code>string</code></td>
-      <td><code>horizontal</code></td>
-      <td><code>DIRECTION_HORIZONTAL</code> (choice list), <code>DIRECTION_VERTICAL</code> (switcher)</td>
     </tr>
     <tr>
       <td><code>choices_colors</code></td>

@@ -29,7 +29,6 @@ export default class Choice extends abstractField {
   create(element) {
     super.create(element);
 
-    this.choiceElement = this.element.closest("*[data-choice-element]");
     if(this.element.type === "checkbox" && this.element.closest(".field-checkbox"))
     {
       this.initialValue = this.element.checked ? "checked" : "";
@@ -201,9 +200,6 @@ export default class Choice extends abstractField {
         }
       }
 
-      if(this.choiceElement) {
-        DomEventManager.dispatch("component::choice.close", {}, this.choiceElement);
-      }
       DomEventManager.dispatch("component::form.change", {
         field: this,
         type: event.type,

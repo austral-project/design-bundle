@@ -243,26 +243,12 @@
 {%- block choice_widget_expanded -%}
   {%- set widget = austral.widget ?? {} -%}
   {%- set input_type = multiple ? 'checkbox' : 'radio' -%}
-  {%- if (widget.theme ?? null) == 'choiceElement' -%}
-    <div class="field field-choice-element field-items">
-      <twig:Austral:Form:Fields:Switcher id="{{ id }}" size="full" theme="solid" direction="{{ widget.direction ?? 'horizontal' }}" multiple="{{ multiple }}" attr="{{ attr }}">
-        <twig:block name="choices_html">
-          {%- for child in form -%}
-            <li class="switcher-item field-item {{ child.vars.disabled ? 'disabled' }}" data-focusable>
-              <div class="switcher-item-content">
-                <twig:Austral:Form:Fields:Input type="{{ input_type }}" id="{{ child.vars.id }}" name="{{ child.vars.full_name }}" disabled="{{ child.vars.disabled }}" value="{{ child.vars.value }}" checked="{{ child.vars.checked }}" datas="{{ child.vars.attr }}"/>
-                <twig:Austral:Form:Label tag="label" entitled="{{ child.vars.label|trans({}, choice_translation_domain) }}" id="{{ child.vars.id }}"/>
-              </div>
-            </li>
-          {%- endfor -%}
-        </twig:block>
-      </twig:Austral:Form:Fields:Switcher>
-    </div>
-  {%- elseif (austral.field_class ?? null) == 'choiceField' and (widget.direction ?? null) == 'vertical' -%}
-    <twig:Austral:Form:Fields:Switcher id="{{ id }}" theme="solid">
+  {%- if (austral.field_class ?? null) == 'switcherField' -%}
+    {#- SwitcherField of form-bundle: theme and size of the switcher in its widget -#}
+    <twig:Austral:Form:Fields:Switcher id="{{ id }}" theme="{{ widget.theme ?? 'solid' }}" size="{{ widget.size ?? 'full' }}">
       <twig:block name="choices_html">
         {%- for child in form -%}
-          {#- Colors of the choice (ChoiceField): options of the switcher, read by switcher.js -#}
+          {#- Colors of the choice: options of the switcher, read by switcher.js -#}
           {%- set colors = widget.colors[child.vars.label] ?? {} -%}
           <li class="switcher-item field-item {{ child.vars.disabled ? 'disabled' }}" data-focusable>
             <div class="switcher-item-content">
@@ -355,10 +341,10 @@
   {%- set widget = austral.widget ?? {} -%}
   {%- if type is not iterable and type is not empty -%}
     {{- type -}}
+  {%- elseif austral.field_class == 'switcherField' -%}
+    switcher
   {%- elseif austral.field_class == 'choiceField' -%}
-    {{- (widget.direction ?? null) == 'vertical' ? 'switcher' : 'choice-list' -}}
-  {%- elseif (widget.theme ?? null) == 'choiceElement' -%}
-    choice-element
+    choice-list
   {%- elseif austral.field_class == 'switchField' -%}
     {{- (widget.appearance ?? 'switch') == 'checkbox' ? 'checkbox' : 'toggle' -}}
   {%- elseif austral.field_class == 'wysiwygField' -%}

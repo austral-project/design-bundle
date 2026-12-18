@@ -135,17 +135,58 @@ Every other attribute is added to the input. The row (<code>Austral:Form:Row</co
 
 ## form-bundle
 
-A <code>ChoiceField</code> with <code>direction</code> <code>vertical</code>, or a <code>SelectField</code> / <code>EntityField</code> with <code>theme.name</code> <code>THEME_CHOICE_ELEMENT</code>, is rendered as a switcher (theme <code>solid</code>, size <code>full</code>). See the options of the <code>ChoiceField</code> in <a href="/?path=/docs/components-form-fields-choicelist--documentation" target="_top">Choice list</a> and of the select in <a href="/?path=/docs/components-form-fields-select--documentation" target="_top">Select</a>.
+<code>SwitcherField::create(name, choices, options)</code> (<code>ChoiceType</code>, expanded, radios: a single choice is checked, no <code>multiple</code>) is rendered as a switcher, in a row <code>switcher</code>. Its choices and their colors are those of the <code>ChoiceField</code> (see <a href="/?path=/docs/components-form-fields-choicelist--documentation" target="_top">Choice list</a>); the theme of the form reads <code>form.vars.austral.widget</code> (<code>theme</code>, <code>size</code>, <code>colors</code>).
+
+<table>
+  <thead>
+    <tr>
+      <th>Option</th>
+      <th>Type</th>
+      <th>Default</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>choices</code></td>
+      <td><code>array</code></td>
+      <td><code>[]</code></td>
+      <td>2nd argument: label =&gt; value, or label =&gt; <code>[&#x27;value&#x27; =&gt; …, &#x27;colors&#x27; =&gt; […]]</code></td>
+    </tr>
+    <tr>
+      <td><code>theme</code></td>
+      <td><code>string</code></td>
+      <td><code>solid</code></td>
+      <td><code>THEME_SOLID</code>, <code>THEME_SOFT</code>, <code>THEME_UNDERLINE</code>: prop <code>theme</code></td>
+    </tr>
+    <tr>
+      <td><code>switcher_size</code></td>
+      <td><code>string</code></td>
+      <td><code>full</code></td>
+      <td><code>SIZE_FULL</code> (the width of the row), <code>SIZE_COMPACT</code>: prop <code>size</code>; the option <code>size</code> stays the size of the row, as for every field</td>
+    </tr>
+    <tr>
+      <td><code>choices_colors</code></td>
+      <td><code>array</code></td>
+      <td>all <code>null</code></td>
+      <td>colors of the choices without their own <code>colors</code>, key by key</td>
+    </tr>
+  </tbody>
+</table>
+
+Colors of a choice (<code>SwitcherField::COLORS</code>): <code>backgroundHighlight</code>, <code>color</code>, <code>colorHover</code>, <code>colorChecked</code>; CSS colors, <code>null</code> for the color of the theme (default). They become the <code>data-choice-options</code> of their inputs (see JavaScript).
 
 ```php
-$mapper->add(Field\ChoiceField::create('period', [
+$mapper->add(Field\SwitcherField::create('period', [
     'choices.day' => 'day',
     'choices.week' => ['value' => 'week', 'colors' => ['backgroundHighlight' => 'var(--others-info-succes-md)', 'colorChecked' => 'var(--color-white-force)']],
     'choices.month' => 'month',
-], ['direction' => Field\ChoiceField::DIRECTION_VERTICAL]));
+], [
+    'theme' => Field\SwitcherField::THEME_SOFT,
+    'switcher_size' => Field\SwitcherField::SIZE_COMPACT,
+    'choices_colors' => ['colorHover' => 'var(--section-color-1-md)'],
+]));
 ```
-
-The <code>colors</code> of the choices become the <code>data-choice-options</code> of their inputs (see JavaScript).
 
 ## JavaScript
 

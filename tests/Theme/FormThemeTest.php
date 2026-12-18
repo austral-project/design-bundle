@@ -160,6 +160,53 @@ final class FormThemeTest extends KernelTestCase
     self::assertStringContainsString(' field-row-toggle ', ' '.$this->attribute($render(['austral_type_field' => ['graphic-item']]), $row, 'class').' ', 'Only a string.');
   }
 
+  public function testTheSwitcherField(): void
+  {
+    // SwitcherField of form-bundle: Austral:Form:Fields:Switcher with the theme and the size of its widget, the colors
+    // of a choice in data-choice-options of its input, in a row "switcher"
+    $xpath = $this->renderExpandedRow([
+      'field_class' => 'switcherField',
+      'widget' => ['theme' => 'soft', 'size' => 'compact', 'colors' => ['Yes' => ['backgroundHighlight' => 'green', 'colorChecked' => 'white']]],
+    ]);
+
+    self::assertStringContainsString(' field-row-switcher ', ' '.$this->attribute($xpath, '//li[contains(concat(" ", @class, " "), " field-row ")]', 'class').' ');
+    $class = ' '.$this->attribute($xpath, '//*[@data-switcher]', 'class').' ';
+    self::assertStringContainsString(' theme-soft ', $class);
+    self::assertStringContainsString(' size-compact ', $class);
+    self::assertSame(2, $xpath->query('//*[@data-switcher]//input[@type="radio"]')->length);
+    self::assertSame(['backgroundHighlight' => 'green', 'colorChecked' => 'white'], json_decode((string) $this->attribute($xpath, '//input[@id="form_status_1"]', 'data-choice-options'), true, 512, \JSON_THROW_ON_ERROR));
+    self::assertNull($this->attribute($xpath, '//input[@id="form_status_0"]', 'data-choice-options'), 'A choice without colors: the colors of the theme.');
+    self::assertSame(0, $xpath->query('//*[contains(concat(" ", @class, " "), " field-choice-list ")]')->length);
+  }
+
+  public function testTheSwitcherFieldByDefault(): void
+  {
+    $class = ' '.$this->attribute($this->renderExpandedRow(['field_class' => 'switcherField', 'widget' => []]), '//*[@data-switcher]', 'class').' ';
+
+    self::assertStringContainsString(' theme-solid ', $class);
+    self::assertStringContainsString(' size-full ', $class);
+  }
+
+  public function testTheChoiceFieldIsAChoiceList(): void
+  {
+    // ChoiceField of form-bundle: always the list of choices (the switcher is SwitcherField), even with the
+    // "direction" of a 4.0 beta
+    $xpath = $this->renderExpandedRow(['field_class' => 'choiceField', 'widget' => ['multiple' => false, 'direction' => 'vertical', 'colors' => []]]);
+
+    self::assertStringContainsString(' field-row-choice-list ', ' '.$this->attribute($xpath, '//li[contains(concat(" ", @class, " "), " field-row ")]', 'class').' ');
+    self::assertSame(1, $xpath->query('//ul[contains(concat(" ", @class, " "), " field-choice-list ")]')->length);
+    self::assertSame(0, $xpath->query('//*[@data-switcher]')->length);
+  }
+
+  public function testTheChoiceElementThemeIsNoLongerASwitcher(): void
+  {
+    // The theme "choiceElement" of the selects is removed from form-bundle: SwitcherField
+    $xpath = $this->renderExpandedRow(['field_class' => 'selectField', 'widget' => ['multiple' => false, 'tags' => false, 'theme' => 'choiceElement', 'direction' => 'horizontal']]);
+
+    self::assertSame(0, $xpath->query('//*[@data-switcher]')->length);
+    self::assertSame(0, $xpath->query('//*[contains(concat(" ", @class, " "), " field-row-choice-element ")]')->length);
+  }
+
   public function testTheRequiredSelectWithoutPlaceholder(): void
   {
     $xpath = $this->render(['status' => ['choices' => ['Draft' => 'draft', 'Published' => 'published'], 'required' => true]]);
@@ -370,6 +417,32 @@ final class FormThemeTest extends KernelTestCase
     self::assertInstanceOf(Environment::class, $twig);
     $html = $twig->createTemplate("{% form_theme form '@AustralDesign/form/austral-layout.html.twig' %}{{ form_widget(form) }}")
       ->render(['form' => $builder->getForm()->createView()]);
+    $document = new \DOMDocument();
+    $document->loadHTML('<?xml encoding="utf-8"?><body>'.$html.'</body>', \LIBXML_NOERROR | \LIBXML_NOWARNING);
+
+    return new \DOMXPath($document);
+  }
+
+  /**
+   * The row of an expanded choice (radios "No" / "Yes") with the variable "austral" of form-bundle, given here:
+   * design-bundle does not depend on form-bundle.
+   *
+   * @param array<string, mixed> $austral field_class and widget
+   */
+  private function renderExpandedRow(array $austral): \DOMXPath
+  {
+    $factory = self::getContainer()->get('form.factory');
+    self::assertInstanceOf(FormFactoryInterface::class, $factory);
+    $view = $factory->createBuilder(FormType::class)
+      ->add('status', ChoiceType::class, ['choices' => ['No' => 'no', 'Yes' => 'yes'], 'expanded' => true])
+      ->getForm()
+      ->createView();
+    $austral += ['label_position' => null, 'helper' => null, 'before' => null, 'after' => null, 'container_class' => '', 'size' => ''];
+
+    $twig = self::getContainer()->get('twig');
+    self::assertInstanceOf(Environment::class, $twig);
+    $html = $twig->createTemplate("{% form_theme form '@AustralDesign/form/austral-layout.html.twig' %}<ul>{{ form_row(form.status, {austral: austral}) }}</ul>")
+      ->render(['form' => $view, 'austral' => $austral]);
     $document = new \DOMDocument();
     $document->loadHTML('<?xml encoding="utf-8"?><body>'.$html.'</body>', \LIBXML_NOERROR | \LIBXML_NOWARNING);
 
