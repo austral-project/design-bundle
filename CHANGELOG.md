@@ -100,6 +100,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- Choice list: a click on a checkbox or a radio dispatches the native `change` (bubbles), then `field::change` as before; before, only `field::change` was dispatched, so the listeners of `change` (view-by-choices...) did not run. A radio already checked dispatches nothing.
 - Checkbox and radio alone (not in a choice list): the hover is shown only on the box or on the label, no longer on the whole width of the row; the label is as wide as its text (`flex: 0 1 auto`), so a click on the empty width of the row no longer checks the box.
 - Form theme: a hidden field in a list of rows (`ul.fields-rows-container`) is an `<li class="field-row field-row-hidden field-row-<name>" hidden>` with its input, instead of a `div` (not allowed in a `ul`); out of a list (`form_rest`, root of the form) the input alone. The input of a hidden field has no box any more (`div.field` of `Austral:Form:Fields:Input`).
 - `collection.js`: the placeholder of the key in a template is `data-replace-id` (the prop `prototypeName`), no longer always `__name__`; the delete buttons of an entry no longer include those of a collection inside it (the outer entry was deleted too).

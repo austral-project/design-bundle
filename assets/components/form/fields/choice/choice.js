@@ -41,7 +41,9 @@ export default class Choice extends abstractField {
             event.preventDefault();
             event.stopPropagation();
             this.element.checked = !this.element.checked;
-            DomEventManager.dispatch("field::change", {}, this.element);
+            // The native change of a click on the input (view-by-choices, the forms…); its listener below dispatches
+            // field::change
+            this.element.dispatchEvent(new Event("change", {bubbles: true}));
             this.element.focus();
           }, this.element.closest(".field-checkbox").querySelector(".field-style"));
         }
@@ -61,8 +63,14 @@ export default class Choice extends abstractField {
           DomEventManager.addListener("click", (event) => {
             event.preventDefault();
             event.stopPropagation();
-            this.element.checked = true;
-            DomEventManager.dispatch("field::change", {}, this.element);
+            // A radio already checked does not change (as a click on the input)
+            if(!this.element.checked)
+            {
+              this.element.checked = true;
+              // The native change of a click on the input (view-by-choices, the forms…); its listener below
+              // dispatches field::change
+              this.element.dispatchEvent(new Event("change", {bubbles: true}));
+            }
           }, this.element.closest(".field-radio").querySelector(".field-style"));
         }
         DomEventManager.addListener("change", () => {
