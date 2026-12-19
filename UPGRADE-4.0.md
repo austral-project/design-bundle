@@ -90,6 +90,14 @@ The global `window.Austral` (`Austral.Config`, `Austral.Config.page`) is removed
 | event `page:init` | `page::init` (dispatched by the core; `page::init.first` on load) |
 | attribute `data-keybord-shortcut` | `data-keyboard-shortcut` |
 
+#### Nested modals
+
+A modal opens over the open ones without closing them; the modal on top is the last one opened (`Modal.stack` of
+`modal.js`), no longer the last one in the order of the page. Closing a modal closes the modals open in its content.
+The z-index of `.modal-area` is `calc(1000000 + var(--modal-stack-level, 0))`: a project that sets the z-index of a
+modal keeps `var(--modal-stack-level, 0)` in it. To close a modal when another one opens, say it on purpose: the
+attribute `data-modal-close="<modalId>"` on the opening button, or the event `modal::<modalId>::close`.
+
 ### Module `Mercure` moved to notify-bundle
 
 The JavaScript module `Mercure` (`assets/modules/Mercure.js`) is removed from design-bundle: `@austral/design` no longer exports it (`modules.Mercure`, `@austral/design/modules/Mercure`). It is rewritten in austral/notify-bundle 4.0 (`assets/modules/mercure/`), whose `encore.mjs` adds it to the administration built by admin-bundle; its name stays `Mercure` (`Config.disableModule("Mercure")`). See the [UPGRADE-4.0 of notify-bundle](https://github.com/austral-project/notify-bundle/blob/4.x/UPGRADE-4.0.md) for its updates and its parameters.

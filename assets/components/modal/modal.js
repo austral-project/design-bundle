@@ -15,6 +15,11 @@ import gsap from "gsap";
  * Modal (Austral:Modal): opened by its buttons [data-modal-open="<modalId>"], closed by [data-modal-close] (its close
  * button, the overlay) and by Escape.
  *
+ * Nested modals: a modal opens over the open ones without closing them (a stack, in the order of the opening). The last
+ * one opened is on top: the highest z-index (--modal-stack-level), Escape and Tab for it only. Closing it goes back to
+ * the one below. A modal can be written in the content of another one (e.g. the modal of an upload field in a form
+ * modal): its buttons [data-modal-close] are its own, not those of the parent; closing the parent closes it first.
+ *
  * Accessibility: role dialog and aria-modal (template); at the opening, the focus goes to [data-modal-autofocus] (else
  * the modal) and Tab stays in the modal; at the closing, it goes back to the element that had it.
  * Events: modal::<modalId>::open / modal::<modalId>::close (document), modal::open / modal::close (on the element),
@@ -25,8 +30,30 @@ export default class Modal extends abstractComponent {
   // Elements that can get the focus in the modal (the focus stays among them while it is open)
   static FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
+  // Open modals, in the order of their opening: the last one is on top
+  static stack = [];
+
   static initComponent() {
     super.initComponent("modal");
+  }
+
+  /**
+   * Removes from the stack the modals no longer in the page (content reloaded, component destroyed).
+   *
+   * @return {void}
+   */
+  static pruneStack() {
+    Modal.stack = Modal.stack.filter((modal) => modal.element && modal.element.isConnected);
+  }
+
+  /**
+   * The open modal on top (the last one opened), null when none is open.
+   *
+   * @return {Modal|null}
+   */
+  static top() {
+    Modal.pruneStack();
+    return Modal.stack.length > 0 ? Modal.stack[Modal.stack.length - 1] : null;
   }
 
   async create() {
@@ -42,11 +69,13 @@ export default class Modal extends abstractComponent {
       theme: "full"
     }, options);
 
-    this.modalContent = this.element.querySelector("*[data-modal-content]");
+    this.modalContent = this.ownElement("*[data-modal-content]");
+    this.modalContainer = this.ownElement(".modal-container");
     this.buttonsOpen = document.querySelectorAll("*[data-modal-open='"+this.options.modalId+"']");
-    this.buttonsClose = this.element.querySelectorAll("*[data-modal-close]");
+    this.buttonsClose = this.ownElements("*[data-modal-close]");
     this.modalParentZIndex = this.element.closest("*[data-modal-z-index]");
     this.lastFocus = null;
+    this.stackLevel = 0;
     if (!this.element.hasAttribute("tabindex")) {
       this.element.setAttribute("tabindex", "-1");
     }
@@ -72,6 +101,10 @@ export default class Modal extends abstractComponent {
     this.timeline = this.gsap.timeline({
       onReverseComplete:()=>{
         this.element.classList.remove("view");
+        // Its level in the stack is kept during the closing animation (it stays over the modal below)
+        if (!Modal.stack.includes(this)) {
+          this.element.style.removeProperty("--modal-stack-level");
+        }
         DomEventManager.dispatch("modal::"+this.options.modalId+"::close.finish", {});
       },
       onComplete:()=>{
@@ -81,20 +114,40 @@ export default class Modal extends abstractComponent {
     this.timeline.to(this.element, {duration: 0.2, opacity: 1});
     if(this.options.theme === "left")
     {
-      this.timeline.to(this.element.querySelector(".modal-container"), {duration: 0.4, left: 0});
+      this.timeline.to(this.modalContainer, {duration: 0.4, left: 0});
     }
     else if(this.options.theme === "right")
     {
-      this.timeline.to(this.element.querySelector(".modal-container"), {duration: 0.4, right: 0});
+      this.timeline.to(this.modalContainer, {duration: 0.4, right: 0});
     }
     else if(this.options.theme === "center")
     {
-      this.timeline.to(this.element.querySelector(".modal-container"), {duration: 0.4, top: 0, opacity: 1});
+      this.timeline.to(this.modalContainer, {duration: 0.4, top: 0, opacity: 1});
     }
     else
     {
-      this.timeline.to(this.element.querySelector(".modal-container"), {duration: 0.4, scaleY: 1, scaleX: 1, opacity: 1});
+      this.timeline.to(this.modalContainer, {duration: 0.4, scaleY: 1, scaleX: 1, opacity: 1});
     }
+  }
+
+  /**
+   * The elements of this modal matching the selector, without those of the modals written in its content.
+   *
+   * @param {string} selector
+   * @return {Element[]}
+   */
+  ownElements(selector) {
+    return [...this.element.querySelectorAll(selector)].filter((element) => element.closest("[data-modal]") === this.element);
+  }
+
+  /**
+   * The first element of this modal matching the selector, not in a modal written in its content.
+   *
+   * @param {string} selector
+   * @return {Element|null}
+   */
+  ownElement(selector) {
+    return this.ownElements(selector)[0] ?? null;
   }
 
   initButtonTrigger(refresh = false)
@@ -132,6 +185,8 @@ export default class Modal extends abstractComponent {
           }
           else
           {
+            // data-modal-close="<modalId>" on an opening button: closes this other modal on purpose (a modal opened
+            // over another one does not close it otherwise)
             if(button.hasAttribute("data-modal-close"))
             {
               let modalId = button.getAttribute("data-modal-close");
@@ -144,7 +199,7 @@ export default class Modal extends abstractComponent {
             {
               let replaces = JSON.parse(button.getAttribute("data-modal-replaces"));
               for (const [key, value] of Object.entries(replaces)) {
-                let elementReplace = this.element.querySelector(key);
+                let elementReplace = this.ownElement(key) ?? this.element.querySelector(key);
                 if(elementReplace)
                 {
                   if(key.includes("*[data-modal-replaces-path]") && elementReplace.href !== undefined)
@@ -190,7 +245,7 @@ export default class Modal extends abstractComponent {
       this.open();
 
       let scrollOffset = 100;
-      let scrollElement = this.modalContent.querySelectorAll(".field-row.error")[0];
+      let scrollElement = this.ownElements(".field-row.error").find((element) => this.modalContent.contains(element));
       if(scrollElement)
       {
         let firstErrorInput = scrollElement.querySelector("input, select");
@@ -228,7 +283,15 @@ export default class Modal extends abstractComponent {
     Debug.log("Modal - Close");
     if(this.element && this.element.classList.contains("open"))
     {
-      if(this.modalParentZIndex)
+      // The modals open in its content close first (top first): they cannot stay visible without it
+      Modal.stack
+        .filter((modal) => modal !== this && modal.element && this.element.contains(modal.element))
+        .reverse()
+        .forEach((modal) => modal.close());
+
+      Modal.stack = Modal.stack.filter((modal) => modal !== this);
+      // The parent [data-modal-z-index] keeps its class while another modal in it is open
+      if(this.modalParentZIndex && !Modal.stack.some((modal) => modal.modalParentZIndex === this.modalParentZIndex))
       {
         this.modalParentZIndex.classList.remove("modal-parent-z-index");
       }
@@ -255,22 +318,38 @@ export default class Modal extends abstractComponent {
       if (!this.element.classList.contains("open")) {
         this.lastFocus = document.activeElement;
       }
+      this.pushOnStack();
       this.element.classList.add("open");
       this.element.classList.add("view");
       document.body.classList.add("modal-open");
       this.timeline.timeScale(1).play();
-      (this.element.querySelector("[data-modal-autofocus]") ?? this.element).focus({preventScroll: true});
+      (this.ownElement("[data-modal-autofocus]") ?? this.element).focus({preventScroll: true});
     }
   }
 
   /**
-   * Is this modal the open modal on top (the last open one)?
+   * Puts the modal on top of the stack (once: a modal already open keeps its place), with a z-index over the open
+   * modals: --modal-stack-level (CSSOM, allowed by the CSP), read by modal.scss.
+   *
+   * @return {void}
+   */
+  pushOnStack() {
+    Modal.pruneStack();
+    if (Modal.stack.includes(this)) {
+      return;
+    }
+    this.stackLevel = Modal.stack.reduce((level, modal) => Math.max(level, modal.stackLevel + 1), 0);
+    this.element.style.setProperty("--modal-stack-level", String(this.stackLevel));
+    Modal.stack.push(this);
+  }
+
+  /**
+   * Is this modal the open modal on top (the last one opened)?
    *
    * @return {boolean}
    */
   isOnTop() {
-    const open = document.querySelectorAll(".modal-area.open");
-    return open.length > 0 && open[open.length - 1] === this.element;
+    return Modal.top() === this;
   }
 
   /**
@@ -280,7 +359,8 @@ export default class Modal extends abstractComponent {
    * @return {void}
    */
   keydown(event) {
-    if (!this.element.classList.contains("open") || !this.isOnTop()) {
+    // Already handled (e.g. Escape has closed the modal on top: the one below, now on top, stays open)
+    if (event.defaultPrevented || !this.element || !this.element.classList.contains("open") || !this.isOnTop()) {
       return;
     }
     if (event.key === "Escape") {
@@ -291,7 +371,7 @@ export default class Modal extends abstractComponent {
     if (event.key !== "Tab") {
       return;
     }
-    const focusable = [...this.element.querySelectorAll(Modal.FOCUSABLE)].filter((element) => element.offsetParent !== null);
+    const focusable = this.ownElements(Modal.FOCUSABLE).filter((element) => element.offsetParent !== null);
     if (focusable.length === 0) {
       event.preventDefault();
       this.element.focus({preventScroll: true});
@@ -310,8 +390,16 @@ export default class Modal extends abstractComponent {
 
   refreshComponent() {
     this.buttonsOpen = document.querySelectorAll("*[data-modal-open='"+this.options.modalId+"']");
-    this.buttonsClose = this.element.querySelectorAll("*[data-modal-close]");
+    this.buttonsClose = this.ownElements("*[data-modal-close]");
     this.initButtonTrigger(true);
+  }
+
+  destroy() {
+    Modal.stack = Modal.stack.filter((modal) => modal !== this);
+    super.destroy();
+    if (document.querySelectorAll(".modal-area.open").length === 0) {
+      document.body.classList.remove("modal-open");
+    }
   }
 
 }

@@ -22,6 +22,10 @@ import * as Modal from './Modal.stories.js';
 ### Full screen
 <Canvas of={Modal.Full} />
 
+### Nested
+A modal opens over the open ones without closing them, even when it is written in the content of another one (e.g. the modal of an upload field in a form modal). The open modals form a stack, in the order of their opening: the last one is on top (highest z-index), Escape and Tab act on it only, its close button and its overlay close it only, and the focus goes back to the button that opened it. Closing a modal closes first the modals open in its content.
+<Canvas of={Modal.Nested} />
+
 ## Twig component
 
 <table>
@@ -121,7 +125,7 @@ Blocks: <code>content</code> (in <code>.modal-content</code>), <code>top</code> 
     <tr>
       <td><code>data-modal-close=&quot;&lt;modalId&gt;&quot;</code></td>
       <td>a button opening a modal</td>
-      <td>also closes this other modal</td>
+      <td>also closes this other modal (on purpose: a modal opened over another one does not close it otherwise)</td>
     </tr>
     <tr>
       <td><code>data-modal-z-index</code></td>
@@ -136,7 +140,9 @@ Blocks: <code>content</code> (in <code>.modal-content</code>), <code>top</code> 
   </tbody>
 </table>
 
-Accessibility: the modal has <code>role=&quot;dialog&quot;</code> and <code>aria-modal=&quot;true&quot;</code> (give it <code>aria-labelledby</code> or <code>aria-label</code>); at the opening the focus goes into it and Tab stays in it; Escape closes the modal on top; at the closing the focus goes back to the element that had it.
+Accessibility: the modal has <code>role=&quot;dialog&quot;</code> and <code>aria-modal=&quot;true&quot;</code> (give it <code>aria-labelledby</code> or <code>aria-label</code>); at the opening the focus goes into it and Tab stays in it (not in the modals written in its content); Escape closes the modal on top (the last one opened) only; at the closing the focus goes back to the element that had it.
+
+Stack: <code>Modal.stack</code> holds the open modals in the order of their opening; each one gets <code>--modal-stack-level</code> (0, 1, 2…), its z-index is <code>calc(1000000 + var(--modal-stack-level, 0))</code>.
 
 <table>
   <thead>

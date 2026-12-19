@@ -39,6 +39,11 @@ use Twig\Environment;
  */
 final class FormThemeTest extends KernelTestCase
 {
+  /**
+   * HTML of the last form rendered by renderUploadForm(), for the assertions read with the HTML5 parser.
+   */
+  private string $uploadHtml = '';
+
   protected static function getKernelClass(): string
   {
     return DesignKernel::class;
@@ -356,7 +361,14 @@ final class FormThemeTest extends KernelTestCase
     self::assertSame(['form_image-upload-modal'], array_map(static fn (\DOMElement $button): string => $button->getAttribute('data-modal-open'), iterator_to_array($xpath->query('//*[@data-modal-open]'))), 'One edit button, which opens the modal of the upload.');
     self::assertSame(1, $xpath->query('//input[@name="form[imageAlt]"]')->length, 'Each field rendered once.');
     self::assertSame(0, $xpath->query('//div[contains(concat(" ", @class, " "), " field-container ")]//div[@id="form_image-upload-modal"]')->length, 'The modal is outside the container of the field (div.field-container).');
-    self::assertSame(1, $xpath->query('//li[contains(concat(" ", @class, " "), " field-row-image ")]/div[@id="form_image-upload-modal"]')->length, 'The modal is at the end of the row of the field.');
+    // Read with the HTML5 parser (as a browser): the HTML 4 parser of DOMDocument can close the row before the modal
+    $document = \Dom\HTMLDocument::createFromString('<!DOCTYPE html><body>'.$this->uploadHtml.'</body>', \LIBXML_NOERROR);
+    $uploadModal = $document->getElementById('form_image-upload-modal');
+    self::assertNotNull($uploadModal);
+    $row = $uploadModal->parentElement;
+    self::assertNotNull($row);
+    self::assertSame('LI', $row->tagName, 'The modal is at the end of the row of the field.');
+    self::assertContains('field-row-image', explode(' ', (string) $row->getAttribute('class')), 'The row of the upload field.');
     self::assertSame(1, $xpath->query('//div[@id="form_image-upload-modal"]')->length, 'One modal.');
     self::assertSame(1, $xpath->query('//input[@type="file"]')->length, 'One input of the file (the modal part does not render the field).');
   }
@@ -491,11 +503,17 @@ final class FormThemeTest extends KernelTestCase
       ->getForm()
       ->createView();
     $view->vars['austral_layout'] = $layout;
+    // The upload field with its presentation of form-bundle (vars.austral), rendered in an Austral row as in the admin
+    $view->children['image']->vars['austral'] = [
+      'field_class' => 'uploadField', 'widget' => [],
+      'label_position' => null, 'helper' => null, 'before' => null, 'after' => null, 'container_class' => '', 'size' => '',
+    ];
 
     $twig = self::getContainer()->get('twig');
     self::assertInstanceOf(Environment::class, $twig);
     $html = $twig->createTemplate("{% form_theme form '@AustralDesign/form/austral-layout.html.twig' %}{{ form_start(form) }}{{ block('austral_form_widget', '@AustralDesign/form/austral-layout.html.twig') }}{{ form_end(form, {render_rest: false}) }}")
       ->render(['form' => $view, 'id' => 'form', 'attr' => [], 'austral_layout' => $layout]);
+    $this->uploadHtml = $html;
     $document = new \DOMDocument();
     $document->loadHTML('<?xml encoding="utf-8"?><body>'.$html.'</body>', \LIBXML_NOERROR | \LIBXML_NOWARNING);
 

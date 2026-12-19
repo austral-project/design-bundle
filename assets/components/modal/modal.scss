@@ -60,7 +60,8 @@ $modal-mobile: (
   position: fixed;
   opacity: 0;
   pointer-events: none;
-  z-index: 1000000;
+  // Modals opened over others (nested): each one gets the next level of the stack (--modal-stack-level, set by modal.js)
+  z-index: calc(1000000 + var(--modal-stack-level, 0));
   overflow: hidden;
   display:none;
   .title-area {
@@ -84,6 +85,15 @@ $modal-mobile: (
   // The modal gets the focus at the opening (tabindex -1): no outline, its elements have theirs
   &:focus {
     outline: none;
+  }
+  // A modal written in the content of this one (nested, e.g. the modal of an upload field) is shown: no ancestor of it
+  // may be the containing block of its position fixed (backdrop-filter, transform of the animation), else it opens
+  // inside this modal, cut, instead of over the screen. The nested modal blurs what is behind it (this one, the page).
+  &:has(.modal-area.view) {
+    backdrop-filter: none;
+    > .modal-container {
+      transform: none !important;
+    }
   }
   .modal-content {
     overflow: auto;
