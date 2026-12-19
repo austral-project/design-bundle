@@ -345,6 +345,26 @@ final class FormThemeTest extends KernelTestCase
     self::assertSame(0, $xpath->query($container.'/li')->length, 'No li at the root of the form.');
   }
 
+  public function testTheButtonOfAModalTakesTheOptionsOfTheButton(): void
+  {
+    // The options of the button of a modal given by form-bundle (size, theme, color, align, full, hide_label, data)
+    $modal = self::modal('link', null, ['status']);
+    $modal['button'] += ['size' => 'sm', 'theme' => 'outline', 'color' => 'secondary', 'align' => 'extended', 'full' => true, 'hide_label' => true, 'data' => ['target' => 'url']];
+    $xpath = $this->renderLayout([self::fieldset('general', 'master', ['title', $modal])]);
+
+    $class = $this->attribute($xpath, '//button[@data-modal-open="modal-link"]', 'class');
+    foreach (['size-sm', 'theme-outline', 'color-secondary', 'align-extended', 'full', 'hide-entitled'] as $expected)
+    {
+      self::assertContains($expected, explode(' ', $class), "The class {$expected} of the button.");
+    }
+    self::assertSame('url', $this->attribute($xpath, '//button[@data-modal-open="modal-link"]', 'data-target'), 'The data of the button.');
+
+    $class = $this->attribute($this->renderLayout([self::fieldset('general', 'master', ['title', self::modal('more', null, ['status'])])]), '//button[@data-modal-open="modal-more"]', 'class');
+    self::assertNotContains('size-sm', explode(' ', $class), 'Without option: the defaults of the button.');
+    self::assertNotContains('theme-outline', explode(' ', $class));
+    self::assertNotContains('hide-entitled', explode(' ', $class));
+  }
+
   public function testTheFieldsOfTheModalOfAnUploadAreInTheModalOfTheUpload(): void
   {
     // The modal of an upload field (popup-editor-<field> of entity-file-bundle, here in a fieldset): its fields are in

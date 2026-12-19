@@ -68,6 +68,7 @@ $tiles: (
     design-picto-size:  2rem,
     design-picto-radius: .6rem,
     design-picto-shadow-offset: 0,
+    title-font:         font-1-xs,
   ),
   size-sm: (
     width:              calc((100% - (var(--tiles-gap) * 5)) / 6),
@@ -80,7 +81,7 @@ $tiles: (
     design-picto-size:  2.2rem,
     design-picto-radius: 1rem,
     design-picto-shadow-offset: .3rem,
-    title-font:         font-1-md,
+    title-font:         font-1-sm,
   ),
   size-lg: (
     width:              calc((100% - (var(--tiles-gap) * 3)) / 4),

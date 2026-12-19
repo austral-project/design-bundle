@@ -487,10 +487,24 @@
     {#- A modal of a field (fieldname, e.g. the editor of an upload added by entity-file-bundle) has no button of its
      # own: the field opens it. At the root of the form, the modal is not in a li (it is not in a list). -#}
     {%- set button_label = node.button.label ?? node.label -%}
+    {#- The options of the button given by form-bundle (size, theme, color, align, full, hide_label), null: the default of
+     # Austral:Button; its data (data-<key>) -#}
+    {%- set button_props = {
+      size: node.button.size ?? null,
+      theme: node.button.theme ?? null,
+      color: node.button.color ?? null,
+      align: node.button.align ?? null,
+      full: node.button.full ?? null,
+      hideEntitled: node.button.hide_label ?? null,
+    }|filter(value => value is not null) -%}
+    {%- set button_data = {} -%}
+    {%- for key, value in node.button.data ?? {} -%}
+      {%- set button_data = button_data|merge({('data-' ~ key): value}) -%}
+    {%- endfor -%}
     {%- set children_html = austral.children(node.children, form) -%}
     {%- if in_list -%}<li class="field-modal">{%- endif -%}
       {%- if not node.fieldname -%}
-        <twig:Austral:Button htmlTag="button" type="button" class="{{ node.button.class }}" entitled="{{ button_label is not same as(false) and button_label is not null ? button_label|trans({}, translation_domain) : '' }}" data-modal-open="{{ node.id }}">
+        <twig:Austral:Button htmlTag="button" type="button" class="{{ node.button.class }}" entitled="{{ button_label is not same as(false) and button_label is not null ? button_label|trans({}, translation_domain) : '' }}" data-modal-open="{{ node.id }}" {{ ...button_props }} {{ ...button_data }}>
           <twig:block name="picto">
             {%- if node.button.picto -%}
               <twig:Austral:Picto name="{{ node.button.picto }}"/>
