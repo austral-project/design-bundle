@@ -18,10 +18,14 @@ use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\ErrorHandler\ErrorHandler;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\CollectionType;
+use Symfony\Component\Form\Extension\Core\Type\FileType;
 use Symfony\Component\Form\Extension\Core\Type\FormType;
 use Symfony\Component\Form\Extension\Core\Type\HiddenType;
+use Symfony\Component\Form\Extension\Core\Type\IntegerType;
+use Symfony\Component\Form\Extension\Core\Type\NumberType;
 use Symfony\Component\Form\Extension\Core\Type\PasswordType;
 use Symfony\Component\Form\Extension\Core\Type\RepeatedType;
+use Symfony\Component\Form\Extension\Core\Type\TelType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormError;
 use Symfony\Component\Form\FormFactoryInterface;
@@ -187,6 +191,67 @@ final class FormThemeTest extends KernelTestCase
     self::assertStringContainsString(' size-full ', $class);
   }
 
+  public function testThePhoneField(): void
+  {
+    // PhoneField of form-bundle: the input "tel" with data-phone (the key) and its default country, its hidden fields
+    // (international number, country) with the same key and their errors, in its row "phone"
+    $factory = self::getContainer()->get('form.factory');
+    self::assertInstanceOf(FormFactoryInterface::class, $factory);
+    $form = $factory->createBuilder(FormType::class)
+      ->add('phone', TelType::class)
+      ->add('phoneFull', HiddenType::class, ['error_bubbling' => false, 'attr' => ['autocomplete' => 'off']])
+      ->add('phoneCountry', HiddenType::class, ['error_bubbling' => false])
+      ->getForm();
+    $form->get('phoneFull')->addError(new FormError('The international phone number is not valid.'));
+    $austral = [
+      'field_class' => 'phoneField',
+      'widget' => ['full_field' => 'phoneFull', 'country_field' => 'phoneCountry', 'default_country' => 'be', 'key' => 'form_phone', 'full_id' => 'form_phoneFull', 'country_id' => 'form_phoneCountry'],
+      'label_position' => null, 'helper' => null, 'before' => null, 'after' => null, 'container_class' => '', 'size' => '',
+    ];
+
+    $twig = self::getContainer()->get('twig');
+    self::assertInstanceOf(Environment::class, $twig);
+    $html = $twig->createTemplate("{% form_theme form '@AustralDesign/form/austral-layout.html.twig' %}<ul>{{ form_row(form.phone, {austral: austral}) }}</ul>{{ form_rest(form) }}")
+      ->render(['form' => $form->createView(), 'austral' => $austral]);
+    $document = new \DOMDocument();
+    $document->loadHTML('<?xml encoding="utf-8"?><body>'.$html.'</body>', \LIBXML_NOERROR | \LIBXML_NOWARNING);
+    $xpath = new \DOMXPath($document);
+    $row = '//li[contains(concat(" ", @class, " "), " field-row-phone ")]';
+
+    self::assertSame('tel', $this->attribute($xpath, $row.'//input[@id="form_phone"]', 'type'));
+    self::assertSame('form_phone', $this->attribute($xpath, '//input[@id="form_phone"]', 'data-phone'));
+    self::assertSame('be', $this->attribute($xpath, '//input[@id="form_phone"]', 'data-phone-default-country'));
+    self::assertSame('form_phone', $this->attribute($xpath, $row.'//input[@type="hidden"][@id="form_phoneFull"]', 'data-phone-full'));
+    self::assertSame('off', $this->attribute($xpath, '//input[@id="form_phoneFull"]', 'autocomplete'), 'Its own attributes kept.');
+    self::assertSame('form_phone', $this->attribute($xpath, $row.'//input[@type="hidden"][@id="form_phoneCountry"]', 'data-phone-country'));
+    self::assertSame(1, $xpath->query('//input[@name="form[phoneFull]"]')->length, 'Not rendered again by form_rest().');
+    self::assertStringContainsString('The international phone number is not valid.', $xpath->evaluate('string('.$row.')'), 'The errors of the hidden fields in the row.');
+  }
+
+  public function testThePhoneFieldWithoutHiddenFields(): void
+  {
+    $factory = self::getContainer()->get('form.factory');
+    self::assertInstanceOf(FormFactoryInterface::class, $factory);
+    $view = $factory->createBuilder(FormType::class)->add('phone', TelType::class)->getForm()->createView();
+    $austral = [
+      'field_class' => 'phoneField',
+      'widget' => ['full_field' => null, 'country_field' => null, 'default_country' => null, 'key' => 'form_phone', 'full_id' => null, 'country_id' => null],
+      'label_position' => null, 'helper' => null, 'before' => null, 'after' => null, 'container_class' => '', 'size' => '',
+    ];
+
+    $twig = self::getContainer()->get('twig');
+    self::assertInstanceOf(Environment::class, $twig);
+    $html = $twig->createTemplate("{% form_theme form '@AustralDesign/form/austral-layout.html.twig' %}<ul>{{ form_row(form.phone, {austral: austral}) }}</ul>")
+      ->render(['form' => $view, 'austral' => $austral]);
+    $document = new \DOMDocument();
+    $document->loadHTML('<?xml encoding="utf-8"?><body>'.$html.'</body>', \LIBXML_NOERROR | \LIBXML_NOWARNING);
+    $xpath = new \DOMXPath($document);
+
+    self::assertSame('form_phone', $this->attribute($xpath, '//input[@id="form_phone"]', 'data-phone'));
+    self::assertNull($this->attribute($xpath, '//input[@id="form_phone"]', 'data-phone-default-country'));
+    self::assertSame(0, $xpath->query('//input[@type="hidden"]')->length);
+  }
+
   public function testTheChoiceFieldIsAChoiceList(): void
   {
     // ChoiceField of form-bundle: always the list of choices (the switcher is SwitcherField), even with the
@@ -273,6 +338,36 @@ final class FormThemeTest extends KernelTestCase
     self::assertSame(1, $xpath->query($container.'/div[@id="modal-popup-editor-title"][contains(@class, "modal-area")]')->length, 'A modal at the root of the form: not in a li.');
     self::assertSame(0, $xpath->query('//*[@data-modal-open="modal-popup-editor-title"]')->length, 'A modal of a field: no button of its own, the field opens it.');
     self::assertSame(0, $xpath->query($container.'/li')->length, 'No li at the root of the form.');
+  }
+
+  public function testTheFieldsOfTheModalOfAnUploadAreInTheModalOfTheUpload(): void
+  {
+    // The modal of an upload field (popup-editor-<field> of entity-file-bundle, here in a fieldset): its fields are in
+    // the modal of Austral:Form:Fields:Upload, opened by its edit button, and the modal of the layout is not rendered
+    $editor = self::modal('popup-editor-image', 'image', ['imageReelname', 'imageAlt']);
+    $xpath = $this->renderUploadForm([self::fieldset('general', 'master', ['title', 'image', $editor])]);
+
+    $modal = '//form//div[@id="form_image-upload-modal"][contains(@class, "modal-area")]';
+    $fields = $modal.'//div[contains(@class, "file-upload-modal-info")]/ul[contains(concat(" ", @class, " "), " file-upload-modal-fields ")]';
+    self::assertSame(1, $xpath->query($fields.'//input[@name="form[imageReelname]"]')->length, 'The name of the file in the modal of the upload, in the <form>.');
+    self::assertSame(1, $xpath->query($fields.'//input[@name="form[imageAlt]"]')->length, 'The alternative text in the modal of the upload, in the <form>.');
+    self::assertSame(1, $xpath->query($fields.'//label[@for="form_imageAlt"]')->length, 'Each field has its label.');
+    self::assertSame(0, $xpath->query('//*[@id="modal-popup-editor-image"]')->length, 'The modal of the layout is not rendered: one modal by file.');
+    self::assertSame(['form_image-upload-modal'], array_map(static fn (\DOMElement $button): string => $button->getAttribute('data-modal-open'), iterator_to_array($xpath->query('//*[@data-modal-open]'))), 'One edit button, which opens the modal of the upload.');
+    self::assertSame(1, $xpath->query('//input[@name="form[imageAlt]"]')->length, 'Each field rendered once.');
+    self::assertSame(0, $xpath->query('//div[contains(concat(" ", @class, " "), " field-container ")]//div[@id="form_image-upload-modal"]')->length, 'The modal is outside the container of the field (div.field-container).');
+    self::assertSame(1, $xpath->query('//li[contains(concat(" ", @class, " "), " field-row-image ")]/div[@id="form_image-upload-modal"]')->length, 'The modal is at the end of the row of the field.');
+    self::assertSame(1, $xpath->query('//div[@id="form_image-upload-modal"]')->length, 'One modal.');
+    self::assertSame(1, $xpath->query('//input[@type="file"]')->length, 'One input of the file (the modal part does not render the field).');
+  }
+
+  public function testWithoutModalTheUploadHasNoFields(): void
+  {
+    $xpath = $this->renderUploadForm([self::fieldset('general', 'master', ['title', 'image', 'imageReelname', 'imageAlt'])]);
+
+    self::assertSame(1, $xpath->query('//div[@id="form_image-upload-modal"]')->length);
+    self::assertSame(0, $xpath->query('//ul[contains(concat(" ", @class, " "), " file-upload-modal-fields ")]')->length, 'No list of fields without modal of the field.');
+    self::assertSame(1, $xpath->query('//fieldset[@id="fieldset-general"]//input[@name="form[imageAlt]"]')->length, 'The fields stay where the layout puts them.');
   }
 
   public function testTheRowsOfADefaultFieldsetNotWrapped(): void
@@ -379,6 +474,35 @@ final class FormThemeTest extends KernelTestCase
   }
 
   /**
+   * A form with an upload field "image" and the fields of its modal (imageReelname, imageAlt), in its <form>, with the
+   * layout of form-bundle given in the variables of the view (form.vars.austral_layout) as form-bundle does.
+   *
+   * @param list<array<string, mixed>> $layout
+   */
+  private function renderUploadForm(array $layout): \DOMXPath
+  {
+    $factory = self::getContainer()->get('form.factory');
+    self::assertInstanceOf(FormFactoryInterface::class, $factory);
+    $view = $factory->createBuilder(FormType::class)
+      ->add('title', TextType::class)
+      ->add('image', FileType::class, ['required' => false])
+      ->add('imageReelname', TextType::class, ['required' => false])
+      ->add('imageAlt', TextType::class, ['required' => false])
+      ->getForm()
+      ->createView();
+    $view->vars['austral_layout'] = $layout;
+
+    $twig = self::getContainer()->get('twig');
+    self::assertInstanceOf(Environment::class, $twig);
+    $html = $twig->createTemplate("{% form_theme form '@AustralDesign/form/austral-layout.html.twig' %}{{ form_start(form) }}{{ block('austral_form_widget', '@AustralDesign/form/austral-layout.html.twig') }}{{ form_end(form, {render_rest: false}) }}")
+      ->render(['form' => $view, 'id' => 'form', 'attr' => [], 'austral_layout' => $layout]);
+    $document = new \DOMDocument();
+    $document->loadHTML('<?xml encoding="utf-8"?><body>'.$html.'</body>', \LIBXML_NOERROR | \LIBXML_NOWARNING);
+
+    return new \DOMXPath($document);
+  }
+
+  /**
    * @param list<string|array<string, mixed>> $children
    *
    * @return array<string, mixed>
@@ -442,6 +566,136 @@ final class FormThemeTest extends KernelTestCase
     $twig = self::getContainer()->get('twig');
     self::assertInstanceOf(Environment::class, $twig);
     $html = $twig->createTemplate("{% form_theme form '@AustralDesign/form/austral-layout.html.twig' %}<ul>{{ form_row(form.status, {austral: austral}) }}</ul>")
+      ->render(['form' => $view, 'austral' => $austral]);
+    $document = new \DOMDocument();
+    $document->loadHTML('<?xml encoding="utf-8"?><body>'.$html.'</body>', \LIBXML_NOERROR | \LIBXML_NOWARNING);
+
+    return new \DOMXPath($document);
+  }
+
+  public function testTheBoxBeforeOrAfterTheValueHasTheBackgroundOfTheField(): void
+  {
+    // before_background / after_background of form-bundle (form.vars.austral) give beforeBackground / afterBackground
+    // to Austral:Form:Row: the box of the slot has the class "background"
+    $xpath = $this->renderTextRow(['before' => ['html' => 'https://', 'template' => null, 'component' => null, 'parameters' => []], 'before_background' => true, 'after' => ['html' => '€', 'template' => null, 'component' => null, 'parameters' => []]]);
+
+    self::assertSame(1, $xpath->query('//div[contains(concat(" ", @class, " "), " field-before ")][contains(concat(" ", @class, " "), " background ")][contains(., "https://")]')->length, 'The box before the value with a background.');
+    self::assertSame(1, $xpath->query('//div[contains(concat(" ", @class, " "), " field-after ")][not(contains(concat(" ", @class, " "), " background "))][contains(., "€")]')->length, 'The box after the value without background (default).');
+  }
+
+  /**
+   * The row of a text field rendered by the theme, with the variable "austral" of form-bundle given here.
+   *
+   * @param array<string, mixed> $austral
+   */
+  private function renderTextRow(array $austral): \DOMXPath
+  {
+    $factory = self::getContainer()->get('form.factory');
+    self::assertInstanceOf(FormFactoryInterface::class, $factory);
+    $view = $factory->createBuilder(FormType::class)
+      ->add('website', TextType::class)
+      ->getForm()
+      ->createView();
+    $austral += ['field_class' => 'textField', 'widget' => [], 'label_position' => null, 'helper' => null, 'before' => null, 'after' => null, 'container_class' => '', 'size' => ''];
+
+    $twig = self::getContainer()->get('twig');
+    self::assertInstanceOf(Environment::class, $twig);
+    $html = $twig->createTemplate("{% form_theme form '@AustralDesign/form/austral-layout.html.twig' %}<ul>{{ form_row(form.website, {austral: austral}) }}</ul>")
+      ->render(['form' => $view, 'austral' => $austral]);
+    $document = new \DOMDocument();
+    $document->loadHTML('<?xml encoding="utf-8"?><body>'.$html.'</body>', \LIBXML_NOERROR | \LIBXML_NOWARNING);
+
+    return new \DOMXPath($document);
+  }
+
+  public function testTheNumberFieldHasACounterByDefault(): void
+  {
+    // NumberField of form-bundle with its counter (widget.counter): a button − in the box before the value, a button +
+    // in the box after it, translated, controlling the input; the bounds and the step on the input, in a row "number"
+    $translator = self::getContainer()->get('translator');
+    self::assertInstanceOf(LocaleAwareInterface::class, $translator);
+    $translator->setLocale('fr');
+    $xpath = $this->renderNumberRow(['widget' => ['counter' => true, 'min' => 0, 'max' => 5, 'step' => 0.5]]);
+
+    self::assertStringContainsString(' field-row-number ', ' '.$this->attribute($xpath, '//li[contains(concat(" ", @class, " "), " field-row ")]', 'class').' ');
+    $subtract = '//div[contains(concat(" ", @class, " "), " field-before ")]//button[@data-number-subtract]';
+    $add = '//div[contains(concat(" ", @class, " "), " field-after ")]//button[@data-number-add]';
+    self::assertSame(1, $xpath->query($subtract)->length);
+    self::assertSame(1, $xpath->query($add)->length);
+    self::assertSame('form_rating', $this->attribute($xpath, $subtract, 'aria-controls'));
+    self::assertSame('form_rating', $this->attribute($xpath, $add, 'aria-controls'));
+    self::assertSame('button', $this->attribute($xpath, $add, 'type'));
+    self::assertSame('Diminuer la valeur', trim($xpath->evaluate('string('.$subtract.'//*[contains(@class, "entitled")])')), 'A translated label.');
+    self::assertSame('Augmenter la valeur', trim($xpath->evaluate('string('.$add.'//*[contains(@class, "entitled")])')));
+    self::assertNull($this->attribute($xpath, $subtract, 'disabled'), 'Enabled with the field: input.js disables it at its bound.');
+    self::assertSame('0', $this->attribute($xpath, '//input[@id="form_rating"]', 'data-number-min'));
+    self::assertSame('5', $this->attribute($xpath, '//input[@id="form_rating"]', 'data-number-max'));
+    self::assertSame('0.5', $this->attribute($xpath, '//input[@id="form_rating"]', 'data-number-step'));
+  }
+
+  public function testTheCounterOfAnIntegerWithoutBounds(): void
+  {
+    $xpath = $this->renderNumberRow(['widget' => ['counter' => true, 'min' => null, 'max' => null, 'step' => 1]], IntegerType::class);
+
+    self::assertStringContainsString(' field-row-number ', ' '.$this->attribute($xpath, '//li[contains(concat(" ", @class, " "), " field-row ")]', 'class').' ', 'An integer with its counter: a row "number" too.');
+    self::assertSame(1, $xpath->query('//button[@data-number-subtract]')->length);
+    self::assertSame(1, $xpath->query('//button[@data-number-add]')->length);
+    self::assertNull($this->attribute($xpath, '//input[@id="form_rating"]', 'data-number-min'), 'No bound: no attribute.');
+    self::assertNull($this->attribute($xpath, '//input[@id="form_rating"]', 'data-number-max'));
+    self::assertSame('1', $this->attribute($xpath, '//input[@id="form_rating"]', 'data-number-step'));
+  }
+
+  public function testTheNumberFieldWithoutCounter(): void
+  {
+    $xpath = $this->renderNumberRow(['widget' => ['counter' => false, 'min' => 0, 'max' => 5, 'step' => 1]], IntegerType::class);
+
+    self::assertSame(0, $xpath->query('//button[@data-number-subtract] | //button[@data-number-add]')->length);
+    self::assertNull($this->attribute($xpath, '//input[@id="form_rating"]', 'data-number-step'));
+    self::assertNull($this->attribute($xpath, '//input[@id="form_rating"]', 'data-number-min'));
+    self::assertStringNotContainsString(' field-row-number ', ' '.$this->attribute($xpath, '//li[contains(concat(" ", @class, " "), " field-row ")]', 'class').' ', 'The row of its form type.');
+  }
+
+  public function testTheSlotsOfANumberFieldAreBetweenTheButtonsAndTheInput(): void
+  {
+    $xpath = $this->renderNumberRow([
+      'widget' => ['counter' => true, 'min' => null, 'max' => null, 'step' => 1],
+      'before' => ['html' => '<span class="slot-before">Qty</span>', 'template' => null, 'component' => null, 'parameters' => []],
+      'after' => ['html' => '<span class="slot-after">kg</span>', 'template' => null, 'component' => null, 'parameters' => []],
+    ]);
+
+    self::assertSame(1, $xpath->query('//div[contains(concat(" ", @class, " "), " field-before ")]//span[@class="slot-before"]/preceding::button[@data-number-subtract]')->length, 'The button −, then the slot before.');
+    self::assertSame(1, $xpath->query('//div[contains(concat(" ", @class, " "), " field-after ")]//span[@class="slot-after"]/following::button[@data-number-add]')->length, 'The slot after, then the button +.');
+  }
+
+  public function testTheButtonsOfADisabledNumberFieldAreDisabled(): void
+  {
+    $xpath = $this->renderNumberRow(['widget' => ['counter' => true, 'min' => null, 'max' => null, 'step' => 1]], NumberType::class, ['disabled' => true]);
+
+    self::assertNotNull($this->attribute($xpath, '//button[@data-number-subtract]', 'disabled'));
+    self::assertNotNull($this->attribute($xpath, '//button[@data-number-add]', 'disabled'));
+  }
+
+  /**
+   * The row of a number field "rating" rendered by the theme, with the variable "austral" of form-bundle (a NumberField)
+   * given here.
+   *
+   * @param array<string, mixed> $austral
+   * @param class-string         $type
+   * @param array<string, mixed> $options
+   */
+  private function renderNumberRow(array $austral, string $type = NumberType::class, array $options = []): \DOMXPath
+  {
+    $factory = self::getContainer()->get('form.factory');
+    self::assertInstanceOf(FormFactoryInterface::class, $factory);
+    $view = $factory->createBuilder(FormType::class)
+      ->add('rating', $type, $options)
+      ->getForm()
+      ->createView();
+    $austral += ['field_class' => 'numberField', 'widget' => [], 'label_position' => null, 'helper' => null, 'before' => null, 'after' => null, 'container_class' => '', 'size' => ''];
+
+    $twig = self::getContainer()->get('twig');
+    self::assertInstanceOf(Environment::class, $twig);
+    $html = $twig->createTemplate("{% form_theme form '@AustralDesign/form/austral-layout.html.twig' %}<ul>{{ form_row(form.rating, {austral: austral}) }}</ul>")
       ->render(['form' => $view, 'austral' => $austral]);
     $document = new \DOMDocument();
     $document->loadHTML('<?xml encoding="utf-8"?><body>'.$html.'</body>', \LIBXML_NOERROR | \LIBXML_NOWARNING);

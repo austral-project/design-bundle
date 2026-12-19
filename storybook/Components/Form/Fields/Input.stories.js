@@ -116,19 +116,88 @@ export const HTTP = {
   }),
 };
 
-export const PhoneInput = {
+// A picto before the value: option "before" of form-bundle with the component Austral:Picto
+// (['component' => 'Austral:Picto', 'parameters' => ['name' => 'austral-picto/search']])
+export const PictoBefore = {
   tags:     ['autodocs'],
   argTypes: argTypes,
-  args:     {...args, id: "phone", name: "phone", label: "Phone"},
+  args:     {...args, id: "search", name: "search", label: "Search"},
   render: (args) => ({
     template: twig`
       <div class="area-container area-storybook-demo {{ sectionTheme }}">
         <twig:Austral:Form:Row tag="div" typeField="text" ${row}>
           ${labelBlock(args)}
           <twig:block name="field">
-            <twig:Austral:Form:Fields:Input type="text" id="{{ id }}" name="{{ name }}" required="{{ required }}" disabled="{{ disabled }}" value="{{ value }}" data-phone="{{ id }}"/>
-            <twig:Austral:Form:Fields:Input type="text" id="{{ id }}-full" name="{{ name }}-full" hidden="{{ true }}" value="" data-phone-full="{{ id }}"/>
-            <twig:Austral:Form:Fields:Input type="text" id="{{ id }}-country" name="{{ name }}-country" hidden="{{ true }}" value="" data-phone-country="{{ id }}"/>
+            <twig:Austral:Form:Fields:Input type="text" id="{{ id }}" name="{{ name }}" required="{{ required }}" disabled="{{ disabled }}" value="{{ value }}"/>
+          </twig:block>
+          <twig:block name="before">
+            <twig:Austral:Picto name="austral-picto/search"/>
+          </twig:block>
+        </twig:Austral:Form:Row>
+      </div>`
+  }),
+};
+
+// A picto after the value, in a box with a background: options "after" and "after_background" of form-bundle
+export const PictoAfterBackground = {
+  tags:     ['autodocs'],
+  argTypes: argTypes,
+  args:     {...args, id: "email", name: "email", label: "Email", type: "email", afterBackground: true},
+  render: (args) => ({
+    template: twig`
+      <div class="area-container area-storybook-demo {{ sectionTheme }}">
+        <twig:Austral:Form:Row tag="div" typeField="text" ${row}>
+          ${labelBlock(args)}
+          <twig:block name="field">
+            <twig:Austral:Form:Fields:Input type="email" id="{{ id }}" name="{{ name }}" required="{{ required }}" disabled="{{ disabled }}" value="{{ value }}"/>
+          </twig:block>
+          <twig:block name="after">
+            <twig:Austral:Picto name="austral-picto/mail"/>
+          </twig:block>
+        </twig:Austral:Form:Row>
+      </div>`
+  }),
+};
+
+// A text after the value, in a box with a background: options "after" => "€" and "after_background" of form-bundle
+export const TextAfterBackground = {
+  tags:     ['autodocs'],
+  argTypes: argTypes,
+  args:     {...args, id: "amount", name: "amount", label: "Amount", type: "number", afterValue: "€", afterBackground: true},
+};
+
+// Phone: the markup of PhoneField of form-bundle with the theme of the bundle: the input "tel" (data-phone, the key
+// common to the three inputs, and data-phone-default-country), its hidden inputs of the international number and of
+// the country. Initial country: the saved country, else the default country, else the language of the page, else "fr".
+export const PhoneInput = {
+  tags:     ['autodocs'],
+  argTypes: {
+    ...argTypes,
+    defaultCountry: {
+      name: 'Default country',
+      description: 'data-phone-default-country: country shown when the field has no saved country (iso2)',
+      options: ['', 'fr', 'be', 'ch', 'gb', 'de', 'es', 'it'],
+      control: {type: 'select'},
+      table: {type: {summary: 'string'}, defaultValue: {summary: ''}},
+    },
+    country: {
+      name: 'Saved country',
+      description: 'Value of the hidden input [data-phone-country] (iso2): it wins over the default country',
+      options: ['', 'fr', 'be', 'ch', 'gb', 'de', 'es', 'it'],
+      control: {type: 'select'},
+      table: {type: {summary: 'string'}, defaultValue: {summary: ''}},
+    },
+  },
+  args:     {...args, id: "phone", name: "phone", label: "Phone", type: "tel", defaultCountry: "fr", country: ""},
+  render: (args) => ({
+    template: twig`
+      <div class="area-container area-storybook-demo {{ sectionTheme }}">
+        <twig:Austral:Form:Row tag="div" typeField="phone" ${row}>
+          ${labelBlock(args)}
+          <twig:block name="field">
+            <twig:Austral:Form:Fields:Input type="tel" id="{{ id }}" name="{{ name }}" required="{{ required }}" disabled="{{ disabled }}" value="{{ value }}" autocomplete="tel" data-phone="{{ id }}" data-phone-default-country="{{ defaultCountry }}"/>
+            <input type="hidden" id="{{ id }}Full" name="{{ name }}Full" value="" autocomplete="off" data-phone-full="{{ id }}"/>
+            <input type="hidden" id="{{ id }}Country" name="{{ name }}Country" value="{{ country }}" autocomplete="off" data-phone-country="{{ id }}"/>
           </twig:block>
         </twig:Austral:Form:Row>
       </div>`

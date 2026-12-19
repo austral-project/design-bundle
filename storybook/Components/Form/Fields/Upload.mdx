@@ -24,6 +24,12 @@ Zone of drop and preview (`Austral:Form:Fields:Upload`), in a row `typeField="fi
 ### Without restriction
 <Canvas of={Upload.WithoutRestriction} />
 
+### With fields in the modal
+The block `fields` adds rows under the informations of the file, in the modal opened by the button "Edit" (hover the
+zone). In the admin, the form theme gives the fields of the modal of the field (`popup-editor-<field>` of
+entity-file-bundle: name of the file, alternative text of a picture).
+<Canvas of={Upload.WithModalFields} />
+
 ### With error
 <Canvas of={Upload.WithError} />
 

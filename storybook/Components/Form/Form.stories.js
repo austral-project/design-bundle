@@ -192,10 +192,10 @@ const place = fieldset("place", "Date and place",
     )
     + group("where", "group-column auto",
       row({name: "address", label: "Address"}, input("address"))
-      + row({name: "phone", label: "Phone"},
-        input("phone", "text", `data-phone="event_phone"`)
-        + `<twig:Austral:Form:Fields:Input type="text" id="event_phone-full" name="event[phone-full]" hidden="{{ true }}" value="" data-phone-full="event_phone"/>`
-        + `<twig:Austral:Form:Fields:Input type="text" id="event_phone-country" name="event[phone-country]" hidden="{{ true }}" value="" data-phone-country="event_phone"/>`)
+      + row({name: "phone", label: "Phone", type: "phone"},
+        input("phone", "tel", `autocomplete="tel" data-phone="event_phone" data-phone-default-country="fr"`)
+        + `<input type="hidden" id="event_phoneFull" name="event[phoneFull]" value="" autocomplete="off" data-phone-full="event_phone"/>`
+        + `<input type="hidden" id="event_phoneCountry" name="event[phoneCountry]" value="" autocomplete="off" data-phone-country="event_phone"/>`)
       + row({name: "email", label: "Email", type: "email"}, input("email", "email")),
       "Where"
     )

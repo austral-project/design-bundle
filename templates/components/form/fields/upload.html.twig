@@ -3,9 +3,16 @@
   Blocks:
     edit   Button of edition (shown on hover when there is a file), opens the modal editModalId or the default one.
     modal  Default modal: informations of the file (name, size, type, dimensions, download) and, when the field is
-           deletable (input of deletion <id>DeleteFile in the form), the button that deletes the file at the save. Not
-           rendered when the admin gives its own modal (editModalId).
+           deletable (input of deletion <id>DeleteFile in the form), the button that deletes the file at the save, then
+           the rows of the block fields. Not rendered when the admin gives its own modal (editModalId).
+    fields Rows (li) of the fields edited in the default modal, under the informations of the file: the fields of the
+           modal of the field given by the form theme (name of the file, alternative text of entity-file-bundle). They
+           stay in the <form> and are sent with it.
+  Prop part: "all" (field and modal, default), "field" (the field alone) or "modal" (the modal alone): the form theme
+  renders the modal outside the container of the field, at the end of its row (li.field-row).
 #}
+{#- Rendered once (capture), then tested and shown -#}
+{% set fieldsHtml %}{% block fields %}{% endblock %}{% endset %}
 {% set widget = field.widget|default({}) %}
 {% set typeKey = typeFile in ["file", "picture"] ? typeFile : "default" %}
 {% set modalId = editModalId ?: id ~ "-upload-modal" %}
@@ -19,6 +26,8 @@
   "dimension-min": "form.upload.errors.dimension_min"|trans({}, "austral"),
   "dimension-max": "form.upload.errors.dimension_max"|trans({}, "austral"),
 } %}
+{% set part = part|default("all") %}
+{% if part != "modal" %}
 <div class="field field-{{ type|default("file") }} field-{{ id }} {{ hidden|default() ? "hidden" : "" }}">
   <div id="{{ uploadContainerId }}" class="file-upload-content{{ file ? " edit" }}" data-upload-file="" data-upload-file-options="{{ uploadOptions|json_encode }}" data-upload-file-messages="{{ messages|json_encode }}" data-upload-file-modal="#{{ modalId }}">
     <div class="hidden">
@@ -81,7 +90,10 @@
       </div>
     </div>
   {% endif %}
-  {% if not editModalId %}
+</div>
+{% endif %}
+{#- The modal is outside the field (sibling of div.field): its fields are not in the zone of the upload, still in the form -#}
+{% if part != "field" and not editModalId %}
     {% block modal %}
       <twig:Austral:Modal modalId="{{ modalId }}" theme="full" hasLoader="{{ false }}" classValue="modal-upload-file">
         <twig:block name="content">
@@ -131,10 +143,14 @@
                   </div>
                 {% endfor %}
               </dl>
+              {% if fieldsHtml|trim|length > 0 %}
+                <ul class="fields-rows-container file-upload-modal-fields">
+                  {{ fieldsHtml }}
+                </ul>
+              {% endif %}
             </div>
           </div>
         </twig:block>
       </twig:Austral:Modal>
     {% endblock %}
-  {% endif %}
-</div>
+{% endif %}

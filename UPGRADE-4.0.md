@@ -212,6 +212,34 @@ twig:
 The root `<form>` has `data-reload-trigger` by default (sent by the ReloadTrigger module): a form sent with a classic
 submit sets `'data-reload-trigger' => false` (`FormMapper::setAttr()`, or the `attr` of `form_start`).
 
+The modal of an upload field (node `modal` of form-bundle whose `fieldname` is a file field, e.g. `popup-editor-<field>`
+added by entity-file-bundle) is not rendered on its own anymore: its fields (name of the file, alternative text...) are
+in the default modal of `Austral:Form:Fields:Upload` (`#<input id>-upload-modal`), under the informations of the file,
+in `ul.file-upload-modal-fields`. Scripts or styles that targeted `#…-modal-popup-editor-<field>` target the modal of the
+upload instead. Outside of the form theme, give rows to the block `fields` of the component:
+
+```twig
+<twig:Austral:Form:Fields:Upload field="{{ field }}" fieldname="image" id="form_image" name="form[image]">
+  <twig:block name="fields">{{ form_row(form.imageAlt, {tag: 'li'}) }}</twig:block>
+</twig:Austral:Form:Fields:Upload>
+```
+
+A `PhoneField` of form-bundle is a row `phone`: its input `tel` (`data-phone`), then its hidden inputs of the
+international number (`data-phone-full`) and of the country (`data-phone-country`), with the same key, in its row. A
+markup written by hand for `phone.js` keeps working: the three inputs with the same key.
+
+A `NumberField` of form-bundle is rendered with its counter by default: a button − and a button + around the input
+(row `number`), read by `input.js`. The buttons given with the slots `before` / `after` of the field are rendered next
+to them: remove them, or give `'counter' => false` to the field.
+
+`input.js` no longer bounds a numeric input to 0 by default: an input that relied on it gets `data-number-min="0"`
+(option `'min' => 0` of a `NumberField`). The step of the buttons is `data-number-step` (1 by default), decimals
+allowed; a value typed out of the bounds is brought back to its bound when the input loses the focus, not at each key.
+
+`phone.js` no longer finds the country of the user by IP (`https://ipapi.co/json`): the initial country is the saved
+country, else `data-phone-default-country` on the input (option `default_country` of `PhoneField`), else the country
+of `<html lang>`, else `fr`. Give a default country to the fields whose users are mostly abroad.
+
 The tiles of 3.1 (`@AustralDesign/Components/Tile/*`, classes `.tile`, `.tile-color-<n>`, `.link`) are the component
 `Austral:Tiles` (classes `.tiles-area`, `.tile`, `.tile--color-<n>`, `.tile-link`, `.tile-title`).
 

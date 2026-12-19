@@ -48,6 +48,9 @@ form:
     add:                                        Add
     delete:                                     Delete
     sortable:                                   Move
+  number:
+    add:                                        Increase the value
+    subtract:                                   Decrease the value
   picker:
     choose:                                     Choose
     clear:                                      Clear

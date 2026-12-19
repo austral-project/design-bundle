@@ -29,6 +29,14 @@ class Upload extends BaseField
   public const string TYPE_PICTURE = 'picture';
 
   /**
+   * Part rendered: the field and its modal (default), the field alone or the modal alone (the form theme renders the
+   * modal outside the container of the field, at the end of its row).
+   */
+  public const string PART_ALL = 'all';
+  public const string PART_FIELD = 'field';
+  public const string PART_MODAL = 'modal';
+
+  /**
    * Icons by extension of the files that are not pictures (public/, path of the asset once installed).
    */
   public const string MIME_TYPE_ICONS = 'bundles/australdesign/mime-type-files';
@@ -79,6 +87,11 @@ class Upload extends BaseField
   public bool $deletable = false;
 
   /**
+   * Part rendered: all (field and modal), field or modal (see PART_*).
+   */
+  public string $part = self::PART_ALL;
+
+  /**
    * @param array<string, mixed> $data
    *
    * @return array<string, mixed>
@@ -95,6 +108,8 @@ class Upload extends BaseField
       ->addAllowedTypes('editModalId', ['null', 'string']);
     $resolver->setDefault('deletable', false)
       ->addAllowedTypes('deletable', ['bool']);
+    $resolver->setDefault('part', self::PART_ALL)
+      ->addAllowedValues('part', [self::PART_ALL, self::PART_FIELD, self::PART_MODAL]);
 
     return $resolver->resolve($data) + $data;
   }

@@ -96,6 +96,36 @@ export const WithoutRestriction = {
   args:     {...args, id: "upload_any", name: "upload_any", label: "Document", field: widget({}), fieldname: "document", helperValue: "Any file: no tooltip of informations"},
 };
 
+// The block "fields": the rows edited in the modal of the upload (in the admin, the fields of the modal of the field given
+// by the form theme: name of the file and alternative text of entity-file-bundle).
+export const WithModalFields = {
+  tags:     ['autodocs'],
+  argTypes: argTypes,
+  args:     {...args, id: "upload_fields", name: "upload_fields", field: {widget: {...picture.widget, file: {reel_filename: "lake.jpg", path: {view: null, original: null, download: null, absolute: null}, infos: {extension: "jpg", mime_type: "image/jpeg", size_human: "1.2 MB", image_size: "1920 x 1080"}}}}},
+  render: (args) => ({
+    template: twig`
+      <div class="area-container area-storybook-demo {{ sectionTheme }}">
+        <twig:Austral:Form:Row tag="div" name="{{ name }}" typeField="file" required="{{ required }}" disabled="{{ disabled }}">
+          ${labelBlock(args)}
+          <twig:block name="field">
+            <twig:Austral:Form:Fields:Upload field="{{ field }}" fieldname="{{ fieldname }}" type="file" id="{{ id }}" name="{{ name }}" required="{{ required }}" disabled="{{ disabled }}">
+              <twig:block name="fields">
+                <twig:Austral:Form:Row tag="li" name="imageReelname" typeField="text">
+                  <twig:block name="label_external"><twig:Austral:Form:Label tag="label" entitled="File name" for="upload_fields_reelname"/></twig:block>
+                  <twig:block name="field"><twig:Austral:Form:Fields:Input type="text" id="upload_fields_reelname" name="imageReelname" value="Lake at dawn.jpg"/></twig:block>
+                </twig:Austral:Form:Row>
+                <twig:Austral:Form:Row tag="li" name="imageAlt" typeField="text">
+                  <twig:block name="label_external"><twig:Austral:Form:Label tag="label" entitled="Alternative text" for="upload_fields_alt"/></twig:block>
+                  <twig:block name="field"><twig:Austral:Form:Fields:Input type="text" id="upload_fields_alt" name="imageAlt" value="A lake at dawn"/></twig:block>
+                </twig:Austral:Form:Row>
+              </twig:block>
+            </twig:Austral:Form:Fields:Upload>
+          </twig:block>
+        </twig:Austral:Form:Row>
+      </div>`
+  })
+};
+
 export const WithError = {
   tags:     ['autodocs'],
   argTypes: argTypes,

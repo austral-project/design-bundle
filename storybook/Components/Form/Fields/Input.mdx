@@ -27,6 +27,15 @@ import * as Input from './Input.stories';
 ### Website
 <Canvas of={Input.HTTP} />
 
+### Picto before the value
+<Canvas of={Input.PictoBefore} />
+
+### Picto after the value, with a background
+<Canvas of={Input.PictoAfterBackground} />
+
+### Text after the value, with a background
+<Canvas of={Input.TextAfterBackground} />
+
 ### Phone
 <Canvas of={Input.PhoneInput} />
 
@@ -130,6 +139,50 @@ Every other attribute is added to the input. The row (<code>Austral:Form:Row</co
 ## form-bundle
 
 The fields below are rendered with this component by the theme <code>@AustralDesign/form/austral-layout.html.twig</code>. They are added to a <code>FormMapper</code> with <code>Field::create(name, options)</code>.
+
+### A picto or a text in the input (before / after)
+
+Every field of form-bundle has the options <code>before</code> and <code>after</code>: their content is placed in the box of the input, before or after the value (blocks <code>before</code> / <code>after</code> of <code>Austral:Form:Row</code>, as in the examples Price and Website above). A slot is one of:
+
+- a string: HTML rendered as it is (not translated, not escaped: never a value typed by a user);
+- <code>[&#x27;component&#x27; =&gt; …, &#x27;parameters&#x27; =&gt; […]]</code>: a Twig component, e.g. <code>Austral:Picto</code>;
+- <code>[&#x27;template&#x27; =&gt; …, &#x27;parameters&#x27; =&gt; […]]</code>: a template, which receives the parameters and the <code>form</code> of the field (for a translated text...).
+
+The options <code>before_background</code> / <code>after_background</code> (<code>bool</code>, <code>false</code> by default) put the box before / after the value on a background (<code>beforeBackground</code> / <code>afterBackground</code> of the row).
+
+```php
+use Austral\FormBundle\Field;
+
+// A text after the value
+$mapper->add(Field\NumberField::create('price', ['after' => '€']));
+
+// A text before the value, in a box with a background
+$mapper->add(Field\TextField::create('website', ['before' => 'https://', 'before_background' => true]));
+
+// A picto before the value
+$mapper->add(Field\TextField::create('search', [
+  'before' => ['component' => 'Austral:Picto', 'parameters' => ['name' => 'austral-picto/search']],
+]));
+
+// A translated text after the value (template of the project)
+$mapper->add(Field\NumberField::create('duration', [
+  'after' => ['template' => 'admin/fields/unit.html.twig', 'parameters' => ['unit' => 'fields.duration.unit']],
+]));
+```
+
+```twig
+{# templates/admin/fields/unit.html.twig #}
+<span class="unit">{{ unit|trans({}, 'austral') }}</span>
+```
+
+Without form-bundle, the same with the component: <code>beforeValue</code> / <code>afterValue</code> (text), the blocks <code>before</code> / <code>after</code> (picto, any markup), <code>beforeBackground</code> / <code>afterBackground</code> (box with a background):
+
+```twig
+<twig:Austral:Form:Row typeField="text" name="search">
+  <twig:block name="before"><twig:Austral:Picto name="austral-picto/search"/></twig:block>
+  <twig:block name="field"><twig:Austral:Form:Fields:Input id="search" name="search"/></twig:block>
+</twig:Austral:Form:Row>
+```
 
 ### TextField
 
@@ -497,7 +550,11 @@ A button <code>[data-password-toggle=&quot;#id&quot;]</code> in the row shows an
 
 ### Phone
 
-<code>phone.js</code> creates intl-tel-input on <code>[data-phone=&quot;key&quot;]</code>: the selector of the country is placed before the field, the number is checked. Two hidden inputs of the row receive the international number (<code>[data-phone-full=&quot;key&quot;]</code>) and the code of the country (<code>[data-phone-country=&quot;key&quot;]</code>).
+<code>phone.js</code> creates intl-tel-input on <code>[data-phone=&quot;key&quot;]</code>: the selector of the country is placed before the field, the number is checked. Two hidden inputs of the row receive the international number (<code>[data-phone-full=&quot;key&quot;]</code>, E.164) and the code of the country (<code>[data-phone-country=&quot;key&quot;]</code>, iso2). On load, they are filled only when the number is valid: an empty or invalid number never erases their values.
+
+The initial country is the saved country (<code>[data-phone-country]</code>), else <code>data-phone-default-country</code> on the input, else the country of the language of the page (<code>&lt;html lang&gt;</code>: its region, <code>fr-BE</code> → <code>be</code>, or its language, <code>en</code> → <code>gb</code>), else <code>fr</code>. There is no geolocation by IP: the script calls no third party.
+
+The theme of the forms renders this markup for a <code>PhoneField</code> of form-bundle (row <code>field-row-phone</code>, its hidden inputs and their errors in the row).
 
 ### Datepicker and timepicker
 

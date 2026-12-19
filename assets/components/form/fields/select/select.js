@@ -289,6 +289,11 @@ export default class Select extends abstractField {
         if(!this.element.multiple) {
           this.choices.setChoiceByValue(event.detail.choice.value);
           this.choices.hideDropdown();
+          // The value is chosen before Choices.js, which then no longer dispatches the change of the select: the native
+          // change of a choice (option "source" of the selects that depend on it, the forms…)
+          if(event.detail.choice.value !== this.initialValue) {
+            this.element.dispatchEvent(new Event("change", {bubbles: true}));
+          }
         }
         let fieldContent = this.element.closest(".animate");
         if(fieldContent) {

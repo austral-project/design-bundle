@@ -394,6 +394,48 @@ $mapper = $mapperFactory->create('form_austral', Event::class, $event, function 
 
 An unknown option throws. A field that is not visible, or inside a node that is not visible, is neither rendered nor submitted.
 
+### A picto or a text in the input (before / after)
+
+The options <code>before</code> and <code>after</code> of every field of form-bundle fill the blocks <code>before</code> / <code>after</code> of <code>Austral:Form:Row</code>: the content is placed in the box of the field, before or after the value (<code>.field-before</code>, <code>.field-after</code>, classes <code>with-before</code> / <code>with-after</code> of the row). A slot is one of:
+
+- a string: HTML rendered as it is (not translated, not escaped: never a value typed by a user);
+- <code>[&#x27;component&#x27; =&gt; …, &#x27;parameters&#x27; =&gt; […]]</code>: a Twig component, e.g. a picto of the design system;
+- <code>[&#x27;template&#x27; =&gt; …, &#x27;parameters&#x27; =&gt; […]]</code>: a template, which receives the parameters and the <code>form</code> of the field (for a translated text, a value read from the form...).
+
+```php
+use Austral\FormBundle\Field;
+
+// A text after the value
+$mapper->add(Field\NumberField::create('price', ['after' => '€']));
+
+// A text before the value
+$mapper->add(Field\TextField::create('website', ['before' => 'https://']));
+
+// A picto before the value
+$mapper->add(Field\TextField::create('search', [
+  'before' => ['component' => 'Austral:Picto', 'parameters' => ['name' => 'austral-picto/search']],
+]));
+
+// A translated text after the value (template of the project)
+$mapper->add(Field\NumberField::create('duration', [
+  'after' => ['template' => 'admin/fields/unit.html.twig', 'parameters' => ['unit' => 'fields.duration.unit']],
+]));
+```
+
+```twig
+{# templates/admin/fields/unit.html.twig #}
+<span class="unit">{{ unit|trans({}, 'austral') }}</span>
+```
+
+The same row written directly with the component: <code>beforeValue</code> / <code>afterValue</code> (text), the blocks <code>before</code> / <code>after</code> (picto, any markup), <code>beforeBackground</code> / <code>afterBackground</code> (box with a background), see the table of <code>Austral:Form:Row</code> above.
+
+```twig
+<twig:Austral:Form:Row typeField="text" name="search">
+  <twig:block name="before"><twig:Austral:Picto name="austral-picto/search"/></twig:block>
+  <twig:block name="field"><twig:Austral:Form:Fields:Input id="search" name="search"/></twig:block>
+</twig:Austral:Form:Row>
+```
+
 ### Collections (CollectionEmbedField)
 
 The entries of a <code>CollectionEmbedField</code> are in a block <code>.collection-embed-forms</code> (padding of the field, background <code>var(--color-1-10)</code>). The buttons that add an entry, above and below the entries (<code>allow.add</code>), are <code>Austral:Button</code> <code>theme="link"</code> <code>color="secondary"</code> with the label of the option <code>button</code> (domain of the form). Each entry has a button that deletes it (<code>allow.delete</code>, <code>[data-delete]</code>): <code>Austral:Button</code> <code>theme="link"</code> <code>color="tertiary"</code>, picto <code>austral-picto/trash</code>, hidden label <code>form.collection.delete</code> (domain <code>austral</code>), shown on the hover of the entry. The entry mapper without translation domain takes the one of its form (form-bundle). The theme renders them with the components <code>Austral:Form:Fields:Collection</code> and <code>Austral:Form:Fields:CollectionEntry</code> (Components/Form/Fields/Collection).

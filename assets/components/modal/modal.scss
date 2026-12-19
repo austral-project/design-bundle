@@ -89,7 +89,7 @@ $modal-mobile: (
     overflow: auto;
   }
   &.full {
-    .modal-container {
+    > .modal-container {
       @include global.scale(0.9, 0.9);
       padding-bottom: var(--margin-md);
       opacity: 0;
@@ -106,19 +106,19 @@ $modal-mobile: (
     @include flex.align-items(center);
     @include flex.align-content(center);
     @include flex.justify-content(center);
-    .modal-container {
+    > .modal-container {
       top: 2.5rem;
       opacity: 0;
     }
   }
   &.left {
-    .modal-container {
+    > .modal-container {
       left: calc((var(--modal-width) + 10rem) * -1);
     }
   }
   &.right{
     @include flex.justify-content(flex-end);
-    .modal-container {
+    > .modal-container {
       right: calc((var(--modal-width) + 10rem) * -1);
       .modal-content {
         padding: var(--margin-xl);
@@ -161,7 +161,7 @@ $modal-mobile: (
       padding-top: var(--margin-2xl);
     }
   }
-  .modal-container {
+  > .modal-container {
     @include flex.display();
     @include flex.direction(column);
     @include flex.align-items(flex-start);

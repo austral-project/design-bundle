@@ -6,7 +6,8 @@ import * as Counter from './Counter.stories';
 
 # Counter
 
-A numeric input (`inputmode="numeric"`) between a button − and a button +.
+A numeric input (`inputmode="numeric"`, or `"decimal"`) between a button − and a button +, which remove / add a step
+(1 by default, decimals allowed) within a minimum and a maximum.
 
 ## Demo
 
@@ -20,6 +21,9 @@ A numeric input (`inputmode="numeric"`) between a button − and a button +.
 
 ### Without maximum
 <Canvas of={Counter.WithoutMaximum} />
+
+### Decimal (step 0.5)
+<Canvas of={Counter.Decimal} />
 
 ### With error
 <Canvas of={Counter.WithError} />
@@ -101,15 +105,15 @@ Every other attribute is added to the input. The row (<code>Austral:Form:Row</co
 <twig:Austral:Form:Row typeField="number" name="quantity">
   <twig:block name="label"><twig:Austral:Form:Label tag="label" entitled="Quantity" for="quantity"/></twig:block>
   <twig:block name="before">
-    <twig:Austral:Button htmlTag="button" type="button" hideEntitled="{{ true }}" size="sm" theme="link" entitled="Decrease the value" data-number-subtract="">
+    <twig:Austral:Button htmlTag="button" type="button" hideEntitled="{{ true }}" size="sm" theme="link" entitled="Decrease the value" aria-controls="quantity" data-number-subtract="">
       <twig:block name="picto"><twig:Austral:Picto name="austral-picto/minus"/></twig:block>
     </twig:Austral:Button>
   </twig:block>
   <twig:block name="field">
-    <twig:Austral:Form:Fields:Input type="text" id="quantity" name="quantity" value="1" inputmode="numeric" data-number-min="1" data-number-max="10"/>
+    <twig:Austral:Form:Fields:Input type="text" id="quantity" name="quantity" value="1" inputmode="numeric" data-number-min="1" data-number-max="10" data-number-step="1"/>
   </twig:block>
   <twig:block name="after">
-    <twig:Austral:Button htmlTag="button" type="button" hideEntitled="{{ true }}" size="sm" theme="link" entitled="Increase the value" data-number-add="">
+    <twig:Austral:Button htmlTag="button" type="button" hideEntitled="{{ true }}" size="sm" theme="link" entitled="Increase the value" aria-controls="quantity" data-number-add="">
       <twig:block name="picto"><twig:Austral:Picto name="austral-picto/plus"/></twig:block>
     </twig:Austral:Button>
   </twig:block>
@@ -118,7 +122,7 @@ Every other attribute is added to the input. The row (<code>Austral:Form:Row</co
 
 ## form-bundle
 
-<code>NumberField</code> (<code>NumberType</code>, <code>IntegerType</code> with <code>integer</code>) is rendered as a numeric input; the buttons − and + are given with <code>before</code> and <code>after</code> (HTML, template or Twig component).
+<code>NumberField</code> (<code>NumberType</code>, <code>IntegerType</code> with <code>integer</code>) is rendered by the form theme as this counter, by default, for an integer as for a decimal number: nothing to add. The theme renders the button − (label <code>form.number.subtract</code>) and the button + (label <code>form.number.add</code>, domain <code>austral</code>, en/fr) with <code>aria-controls</code>, disabled with the field, and gives the bounds and the step to the input (<code>data-number-min</code>, <code>data-number-max</code>, <code>data-number-step</code>). The slots <code>before</code> / <code>after</code> of the field stay, between the buttons and the input: − then <code>before</code>, the input, <code>after</code> then +.
 
 <table>
   <thead>
@@ -136,19 +140,42 @@ Every other attribute is added to the input. The row (<code>Austral:Form:Row</co
       <td><code>false</code></td>
       <td><code>IntegerType</code> instead of <code>NumberType</code></td>
     </tr>
+    <tr>
+      <td><code>counter</code></td>
+      <td><code>bool</code></td>
+      <td><code>true</code></td>
+      <td>the buttons − and +; <code>false</code>: the input alone</td>
+    </tr>
+    <tr>
+      <td><code>min</code></td>
+      <td><code>int|float|null</code></td>
+      <td><code>null</code></td>
+      <td>minimum, none when <code>null</code>; checked on the server too (<code>Range</code>, with <code>auto_constraints</code>)</td>
+    </tr>
+    <tr>
+      <td><code>max</code></td>
+      <td><code>int|float|null</code></td>
+      <td><code>null</code></td>
+      <td>maximum, none when <code>null</code>; checked on the server too</td>
+    </tr>
+    <tr>
+      <td><code>step</code></td>
+      <td><code>int|float</code></td>
+      <td><code>1</code></td>
+      <td>value added / removed by the buttons, also for a decimal number (whatever its <code>scale</code>)</td>
+    </tr>
   </tbody>
 </table>
 
 ```php
-$mapper->add(Field\NumberField::create('quantity', [
-    'integer' => true,
-    'attr' => ['inputmode' => 'numeric', 'data-number-min' => 1, 'data-number-max' => 10],
-]));
+$mapper->add(Field\NumberField::create('quantity', ['integer' => true, 'min' => 1, 'max' => 10]));
+$mapper->add(Field\NumberField::create('rating', ['min' => 0, 'max' => 5, 'step' => 0.5]));
+$mapper->add(Field\NumberField::create('price', ['counter' => false]));
 ```
 
 ## JavaScript
 
-`input.js` handles every input whose type is `number` or whose `inputmode` is `numeric`:
+`input.js` handles every input whose type is `number`, whose `inputmode` is `numeric` or `decimal`, or that has `data-number-step`:
 
 <table>
   <thead>
@@ -162,22 +189,32 @@ $mapper->add(Field\NumberField::create('quantity', [
     <tr>
       <td><code>data-number-subtract</code></td>
       <td>button</td>
-      <td>removes 1, disabled at the minimum</td>
+      <td>removes the step, disabled at the minimum</td>
     </tr>
     <tr>
       <td><code>data-number-add</code></td>
       <td>button</td>
-      <td>adds 1, disabled at the maximum</td>
+      <td>adds the step, disabled at the maximum</td>
     </tr>
     <tr>
       <td><code>data-number-min</code></td>
       <td>input</td>
-      <td>minimum, <code>0</code> by default; a smaller value typed is replaced by it</td>
+      <td>minimum, none when empty; a smaller value typed is replaced by it when the input loses the focus</td>
     </tr>
     <tr>
       <td><code>data-number-max</code></td>
       <td>input</td>
-      <td>maximum, none when empty</td>
+      <td>maximum, none when empty; a greater value typed is replaced by it when the input loses the focus</td>
+    </tr>
+    <tr>
+      <td><code>data-number-step</code></td>
+      <td>input</td>
+      <td>step, <code>1</code> by default; decimals allowed (<code>0.5</code>, <code>0.01</code>), the result rounded to its decimals</td>
+    </tr>
+    <tr>
+      <td><code>data-number-decimal-separator</code></td>
+      <td>input</td>
+      <td>decimal separator written, <code>.</code> by default; a value that has a <code>,</code> keeps it</td>
     </tr>
     <tr>
       <td><code>data-collection-remove</code></td>
@@ -187,8 +224,9 @@ $mapper->add(Field\NumberField::create('quantity', [
   </tbody>
 </table>
 
-The buttons are searched in the row (`[data-field]`). Each change dispatches `field::change` on the input, then
-`component::form.change` on the form.
+An input `number` without these attributes uses its attributes `min`, `max` and `step`. An empty value becomes the
+minimum, or `0`. The buttons are searched in the row (`[data-field]`). Each click dispatches `field::change` and the
+native event `change` (bubbles) on the input, then `component::form.change` on the form.
 
 ## Theme variables
 

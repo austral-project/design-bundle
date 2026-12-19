@@ -5,6 +5,8 @@
 {% set afterHtml %}{% block after %}{% endblock %}{% endset %}
 {% set helperHtml %}{% block helper %}{% endblock %}{% endset %}
 {% set errorHtml %}{% block error %}{% endblock %}{% endset %}
+{#- Content at the end of the row, outside div.field-container (e.g. the modal of an upload field) -#}
+{% set outsideHtml %}{% block outside %}{% endblock %}{% endset %}
 
 {% set hasBefore = beforeHtml|length > 0 %}
 {% set hasAfter = afterHtml|length > 0 %}
@@ -79,4 +81,5 @@
       <p id="errors-{{ name }}">{{ errorValue }}</p>
     </div>
   {% endif %}
+  {{ outsideHtml }}
 </{{ tag|default("div") }}>

@@ -75,12 +75,43 @@
     {%- endif -%}
     {%- set before_html = macros.slot(austral.before, form)|trim -%}
     {%- set after_html = macros.slot(austral.after, form)|trim -%}
+    {#- Number field (NumberField of form-bundle) with its counter: a button − at the start of the box before the value and
+     # a button + at the end of the box after it, around the slots before / after of the field; read by input.js
+     # (data-number-subtract / data-number-add, the bounds and the step on the input) -#}
+    {%- set number_counter = austral.field_class == 'numberField' and (austral.widget.counter ?? false) -%}
+    {#- Upload field: the widget renders the field alone, its modal (with the fields of the modal of the field: name of
+     # the file, alternative text...) is rendered at the end of the row, outside div.field-container -#}
+    {%- set upload_modal_html = '' -%}
+    {%- if (type ?? null) == 'file' -%}
+      {%- set widget_vars = widget_vars|merge({upload_part: 'field'}) -%}
+      {%- set deletable = form.parent is not null and form.parent.children[name ~ 'DeleteFile'] is defined -%}
+      {%- set modal_fields_html = form.parent is not null ? macros.upload_modal_fields(form.parent.vars.austral_layout ?? [], name, form.parent) : '' -%}
+      {%- set upload_modal_html -%}
+        <twig:Austral:Form:Fields:Upload part="modal" field="{{ austral ?? null }}" fieldname="{{ name }}" type="{{ type }}" id="{{ id }}" name="{{ full_name }}" required="{{ required }}" disabled="{{ disabled }}" deletable="{{ deletable }}" datas="{{ attr }}" value="{{ value }}">
+          <twig:block name="fields">{{- modal_fields_html -}}</twig:block>
+        </twig:Austral:Form:Fields:Upload>
+      {%- endset -%}
+    {%- endif -%}
+    {#- Phone field (PhoneField of form-bundle): the errors of its hidden fields (international number, country), in its
+     # row. Their inputs are rendered by its widget (form_widget_simple) -#}
+    {%- set phone_errors_html = '' -%}
+    {%- if austral.field_class == 'phoneField' and form.parent is not null -%}
+      {%- set phone_errors_html -%}
+        {%- for hidden_name in [austral.widget.full_field ?? null, austral.widget.country_field ?? null] -%}
+          {%- if hidden_name is not null and form.parent.children[hidden_name] is defined -%}
+            {{- form_errors(form.parent.children[hidden_name]) -}}
+          {%- endif -%}
+        {%- endfor -%}
+      {%- endset -%}
+    {%- endif -%}
     <twig:Austral:Form:Row tag="{{ tag|default('li') }}"
       fieldClassContainer="{{ austral.container_class ?? '' }}"
       class="{{ austral.size ?? '' }}"
       attr="{{ row_attr }}"
       typeField="{{ type_field }}"
       name="{{ name }}"
+      beforeBackground="{{ (austral.before_background ?? false) ? true : false }}"
+      afterBackground="{{ (austral.after_background ?? false) ? true : false }}"
       animateLabel="{{ type_field != 'toggle' }}"
       labelPosition="{{ label_position }}"
       disabled="{{ disabled }}"
@@ -101,12 +132,23 @@
       </twig:block>
       <twig:block name="error">
         {{- form_errors(form) -}}
+        {{- phone_errors_html -}}
       </twig:block>
       <twig:block name="before">
+        {%- if number_counter -%}
+          <twig:Austral:Button htmlTag="button" type="button" hideEntitled="{{ true }}" size="sm" theme="link" entitled="{{ 'form.number.subtract'|trans({}, 'austral') }}" disabled="{{ disabled }}" aria-controls="{{ id }}" data-number-subtract="">
+            <twig:block name="picto"><twig:Austral:Picto name="austral-picto/minus"/></twig:block>
+          </twig:Austral:Button>
+        {%- endif -%}
         {{- before_html|raw -}}
       </twig:block>
       <twig:block name="after">
-        {%- if after_html -%}
+        {%- if number_counter -%}
+          {{- after_html|raw -}}
+          <twig:Austral:Button htmlTag="button" type="button" hideEntitled="{{ true }}" size="sm" theme="link" entitled="{{ 'form.number.add'|trans({}, 'austral') }}" disabled="{{ disabled }}" aria-controls="{{ id }}" data-number-add="">
+            <twig:block name="picto"><twig:Austral:Picto name="austral-picto/plus"/></twig:block>
+          </twig:Austral:Button>
+        {%- elseif after_html -%}
           {{- after_html|raw -}}
         {%- elseif austral.field_class == 'passwordField' -%}
           <twig:Austral:Button htmlTag="button" type="button" class="password-toggle" hideEntitled="{{ true }}" theme="ghost" data-password-toggle="#{{ id }}">
@@ -125,6 +167,9 @@
         {%- else -%}
           {{- form_help(form) -}}
         {%- endif -%}
+      </twig:block>
+      <twig:block name="outside">
+        {{- upload_modal_html -}}
       </twig:block>
     </twig:Austral:Form:Row>
   {%- else -%}
@@ -195,13 +240,46 @@
     {%- endif -%}
   {%- endfor -%}
   {%- if type == 'file' -%}
+    {%- import _self as macros -%}
     {#- The file can be deleted when the form has its input of deletion (<name>DeleteFile, entity-file-bundle) -#}
     {%- set deletable = form.parent is not null and form.parent.children[name ~ 'DeleteFile'] is defined -%}
-    <twig:Austral:Form:Fields:Upload field="{{ austral ?? null }}" fieldname="{{ name }}" type="{{ type }}" id="{{ id }}" name="{{ full_name }}" required="{{ required }}" disabled="{{ disabled }}" deletable="{{ deletable }}" datas="{{ attr }}" value="{{ value }}"/>
+    {#- In an Austral row (form_row), upload_part is "field": the row renders the modal at its end. Otherwise ("all"),
+     # the field and its modal here. The fields of the modal of the field (popup-editor-<name> of entity-file-bundle:
+     # name of the file, alternative text...) are in the modal of the upload, rendered before it: the blocks of a
+     # component do not see the macros -#}
+    {%- set upload_part = upload_part ?? 'all' -%}
+    {%- set modal_fields_html = upload_part == 'all' and form.parent is not null ? macros.upload_modal_fields(form.parent.vars.austral_layout ?? [], name, form.parent) : '' -%}
+    <twig:Austral:Form:Fields:Upload part="{{ upload_part }}" field="{{ austral ?? null }}" fieldname="{{ name }}" type="{{ type }}" id="{{ id }}" name="{{ full_name }}" required="{{ required }}" disabled="{{ disabled }}" deletable="{{ deletable }}" datas="{{ attr }}" value="{{ value }}">
+      <twig:block name="fields">{{- modal_fields_html -}}</twig:block>
+    </twig:Austral:Form:Fields:Upload>
   {%- elseif type == 'hidden' -%}
     {#- The input alone, without box (no div.field): its row, if any, is given by hidden_row -#}
     {{- block('base_form_widget_simple') -}}
+  {%- elseif (austral.field_class ?? null) == 'phoneField' -%}
+    {#- Phone field (PhoneField of form-bundle): the input of the number (data-phone, the key common to the three inputs,
+     # and the default country), then its hidden fields (international number, country) with the same key, read by
+     # phone.js. They are rendered here, in the row of the field: form_rest() does not render them again -#}
+    {%- import _self as macros -%}
+    {%- set phone = austral.widget ?? {} -%}
+    {%- set phone_key = phone.key ?? id -%}
+    {%- set attr = attr|merge({'data-phone': phone_key}) -%}
+    {%- if phone.default_country ?? null -%}
+      {%- set attr = attr|merge({'data-phone-default-country': phone.default_country}) -%}
+    {%- endif -%}
+    <twig:Austral:Form:Fields:Input field="{{ austral }}" type="{{ type }}" id="{{ id }}" name="{{ full_name }}" required="{{ required }}" disabled="{{ disabled }}" datas="{{ attr }}" value="{{ value }}"/>
+    {%- if form.parent is not null -%}
+      {{- macros.phone_hidden(form.parent, phone.full_field ?? null, 'data-phone-full', phone_key) -}}
+      {{- macros.phone_hidden(form.parent, phone.country_field ?? null, 'data-phone-country', phone_key) -}}
+    {%- endif -%}
   {%- else -%}
+    {%- if (austral.field_class ?? null) == 'numberField' and (austral.widget.counter ?? false) -%}
+      {#- Number field with its counter (NumberField of form-bundle): its bounds and its step, read by input.js -#}
+      {%- set attr = attr|merge({
+        'data-number-min': austral.widget.min ?? null,
+        'data-number-max': austral.widget.max ?? null,
+        'data-number-step': austral.widget.step ?? null,
+      }|filter(number => number is not null)) -%}
+    {%- endif -%}
     <twig:Austral:Form:Fields:Input field="{{ austral ?? null }}" type="{{ type }}" id="{{ id }}" name="{{ full_name }}" required="{{ required }}" disabled="{{ disabled }}" datas="{{ attr }}" value="{{ value }}"/>
   {%- endif -%}
 {%- endblock form_widget_simple -%}
@@ -365,6 +443,10 @@
     wysiwyg
   {%- elseif austral.field_class == 'colorField' -%}
     color-picker
+  {%- elseif austral.field_class == 'phoneField' -%}
+    phone
+  {%- elseif austral.field_class == 'numberField' and (widget.counter ?? false) -%}
+    number
   {%- else -%}
     {{- block_prefixes|length > 3 ? block_prefixes[2] : (block_prefixes[1] ?? '') -}}
   {%- endif -%}
@@ -398,6 +480,9 @@
         {{- austral.children(node.children, form) -}}
       </ul>
     </li>
+  {%- elseif node.type == 'modal' and node.fieldname is not empty and form.children[node.fieldname] is defined and 'file' in form.children[node.fieldname].vars.block_prefixes -%}
+    {#- The modal of an upload field (the editor of the file of entity-file-bundle): its fields are rendered in the modal
+     # of the upload (form_widget_simple), not here -#}
   {%- elseif node.type == 'modal' -%}
     {#- A modal of a field (fieldname, e.g. the editor of an upload added by entity-file-bundle) has no button of its
      # own: the field opens it. At the root of the form, the modal is not in a li (it is not in a list). -#}
@@ -434,6 +519,30 @@
         {{- form_row(form[name], {tag: 'div'}) -}}
       {%- endfor -%}
     </li>
+  {%- endif -%}
+{%- endmacro %}
+
+{#- The rows of the fields of the modal of the upload field "fieldname" (node modal whose fieldname it is, at any depth
+ # of the layout), for the modal of Austral:Form:Fields:Upload -#}
+{% macro upload_modal_fields(nodes, fieldname, form) -%}
+  {%- import _self as austral -%}
+  {%- for node in nodes -%}
+    {%- if node is iterable -%}
+      {%- if (node.type ?? null) == 'modal' and (node.fieldname ?? null) == fieldname -%}
+        {{- austral.children(node.children, form) -}}
+      {%- else -%}
+        {{- austral.upload_modal_fields(node.children ?? [], fieldname, form) -}}
+      {%- endif -%}
+    {%- endif -%}
+  {%- endfor -%}
+{%- endmacro %}
+
+{#- A hidden field of a phone field (international number, country), sibling of the input in "parent", with the key of the
+ # input in the attribute data_name (data-phone-full, data-phone-country). Nothing without this field -#}
+{% macro phone_hidden(parent, name, data_name, key) -%}
+  {%- if name is not null and parent.children[name] is defined -%}
+    {%- set hidden = parent.children[name] -%}
+    {{- form_widget(hidden, {attr: hidden.vars.attr|merge({(data_name): key})}) -}}
   {%- endif -%}
 {%- endmacro %}
 
