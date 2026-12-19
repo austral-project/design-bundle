@@ -33,6 +33,11 @@ services:
     tags:
       - { name: kernel.reset, method: reset }
 
+  ##### Selects of an entity created or edited in a modal: the form theme renders the shared modal once by request.
+  Austral\DesignBundle\EntityModal\EntityModalTracker:
+    tags:
+      - { name: kernel.reset, method: reset }
+
   ##### Twig components (symfony/ux-twig-component): declared only by their tag (no #[AsTwigComponent] attribute, no
   ##### autoconfiguration); without expose_public_props, the public properties are not passed to the template.
   ##### Templates: templates/components/<component>/, the folders of src/Twig/Components in lowercase kebab-case.
@@ -78,6 +83,12 @@ services:
   Austral\DesignBundle\Twig\Components\Form\Fields\CollectionEntry:
     tags:
       - { name: twig.component, key: 'Austral:Form:Fields:CollectionEntry', template: '@AustralDesign/components/form/fields/collection-entry.html.twig', expose_public_props: true }
+
+  Austral\DesignBundle\Twig\Components\Form\Fields\EntityModal:
+    arguments:
+      $tracker: '@Austral\DesignBundle\EntityModal\EntityModalTracker'
+    tags:
+      - { name: twig.component, key: 'Austral:Form:Fields:EntityModal', template: '@AustralDesign/components/form/fields/entity-modal.html.twig', expose_public_props: true }
 
   Austral\DesignBundle\Twig\Components\Form\Fields\Input:
     tags:

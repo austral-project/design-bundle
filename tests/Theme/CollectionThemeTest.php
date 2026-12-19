@@ -95,6 +95,31 @@ final class CollectionThemeTest extends KernelTestCase
   }
 
   /**
+   * @return iterable<string, array{array<string, mixed>, bool}>
+   */
+  public static function embeddedCollections(): iterable
+  {
+    yield 'fixed: no add, delete nor sort' => [['allow' => ['add' => false, 'delete' => false], 'sortable' => false], true];
+    yield 'with add' => [['allow' => ['add' => true, 'delete' => false], 'sortable' => false], false];
+    yield 'with delete' => [['allow' => ['add' => false, 'delete' => true], 'sortable' => false], false];
+    yield 'sortable' => [['allow' => ['add' => false, 'delete' => false], 'sortable' => true], false];
+  }
+
+  /**
+   * A fixed collection (no entry added, deleted nor sorted) is embedded in the parent form.
+   *
+   * @param array<string, mixed> $widget
+   */
+  #[DataProvider('embeddedCollections')]
+  public function testAFixedCollectionIsEmbedded(array $widget, bool $embedded): void
+  {
+    $html = $this->render(['first'], $widget + ['button' => null, 'prototype_name' => '__name__'], false);
+
+    $classes = (string) self::xpath($html)->evaluate('string(//*[@data-collection]/@class)');
+    self::assertSame($embedded, \in_array('collection-embed-fields-embedded', explode(' ', $classes), true), $classes);
+  }
+
+  /**
    * @param list<string>         $data
    * @param array<string, mixed> $widget
    */

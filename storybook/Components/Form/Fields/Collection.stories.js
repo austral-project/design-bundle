@@ -39,7 +39,7 @@ export default {
         <twig:Austral:Form:Row tag="div" name="items" typeField="collection">
           <twig:block name="label_external"><twig:Austral:Form:Label tag="label" entitled="{{ label }}"/></twig:block>
           <twig:block name="field">
-            <twig:Austral:Form:Fields:Collection id="story_items" name="items" sortable="{{ entriesSortable }}" addLabel="{{ addEntryLabel ?: null }}" hasEntries="{{ true }}">
+            <twig:Austral:Form:Fields:Collection id="story_items" name="items" sortable="{{ entriesSortable }}" addLabel="{{ addEntryLabel ?: null }}" hasEntries="{{ true }}" embedded="{{ embedded }}">
               <twig:block name="entries">${entry("0", "Homepage")}${entry("1", "News")}</twig:block>
               ${args.withAdd ? `<twig:block name="prototype">${entry("__name__", "")}</twig:block>` : ""}
             </twig:Austral:Form:Fields:Collection>
@@ -87,6 +87,12 @@ const argTypes = {
     control: {type: 'boolean'},
     table: {type: {summary: 'boolean'}, defaultValue: {summary: false}},
   },
+  embedded: {
+    name: 'Embedded',
+    description: 'A fixed collection: its entries are part of the parent form, without the box of the collection (embedded)',
+    control: {type: 'boolean'},
+    table: {type: {summary: 'boolean'}, defaultValue: {summary: false}},
+  },
 };
 
 const args = {
@@ -96,6 +102,7 @@ const args = {
   addEntryLabel: "Add a page",
   entriesSortable: true,
   entriesDeletable: true,
+  embedded: false,
 };
 
 export const Default = {
@@ -108,4 +115,10 @@ export const WithoutAdd = {
   tags:     ['autodocs'],
   argTypes: argTypes,
   args:     {...args, withAdd: false, entriesSortable: false, entriesDeletable: false},
+};
+
+export const Embedded = {
+  tags:     ['autodocs'],
+  argTypes: argTypes,
+  args:     {...args, withAdd: false, entriesSortable: false, entriesDeletable: false, embedded: true},
 };

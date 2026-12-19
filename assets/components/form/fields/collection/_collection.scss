@@ -148,6 +148,31 @@ $collection-mobile: (
       margin: 0;
     }
 
+    // Embedded (a fixed collection: no entry added, deleted nor sorted): its entries are part of the parent form,
+    // without the box of the collection nor the separators of its entries
+    > .field-content:has(> .collection-embed-fields-embedded) {
+      background: transparent;
+    }
+    .collection-embed-fields-embedded {
+      > .collection-embed-forms {
+        gap: var(--margin-md);
+        padding: 0;
+        margin: 0;
+        background: transparent;
+        > .collection-embed-element {
+          margin: 0;
+          padding: 0;
+          > .hover {
+            padding-bottom: 0;
+            border-bottom: 0;
+            .fieldset-content {
+              padding: 0;
+            }
+          }
+        }
+      }
+    }
+
     .collection-embed-element {
       &:hover {
         > .hover {

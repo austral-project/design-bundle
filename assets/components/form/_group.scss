@@ -61,6 +61,17 @@ $group: (
   gap: var(--group-title-gap);
   width: 100%;
 
+  &:first-child {
+    > .title-area {
+      padding-top: 0;
+    }
+
+  }
+  > .title-area {
+    padding-bottom: var(--group-title-padding-bottom, var(--margin-xs));
+    padding-top: var(--group-title-padding-top, 2rem);
+  }
+
   // Row: children side by side, a vertical line (separator) between them
   &.group-row {
     > .fields-rows-container {
@@ -131,10 +142,12 @@ $group: (
 
   &.card-content {
     > .fields-rows-container {
+      border-bottom: 0;
       > .field-row {
         @include flex.direction(column);
         @include flex.align(flex-start);
         @include flex.justify-content(flex-start);
+        border-bottom: 0;
         > label {
           flex: none;
         }

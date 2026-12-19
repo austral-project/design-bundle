@@ -70,6 +70,10 @@ form:
     search:                                     Rechercher un choix
     no_results:                                 Aucun résultat
     no_choices:                                 Aucun choix disponible
+    create:                                     Créer un élément
+    edit:                                       Modifier l'élément choisi
+    edit_value:                                 "Modifier « %label% »"
+    modal:                                      Élément
   upload:
     extensions:                                 "Formats acceptés : %extensions%"
     min_width:                                  "Largeur minimale : %size% px"

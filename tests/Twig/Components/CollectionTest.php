@@ -61,6 +61,7 @@ final class CollectionTest extends KernelTestCase
     self::assertSame([], $collection['templates']);
     self::assertSame('__name__', $collection['prototypeName']);
     self::assertFalse($collection['hasEntries']);
+    self::assertFalse($collection['embedded']);
 
     $entry = new CollectionEntry()->preMount(['entryId' => 0]);
     self::assertSame('0', $entry['entryId'], 'The key of an entry of a list.');
@@ -167,6 +168,20 @@ final class CollectionTest extends KernelTestCase
     self::assertSame('Ajouter', trim($xpath->evaluate('string(//button[@data-collection-add][1]//*[contains(@class, "entitled")])')), 'Translated labels by default.');
     self::assertSame('Supprimer', trim($xpath->evaluate('string(//button[@data-delete]//*[contains(@class, "entitled")])')));
     self::assertSame('Déplacer', trim($xpath->evaluate('string(//button[contains(@class, "sortable-handle")]//*[contains(@class, "entitled")])')));
+  }
+
+  /**
+   * A fixed collection (embedded): its entries are part of the parent form, the class removes the box.
+   */
+  public function testAnEmbeddedCollection(): void
+  {
+    $embedded = '//div[@id="form_items-content-embed"][contains(concat(" ", normalize-space(@class), " "), " collection-embed-fields-embedded ")]';
+
+    $xpath = $this->render('<twig:Austral:Form:Fields:Collection id="form_items" name="items" embedded="{{ true }}"/>');
+    self::assertSame(1, $xpath->query($embedded)->length);
+
+    $xpath = $this->render('<twig:Austral:Form:Fields:Collection id="form_items" name="items"/>');
+    self::assertSame(0, $xpath->query($embedded)->length, 'Not embedded by default.');
   }
 
   private function render(string $template, string $locale = 'en'): \DOMXPath

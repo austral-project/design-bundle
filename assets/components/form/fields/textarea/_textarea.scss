@@ -127,6 +127,10 @@ $wysiwyg-mobile: (
     label {
       top:0;
     }
+    .field-after,
+    .field-before {
+      height: 100%;
+    }
   }
   &.field-container-type-wysiwyg {
     .field-content {

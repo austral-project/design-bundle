@@ -1,0 +1,23 @@
+{#
+  Modal of the selects of an entity (data-entity-create, data-entity-edit on the select), shared by the selects of the
+  page: everything is in a <template> (inert, rendered once by request), the script of the select
+  (assets/components/form/fields/select/entity-modal.js) clones the modal for each level of nested modals, adds it to
+  the body and loads the form of the URL in its content.
+  data-entity-modal-template (JSON): modal (prefix of the ids of the modals cloned).
+  The modal: an Austral:Modal "full", empty (data-entity-modal-dialog), named by the title of the form loaded
+  (aria-labelledby), else by its aria-label.
+  The other template: the button "edit" of a value of a multiple select (data-entity-modal-value-template), its label
+  in data-entity-modal-label (%label%: the label of the value).
+#}
+{%- set entity_modal_options = {modal: modalId} -%}
+{%- set entity_modal_edit_label = 'form.select.edit_value'|trans({}, 'austral') -%}
+{%- if this.hasTemplate -%}
+  <template data-entity-modal-template="{{ entity_modal_options|json_encode }}">
+    <twig:Austral:Modal modalId="{{ modalId }}" theme="full" hasLoader="{{ false }}" classValue="entity-modal" aria-label="{{ 'form.select.modal'|trans({}, 'austral') }}" data-entity-modal-dialog=""/>
+    <template data-entity-modal-value-template="">
+      <twig:Austral:Button htmlTag="button" type="button" hideEntitled="{{ true }}" size="xs" theme="link" class="field-select-entity-value" entitled="{{ entity_modal_edit_label }}" data-entity-modal-label="{{ entity_modal_edit_label }}" data-entity-modal-value="">
+        <twig:block name="picto"><twig:Austral:Picto name="austral-picto/edit"/></twig:block>
+      </twig:Austral:Button>
+    </template>
+  </template>
+{%- endif -%}

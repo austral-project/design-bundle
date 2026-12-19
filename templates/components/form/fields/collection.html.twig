@@ -1,9 +1,10 @@
 {#
   Collection (CollectionEmbedField of form-bundle): the entries and the buttons that add one above and below them, read
   by collection.js (data-collection: keyname and templates; data-collection-container, data-collection-add,
-  data-replace-id). With sortable, the entries are sorted by sortable.js (handle .sortable-handle, the input
-  data-collection-sortabled of an entry). Without template, no button "add"; the button below the entries is hidden
-  without entry (toggle-view, shown by collection.js).
+  data-replace-id). Embedded (a fixed collection), the class collection-embed-fields-embedded renders the entries as
+  part of the parent form, without box. With sortable, the entries are sorted by sortable.js (handle
+  .sortable-handle, the input data-collection-sortabled of an entry). Without template, no button "add"; the button
+  below the entries is hidden without entry (toggle-view, shown by collection.js).
   Blocks:
     entries    The entries (Austral:Form:Fields:CollectionEntry). In this block, a variable that has the name of a prop
                of the collection (id, name, sortable...) reads the prop.
@@ -13,7 +14,7 @@
 {%- set collection_add_label = addLabel ?? "form.collection.add"|trans({}, "austral") -%}
 {%- set prototype_html -%}{%- block prototype -%}{%- endblock -%}{%- endset -%}
 {%- set entry_templates = prototype_html|trim is not empty ? templates|merge({(name): prototype_html|trim}) : templates -%}
-<div id="{{ id }}-content-embed" class="collection-embed-fields collection-embed-fields-master" data-collection="{{ this.options|merge({templates: entry_templates})|json_encode }}" {{ attributes }}>
+<div id="{{ id }}-content-embed" class="collection-embed-fields collection-embed-fields-master{{ embedded ? ' collection-embed-fields-embedded' }}" data-collection="{{ this.options|merge({templates: entry_templates})|json_encode }}" {{ attributes }}>
   {%- if entry_templates is not empty -%}
     <div class="collections-add-content add-new-collection-embed top">
       <twig:Austral:Button theme="link" color="secondary" htmlTag="button" full="{{ true }}" size="sm" type="button" entitled="{{ collection_add_label }}" data-collection-add="{{ name }}">

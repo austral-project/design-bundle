@@ -1,0 +1,32 @@
+/*!
+ * This file is part of the Austral Design Bundle package.
+ *
+ * (c) Austral <support@austral.dev>
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+@use "./../../../../styles/mixin/flex" as flex;
+
+// -------------------------------------------------------------------
+// Select of an entity created or edited in a modal (entity-modal.js): the button "edit" of each value of a multiple
+// select, next to its button "remove"; the button "edit" of a single select (after the box of the row) hidden without
+// value. Layout only: the buttons are Austral:Button.
+// -------------------------------------------------------------------
+
+.field-container {
+  .field-select {
+    .choices__item {
+      > .field-select-entity-value {
+        @include flex.flex(none);
+        margin-left: auto;
+      }
+    }
+  }
+  .field-select-entity,
+  .field-select-entity-value {
+    &[hidden] {
+      display: none !important;
+    }
+  }
+}

@@ -63,7 +63,7 @@ $content-link-disable: var(--section-base-lg);
 
 $content-interactive: var(--section-base-md);
 $content-interactive-hover: var(--section-neutral-dark);
-$content-interactive-active: var(--section-color-1-md);
+$content-interactive-active: var(--section-color-1-sg);
 $content-interactive-active-hover: var(--section-color-1-sg);
 $content-interactive-disable: var(--section-base-lg);
 
@@ -96,9 +96,6 @@ $form-choice-list-separator-color: var(--section-background-color);
 $form-select-border-color: var(--section-background-color);
 $form-upload-border-color: var(--section-background-color);
 $form-wysiwyg-border-color: var(--section-background-color);
-$form-switcher-solid-border-color: var(--section-background-color);
-$form-switcher-soft-background-color: var(--color-1-10);
-$form-switcher-underline-background-color: var(--color-1-10);
 $group-card-row-item-background-color: var(--neutral-light);
 $group-card-separator-color: var(--section-background-color);
 

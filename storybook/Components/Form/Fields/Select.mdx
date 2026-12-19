@@ -30,6 +30,12 @@ A select enhanced by Choices.js (`Austral:Form:Fields:Select`), in a row `typeFi
 ### With error
 <Canvas of={Select.WithError} />
 
+### With an entity created or edited in a modal
+<Canvas of={Select.WithEntityModal} />
+
+### With an entity created or edited in a modal, multiple
+<Canvas of={Select.WithEntityModalMultiple} />
+
 ## Twig component
 
 <code>Austral:Form:Fields:Select</code>: a <code>&lt;select&gt;</code> with Choices.js, in a row <code>typeField=&quot;select&quot;</code>. The block <code>choices</code> replaces the options. An empty option is added when the select is not required.
@@ -283,6 +289,26 @@ gives `searchEnabled`, `searchResultLimit`, `placeholder`, `placeholderValue`, `
 
 The dropdown opens at `--field-dropdown-gap` (1rem) under the box of the field, as the panels of the datepicker and of
 the timepicker.
+
+### Entity created or edited in a modal
+
+`EntityField` of form-bundle with `allow.create` / `allow.edit`: the URLs of the modal on the select
+(`data-entity-create`, `data-entity-edit` with `__id__` for the value). The form theme adds in the block `after` of
+the row a button "edit" (single select, hidden without value: `data-entity-modal="edit"`) and a button "create"
+(`data-entity-modal="create"`), read with the select of their row (its id in `aria-controls`), and in its block
+`outside` <code>Austral:Form:Fields:EntityModal</code>: a `<template data-entity-modal-template>` with an empty
+<code>Austral:Modal</code>, rendered once by request. Each value of a multiple select has its own button "edit"
+(`data-entity-modal-value`), added by `select.js` to the template of the values of Choices.js, in the same stop of the
+tabulation as the buttons "remove" (the arrows move between them).
+
+`entity-modal.js` (`EntityModal`) clones the modal of the template for each level of nested modals (its own id), adds
+it to the body and loads the URL in it (GET, JSON `{status: "success", templateHtml}`); the form of the content is
+sent by `form-ajax.js`. The modal is named by the first title of its content. The event `entity-field::saved`
+(`{id, label, create}`) is for the select of the modal on top only: `create`, the option added and chosen; else, the
+label of the option and of its value changed. Closed, the modal is removed from the page.
+
+Only the URLs of the same origin (http, https, without credentials) are loaded, the value is encoded in the URL, there is no modal "edit"
+without value; the label is text (escaped for Choices.js).
 
 ## Theme variables
 

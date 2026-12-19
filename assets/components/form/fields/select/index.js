@@ -7,6 +7,8 @@
  * file that was distributed with this source code.
  */
 import Select from './select.js';
+import EntityModal from './entity-modal.js';
 export {
-  Select
+  Select,
+  EntityModal
 };

@@ -19,6 +19,11 @@ replaced by a new one (`collection.js`); with `sortable`, the entries are sorted
 ### Without add, sort and delete
 <Canvas of={Collection.WithoutAdd} />
 
+### Embedded
+A fixed collection (e.g. one entry by domain): its entries are part of the parent form, without the box of the
+collection. The form theme sets <code>embedded</code> when the entries cannot be added, deleted nor sorted.
+<Canvas of={Collection.Embedded} />
+
 ## Twig components
 
 ### Austral:Form:Fields:Collection
@@ -81,6 +86,12 @@ rendered only with a template. Block <code>entries</code>: the entries. Every ot
       <td><code>bool</code></td>
       <td><code>false</code></td>
       <td>the collection has entries: the button "add" below them is shown (then toggled by <code>collection.js</code>)</td>
+    </tr>
+    <tr>
+      <td><code>embedded</code></td>
+      <td><code>bool</code></td>
+      <td><code>false</code></td>
+      <td>a fixed collection (no entry added, deleted nor sorted): class <code>collection-embed-fields-embedded</code>, its entries are part of the parent form, without the box of the collection; set by the form theme when <code>allow.add</code>, <code>allow.delete</code> and <code>sortable</code> are off</td>
     </tr>
   </tbody>
 </table>

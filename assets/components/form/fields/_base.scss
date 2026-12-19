@@ -196,6 +196,13 @@
     @include flex.align-content(center);
     @include global.transition-default();
 
+    .is-negative {
+      --font-color: var(--color-5-500);
+      .counter {
+        @extend .font;
+      }
+    }
+
     .picto {
       display:block;
       height: 1.4rem;

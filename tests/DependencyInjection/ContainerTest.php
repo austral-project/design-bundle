@@ -14,9 +14,11 @@ declare(strict_types=1);
 namespace Austral\DesignBundle\Tests\DependencyInjection;
 
 use Austral\DesignBundle\DependencyInjection\AustralDesignExtension;
+use Austral\DesignBundle\EntityModal\EntityModalTracker;
 use Austral\DesignBundle\Picto\PictoProviderInterface;
 use Austral\DesignBundle\Picto\PictoSelectorTracker;
 use Austral\DesignBundle\Tests\Fixtures\ProviderFixture;
+use Austral\DesignBundle\Twig\Components\Form\Fields\EntityModal;
 use Austral\DesignBundle\Twig\Components\Form\Fields\Picto as PictoField;
 use Austral\DesignBundle\Twig\Components\Form\Fields\PictoSelector;
 use Austral\DesignBundle\Twig\Components\Picto\Picto as PictoComponent;
@@ -54,6 +56,7 @@ final class ContainerTest extends TestCase
     self::COMPONENT_NAMESPACE.'Form\\Fields\\ChoiceList' => ['Austral:Form:Fields:ChoiceList', '@AustralDesign/components/form/fields/choice-list.html.twig'],
     self::COMPONENT_NAMESPACE.'Form\\Fields\\Collection' => ['Austral:Form:Fields:Collection', '@AustralDesign/components/form/fields/collection.html.twig'],
     self::COMPONENT_NAMESPACE.'Form\\Fields\\CollectionEntry' => ['Austral:Form:Fields:CollectionEntry', '@AustralDesign/components/form/fields/collection-entry.html.twig'],
+    self::COMPONENT_NAMESPACE.'Form\\Fields\\EntityModal' => ['Austral:Form:Fields:EntityModal', '@AustralDesign/components/form/fields/entity-modal.html.twig'],
     self::COMPONENT_NAMESPACE.'Form\\Fields\\Input' => ['Austral:Form:Fields:Input', '@AustralDesign/components/form/fields/input.html.twig'],
     self::COMPONENT_NAMESPACE.'Form\\Fields\\Picker' => ['Austral:Form:Fields:Picker', '@AustralDesign/components/form/fields/picker.html.twig'],
     self::COMPONENT_NAMESPACE.'Form\\Fields\\Picto' => ['Austral:Form:Fields:Picto', '@AustralDesign/components/form/fields/picto.html.twig'],
@@ -253,6 +256,14 @@ final class ContainerTest extends TestCase
 
     self::assertSame([['method' => 'reset']], $container->getDefinition(PictoSelectorTracker::class)->getTag('kernel.reset'));
     self::assertSame(PictoSelectorTracker::class, (string) $container->getDefinition(PictoField::class)->getArgument('$selectorTracker'));
+  }
+
+  public function testTheModalOfTheEntitiesIsRenderedOnceByRequest(): void
+  {
+    $container = self::loadExtension();
+
+    self::assertSame([['method' => 'reset']], $container->getDefinition(EntityModalTracker::class)->getTag('kernel.reset'));
+    self::assertSame(EntityModalTracker::class, (string) $container->getDefinition(EntityModal::class)->getArgument('$tracker'));
   }
 
   /**

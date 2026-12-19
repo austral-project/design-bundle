@@ -8,7 +8,7 @@
  */
 import { Input, PasswordToggle, Phone, Counter, RefreshValue } from './input';
 import { Choice, ChoiceList, Switcher, Toggle } from './choice';
-import { Select } from './select';
+import { Select, EntityModal } from './select';
 import { Textarea, Wysiwyg } from './textarea';
 import { Datepicker } from './datepicker';
 import { Timepicker } from './timepicker';
@@ -31,6 +31,7 @@ export {
   Toggle,
 
   Select,
+  EntityModal,
 
   Textarea,
   Wysiwyg,

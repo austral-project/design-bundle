@@ -38,7 +38,7 @@ const argTypes = {
     control: {type: 'boolean'},
     table: {type: {summary: 'boolean'}, defaultValue: {summary: false}},
   },
-  ...hidden("choices", "beforeValue", "beforeBackground", "afterValue", "afterBackground"),
+  ...hidden("choices", "entityDatas", "beforeValue", "beforeBackground", "afterValue", "afterBackground"),
 };
 
 const args = {
@@ -101,4 +101,52 @@ export const WithError = {
   tags:     ['autodocs'],
   argTypes: argTypes,
   args:     {...args, id: "select_error", name: "select_error", errorValue: "Error message"},
+};
+
+// Select of an entity created or edited in a modal (EntityField of form-bundle with allow.create / allow.edit): the
+// URLs on the select (data-entity-create, data-entity-edit), the buttons of the form theme in the block "after" of the
+// row and the shared modal (Austral:Form:Fields:EntityModal) in its block "outside". Without server here: the URLs are
+// examples, the modal does not open.
+const entityDatas = {
+  'data-entity-create': '/admin/category/create?view=modal',
+  'data-entity-edit': '/admin/category/__id__/edit?view=modal',
+};
+
+const entityRender = (args) => ({
+  template: twig`
+    <div class="area-container area-storybook-demo {{ sectionTheme }}">
+      <twig:Austral:Form:Row tag="div" name="{{ name }}" typeField="choice" required="{{ required }}" disabled="{{ disabled }}" errorValue="{{ errorValue }}" helperValue="{{ helperValue }}">
+        ${labelBlock(args)}
+        <twig:block name="field">
+          <twig:Austral:Form:Fields:Select id="{{ id }}" name="{{ name }}" required="{{ required }}" disabled="{{ disabled }}" value="{{ value }}" multiple="{{ multiple }}" choices="{{ choices }}" datas="{{ entityDatas }}"/>
+        </twig:block>
+        <twig:block name="after">
+          {% if not multiple %}
+            <twig:Austral:Button htmlTag="button" type="button" hideEntitled="{{ true }}" size="sm" theme="link" class="field-select-entity" entitled="Edit the item chosen" aria-label="Edit the item chosen" disabled="{{ disabled }}" aria-controls="{{ id }}" data-entity-modal="edit">
+              <twig:block name="picto"><twig:Austral:Picto name="austral-picto/edit"/></twig:block>
+            </twig:Austral:Button>
+          {% endif %}
+          <twig:Austral:Button htmlTag="button" type="button" hideEntitled="{{ true }}" size="sm" theme="link" class="field-select-entity" entitled="Create an item" aria-label="Create an item" disabled="{{ disabled }}" aria-controls="{{ id }}" data-entity-modal="create">
+            <twig:block name="picto"><twig:Austral:Picto name="austral-picto/plus"/></twig:block>
+          </twig:Austral:Button>
+        </twig:block>
+        <twig:block name="outside">
+          <twig:Austral:Form:Fields:EntityModal/>
+        </twig:block>
+      </twig:Austral:Form:Row>
+    </div>`
+});
+
+export const WithEntityModal = {
+  tags:     ['autodocs'],
+  argTypes: argTypes,
+  args:     {...args, id: "select_entity", name: "select_entity", label: "Category", value: "value-1", entityDatas: entityDatas},
+  render:   entityRender,
+};
+
+export const WithEntityModalMultiple = {
+  tags:     ['autodocs'],
+  argTypes: argTypes,
+  args:     {...args, id: "select_entity_multiple", name: "select_entity_multiple[]", label: "Categories", value: "value-1", multiple: true, entityDatas: entityDatas},
+  render:   entityRender,
 };

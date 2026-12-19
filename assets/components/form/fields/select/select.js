@@ -7,6 +7,7 @@
  * file that was distributed with this source code.
  */
 import {abstractField, DomEventManager, LibLoader} from "@austral/design";
+import EntityModal from "./entity-modal.js";
 
 export default class Select extends abstractField {
 
@@ -86,10 +87,19 @@ export default class Select extends abstractField {
     }
     this.initialValue = this.element.value;
     this.toggleElementsView(this.element.value);
+    // A multiple select of an entity edited in a modal (data-entity-edit): a button "edit" on each value (EntityModal).
+    // The options come from JSON (data-select-options): they never have a function callbackOnCreateTemplates
+    const entityEdit = this.element.multiple && this.element.hasAttribute("data-entity-edit");
+    if (entityEdit) {
+      this.options['callbackOnCreateTemplates'] = EntityModal.valueTemplates(Choices);
+    }
     this.choices = new Choices(this.element, this.options);
     this.choicesElement = this.element.closest(".choices")
     if (this.element.multiple) {
       this.initMultipleAccessibility();
+    }
+    if (entityEdit) {
+      EntityModal.listenValues(this);
     }
     this.viewByChoice = null;
     this.addEventListenerChoice();
@@ -142,9 +152,10 @@ export default class Select extends abstractField {
    * Keyboard and screen readers of a multiple select (3.1 rendering: the search and the choices on the left, the values
    * on the right). Tab: the search first (the arrows move in the choices, Enter adds one), then the buttons of the
    * values, one stop (the arrows move between them, Enter or Space removes the value), then the next field. The buttons
-   * are named with the label of their value, the list of the values and the search are named (data-select-labels:
-   * remove, values, search, translated by the template). After a removal, the focus goes to the button of the next
-   * value, else of the previous one, else to the search.
+   * "edit" of the values of an entity edited in a modal (EntityModal) are in the same stop, before the button "remove"
+   * of their value (Enter or Space opens the modal). The buttons are named with the label of their value, the list of
+   * the values and the search are named (data-select-labels: remove, values, search, translated by the template). After
+   * a removal, the focus goes to the button of the next value, else of the previous one, else to the search.
    *
    * @return {void}
    */
@@ -176,7 +187,8 @@ export default class Select extends abstractField {
     // The buttons of the values are one stop of the tabulation (roving tabindex): Tab goes to the button of the current
     // value, the arrows (up, down, left, right), Home and End move between the buttons, Tab or Shift+Tab leaves the list
     let current = 0;
-    const buttons = () => [...values.querySelectorAll(".choices__button")];
+    const buttonSelector = ".choices__button, [data-entity-modal-value]";
+    const buttons = () => [...values.querySelectorAll(buttonSelector)];
     const nameButtons = () => {
       const list = buttons();
       current = Math.max(0, Math.min(current, list.length - 1));
@@ -187,9 +199,9 @@ export default class Select extends abstractField {
           const label = (item.dataset.label || item.textContent.replace(button.textContent, "")).trim();
           button.setAttribute("aria-label", (labels.remove || "Remove %label%").replace("%label%", label));
           button.setAttribute("title", button.getAttribute("aria-label"));
-          button.setAttribute("tabindex", list.indexOf(button) === current ? "0" : "-1");
         }
       });
+      list.forEach((button, i) => button.setAttribute("tabindex", i === current ? "0" : "-1"));
     };
     nameButtons();
     // Choices.js renders again the values on each change (add, remove, highlight): the buttons are named again
@@ -217,8 +229,9 @@ export default class Select extends abstractField {
     // - Enter or Space: the value removed as by a click (mousedown of Choices.js, the change event included), then the
     //   focus on the button of the next value, else of the previous one, else on the search
     // - the arrows, Home and End: the focus on another button
+    // A button "edit" (EntityModal): the arrows only, Enter or Space is its click
     DomEventManager.addListener("keydown", (event) => {
-      const button = event.target.closest?.(".choices__button");
+      const button = event.target.closest?.(buttonSelector);
       if (!button || !values.contains(button)) {
         return;
       }
@@ -230,7 +243,7 @@ export default class Select extends abstractField {
         focusButton(moves[event.key]);
         return;
       }
-      if (event.key !== "Enter" && event.key !== " ") {
+      if ((event.key !== "Enter" && event.key !== " ") || !button.matches(".choices__button")) {
         return;
       }
       event.preventDefault();

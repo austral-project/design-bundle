@@ -92,6 +92,17 @@
         </twig:Austral:Form:Fields:Upload>
       {%- endset -%}
     {%- endif -%}
+    {#- Select of an entity created or edited in a modal (EntityField of form-bundle, not expanded:
+     # austral.widget.create_url, austral.widget.edit_url; the URLs on the select: data-entity-create, data-entity-edit):
+     # at the end of the box, the button "edit" of the value of a single select (hidden without value; each value of a
+     # multiple select has its own, added by entity-modal.js) and the button "create", read by entity-modal.js
+     # (data-entity-modal, the select of the row, its id in aria-controls); at the end of the row, the modal shared by
+     # the selects of the page (Austral:Form:Fields:EntityModal, rendered once by request) -#}
+    {%- set entity_create_url = austral.widget.create_url ?? null -%}
+    {%- set entity_edit_url = austral.widget.edit_url ?? null -%}
+    {%- set entity_select = (entity_create_url or entity_edit_url) and 'choice' in block_prefixes and not (expanded ?? false) -%}
+    {%- set entity_edit_single = entity_select and entity_edit_url and not (multiple ?? false) -%}
+    {%- set entity_edit_attributes = entity_edit_single and value is empty ? {hidden: true} : {} -%}
     {#- Phone field (PhoneField of form-bundle): the errors of its hidden fields (international number, country), in its
      # row. Their inputs are rendered by its widget (form_widget_simple) -#}
     {%- set phone_errors_html = '' -%}
@@ -158,6 +169,20 @@
             </twig:block>
           </twig:Austral:Button>
         {%- endif -%}
+        {%- if entity_select -%}
+          {%- if entity_edit_single -%}
+            {%- set entity_edit_label = 'form.select.edit'|trans({}, 'austral') -%}
+            <twig:Austral:Button htmlTag="button" type="button" hideEntitled="{{ true }}" size="sm" theme="link" class="field-select-entity" entitled="{{ entity_edit_label }}" aria-label="{{ entity_edit_label }}" disabled="{{ disabled }}" aria-controls="{{ id }}" data-entity-modal="edit" {{ ...entity_edit_attributes }}>
+              <twig:block name="picto"><twig:Austral:Picto name="austral-picto/edit"/></twig:block>
+            </twig:Austral:Button>
+          {%- endif -%}
+          {%- if entity_create_url -%}
+            {%- set entity_create_label = 'form.select.create'|trans({}, 'austral') -%}
+            <twig:Austral:Button htmlTag="button" type="button" hideEntitled="{{ true }}" size="sm" theme="link" class="field-select-entity" entitled="{{ entity_create_label }}" aria-label="{{ entity_create_label }}" disabled="{{ disabled }}" aria-controls="{{ id }}" data-entity-modal="create">
+              <twig:block name="picto"><twig:Austral:Picto name="austral-picto/plus"/></twig:block>
+            </twig:Austral:Button>
+          {%- endif -%}
+        {%- endif -%}
       </twig:block>
       <twig:block name="helper">
         {%- if austral.helper -%}
@@ -170,6 +195,9 @@
       </twig:block>
       <twig:block name="outside">
         {{- upload_modal_html -}}
+        {%- if entity_select -%}
+          <twig:Austral:Form:Fields:EntityModal/>
+        {%- endif -%}
       </twig:block>
     </twig:Austral:Form:Row>
   {%- else -%}
@@ -390,7 +418,8 @@
 
 {# CollectionEmbedField: the entries (Austral:Form:Fields:CollectionEntry), the prototype given to the JS component
  # (data-collection) and the buttons, in Austral:Form:Fields:Collection. The prototype and the entries are rendered
- # before the component: its blocks do not see the macros of this theme. #}
+ # before the component: its blocks do not see the macros of this theme. A fixed collection (no entry added, deleted
+ # nor sorted) is embedded: its entries are part of the parent form. #}
 {%- block collection_widget -%}
   {%- if (austral.field_class ?? null) == 'collectionEmbedField' -%}
     {%- import _self as macros -%}
@@ -400,12 +429,13 @@
       {#- The root of the template is the entry (collection.js adds the first node of the template) -#}
       {%- set templates = {(name): macros.collection_entry(prototype, widget, 'init-form')|trim} -%}
     {%- endif -%}
+    {%- set embedded = not (widget.allow.add ?? false) and not (widget.allow.delete ?? false) and not (widget.sortable ?? false) -%}
     {%- set entries_html -%}
       {%- for entry in form -%}
         {{- macros.collection_entry(entry, widget, '') -}}
       {%- endfor -%}
     {%- endset -%}
-    <twig:Austral:Form:Fields:Collection id="{{ id }}" name="{{ name }}" sortable="{{ widget.sortable ? true : false }}" addLabel="{{ widget.button ? widget.button|trans({}, translation_domain) : '' }}" templates="{{ templates }}" prototypeName="{{ widget.prototype_name }}" hasEntries="{{ form|length > 0 }}">
+    <twig:Austral:Form:Fields:Collection id="{{ id }}" name="{{ name }}" sortable="{{ widget.sortable ? true : false }}" addLabel="{{ widget.button ? widget.button|trans({}, translation_domain) : '' }}" templates="{{ templates }}" prototypeName="{{ widget.prototype_name }}" hasEntries="{{ form|length > 0 }}" embedded="{{ embedded }}">
       <twig:block name="entries">{{- entries_html -}}</twig:block>
     </twig:Austral:Form:Fields:Collection>
   {%- else -%}
@@ -474,7 +504,7 @@
     {#- The class of the attributes (Group::setAttr()) joins the classes of the group: one attribute class -#}
     <li id="{{ node.id }}" class="groups-fields {{ [node.name, node.direction, node.size, node.style, attributes.class ?? null]|filter(value => value)|join(' ') }}"{{ austral.attributes(attributes|filter((value, name) => name != 'class')) }}>
       {%- if node.label is not same as(false) and node.label is not null -%}
-        <twig:Austral:Title htmlTag="h4" theme="title-4" value="{{ node.label|trans({}, translation_domain) }}" class="field-group-entitled"/>
+        <twig:Austral:Title htmlTag="h3" size="md" value="{{ node.label|trans({}, translation_domain) }}" class="field-group-entitled"/>
       {%- endif -%}
       <ul class="fields-rows-container">
         {{- austral.children(node.children, form) -}}

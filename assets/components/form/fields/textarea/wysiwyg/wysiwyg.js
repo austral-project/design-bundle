@@ -22,6 +22,9 @@ import icons from "./icons";
  * "variables" ([{key, label, group}], option variables of the field) adds the button "variables" at the end of the
  * toolbar (or where the toolbar puts it): a dropdown of the variables, by group, which inserts %key% at the cursor.
  * Its texts come from data-wysiwyg-labels (form theme of the bundle), in English by default.
+ *
+ * Another component inserts a link with the event "wysiwyg::link" dispatched on the textarea ({url, label}): at the
+ * selection of the editor, whose text becomes the text of the link, or at the cursor with the label.
  */
 export default class Wysiwyg extends abstractComponent {
 
@@ -126,6 +129,30 @@ export default class Wysiwyg extends abstractComponent {
   create(element) {
     super.create(element);
     this.initEditor();
+  }
+
+  addEventListener() {
+    super.addEventListener();
+    DomEventManager.addListener("wysiwyg::link", (event) => this.insertLink(event.detail ?? {}), this.element);
+  }
+
+  /**
+   * Inserts a link at the selection of the editor (the selected text becomes the text of the link), or at the cursor
+   * with its label (its URL without label). The URL is kept as given: the placeholder of an internal link too.
+   *
+   * @param {{url?: string, label?: string}} link
+   * @return {void}
+   */
+  insertLink({ url, label }) {
+    if(!this.editor || typeof url !== "string" || url === "") {
+      return;
+    }
+    const $ = this.editor.$;
+    // The selection of the editor before the focus went elsewhere (a modal of another component)
+    $.focusManager.focus();
+    const selected = $.selection.getRange().toString();
+    const text = selected !== "" ? selected : (label || url);
+    $.html.insert("<a href=\"" + Wysiwyg.escape(url) + "\">" + Wysiwyg.escape(text) + "</a>", { selectInserted: false, skipCharCount: false, skipCleaning: false });
   }
 
   /**

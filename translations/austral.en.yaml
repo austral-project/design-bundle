@@ -70,6 +70,10 @@ form:
     search:                                     Search a choice
     no_results:                                 No result
     no_choices:                                 No choice available
+    create:                                     Create an item
+    edit:                                       Edit the item chosen
+    edit_value:                                 "Edit “%label%”"
+    modal:                                      Item
   upload:
     extensions:                                 "Accepted formats: %extensions%"
     min_width:                                  "Minimum width: %size% px"

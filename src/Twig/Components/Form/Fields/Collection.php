@@ -23,7 +23,8 @@ use Symfony\UX\TwigComponent\Attribute\PreMount;
  * The entries of a collection (CollectionEmbedField of form-bundle), read by the script collection.js
  * (data-collection): the entries (block entries, Austral:Form:Fields:CollectionEntry), sortable with sortable.js, and
  * the buttons that add an entry above and below them, from a template of entry (templates: the HTML of a prototype by
- * name, its placeholder prototypeName replaced by a new key). Without template, no button "add".
+ * name, its placeholder prototypeName replaced by a new key). Without template, no button "add". Embedded (a fixed
+ * collection: no entry added, deleted nor sorted), its entries are part of the parent form, without box.
  *
  *   <twig:Austral:Form:Fields:Collection id="form_items" name="items" addLabel="Add an item" templates="{{ {items: prototype_html} }}" hasEntries="{{ true }}">
  *     <twig:block name="entries">…</twig:block>
@@ -82,6 +83,12 @@ final class Collection
   public int $max = 0;
 
   /**
+   * A fixed collection (no entry added, deleted nor sorted): its entries are rendered as part of the parent form,
+   * without the box of the collection (class collection-embed-fields-embedded).
+   */
+  public bool $embedded = false;
+
+  /**
    * optionsResolver
    *
    * @param OptionsResolver $resolver
@@ -109,6 +116,8 @@ final class Collection
       ->setAllowedTypes('keyPrefix', ['null', 'string']);
     $resolver->setDefault('max', 0)
       ->setAllowedTypes('max', ['int']);
+    $resolver->setDefault('embedded', false)
+      ->setAllowedTypes('embedded', ['bool']);
 
     return $resolver;
   }

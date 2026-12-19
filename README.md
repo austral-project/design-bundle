@@ -105,7 +105,8 @@ Components: `Austral:Aside`, `Austral:Avatar`, `Austral:Breadcrumb`, `Austral:Bu
 `Austral:Text`, `Austral:Tiles`, `Austral:Title`, `Austral:Form` and its parts (`Austral:Form:Row`,
 `Austral:Form:Label`, `Austral:Form:Fieldset`, `Austral:Form:Fields:*`: `ChoiceList`, `Collection`,
 `CollectionEntry`, `Input`, `Picto`, `Select`, `Switcher`, `Textarea`, `Toggle`, `Upload`). `Austral:Form:Fields:Picker`
-and `Austral:Form:Fields:PictoSelector` are internal parts of the field of a picto.
+and `Austral:Form:Fields:PictoSelector` are internal parts of the field of a picto. `Austral:Form:Fields:EntityModal` is
+the modal of the selects of an entity, rendered by the form theme.
 
 ```twig
 {# Tiles linking to a page, as in 3.1: the color of their position, the illustration of their picto #}
@@ -187,6 +188,29 @@ the group. The type of a row (class `field-row-<type>`) can be given by the form
 `austral_type_field` (e.g. `picker` for a field rendered by `Austral:Form:Fields:Picto`). A hidden field with a
 presentation slot `before` or `after` is rendered as a row, with its slots. A file field is deletable when the form has the hidden input `<name>DeleteFile` of
 austral/entity-file-bundle: its modal has a button that sets it to 1, the file is deleted at the save.
+
+#### Select of an entity created or edited in a modal
+
+An `EntityField` of form-bundle (not expanded) with `create_url` / `edit_url` in `form.vars.austral.widget` gets, in
+the block `after` of its row, a button "create" (picto `austral-picto/plus`) and, for a single select, a button "edit"
+(picto `austral-picto/edit`, hidden without value); each value of a multiple select has its own button "edit", in the
+stop of the buttons "remove" of the values (the arrows move between them). Without URL, nothing is rendered. The URLs
+are filled by [austral/admin-bundle](https://github.com/austral-project/admin-bundle) for the entities of its modules;
+`edit_url` holds `__id__`, replaced by the value edited (encoded). The modal is `Austral:Form:Fields:EntityModal`, a
+`<template>` rendered once by request in the block `outside` of the row.
+
+The script `entity-modal.js` clones the modal for each level (a select of the form of a modal opens a modal over it)
+and loads the URL in it. The server answers in JSON, as the other modals of the design system:
+
+| Request | Answer |
+| --- | --- |
+| GET | `{status: "success", templateHtml}`: the content of the modal (title, a form `data-form-ajax` sent by `form-ajax.js`, buttons `[data-modal-close]`) |
+| POST invalid | 422, `{status: "success", templateHtml}`: the form with its errors, in the same modal |
+| POST saved | `{status: "success", modalClose: true, events: [{name: "entity-field::saved", values: {id, label, create}}]}` |
+
+`entity-field::saved` is for the select of the modal on top only: created (`create` true), the option is added and
+chosen; edited, the label of the option and of its value change. The label is text. Only the URLs of the same origin
+are loaded. See the story Components/Form/Fields/Select.
 
 ### List and filter themes
 
