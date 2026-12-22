@@ -88,7 +88,9 @@
   <twig:Austral:Buttons theme="right" class="austral-filter-buttons">
     <twig:block name="buttons">
       {%- if filter.has_values -%}
-        <twig:Austral:Button href="{{ filter.clear_url }}" entitled="{{ 'filter.clear'|trans({}, domain) }}" theme="ghost" class="austral-filter-clear"/>
+        <twig:Austral:Button href="{{ filter.clear_url }}" entitled="{{ 'filter.clear'|trans({}, domain) }}" hideEntitled="{{ true }}" theme="ghost" class="austral-filter-clear">
+          <twig:block name="picto"><twig:Austral:Picto name="austral-picto/trash"/></twig:block>
+        </twig:Austral:Button>
       {%- endif -%}
       <twig:Austral:Button htmlTag="button" type="submit" entitled="{{ 'filter.submit'|trans({}, domain) }}" class="austral-filter-submit" pictoLoad="{{ false }}">
         <twig:block name="picto"><twig:Austral:Picto name="austral-picto/search"/></twig:block>

@@ -86,7 +86,7 @@ $aside: (
       @include flex.shrink(0);
       align-self: flex-start;
       max-width: none;
-      height: 100vh;
+      height: calc(100vh - 6rem);
       border-right: 1px solid var(--content-border-color);
       background: none;
       color: inherit;
