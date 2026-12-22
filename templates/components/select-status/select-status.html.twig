@@ -1,0 +1,64 @@
+{#
+ # This file is part of the Austral Design Bundle package.
+ #
+ # (c) Austral <support@austral.dev>
+ #
+ # For the full copyright and license information, please view the LICENSE
+ # file that was distributed with this source code.
+ #}
+{#
+ # Select status: the current value in the colors of its status and, when it can be changed, a button that opens the
+ # menu of the choices (assets/components/select-status). A choice that changes the value: a link (method get) or a
+ # form with the CSRF token (method post), with data-reload-trigger; with confirm, a button [data-confirm] (component
+ # confirm, an action of the page: the link or the form is sent by select-status.js at "confirm::accepted"). The
+ # current choice and a choice without URL are disabled items. Without a choice that changes the value, the current
+ # value only. Styles: assets/components/select-status.
+ #}
+{%- if editable -%}
+  {%- set current_label = current ? (translationDomain ? current.label|trans({}, translationDomain) : current.label) : null -%}
+  <div {{ attributes.defaults({class: 'select-status-area', 'data-select-status': '', 'data-reload-trigger-ignore': ''}) }} id="{{ id }}">
+    <span class="select-status-overlay" data-select-status-overlay="" aria-hidden="true"></span>
+    <button type="button" class="select-status-toggle" aria-haspopup="menu" aria-expanded="false" aria-controls="{{ id }}-menu" aria-label="{{ current_label is not null ? 'select_status.label'|trans({'%status%': current_label}, 'austral') : 'select_status.change'|trans({}, 'austral') }}" data-select-status-toggle="">
+      {%- if current -%}
+        {{- include('@AustralDesign/components/select-status/value.html.twig', {choice: current, translationDomain: translationDomain}, with_context = false) -}}
+      {%- endif -%}
+      <twig:Austral:Picto class="select-status-arrow" name="austral-picto/simply-down" size="sm" aria-hidden="true"/>
+    </button>
+    <ul class="select-status-menu" id="{{ id }}-menu" role="menu" aria-label="{{ 'select_status.change'|trans({}, 'austral') }}" data-select-status-menu="">
+      {%- for choice in choices -%}
+        {%- set label = translationDomain ? choice.label|trans({}, translationDomain) : choice.label -%}
+        {%- set checked = choice.current ? 'true' : 'false' -%}
+        <li role="none" class="{{ ['select-status-choice', choice.current ? 'is-current', choice.class]|filter(class => class)|join(' ') }}">
+          {%- set content -%}
+            {{- include('@AustralDesign/components/select-status/value.html.twig', {choice: choice, translationDomain: translationDomain}, with_context = false) -}}
+            {%- if choice.current -%}<twig:Austral:Picto class="select-status-check" name="austral-picto/check" size="sm" aria-hidden="true"/>{%- endif -%}
+          {%- endset -%}
+          {%- if choice.current or not choice.url -%}
+            <span class="select-status-item" role="menuitemradio" aria-checked="{{ checked }}" aria-disabled="true" tabindex="-1" data-select-status-item="">{{ content }}</span>
+          {%- elseif choice.confirm -%}
+            {%- set confirm_text = 'select_status.confirm.text'|trans({'%status%': label}, 'austral') -%}
+            {%- if method == 'post' -%}
+              <form method="post" action="{{ choice.url }}" class="select-status-form" data-select-status-form="" data-reload-trigger="">
+                {%- if token -%}<input type="hidden" name="_token" value="{{ token }}">{%- endif -%}
+                <button type="button" class="select-status-item" role="menuitemradio" aria-checked="{{ checked }}" tabindex="-1" data-select-status-item="" data-confirm="{{ 'select_status.confirm.title'|trans({}, 'austral') }}" data-confirm-text="{{ confirm_text }}" data-confirm-yes="{{ 'confirm.yes'|trans({}, 'austral') }}" data-confirm-no="{{ 'confirm.no'|trans({}, 'austral') }}">{{ content }}</button>
+              </form>
+            {%- else -%}
+              <button type="button" class="select-status-item" role="menuitemradio" aria-checked="{{ checked }}" tabindex="-1" data-select-status-item="" data-select-status-url="{{ choice.url }}" data-confirm="{{ 'select_status.confirm.title'|trans({}, 'austral') }}" data-confirm-text="{{ confirm_text }}" data-confirm-yes="{{ 'confirm.yes'|trans({}, 'austral') }}" data-confirm-no="{{ 'confirm.no'|trans({}, 'austral') }}">{{ content }}</button>
+            {%- endif -%}
+          {%- elseif method == 'post' -%}
+            <form method="post" action="{{ choice.url }}" class="select-status-form" data-select-status-form="" data-reload-trigger="">
+              {%- if token -%}<input type="hidden" name="_token" value="{{ token }}">{%- endif -%}
+              <button type="submit" class="select-status-item" role="menuitemradio" aria-checked="{{ checked }}" tabindex="-1" data-select-status-item="">{{ content }}</button>
+            </form>
+          {%- else -%}
+            <a href="{{ choice.url }}" class="select-status-item" role="menuitemradio" aria-checked="{{ checked }}" tabindex="-1" data-select-status-item="" data-reload-trigger="">{{ content }}</a>
+          {%- endif -%}
+        </li>
+      {%- endfor -%}
+    </ul>
+  </div>
+{%- elseif current -%}
+  <span {{ attributes.defaults({class: 'select-status-area is-readonly'}) }} id="{{ id }}">
+    {{- include('@AustralDesign/components/select-status/value.html.twig', {choice: current, translationDomain: translationDomain}, with_context = false) -}}
+  </span>
+{%- endif -%}

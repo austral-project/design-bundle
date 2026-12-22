@@ -56,3 +56,5 @@ $breakpoints-lg: 1024px;
 $breakpoints-md: 768px;
 $breakpoints-sm: 640px;
 $breakpoints-xsm: 320px;
+// From this width, a docked Austral:Aside (prop docked) is a column of the page instead of a panel above it
+$breakpoints-aside-docked: 1440px;

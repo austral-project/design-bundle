@@ -31,6 +31,7 @@ use Symfony\Component\Form\FormError;
 use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Contracts\Translation\LocaleAwareInterface;
 use Twig\Environment;
+use Twig\Markup;
 
 /**
  * The form theme of the design system (@AustralDesign/form/austral-layout.html.twig): a select (ChoiceType not
@@ -148,7 +149,7 @@ final class FormThemeTest extends KernelTestCase
     self::assertInstanceOf(FormFactoryInterface::class, $factory);
     $twig = self::getContainer()->get('twig');
     self::assertInstanceOf(Environment::class, $twig);
-    $austral = ['field_class' => 'switchField', 'widget' => [], 'label_position' => null, 'helper' => null, 'before' => null, 'after' => null, 'container_class' => '', 'size' => ''];
+    $austral = ['field_class' => 'switchField', 'widget' => [], 'label_position' => null, 'helper' => null, 'before' => null, 'after' => null, 'outside' => null, 'container_class' => '', 'size' => ''];
     $render = static function (array $vars) use ($factory, $twig, $austral): \DOMXPath {
       $view = $factory->createBuilder(FormType::class)->add('title', TextType::class)->getForm()->createView();
       $html = $twig->createTemplate("{% form_theme form '@AustralDesign/form/austral-layout.html.twig' %}<ul>{{ form_row(form.title, vars) }}</ul>")
@@ -211,7 +212,7 @@ final class FormThemeTest extends KernelTestCase
     $austral = [
       'field_class' => 'phoneField',
       'widget' => ['full_field' => 'phoneFull', 'country_field' => 'phoneCountry', 'default_country' => 'be', 'key' => 'form_phone', 'full_id' => 'form_phoneFull', 'country_id' => 'form_phoneCountry'],
-      'label_position' => null, 'helper' => null, 'before' => null, 'after' => null, 'container_class' => '', 'size' => '',
+      'label_position' => null, 'helper' => null, 'before' => null, 'after' => null, 'outside' => null, 'container_class' => '', 'size' => '',
     ];
 
     $twig = self::getContainer()->get('twig');
@@ -241,7 +242,7 @@ final class FormThemeTest extends KernelTestCase
     $austral = [
       'field_class' => 'phoneField',
       'widget' => ['full_field' => null, 'country_field' => null, 'default_country' => null, 'key' => 'form_phone', 'full_id' => null, 'country_id' => null],
-      'label_position' => null, 'helper' => null, 'before' => null, 'after' => null, 'container_class' => '', 'size' => '',
+      'label_position' => null, 'helper' => null, 'before' => null, 'after' => null, 'outside' => null, 'container_class' => '', 'size' => '',
     ];
 
     $twig = self::getContainer()->get('twig');
@@ -296,7 +297,7 @@ final class FormThemeTest extends KernelTestCase
     $twig = self::getContainer()->get('twig');
     self::assertInstanceOf(Environment::class, $twig);
     // The variable "austral" of form-bundle (a PasswordField), given here: design-bundle does not depend on form-bundle
-    $austral = ['field_class' => 'passwordField', 'widget' => ['repeat' => true], 'label_position' => null, 'helper' => 'At least 8 characters.', 'before' => null, 'after' => null, 'container_class' => '', 'size' => ''];
+    $austral = ['field_class' => 'passwordField', 'widget' => ['repeat' => true], 'label_position' => null, 'helper' => 'At least 8 characters.', 'before' => null, 'after' => null, 'outside' => null, 'container_class' => '', 'size' => ''];
     $html = $twig->createTemplate("{% form_theme form '@AustralDesign/form/austral-layout.html.twig' %}<ul>{{ form_row(form.password, {austral: austral}) }}</ul>")
       ->render(['form' => $form->createView(), 'austral' => $austral]);
     $document = new \DOMDocument();
@@ -329,6 +330,13 @@ final class FormThemeTest extends KernelTestCase
 
     $xpath = $this->renderLayout([self::fieldset('general', 'master', ['title', 'status'])]);
     self::assertSame(1, $xpath->query('//div[@id="form"][@class="fields-container"]/fieldset[@id="fieldset-general"]')->length, 'Without fieldset "right": no column.');
+  }
+
+  public function testThePageAddsItsFieldsetsAfterThoseOfTheForm(): void
+  {
+    $xpath = $this->renderLayout([self::fieldset('general', 'master', ['title', 'status'])], new Markup('<section id="page">Page</section>', 'UTF-8'));
+
+    self::assertSame(1, $xpath->query('//div[@id="form"]/fieldset[@id="fieldset-general"]/following-sibling::section[@id="page"]')->length, 'In the container of the fields (austral_append).');
   }
 
   public function testTheModals(): void
@@ -488,8 +496,9 @@ final class FormThemeTest extends KernelTestCase
    * does not depend on form-bundle.
    *
    * @param list<array<string, mixed>> $layout
+   * @param Markup|null                $append the markup of the page (variable austral_append)
    */
-  private function renderLayout(array $layout): \DOMXPath
+  private function renderLayout(array $layout, ?Markup $append = null): \DOMXPath
   {
     $factory = self::getContainer()->get('form.factory');
     self::assertInstanceOf(FormFactoryInterface::class, $factory);
@@ -498,7 +507,7 @@ final class FormThemeTest extends KernelTestCase
     $twig = self::getContainer()->get('twig');
     self::assertInstanceOf(Environment::class, $twig);
     $html = $twig->createTemplate("{% form_theme form '@AustralDesign/form/austral-layout.html.twig' %}{{ block('austral_form_widget', '@AustralDesign/form/austral-layout.html.twig') }}")
-      ->render(['form' => $view, 'id' => 'form', 'attr' => [], 'austral_layout' => $layout]);
+      ->render(['form' => $view, 'id' => 'form', 'attr' => [], 'austral_layout' => $layout] + (null !== $append ? ['austral_append' => $append] : []));
     $document = new \DOMDocument();
     $document->loadHTML('<?xml encoding="utf-8"?><body>'.$html.'</body>', \LIBXML_NOERROR | \LIBXML_NOWARNING);
 
@@ -526,7 +535,7 @@ final class FormThemeTest extends KernelTestCase
     // The upload field with its presentation of form-bundle (vars.austral), rendered in an Austral row as in the admin
     $view->children['image']->vars['austral'] = [
       'field_class' => 'uploadField', 'widget' => [],
-      'label_position' => null, 'helper' => null, 'before' => null, 'after' => null, 'container_class' => '', 'size' => '',
+      'label_position' => null, 'helper' => null, 'before' => null, 'after' => null, 'outside' => null, 'container_class' => '', 'size' => '',
     ];
 
     $twig = self::getContainer()->get('twig');
@@ -599,7 +608,7 @@ final class FormThemeTest extends KernelTestCase
       ->add('status', ChoiceType::class, ['choices' => ['No' => 'no', 'Yes' => 'yes'], 'expanded' => true])
       ->getForm()
       ->createView();
-    $austral += ['label_position' => null, 'helper' => null, 'before' => null, 'after' => null, 'container_class' => '', 'size' => ''];
+    $austral += ['label_position' => null, 'helper' => null, 'before' => null, 'after' => null, 'outside' => null, 'container_class' => '', 'size' => ''];
 
     $twig = self::getContainer()->get('twig');
     self::assertInstanceOf(Environment::class, $twig);
@@ -621,6 +630,21 @@ final class FormThemeTest extends KernelTestCase
     self::assertSame(1, $xpath->query('//div[contains(concat(" ", @class, " "), " field-after ")][not(contains(concat(" ", @class, " "), " background "))][contains(., "€")]')->length, 'The box after the value without background (default).');
   }
 
+  public function testTheSlotOutsideIsUnderTheBoxOfTheField(): void
+  {
+    // outside of form-bundle (form.vars.austral): in the row (block "outside" of Austral:Form:Row), after the box
+    $xpath = $this->renderTextRow(['outside' => ['html' => '<small class="slot-outside">Summary</small>', 'template' => null, 'component' => null, 'parameters' => []]]);
+
+    $outside = $xpath->query('//small[@class="slot-outside"]')->item(0);
+    self::assertInstanceOf(\DOMElement::class, $outside);
+    self::assertSame(0, $xpath->query('ancestor::div[contains(concat(" ", @class, " "), " field-container ")]', $outside)->length, 'Out of the box of the field.');
+    $box = $outside->parentNode;
+    self::assertInstanceOf(\DOMElement::class, $box);
+    self::assertSame('field-outside', $box->getAttribute('class'), 'In its box div.field-outside.');
+    self::assertSame(1, $xpath->query('preceding-sibling::div[contains(concat(" ", @class, " "), " field-container ")]', $box)->length, 'In the row, after the box of the field.');
+    self::assertSame(0, $this->renderTextRow([])->query('//div[@class="field-outside"]')->length, 'No box without slot.');
+  }
+
   /**
    * The row of a text field rendered by the theme, with the variable "austral" of form-bundle given here.
    *
@@ -634,7 +658,7 @@ final class FormThemeTest extends KernelTestCase
       ->add('website', TextType::class)
       ->getForm()
       ->createView();
-    $austral += ['field_class' => 'textField', 'widget' => [], 'label_position' => null, 'helper' => null, 'before' => null, 'after' => null, 'container_class' => '', 'size' => ''];
+    $austral += ['field_class' => 'textField', 'widget' => [], 'label_position' => null, 'helper' => null, 'before' => null, 'after' => null, 'outside' => null, 'container_class' => '', 'size' => ''];
 
     $twig = self::getContainer()->get('twig');
     self::assertInstanceOf(Environment::class, $twig);
@@ -729,7 +753,7 @@ final class FormThemeTest extends KernelTestCase
       ->add('rating', $type, $options)
       ->getForm()
       ->createView();
-    $austral += ['field_class' => 'numberField', 'widget' => [], 'label_position' => null, 'helper' => null, 'before' => null, 'after' => null, 'container_class' => '', 'size' => ''];
+    $austral += ['field_class' => 'numberField', 'widget' => [], 'label_position' => null, 'helper' => null, 'before' => null, 'after' => null, 'outside' => null, 'container_class' => '', 'size' => ''];
 
     $twig = self::getContainer()->get('twig');
     self::assertInstanceOf(Environment::class, $twig);

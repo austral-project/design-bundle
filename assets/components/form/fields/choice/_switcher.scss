@@ -139,7 +139,12 @@ $switcher-box: (
           padding: 0;
         }
         .switcher-highlight {
-          @include global.position-disabled();
+          top: auto;
+          transform: translate(0, 0);
+          -webkit-transform: translate(0, 0);
+          -moz-transform: translate(0, 0);
+          -o-transform: translate(0, 0);
+          -ms-transform: translate(0, 0);
           bottom: calc(-1 * var(--switcher-border-size));
           height: calc(100% + var(--switcher-border-size));
           border-bottom: 2px solid var(--switcher-highlight-border-color);
@@ -174,7 +179,7 @@ $switcher-box: (
       background: var(--switcher-highlight-background-color);
       border-radius: var(--switcher-highlight-border-radius);
       pointer-events: none;
-      width: 10rem;
+      width: 2rem;
       left: -100vw;
     }
     .switcher-item {
@@ -230,6 +235,7 @@ $switcher-box: (
         background: var(--switcher-item-background-color);
         label {
           text-align: center;
+          --font-size: var(--font-1-sm);
           &:after {
             display:none;
           }

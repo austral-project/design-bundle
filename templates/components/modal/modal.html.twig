@@ -2,6 +2,9 @@
   modalId: modalId|default("modal-master"),
   theme: theme
 } %}
+{% if open %}
+  {% set options = options|merge({open: true}) %}
+{% endif %}
 {% set class = "modal-area "~theme~(classValue ? " "~classValue : "") %}
 <div id="{{ modalId|default("modal-master") }}" {{ attributes.defaults({class: class, role: "dialog", "aria-modal": "true", tabindex: "-1"}) }} data-modal="{{ options|json_encode }}">
   <div class="modal-container">
@@ -9,14 +12,14 @@
       {% block topBefore %}{% endblock %}
       {% block top %}
         {% if returnUrl %}
-          <twig:Austral:Button hideEntitled="{{ true }}" theme="ghost" class="return" size="md">
+          <twig:Austral:Button hideEntitled="{{ true }}" theme="ghost" class="return" size="sm">
             <twig:block name="picto">
               <twig:Austral:Picto name="austral-picto/arrow-left" />
             </twig:block>
           </twig:Austral:Button>
         {% endif %}
         {% if close %}
-          <twig:Austral:Button hideEntitled="{{ true }}" htmlTag="button" theme="solid" data-modal-close="" class="close" size="md">
+          <twig:Austral:Button hideEntitled="{{ true }}" htmlTag="button" theme="solid" data-modal-close="" class="close" size="sm">
             <twig:block name="picto">
               <twig:Austral:Picto name="austral-picto/cross" />
             </twig:block>

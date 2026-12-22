@@ -116,7 +116,8 @@ final class CollectionTest extends KernelTestCase
     self::assertSame('.collection-embed-element', $xpath->evaluate('string('.$container.'/@data-sortable-draggable)'));
     self::assertSame('*[data-collection-sortabled]', $xpath->evaluate('string('.$container.'/@data-sortable-input)'));
     self::assertSame(1, $xpath->query($collection.'/div[contains(@class, "add-new-collection-embed")][contains(@class, "top")]//button[@data-collection-add="items"]')->length, 'The button "add" above the entries.');
-    self::assertSame(1, $xpath->query($collection.'/div[contains(@class, "add-new-collection-embed")][contains(@class, "bottom")][contains(@class, "toggle-view")][not(contains(@class, "hide"))]//button[@data-collection-add="items"]')->length, 'The button "add" below, shown with entries.');
+    self::assertSame(1, $xpath->query($collection.'/div[contains(@class, "add-new-collection-embed")][contains(@class, "top")][contains(@class, "toggle-view")][not(contains(@class, "hide"))]//button[@data-collection-add="items"]')->length, 'The button "add" above, shown with entries.');
+    self::assertSame(1, $xpath->query($collection.'/div[contains(@class, "add-new-collection-embed")][contains(@class, "bottom")][not(contains(@class, "toggle-view"))]//button[@data-collection-add="items"]')->length, 'The button "add" below, always shown.');
     self::assertSame('Add an item', trim($xpath->evaluate('string(//button[@data-collection-add][1]//*[contains(@class, "entitled")])')));
 
     $entry = $container.'/div[@data-embed-id="0"][contains(@class, "collection-embed-element")][contains(@class, "my-entry")][contains(@class, "error")]';
@@ -164,7 +165,8 @@ final class CollectionTest extends KernelTestCase
     self::assertSame('__name__', $xpath->evaluate('string(//*[@data-collection-container]/@data-replace-id)'));
 
     $xpath = $this->render('<twig:Austral:Form:Fields:Collection id="c" name="c" templates="{{ {c: \'<div></div>\'} }}"/>'."\n".'<twig:Austral:Form:Fields:CollectionEntry entryId="0" deletable="{{ true }}" sortable="{{ true }}"/>', 'fr');
-    self::assertSame(1, $xpath->query('//div[contains(@class, "bottom")][contains(@class, "hide")]//button[@data-collection-add="c"]')->length, 'Without entry, the button below is hidden.');
+    self::assertSame(1, $xpath->query('//div[contains(@class, "top")][contains(@class, "hide")]//button[@data-collection-add="c"]')->length, 'Without entry, the button above is hidden.');
+    self::assertSame(1, $xpath->query('//div[contains(@class, "bottom")][not(contains(@class, "hide"))]//button[@data-collection-add="c"]')->length, 'The button below stays.');
     self::assertSame('Ajouter', trim($xpath->evaluate('string(//button[@data-collection-add][1]//*[contains(@class, "entitled")])')), 'Translated labels by default.');
     self::assertSame('Supprimer', trim($xpath->evaluate('string(//button[@data-delete]//*[contains(@class, "entitled")])')));
     self::assertSame('Déplacer', trim($xpath->evaluate('string(//button[contains(@class, "sortable-handle")]//*[contains(@class, "entitled")])')));

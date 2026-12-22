@@ -16,7 +16,7 @@
 {%- set entry_templates = prototype_html|trim is not empty ? templates|merge({(name): prototype_html|trim}) : templates -%}
 <div id="{{ id }}-content-embed" class="collection-embed-fields collection-embed-fields-master{{ embedded ? ' collection-embed-fields-embedded' }}" data-collection="{{ this.options|merge({templates: entry_templates})|json_encode }}" {{ attributes }}>
   {%- if entry_templates is not empty -%}
-    <div class="collections-add-content add-new-collection-embed top">
+    <div class="collections-add-content add-new-collection-embed top toggle-view{{ hasEntries ? "" : " hide" }}">
       <twig:Austral:Button theme="link" color="secondary" htmlTag="button" full="{{ true }}" size="sm" type="button" entitled="{{ collection_add_label }}" data-collection-add="{{ name }}">
         <twig:block name="picto">
           <twig:Austral:Picto name="austral-picto/plus"/>
@@ -28,7 +28,7 @@
     {%- block entries %}{% endblock -%}
   </div>
   {%- if entry_templates is not empty -%}
-    <div class="collections-add-content add-new-collection-embed bottom toggle-view{{ hasEntries ? "" : " hide" }}">
+    <div class="collections-add-content add-new-collection-embed bottom">
       <twig:Austral:Button theme="link" color="secondary" htmlTag="button" full="{{ true }}" size="sm" type="button" entitled="{{ collection_add_label }}" data-collection-add="{{ name }}">
         <twig:block name="picto">
           <twig:Austral:Picto name="austral-picto/plus"/>

@@ -1,0 +1,216 @@
+/*!
+ * This file is part of the Austral Design Bundle package.
+ *
+ * (c) Austral <support@austral.dev>
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+
+@use "./../../styles/mixin/global" as global;
+@use "./../../styles/mixin/flex" as flex;
+@use "./../../styles/config/config" as config;
+@use "./../../styles/mixin/declaration";
+
+// -------------------------------------------------------------------
+// Declaration of the select status (Austral:SelectStatus, select-status.js: class open, is-up)
+// -------------------------------------------------------------------
+// Variables of the theme: --select-status-<variant>-<property> (e.g. $select-status-default-menu-min-width: 20rem;).
+// The values are Austral:Status (their colors: --status-*). toggle-*: the button of the current value; menu-*: the
+// menu of the choices; item-*: a choice (hover: under the mouse or focused); overlay-*: the layer behind the menu
+// (transparent on desktop, it closes the menu at a click; dark on mobile, where the menu is a panel at the bottom).
+// select-status.js writes the position of the menu (--select-status-menu-top, --select-status-menu-left) and the width
+// of the button (--select-status-toggle-width), the minimum width of the menu.
+$select-status: (
+  default: (
+    gap:                            var(--margin-3xs),
+    toggle-padding:                 .2rem,
+    toggle-radius:                  var(--radius-md),
+    focus-color:                    var(--content-border-color-active),
+    menu-min-width:                 16rem,
+    menu-max-height:                32rem,
+    menu-padding:                   var(--margin-3xs),
+    menu-radius:                    var(--radius-md),
+    menu-background-color:          var(--section-neutral-light),
+    menu-shadow-color:              var(--others-neutral-dark-opacity-sf),
+    item-padding:                   .6rem .8rem,
+    item-radius:                    var(--radius-sm),
+    item-background-color-hover:    var(--base-10),
+    item-background-color-current:  var(--color-1-10),
+    overlay-background-color:       transparent,
+    duration:                       .2s,
+    z-index:                        1010,
+  ),
+);
+
+.select-status-area {
+  @include declaration.declaration(select-status, $select-status, (), (
+    default: (overlay-background-color: var(--others-neutral-dark-opacity-md)),
+  ));
+  @include flex.display(inline-flex);
+  @include flex.align-items(center);
+  gap: var(--select-status-gap);
+  position: relative;
+  max-width: 100%;
+
+  .select-status-picto {
+    @include flex.shrink(0);
+  }
+
+  // The button of the current value: its values and the arrow
+  .select-status-toggle {
+    @include flex.display(inline-flex);
+    @include flex.align-items(center);
+    gap: var(--select-status-gap);
+    margin: 0;
+    padding: var(--select-status-toggle-padding);
+    border: 0;
+    @include global.radius(var(--select-status-toggle-radius));
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    &:focus-visible {
+      outline: 3px solid var(--select-status-focus-color);
+      outline-offset: 2px;
+    }
+  }
+  .select-status-arrow {
+    @include global.transition-default(transform, var(--select-status-duration));
+    @include global.rotate(0deg);
+  }
+
+  // The layer behind the open menu
+  .select-status-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: calc(var(--select-status-z-index) - 1);
+    background: var(--select-status-overlay-background-color);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity var(--select-status-duration) linear, visibility 0s var(--select-status-duration);
+  }
+
+  // The menu of the choices: fixed, placed by select-status.js under or above the button
+  .select-status-menu {
+    @include flex.display();
+    @include flex.direction(column);
+    @include global.box-shadow-arguments((0 .1rem .2rem 0 var(--select-status-menu-shadow-color), 0 1.2rem 2.4rem 0 var(--select-status-menu-shadow-color)));
+    gap: .1rem;
+    position: fixed;
+    top: var(--select-status-menu-top, 0);
+    left: var(--select-status-menu-left, 0);
+    z-index: var(--select-status-z-index);
+    box-sizing: border-box;
+    min-width: max(var(--select-status-menu-min-width), var(--select-status-toggle-width, 0px));
+    max-height: var(--select-status-menu-max-height);
+    margin: 0;
+    padding: var(--select-status-menu-padding);
+    overflow-y: auto;
+    list-style: none;
+    @include global.radius(var(--select-status-menu-radius));
+    background: var(--select-status-menu-background-color);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translateY(-.8rem);
+    transition: opacity var(--select-status-duration) linear, transform var(--select-status-duration) linear,
+      visibility 0s var(--select-status-duration);
+  }
+  &.is-up .select-status-menu {
+    transform: translateY(.8rem);
+  }
+
+  .select-status-choice {
+    margin: 0;
+  }
+  .select-status-form {
+    margin: 0;
+  }
+  .select-status-item {
+    @include flex.display();
+    @include flex.align-items(center);
+    @include global.transition-default(background-color, var(--select-status-duration));
+    gap: var(--select-status-gap);
+    box-sizing: border-box;
+    width: 100%;
+    margin: 0;
+    padding: var(--select-status-item-padding);
+    border: 0;
+    @include global.radius(var(--select-status-item-radius));
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+    &:hover,
+    &:focus-visible {
+      background: var(--select-status-item-background-color-hover);
+    }
+    &:focus-visible {
+      outline: 2px solid var(--select-status-focus-color);
+      outline-offset: -2px;
+    }
+    &[aria-disabled="true"] {
+      cursor: default;
+    }
+    &[aria-disabled="true"]:not([aria-checked="true"]) .select-status-value {
+      opacity: .5;
+    }
+    &[aria-checked="true"] {
+      background: var(--select-status-item-background-color-current);
+    }
+  }
+  .select-status-check {
+    margin-left: auto;
+  }
+
+  &.open {
+    .select-status-arrow {
+      @include global.rotate(-180deg);
+    }
+    .select-status-overlay {
+      opacity: 1;
+      visibility: visible;
+      transition: opacity var(--select-status-duration) linear, visibility 0s;
+    }
+    .select-status-menu {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: translateY(0);
+      transition: opacity var(--select-status-duration) linear, transform var(--select-status-duration) linear,
+        visibility 0s;
+    }
+  }
+
+  // Mobile: the menu is a panel at the bottom of the screen, over the dark overlay
+  @media #{config.$media-desktop-max} {
+    .select-status-menu {
+      top: auto;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      min-width: 0;
+      @include global.radius(var(--select-status-menu-radius) var(--select-status-menu-radius) 0 0);
+      transform: translateY(100%);
+    }
+    &.is-up .select-status-menu {
+      transform: translateY(100%);
+    }
+    &.open .select-status-menu {
+      transform: translateY(0);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .select-status-arrow,
+    .select-status-item,
+    .select-status-overlay,
+    .select-status-menu {
+      transition: none;
+    }
+  }
+}

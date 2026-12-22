@@ -12,6 +12,21 @@ confirm:
   'yes':                                        Confirm
   'no':                                         Cancel
 
+list:
+  children:
+    toggle:                                     Show or hide the sub-elements
+  sort:
+    move:
+      title:                                    Move this element?
+      text:                                     Moving this element changes its parent.
+
+select_status:
+  change:                                       Change the status
+  label:                                        "Status: %status%. Change the status"
+  confirm:
+    title:                                      Change the status?
+    text:                                       "The status will become “%status%”."
+
 navigation:
   toggle:                                       "Sub menu of “%entitled%”"
 
@@ -110,3 +125,4 @@ form:
     variables:
       title:                                    Insert a variable
       other:                                    Other
+    link_selector:                              Internal link

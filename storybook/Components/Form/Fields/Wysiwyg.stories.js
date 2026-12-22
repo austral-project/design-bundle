@@ -101,3 +101,19 @@ export const WithVariables = {
       </div>`
   }),
 };
+
+// Button "Internal link" (option linkSelector of the Wysiwyg field of austral/form-bundle): dispatches
+// "wysiwyg::link-selector" on the textarea; the component that offers the links answers with "wysiwyg::link".
+export const WithLinkSelector = {
+  tags:     ['autodocs'],
+  argTypes: {...argTypes, ...hidden("wysiwygOptions", "wysiwygLabels")},
+  args:     {
+    ...args,
+    id: "wysiwyg_link_selector",
+    name: "wysiwyg_link_selector",
+    helperValue: "The button next to the link asks for a link to choose",
+    wysiwygOptions: JSON.stringify({ linkSelector: true }),
+    wysiwygLabels: JSON.stringify({ linkSelector: "Internal link" }),
+  },
+  render: WithVariables.render,
+};

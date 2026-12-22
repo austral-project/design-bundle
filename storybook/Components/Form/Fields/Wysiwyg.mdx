@@ -142,6 +142,12 @@ Every other attribute is added to the input. The row (<code>Austral:Form:Row</co
       <td>CSS properties allowed by tag, joined with <code>|</code>: <code>[&#x27;p&#x27; =&gt; &#x27;padding-left&#x27;]</code></td>
     </tr>
     <tr>
+      <td><code>wysiwyg_options.linkSelector</code></td>
+      <td><code>bool</code></td>
+      <td><code>false</code></td>
+      <td>button &quot;Internal link&quot; next to the link (see below)</td>
+    </tr>
+    <tr>
       <td><code>wysiwyg_options.popover</code></td>
       <td><code>array</code></td>
       <td><code>[&#x27;link&#x27; =&gt; [&#x27;austral-links&#x27;, &#x27;unlink&#x27;]]</code></td>
@@ -206,8 +212,17 @@ $mapper->add(Field\WysiwygField::create('content', [
       <td><code>&#123;&#125;</code></td>
       <td>CSS properties allowed by tag: <code>&#123;&quot;p&quot;: &quot;padding-left&quot;&#125;</code></td>
     </tr>
+    <tr>
+      <td><code>linkSelector</code></td>
+      <td><code>false</code></td>
+      <td>the button &quot;Internal link&quot;, after <code>link</code> (or where the toolbar puts <code>linkSelector</code>)</td>
+    </tr>
   </tbody>
 </table>
+
+The button &quot;Internal link&quot; dispatches <code>wysiwyg::link-selector</code> on the textarea (bubbles): the component that offers the links to choose (the selector of the internal links of content-block-bundle) answers with <code>wysiwyg::link</code> dispatched on the textarea, <code>&#123;url, label&#125;</code>. The link is inserted on the text selected in the editor, or at its cursor with the label.
+
+<Canvas of={Wysiwyg.WithLinkSelector} />
 
 The pasted content keeps <code>p</code>, <code>ul</code>, <code>ol</code>, <code>li</code>, <code>br</code>, <code>b</code>, <code>i</code>, <code>u</code>, <code>strong</code>, <code>em</code> and <code>span</code>. The language is the one of <code>&lt;html lang&gt;</code>. Each change of the content is written in the textarea and dispatches <code>component::form.change</code> on the form.
 

@@ -24,8 +24,8 @@ $picto-selector: (
   default: (
     libraries-width:    24rem,
     gap:                var(--margin-xl),
-    libraries-gap:      var(--margin-md),
-    libraries-list-gap: .4rem,
+    libraries-gap:      var(--margin-sm),
+    libraries-list-gap: var(--margin-sm),
     pictos-gap:         var(--margin-md),
     group-gap:          var(--margin-xs),
   ),
@@ -65,7 +65,11 @@ $picto-selector-mobile: (
     position: sticky;
     top:0;
     gap: var(--picto-selector-libraries-gap);
-    min-height: 0;
+    height: calc(100vh - ((var(--margin-md) + var(--margin-2xs)) * 2));
+    .title-area {
+      border-bottom: 1px solid var(--color-2-10);
+      padding-bottom: var(--margin-sm);
+    }
   }
 
   .picto-selector-library-list {
@@ -80,6 +84,9 @@ $picto-selector-mobile: (
       @include flex.direction(row);
       @include flex.wrap(wrap);
     }
+    .button {
+      padding: 0;
+    }
   }
 
   .picto-selector-clear {
@@ -91,7 +98,8 @@ $picto-selector-mobile: (
     @include flex.display();
     @include flex.direction(column);
     gap: var(--picto-selector-pictos-gap);
-    min-height: 0;
+    background-color: var(--color-2-10);
+    padding: var(--margin-md) var(--margin-sm);
   }
 
   .picto-selector-groups {

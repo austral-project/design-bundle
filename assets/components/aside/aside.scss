@@ -72,6 +72,38 @@ $aside: (
   @media (prefers-reduced-motion: reduce) {
     transition: none;
   }
+  // Docked (prop docked, class docked): from $breakpoints-aside-docked ($media-aside-docked), a column of the page the
+  // height of the screen (sticky in a flex container), always visible, without shadow, background nor close button, a
+  // border on the side of the content; below, the panel above the page. aside.js reads --aside-docked (1: docked).
+  &.docked {
+    @media #{config.$media-aside-docked} {
+      --aside-docked: 1;
+      position: sticky;
+      top: 0;
+      right: auto;
+      left: auto;
+      z-index: auto;
+      @include flex.shrink(0);
+      align-self: flex-start;
+      max-width: none;
+      height: 100vh;
+      border-right: 1px solid var(--content-border-color);
+      background: none;
+      color: inherit;
+      opacity: 1;
+      visibility: visible;
+      @include global.transform(none);
+      @include global.box-shadow-arguments(none);
+      transition: none;
+      &.right {
+        border-right: 0;
+        border-left: 1px solid var(--content-border-color);
+      }
+      .aside-close {
+        display: none;
+      }
+    }
+  }
   // Button that closes the aside ([data-aside-close]), at the top right
   .aside-close {
     position: absolute;

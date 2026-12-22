@@ -20,6 +20,13 @@ A side panel (<code>.aside-container</code>, <code>[data-aside]</code>) that sli
 ### Right
 <Canvas of={Aside.Right} />
 
+### Docked
+From 1440px (<code>$breakpoints-aside-docked</code>, <code>config.$media-aside-docked</code>), a docked panel is a column of
+the page: sticky, the height of the screen, always visible, without shadow, background, close button nor role
+<code>dialog</code>, a border on the side of the content. It sits next to the content in a flex container. Below
+1440px it is the panel above the page, opened by its buttons (hide them from 1440px with <code>$media-aside-docked</code>).
+<Canvas of={Aside.Docked} />
+
 ## Twig component
 
 ```twig
@@ -68,6 +75,11 @@ button: an icon-only <code>Austral:Button</code> <code>[data-aside-close]</code>
       <td><code>closable</code></td>
       <td><code>true</code></td>
       <td>the close button</td>
+    </tr>
+    <tr>
+      <td><code>docked</code></td>
+      <td><code>false</code></td>
+      <td>a column of the page from 1440px, the panel below</td>
     </tr>
     <tr>
       <td><code>closeLabel</code></td>

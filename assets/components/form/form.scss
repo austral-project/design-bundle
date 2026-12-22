@@ -30,7 +30,7 @@ $fieldset: (
   default: (
     margin-top:              0,
     gap:                     2rem,
-    padding:                 4rem,
+    padding:                 var(--margin-md),
     radius:                  0,
     title-color:             var(--content-title-color),
   ),
@@ -76,6 +76,11 @@ form {
   }
   + .button {
     margin-top: var(--margin-xl);
+  }
+  .field-modal {
+    position: absolute;
+    left: -100vw;
+    cursor: auto;
   }
 }
 // Fieldsets of position "right" (.fields-right): a column on the right, the height of the screen; under the main

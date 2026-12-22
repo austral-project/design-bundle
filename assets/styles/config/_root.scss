@@ -95,9 +95,29 @@
   --media-width: 100%;
   --media-height: auto;
 
-  --font-size-root: calc(10*(var(--width-vw) - var(--storybook-marge))/(var(--size-referal)*var(--zoom-referal, 1px)));
+  // Root font size by breakpoint, in % of the font size of the user (16px by default, 62.5% = 10px): it follows the
+  // font size chosen in the browser and its zoom (WCAG 1.4.4). A project changes a step with its variable.
+  --font-size-root-tablet: 62.5%;  // up to lg (tablets and mobiles): 10px
+  --font-size-root-1024: 56.25%;   // from lg to 1439px: 9px
+  --font-size-root-1440: 62.5%;    // from 1440px to 1679px: 10px
+  --font-size-root-1680: 68.75%;   // from 1680px to 1919px: 11px
+  --font-size-root-1920: 81.25%;   // from 1920px to 2559px: 13px
+  --font-size-root-2560: 100%;     // from 2560px: 16px
+  --font-size-root: var(--font-size-root-1024);
+  @media screen and (min-width: 1440px) {
+    --font-size-root: var(--font-size-root-1440);
+  }
+  @media screen and (min-width: 1680px) {
+    --font-size-root: var(--font-size-root-1680);
+  }
+  @media screen and (min-width: 1920px) {
+    --font-size-root: var(--font-size-root-1920);
+  }
+  @media screen and (min-width: 2560px) {
+    --font-size-root: var(--font-size-root-2560);
+  }
   @media #{config.$media-desktop-max} {
-    --font-size-root: 62.5%;
+    --font-size-root: var(--font-size-root-tablet);
   }
 }
 // Darkmode: class dark on the body. It is set by the theme of the user (dark), by the Page module when the theme is

@@ -89,6 +89,7 @@ $field-row-mobile: (
     }
   }
 
+  .label,
   label {
     @extend .font;
     --font-family: var(--field-row-label-family);
@@ -135,6 +136,9 @@ $field-row-mobile: (
       border-top-left-radius: 0 !important;
       border-bottom-left-radius: 0 !important;
     }
+  }
+  .field-outside {
+    padding: 0 1.2rem;
   }
 
 }

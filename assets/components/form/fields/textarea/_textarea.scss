@@ -120,16 +120,13 @@ $wysiwyg-mobile: (
 
 .field-container {
   &.field-container-type-textarea {
+    @include flex.align(stretch);
     .field-content {
       padding-top: 1.2rem;
       padding-bottom: 1.2rem;
     }
     label {
       top:0;
-    }
-    .field-after,
-    .field-before {
-      height: 100%;
     }
   }
   &.field-container-type-wysiwyg {

@@ -39,7 +39,7 @@
     </div>
     <div class="picto-selector-pictos">
       <twig:Austral:Form:Row typeField="text" name="{{ selector_search_id }}" class="picto-selector-search">
-        <twig:block name="label_external"><twig:Austral:Form:Label tag="label" entitled="{{ selector_search_label }}" for="{{ selector_search_id }}"/></twig:block>
+        <twig:block name="label"><twig:Austral:Form:Label tag="label" entitled="{{ selector_search_label }}" for="{{ selector_search_id }}"/></twig:block>
         <twig:block name="field"><twig:Austral:Form:Fields:Input type="search" id="{{ selector_search_id }}" autocomplete="off" data-picto-selector-search="" data-modal-autofocus=""/></twig:block>
       </twig:Austral:Form:Row>
       <div class="picto-selector-groups" data-picto-selector-groups=""></div>
@@ -51,7 +51,7 @@
     <twig:block name="content">{{ selector_content_html }}</twig:block>
   </twig:Austral:Modal>
   <template data-picto-selector-library-template="">
-    <li><twig:Austral:Button htmlTag="button" type="button" theme="link" color="primary" size="sm" align="extended" class="picto-selector-library" entitled="" aria-current="false" data-picto-selector-library=""/></li>
+    <li><twig:Austral:Button htmlTag="button" type="button" theme="link" color="primary" size="xs" align="extended" class="picto-selector-library" entitled="" aria-current="false" data-picto-selector-library=""/></li>
   </template>
   <template data-picto-selector-group-template="">
     <section class="picto-selector-group" data-picto-selector-group="" hidden>

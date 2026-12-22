@@ -43,6 +43,21 @@ $navigation: (
         @include flex.display();
         @include flex.justify-content(flex-start);
         flex: 1;
+        // A long entitled (a domain name in the sub menu) is cut with an ellipsis: the flex items can shrink below
+        // their content, the full entitled stays in the title of the link. Clipped horizontally only: the underline
+        // of the theme link on hover (underline-offset) is drawn below the box of the entitled
+        min-width: 0;
+        .button-content,
+        .master-content {
+          min-width: 0;
+          max-width: 100%;
+        }
+        .entitled {
+          min-width: 0;
+          overflow-x: clip;
+          overflow-y: visible;
+          text-overflow: ellipsis;
+        }
       }
       .toggle-content {
         padding-left: var(--navigation-children-indent);

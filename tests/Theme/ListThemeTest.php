@@ -190,8 +190,9 @@ final class ListThemeTest extends KernelTestCase
           'show_label' => false, 'title' => null, 'style' => '--form-toggle-indicator-color-checked: green;',
         ]]),
         self::cell('status', 'published', ['widget' => 'choices', 'vars' => ['granted' => true, 'current_label' => 'Published', 'choices' => [
-          ['value' => 'draft', 'label' => 'Draft', 'picto' => null, 'class' => null, 'style' => null, 'url' => '/status/1/draft', 'current' => false],
-          ['value' => 'published', 'label' => 'Published', 'picto' => 'austral-picto/check', 'class' => null, 'style' => null, 'url' => '/status/1/published', 'current' => true],
+          ['value' => 'draft', 'label' => 'Draft', 'picto' => null, 'class' => null, 'style' => null, 'status' => null, 'confirm' => false, 'url' => '/status/1/draft', 'current' => false],
+          ['value' => 'published', 'label' => 'Published', 'picto' => 'austral-picto/check', 'class' => null, 'style' => null, 'status' => 'success', 'confirm' => false, 'url' => '/status/1/published', 'current' => true],
+          ['value' => 'archived', 'label' => 'Archived', 'picto' => null, 'class' => null, 'style' => null, 'status' => 'neutral', 'confirm' => true, 'url' => '/status/1/archived', 'current' => false],
         ]]]),
       ])],
     ]));
@@ -209,18 +210,25 @@ final class ListThemeTest extends KernelTestCase
     self::assertSame('/enabled/1/0', $this->attribute($xpath, $input, 'data-list-switch'), 'The URL of the other value.');
     self::assertSame('switch.value.1', $xpath->evaluate('string('.$switch.'/label[@for="articles-enabled-1-switch"][@class="visually-hidden"])'), 'Its label, visually hidden.');
 
-    // The choices: Austral:Buttons, the current one in the current state of the button
-    $link = '//td[@id="articles-status-1"]//li[@class="austral-list-choice"]/a';
+    // The choices: Austral:SelectStatus, its id from the id of the cell, the current one checked, a link by choice
+    $select = '//td[@id="articles-status-1"]/div[@id="articles-status-1-status"][@data-select-status]';
+    self::assertSame(1, $xpath->query($select)->length);
+    self::assertSame('articles-status-1-status-menu', $this->attribute($xpath, $select.'//button[@data-select-status-toggle]', 'aria-controls'));
+    self::assertSame('Published', trim($xpath->evaluate('string('.$select.'//button[@data-select-status-toggle]//*[contains(@class, "status-success")])')), 'The current value in the colors of its status.');
+    $link = $select.'//a[@role="menuitemradio"]';
     self::assertSame('/status/1/draft', $this->attribute($xpath, $link, 'href'));
-    self::assertStringContainsString('theme-link', (string) $this->attribute($xpath, $link, 'class'));
+    self::assertSame('false', $this->attribute($xpath, $link, 'aria-checked'));
     self::assertSame('', $this->attribute($xpath, $link, 'data-reload-trigger'), 'An internal link: loaded by the ReloadTrigger module.');
-    self::assertSame('Draft', trim($xpath->evaluate('string('.$link.'//span[@class="entitled"])')));
-    $current = '//td[@id="articles-status-1"]//li[@class="austral-list-choice is-current"]/span[@aria-current="true"]';
-    self::assertSame(1, $xpath->query($current.'[contains(concat(" ", @class, " "), " current ")][contains(@class, "theme-link")]')->length, 'The current state of Austral:Button.');
-    self::assertNull($this->attribute($xpath, $current, 'data-reload-trigger'));
-    self::assertSame('Published', trim($xpath->evaluate('string('.$current.'//span[@class="entitled"])')));
-    self::assertSame(1, $xpath->query($current.'//span[contains(@class, "picto")]/svg')->length, 'The picto of the choice (austral-picto/check).');
-    self::assertSame(0, $xpath->query($link.'//span[contains(@class, "picto")]')->length, 'No picto: none rendered.');
+    self::assertSame('Draft', trim($xpath->evaluate('string('.$link.')')), 'Its label, translated with the domain of the list.');
+    self::assertSame(1, $xpath->query($link.'//*[contains(@class, "status-neutral")]')->length, 'Neutral without status.');
+    $current = $select.'//*[@role="menuitemradio"][@aria-checked="true"]';
+    self::assertSame('true', $this->attribute($xpath, $current, 'aria-disabled'));
+    self::assertNull($this->attribute($xpath, $current, 'href'));
+    self::assertSame(1, $xpath->query($current.'//span[contains(@class, "select-status-picto")]/svg')->length, 'The picto of the choice (austral-picto/check).');
+    self::assertSame(0, $xpath->query($link.'//span[contains(@class, "select-status-picto")]')->length, 'No picto: none rendered.');
+    self::assertSame(1, $xpath->query($select.'//li[contains(@class, "is-current")]')->length);
+    self::assertSame(1, $xpath->query($select.'//button[@type="button"][@data-confirm][@data-select-status-url="/status/1/archived"]')->length, 'A choice with confirm: the confirmation modal first.');
+    self::assertSame(0, $xpath->query('//form')->length, 'The links of the design theme: no form.');
   }
 
   public function testASwitchWithoutUrlIsDisabledAndAChoiceWithoutUrlToo(): void
@@ -247,9 +255,29 @@ final class ListThemeTest extends KernelTestCase
     self::assertNull($this->attribute($xpath, $switch.'/div[contains(@class, "field-toggle")]', 'style'));
     self::assertSame('switch.value.0', $xpath->evaluate('string('.$switch.'/label[@for="articles-enabled-1-switch"][@class="austral-list-switch-label"])'), 'Its label, shown.');
 
-    $disabled = '//td[@id="articles-status-1"]//li[@class="austral-list-choice"]/span[contains(@class, "button")]';
-    self::assertSame('true', $this->attribute($xpath, $disabled, 'aria-disabled'), 'A choice without URL: a disabled span.');
-    self::assertSame('Archived', trim($xpath->evaluate('string('.$disabled.'//span[@class="entitled"])')));
+    $disabled = '//td[@id="articles-status-1"]//*[@role="menuitemradio"][normalize-space(.)="Archived"]';
+    self::assertSame('true', $this->attribute($xpath, $disabled, 'aria-disabled'), 'A choice without URL: a disabled item.');
+    self::assertNull($this->attribute($xpath, $disabled, 'href'));
+  }
+
+  public function testTheChoicesWithoutRightShowTheCurrentValue(): void
+  {
+    $xpath = $this->render(self::view([
+      'rows' => [self::row('1', [
+        self::cell('status', 'published', ['widget' => 'choices', 'vars' => ['granted' => false, 'current_label' => 'Published', 'choices' => [
+          ['value' => 'draft', 'label' => 'Draft', 'picto' => null, 'class' => null, 'style' => null, 'status' => 'warning', 'confirm' => false, 'url' => '/status/1/draft', 'current' => false],
+          ['value' => 'published', 'label' => 'Published', 'picto' => null, 'class' => null, 'style' => null, 'status' => 'success', 'confirm' => false, 'url' => null, 'current' => true],
+        ]]]),
+        self::cell('category', 'other', ['widget' => 'choices', 'vars' => ['granted' => true, 'current_label' => null, 'choices' => [
+          ['value' => 'news', 'label' => 'News', 'picto' => null, 'class' => null, 'style' => null, 'status' => null, 'confirm' => false, 'url' => null, 'current' => false],
+        ]]]),
+      ])],
+    ]));
+
+    $cell = '//td[@id="articles-status-1"]';
+    self::assertSame(0, $xpath->query($cell.'//*[@data-select-status] | '.$cell.'//a | '.$cell.'//button')->length, 'Not granted: no menu, even with a URL.');
+    self::assertSame('Published', trim($xpath->evaluate('string('.$cell.'//*[contains(@class, "status-success")])')), 'The current value in the colors of its status.');
+    self::assertSame('', trim($xpath->evaluate('string(//td[@id="articles-category-1"])')), 'An unknown current value: nothing.');
   }
 
   public function testTheListLayoutWithChildren(): void
@@ -262,7 +290,164 @@ final class ListThemeTest extends KernelTestCase
 
     self::assertSame('austral-list austral-list--list', $this->attribute($xpath, '//div[@id="articles"]', 'class'));
     self::assertSame('austral-list-row austral-list-row--depth-0 has-children', $this->attribute($xpath, '//ol[@class="austral-list-items"]/li[@id="articles-row-1"]', 'class'));
-    self::assertSame('Child', trim($xpath->evaluate('string(//li[@id="articles-row-1"]/ol[@class="austral-list-children"]/li[@id="articles-row-2"]//div[@id="articles-title-2"])')));
+    self::assertSame('Child', trim($xpath->evaluate('string(//li[@id="articles-row-1"]/ol[@class="austral-list-children toggle-element"]/li[@id="articles-row-2"]//div[@id="articles-title-2"])')));
+  }
+
+  /**
+   * Layout list: the children of a row are closed (component toggle), opened by an Austral:Button at the left of the
+   * content of the row; a row without children keeps the place of the button, a list without children has none.
+   */
+  public function testTheChildrenOfTheListLayoutAreClosedAndOpenedByAButton(): void
+  {
+    $child = self::row('2', [self::cell('title', 'Child', ['id' => 'articles-title-2'])], ['depth' => 1]);
+    $xpath = $this->render(self::view([
+      'layout' => 'list',
+      'rows' => [
+        self::row('1', [self::cell('title', 'Parent')], ['children' => [$child], 'url' => '/edit/1']),
+        self::row('3', [self::cell('title', 'Alone', ['id' => 'articles-title-3'])]),
+      ],
+    ]));
+
+    $children = '//li[@id="articles-row-1"]/ol[@id="articles-row-1-children"]';
+    self::assertSame('austral-list-children toggle-element', $this->attribute($xpath, $children, 'class'), 'Closed: no class open.');
+    self::assertSame('', $this->attribute($xpath, $children, 'data-toggle'));
+
+    $button = '//li[@id="articles-row-1"]/div[contains(@class, "austral-list-row-content")]/div[@class="austral-list-row-toggle"]/button';
+    self::assertSame('#articles-row-1-children', $this->attribute($xpath, $button, 'data-toggle-container'));
+    self::assertSame('articles-row-1-children', $this->attribute($xpath, $button, 'aria-controls'));
+    self::assertSame('false', $this->attribute($xpath, $button, 'aria-expanded'));
+    self::assertSame('', $this->attribute($xpath, $button, 'data-reload-trigger-ignore'), 'A click on the button does not open the row.');
+    $buttonClass = (string) $this->attribute($xpath, $button, 'class');
+    self::assertStringContainsString('austral-list-children-toggle', $buttonClass);
+    self::assertStringContainsString('hide-entitled', $buttonClass, 'The picto, the label for the screen readers.');
+    self::assertSame('Show or hide the sub-elements', trim($xpath->evaluate('string('.$button.'//span[@class="entitled"])')));
+    self::assertSame(1, $xpath->query($button.'//span[contains(@class, "picto")]/svg')->length, 'The picto simply-down.');
+    self::assertSame(1, $xpath->query('//li[@id="articles-row-1"]/div[contains(@class, "austral-list-row-content")]/*[1][@class="austral-list-row-toggle"]')->length, 'At the left of the content.');
+
+    $alone = '//li[@id="articles-row-3"]/div[contains(@class, "austral-list-row-content")]/div[@class="austral-list-row-toggle"]';
+    self::assertSame(0, $xpath->query($alone.'/*')->length, 'A row without children keeps the place of the button, empty.');
+    self::assertSame(0, $xpath->query('//li[@id="articles-row-3"]/ol')->length, 'No list of children out of a tree.');
+
+    $xpath = $this->render(self::view(['layout' => 'list', 'rows' => [self::row('1', [self::cell('title', 'Hello')])]]));
+    self::assertSame(0, $xpath->query('//div[@class="austral-list-row-toggle"]')->length, 'No place of the button without children in the list.');
+  }
+
+  /**
+   * Layout list: the children of a row are sortable between siblings, with the attributes of the list.
+   */
+  public function testTheChildrenOfTheListLayoutGetTheAttributesOfTheList(): void
+  {
+    $attr = ['data-sortable' => '', 'data-sortable-handle' => '.handle', 'data-sortable-form' => '#sort'];
+    $child = self::row('2', [self::cell('title', 'Child', ['id' => 'articles-title-2'])], ['depth' => 1]);
+    $xpath = $this->render(self::view([
+      'layout' => 'list',
+      'body_attr' => $attr,
+      'rows' => [self::row('1', [self::cell('title', 'Parent')], ['children' => [$child]])],
+    ]));
+
+    $children = '//ol[@id="articles-row-1-children"]';
+    self::assertSame('.handle', $this->attribute($xpath, $children, 'data-sortable-handle'));
+    self::assertSame('#sort', $this->attribute($xpath, $children, 'data-sortable-form'));
+    self::assertNull($this->attribute($xpath, $children, 'data-sortable-form-values'), 'Not a tree: sorted between siblings only.');
+    self::assertSame(0, $xpath->query('//ol[@id="articles-row-2-children"]')->length, 'No empty list out of a tree.');
+  }
+
+  /**
+   * Layout list, a tree (data-sortable-group): every row renders the list of its children, even empty (it receives an
+   * element dropped into the middle of the row), with the attributes of the list and the parent of a drop
+   * (data-sortable-form-values: the key of the row); its lists have data-sortable-drop-into, not a list without group.
+   */
+  public function testATreeRendersAListOfChildrenInEveryRow(): void
+  {
+    $attr = ['data-sortable' => '', 'data-sortable-handle' => '.handle', 'data-sortable-form' => '#sort', 'data-sortable-group' => 'pages', 'data-sortable-form-values' => ['parent' => '10']];
+    $child = self::row('2', [self::cell('title', 'Child', ['id' => 'articles-title-2'])], ['depth' => 1]);
+    $xpath = $this->render(self::view([
+      'layout' => 'list',
+      'body_attr' => $attr,
+      'rows' => [
+        self::row('1', [self::cell('title', 'Parent')], ['children' => [$child]]),
+        self::row('3', [self::cell('title', 'Alone', ['id' => 'articles-title-3'])]),
+      ],
+    ]));
+
+    self::assertSame('{"parent":"10"}', $this->attribute($xpath, '//ol[@class="austral-list-items"]', 'data-sortable-form-values'), 'The values of the list given.');
+    self::assertSame('', $this->attribute($xpath, '//ol[@class="austral-list-items"]', 'data-sortable-drop-into'), 'A tree: drop into a row.');
+
+    $children = '//li[@id="articles-row-1"]/ol[@id="articles-row-1-children"]';
+    self::assertSame('austral-list-children toggle-element', $this->attribute($xpath, $children, 'class'));
+    self::assertSame('pages', $this->attribute($xpath, $children, 'data-sortable-group'));
+    self::assertSame('#sort', $this->attribute($xpath, $children, 'data-sortable-form'));
+    self::assertSame('{"parent":"1"}', $this->attribute($xpath, $children, 'data-sortable-form-values'), 'The parent of a drop: the key of the row.');
+    self::assertSame('', $this->attribute($xpath, $children, 'data-sortable-drop-into'));
+
+    $empty = '//li[@id="articles-row-3"]/ol[@id="articles-row-3-children"]';
+    self::assertSame('austral-list-children', $this->attribute($xpath, $empty, 'class'), 'Empty: no toggle.');
+    self::assertSame('', $this->attribute($xpath, $empty, 'data-sortable'));
+    self::assertSame('pages', $this->attribute($xpath, $empty, 'data-sortable-group'));
+    self::assertSame('{"parent":"3"}', $this->attribute($xpath, $empty, 'data-sortable-form-values'));
+    self::assertSame('', $this->attribute($xpath, $empty, 'data-sortable-drop-into'));
+    $emptyNode = $xpath->query($empty)->item(0);
+    self::assertInstanceOf(\DOMElement::class, $emptyNode);
+    self::assertSame(0, $emptyNode->childNodes->length, 'Empty (CSS :empty): no height until an element is dropped into its row.');
+
+    self::assertSame('{"parent":"2"}', $this->attribute($xpath, '//li[@id="articles-row-2"]/ol[@id="articles-row-2-children"]', 'data-sortable-form-values'), 'A child too.');
+    self::assertSame(0, $xpath->query('//li[@id="articles-row-3"]//button')->length, 'No button without children.');
+    self::assertSame(1, $xpath->query('//li[@id="articles-row-3"]/div[contains(@class, "austral-list-row-content")]/div[@class="austral-list-row-toggle"]')->length, 'The place of the button, empty.');
+
+    $xpath = $this->render(self::view(['layout' => 'list', 'body_attr' => $attr, 'rows' => [self::row('1', [self::cell('title', 'Home')])]]));
+    self::assertSame(1, $xpath->query('//li[@id="articles-row-1"]/div[contains(@class, "austral-list-row-content")]/div[@class="austral-list-row-toggle"]')->length, 'A tree without children keeps the place of the button: the sections are aligned.');
+
+    $xpath = $this->render(self::view(['layout' => 'list', 'body_attr' => ['data-sortable' => ''], 'rows' => [self::row('1', [self::cell('title', 'Home')])]]));
+    self::assertNull($this->attribute($xpath, '//ol[@class="austral-list-items"]', 'data-sortable-drop-into'), 'Not a tree: no drop into a row.');
+  }
+
+  /**
+   * Layout list: a confirmation of a drop coming from another list (data-sortable-confirm) gets the default title and
+   * buttons; those given by the list are kept.
+   */
+  public function testTheConfirmationOfADropGetsDefaultTexts(): void
+  {
+    $attr = ['data-sortable' => '', 'data-sortable-group' => 'pages', 'data-sortable-confirm' => 'The URLs change.'];
+    $xpath = $this->render(self::view(['layout' => 'list', 'body_attr' => $attr, 'rows' => [self::row('1', [self::cell('title', 'Hello')])]]));
+    $list = '//ol[@class="austral-list-items"]';
+    self::assertSame('The URLs change.', $this->attribute($xpath, $list, 'data-sortable-confirm'));
+    self::assertSame('Move this element?', $this->attribute($xpath, $list, 'data-sortable-confirm-title'));
+    self::assertSame('Confirm', $this->attribute($xpath, $list, 'data-sortable-confirm-yes'));
+    self::assertSame('Cancel', $this->attribute($xpath, $list, 'data-sortable-confirm-no'));
+    self::assertSame('Move this element?', $this->attribute($xpath, '//ol[@id="articles-row-1-children"]', 'data-sortable-confirm-title'), 'The lists of children too.');
+
+    $xpath = $this->render(self::view(['layout' => 'list', 'body_attr' => $attr + ['data-sortable-confirm-title' => 'Move the page?'], 'rows' => [self::row('1', [self::cell('title', 'Hello')])]]));
+    self::assertSame('Move the page?', $this->attribute($xpath, '//ol[@class="austral-list-items"]', 'data-sortable-confirm-title'), 'The title of the list is kept.');
+
+    $xpath = $this->render(self::view(['layout' => 'list', 'body_attr' => ['data-sortable' => '', 'data-sortable-confirm' => true], 'rows' => [self::row('1', [self::cell('title', 'Hello')])]]));
+    self::assertSame('Moving this element changes its parent.', $this->attribute($xpath, '//ol[@class="austral-list-items"]', 'data-sortable-confirm'), 'true: the default text.');
+    $xpath = $this->render(self::view(['layout' => 'list', 'body_attr' => ['data-sortable' => '', 'data-sortable-confirm' => ''], 'rows' => [self::row('1', [self::cell('title', 'Hello')])]]));
+    self::assertSame('Moving this element changes its parent.', $this->attribute($xpath, '//ol[@class="austral-list-items"]', 'data-sortable-confirm'), 'Empty: the default text.');
+
+    $xpath = $this->render(self::view(['layout' => 'list', 'body_attr' => ['data-sortable' => ''], 'rows' => [self::row('1', [self::cell('title', 'Hello')])]]));
+    self::assertNull($this->attribute($xpath, '//ol[@class="austral-list-items"]', 'data-sortable-confirm-title'), 'Nothing without confirmation.');
+  }
+
+  /**
+   * Layout list: the content of a row (not its li, which holds its children) opens its URL with the ReloadTrigger
+   * module, as the tr of the layout table; a cell of the size col--auto keeps its class.
+   */
+  public function testTheListLayoutOpensTheUrlOfARow(): void
+  {
+    $xpath = $this->render(self::view([
+      'layout' => 'list',
+      'rows' => [
+        self::row('1', [self::cell('picto', 'P', ['size' => 'col--auto'])], ['url' => '/edit/1']),
+        self::row('2', [self::cell('title', 'Without URL', ['id' => 'articles-title-2'])]),
+      ],
+    ]));
+
+    $content = '//li[@id="articles-row-1"]/div[contains(@class, "austral-list-row-content")]';
+    self::assertSame('', $this->attribute($xpath, $content, 'data-reload-trigger'));
+    self::assertSame('{"pathUrl":"\\/edit\\/1"}', $this->attribute($xpath, $content, 'data-reload-trigger-options'));
+    self::assertSame(0, $xpath->query('//li[@data-reload-trigger] | //li[@data-url]')->length, 'Not on the li: a click on a child would open the parent.');
+    self::assertSame(0, $xpath->query('//li[@id="articles-row-2"]/div[@data-reload-trigger]')->length, 'A row without URL.');
+    self::assertSame(1, $xpath->query('//div[@id="articles-picto-1"][contains(concat(" ", normalize-space(@class), " "), " col--auto ")]')->length);
   }
 
   public function testTheAttributesOfTheElementOfTheRows(): void

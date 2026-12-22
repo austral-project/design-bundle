@@ -119,6 +119,20 @@ final class FilterThemeTest extends KernelTestCase
     self::assertSame(1, $xpath->query($form.'/input[@name="filters[default][search]"]')->length);
   }
 
+  public function testTheFormWithoutItsTitle(): void
+  {
+    // A page that renders the form under its own title (the column of the filters of the admin list)
+    $html = self::twig()->createTemplate("{{ block('austral_filter_form', '@AustralDesign/filter/austral-filter.html.twig') }}")
+      ->render(['filter' => self::view(['form' => self::form()]), 'title' => 'filter.title', 'domain' => null, 'filter_show_title' => false]);
+    $document = new \DOMDocument();
+    $document->loadHTML('<?xml encoding="utf-8"?><body>'.$html.'</body>', \LIBXML_NOERROR | \LIBXML_NOWARNING);
+    $xpath = new \DOMXPath($document);
+
+    self::assertSame(1, $xpath->query('//form[@class="austral-filter-form"]//input[@name="filters[default][search]"]')->length);
+    self::assertSame(0, $xpath->query('//*[contains(@class, "austral-filter-title")]')->length, 'No title.');
+    self::assertSame(0, $xpath->query('//*[contains(@class, "modal-area")]')->length, 'The form only, without modal.');
+  }
+
   public function testTheComponentRendersTheTheme(): void
   {
     $html = self::twig()->createTemplate('<twig:Austral:Filter filter="{{ filter }}"><twig:block name="fields"><input type="search" name="q"></twig:block></twig:Austral:Filter>')

@@ -8,7 +8,8 @@
  */
 
 import SortableJs, {AutoScroll, MultiDrag, Swap} from 'sortablejs/modular/sortable.core.esm.js';
-import {abstractComponent, DomEventManager, Request, Response} from "@austral/design";
+import {abstractComponent, Config, DomEventManager, Request, Response} from "@austral/design";
+import Confirm from "../confirm/confirm.js";
 SortableJs.mount(new AutoScroll(), new Swap(), new MultiDrag());
 
 /**
@@ -20,6 +21,35 @@ SortableJs.mount(new AutoScroll(), new Swap(), new MultiDrag());
  * in the new order, with the value data-sortable-id of the element (or of an element inside it), then the form is sent
  * (requestSubmit: the ReloadTrigger module sends it when it has data-reload-trigger). Without data-sortable-form,
  * data-sortable-update gives the URL of a POST "positions" (JSON).
+ * With data-sortable-form, the form is sent by the list where the element is dropped only (not by the list it leaves),
+ * with also:
+ * - the field data-sortable-form-item ("item" by default): the data-sortable-id of the element moved;
+ * - data-sortable-form-values (a JSON object, e.g. {"parent": "12"}): a field by key, with its value (an array: a field
+ *   by value), the values of the list where the element is dropped (e.g. the parent of the children of a tree).
+ * The fields written by the component (data-sortable-form-value) are removed from the form before each sending.
+ * An element and its id: data-sortable-id on the element, or on the first element inside it that is not in another
+ * sortable list (the handle of the row, not the one of a child of a tree).
+ *
+ * Confirmation: data-sortable-confirm (a text) on a list asks the confirmation of the user, in the confirmation modal
+ * (component confirm, Confirm.ask()), when an element comes from ANOTHER list (e.g. a new parent): its title
+ * data-sortable-confirm-title (the text alone without it), its buttons data-sortable-confirm-yes and
+ * data-sortable-confirm-no. Confirmed: the form is sent; refused (cancel, Escape, outside the modal): the page is
+ * reloaded, the element goes back to its place. A move inside the same list is not confirmed.
+ *
+ * A fixed element: an element of a list that has, or holds, [data-sortable-fixed] (whose closest [data-sortable] is this
+ * list, not a nested list), e.g. the home page of a tree of pages. Nothing is dropped into a list that holds a fixed
+ * element (onMove refuses the place, before any confirmation).
+ *
+ * During a drag, the closest .austral-list (else the body) has the class sortable-dragging. Nothing is dropped into
+ * closed children (a [data-toggle] list not open: the element would disappear) nor into its own children.
+ *
+ * Drop into an element (data-sortable-drop-into on the lists, e.g. the tree of the layout list of the list theme): an
+ * element is put before or after another one by the top or the bottom of its row (.austral-list-row-content), and into
+ * it, as its last child, by the middle of its row (DROP_INTO_BAND: the part of the height at the top and at the bottom
+ * that is not the middle): the row has the class is-drop-into, and the element goes into the sortable list of its
+ * children when it is dropped (opened when closed), sent by that list. Nothing changes the size of a list during the
+ * drag (an empty list of children receives nothing but this drop), and the element follows the pointer as a copy
+ * (forceFallback of SortableJS, not the drag and drop of the browser).
  *
  * Lists of the same data-sortable-group exchange their elements. data-sortable-pull "clone" (a list of models: its
  * elements are copied into the other lists, they stay in it) or "false", data-sortable-put "false" (nothing is dropped
@@ -32,8 +62,177 @@ SortableJs.mount(new AutoScroll(), new Swap(), new MultiDrag());
  */
 export default class Sortable extends abstractComponent {
 
+  // Part of the height of a row, at its top and at its bottom, that puts an element before or after it (drop into)
+  static DROP_INTO_BAND = 0.25;
+
+  // During a drag: the element dragged, the group of its list, and the row it is dropped into (drop into)
+  static dragged = null;
+  static draggedGroup = null;
+  static dropIntoRow = null;
+
   static initComponent() {
     super.initComponent("sortable");
+  }
+
+  /**
+   * trackPointer
+   * During a drag in lists with data-sortable-drop-into: the row whose middle is under the pointer is the row the
+   * element is dropped into.
+   *
+   * @param {PointerEvent|TouchEvent} event
+   * @return {void}
+   */
+  static trackPointer(event) {
+    const point = event.touches ? event.touches[0] : event;
+    if (!point || !Sortable.dragged) {
+      return;
+    }
+    Sortable.setDropIntoRow(Sortable.rowToDropInto(point.clientX, point.clientY));
+  }
+
+  /**
+   * rowToDropInto
+   * The element (the li of a row) whose row has its middle at a point, when the element dragged can go into it: its
+   * list has data-sortable-drop-into, it has a sortable list of children of the same group, and it is not the element
+   * dragged nor one of its children. Null otherwise.
+   *
+   * @param {number} x
+   * @param {number} y
+   * @return {HTMLElement|null}
+   */
+  static rowToDropInto(x, y) {
+    const hovered = document.elementFromPoint(x, y);
+    const content = hovered ? hovered.closest(".austral-list-row-content") : null;
+    const row = content ? content.parentElement : null;
+    if (!row || !row.parentElement || !row.parentElement.hasAttribute("data-sortable-drop-into") || Sortable.dragged.contains(row)) {
+      return null;
+    }
+    const children = Sortable.childrenList(row);
+    if (!children || children.dataset.sortableGroup !== Sortable.draggedGroup) {
+      return null;
+    }
+    const rect = content.getBoundingClientRect();
+    const band = rect.height * Sortable.DROP_INTO_BAND;
+
+    return y > rect.top + band && y < rect.bottom - band ? row : null;
+  }
+
+  /**
+   * preventNextClick
+   * Cancels the click that the browser sends when the pointer is released after a drag in fallback mode (no drag and
+   * drop of the browser): otherwise it opens the URL of the row under the pointer (ReloadTrigger of the row).
+   *
+   * @return {void}
+   */
+  static preventNextClick() {
+    const cancel = (event) => {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    };
+    window.addEventListener("click", cancel, {capture: true, once: true});
+    window.setTimeout(() => window.removeEventListener("click", cancel, {capture: true}), 100);
+  }
+
+  /**
+   * childrenList
+   * The sortable list of the children of an element (its child [data-sortable]), null without.
+   *
+   * @param {HTMLElement} row
+   * @return {HTMLElement|null}
+   */
+  static childrenList(row) {
+    return [].find.call(row.children, (child) => child.hasAttribute("data-sortable")) ?? null;
+  }
+
+  /**
+   * setDropIntoRow
+   * The row the element is dropped into (null: none): its content has the class is-drop-into.
+   *
+   * @param {HTMLElement|null} row
+   * @return {void}
+   */
+  static setDropIntoRow(row) {
+    if (row === Sortable.dropIntoRow) {
+      return;
+    }
+    Sortable.dropIntoRow?.querySelector(":scope > .austral-list-row-content")?.classList.remove("is-drop-into");
+    Sortable.dropIntoRow = row;
+    row?.querySelector(":scope > .austral-list-row-content")?.classList.add("is-drop-into");
+  }
+
+  /**
+   * dropInto
+   * Puts the element dropped into the row chosen (its last child), opens its children when they are closed, and lets
+   * the list of the children send the new order (confirmed when the element comes from another list).
+   *
+   * @param {HTMLElement} row
+   * @param {HTMLElement} item
+   * @param {HTMLElement} from - The list the element comes from
+   * @return {void}
+   */
+  static dropInto(row, item, from) {
+    const children = Sortable.childrenList(row);
+    const component = children ? Config.getComponentByElement("sortable", children) : null;
+    if (!component) {
+      return;
+    }
+    children.appendChild(item);
+    if (children.hasAttribute("data-toggle") && !children.classList.contains("open")) {
+      DomEventManager.dispatch("component::action.open", {}, children);
+    }
+    if (children.dataset.sortableForm) {
+      component.drop(item, from !== children);
+    }
+  }
+
+  /**
+   * canReceive
+   * Whether an element can be dropped into a list now: not into closed children (component toggle, hidden: the
+   * element would disappear), nor into its own children, nor into an empty list with data-sortable-drop-into (it
+   * receives by the middle of its row only, see dropInto); the list the element comes from always can.
+   *
+   * @param {HTMLElement} list
+   * @param {HTMLElement} from
+   * @param {HTMLElement|null} dragged
+   * @return {boolean}
+   */
+  static canReceive(list, from, dragged = null) {
+    if (list === from) {
+      return true;
+    }
+    // Not into its own children
+    if (dragged && dragged.contains(list)) {
+      return false;
+    }
+    if (list.hasAttribute("data-toggle")) {
+      return list.classList.contains("open");
+    }
+    if (!list.hasAttribute("data-sortable-drop-into")) {
+      return true;
+    }
+
+    return [].some.call(list.children, (child) => child !== dragged);
+  }
+
+  /**
+   * hasFixedElement
+   * True when an element of the list (a direct child, except the element dragged) has, or holds, [data-sortable-fixed]
+   * whose closest [data-sortable] is this list: nothing is dropped into it.
+   *
+   * @param {HTMLElement} list
+   * @param {HTMLElement|null} dragged
+   * @return {boolean}
+   */
+  static hasFixedElement(list, dragged = null) {
+    return [].some.call(list.children, (child) => {
+      if (child === dragged) {
+        return false;
+      }
+      if (child.hasAttribute("data-sortable-fixed")) {
+        return true;
+      }
+      return [].some.call(child.querySelectorAll("[data-sortable-fixed]"), (fixed) => fixed.closest("[data-sortable]") === list);
+    });
   }
 
   create() {
@@ -72,6 +271,21 @@ export default class Sortable extends abstractComponent {
       scrollSpeed: 10, // px, speed of the scrolling
       bubbleScroll: true // apply autoscroll to all parent elements, allowing for easier movement
     };
+    // Drop into an element (a tree): a copy follows the pointer (no drag and drop of the browser), the element goes
+    // before or after another one at the half of its row, never into an empty list by its edge
+    const dropInto = this.element.hasAttribute("data-sortable-drop-into");
+    if(dropInto)
+    {
+      Object.assign(this.options, {
+        forceFallback: true,
+        fallbackOnBody: false,
+        fallbackTolerance: 3,
+        invertSwap: false,
+        swapThreshold: 0.5,
+        emptyInsertThreshold: 0,
+        ghostClass: 'sortable-ghost',
+      });
+    }
     if(this.element.dataset.sortableHandle)
     {
       this.options["handle"] = this.element.dataset.sortableHandle;
@@ -90,13 +304,31 @@ export default class Sortable extends abstractComponent {
       this.initInput();
     };
     this.options["onMove"] = (evt) => {
+      // The middle of a row is chosen (drop into): the element does not move in the lists
+      if (Sortable.dropIntoRow)
+      {
+        return false;
+      }
+      if (!Sortable.canReceive(evt.to, evt.from, evt.dragged) || Sortable.hasFixedElement(evt.to, evt.dragged))
+      {
+        return false;
+      }
       return DomEventManager.dispatch("component::sortable.move", {item: evt.dragged, from: evt.from, to: evt.to, related: evt.related}, evt.to, {bubbles: true});
     };
     this.options["onSort"] = (evt) => {
       evt.item.classList.add('hover');
+      // Dropped into a row: sent by the list of its children (onEnd)
+      if(Sortable.dropIntoRow)
+      {
+        return;
+      }
       if(this.element.dataset.sortableForm)
       {
-        this.submitForm();
+        // Sent by the list where the element is dropped only: the list it leaves gets the event "sort" too
+        if(evt.to === this.element)
+        {
+          this.drop(evt.item, evt.from !== evt.to);
+        }
       }
       else if(this.element.dataset.sortableUpdate)
       {
@@ -113,10 +345,35 @@ export default class Sortable extends abstractComponent {
     };
     this.options["onStart"] = (evt) => {
       this.element.classList.add('sortable-enabled');
+      this.dragRoot().classList.add('sortable-dragging');
+      if(dropInto)
+      {
+        Sortable.dragged = evt.item;
+        Sortable.draggedGroup = this.element.dataset.sortableGroup ?? null;
+        document.addEventListener("pointermove", Sortable.trackPointer, {passive: true});
+        document.addEventListener("touchmove", Sortable.trackPointer, {passive: true});
+      }
     };
     this.options["onEnd"] = (evt) => {
       this.element.classList.remove('sortable-enabled');
-      DomEventManager.dispatch("component::sortable.end", {item: evt.item, from: evt.from, to: evt.to, oldIndex: evt.oldIndex, newIndex: evt.newIndex, clone: evt.pullMode === "clone"}, evt.to, {bubbles: true});
+      this.dragRoot().classList.remove('sortable-dragging');
+      let to = evt.to;
+      if(dropInto)
+      {
+        document.removeEventListener("pointermove", Sortable.trackPointer);
+        document.removeEventListener("touchmove", Sortable.trackPointer);
+        Sortable.preventNextClick();
+        const row = Sortable.dropIntoRow;
+        Sortable.setDropIntoRow(null);
+        Sortable.dragged = null;
+        Sortable.draggedGroup = null;
+        if(row)
+        {
+          Sortable.dropInto(row, evt.item, evt.from);
+          to = evt.item.parentElement ?? to;
+        }
+      }
+      DomEventManager.dispatch("component::sortable.end", {item: evt.item, from: evt.from, to: to, oldIndex: evt.oldIndex, newIndex: evt.newIndex, clone: evt.pullMode === "clone"}, to, {bubbles: true});
       for (let i in evt.items) {
         SortableJs.utils.deselect(evt.items[i]);
       }
@@ -152,11 +409,69 @@ export default class Sortable extends abstractComponent {
   }
 
   /**
-   * Writes the ids of the elements, in their new order, in the form data-sortable-form and sends it.
+   * dragRoot
+   * The element that has the class sortable-dragging during a drag: the closest .austral-list, else the body.
    *
+   * @return {HTMLElement}
+   */
+  dragRoot() {
+    return this.element.closest(".austral-list") ?? document.body;
+  }
+
+  /**
+   * sortableId
+   * The id of an element of this list: its data-sortable-id, or the one of the first element inside it that is not in
+   * another sortable list (a tree: not the id of a child). Null without id.
+   *
+   * @param {HTMLElement} element
+   * @return {string|null}
+   */
+  sortableId(element) {
+    if (element.dataset.sortableId !== undefined && element.dataset.sortableId !== "") {
+      return element.dataset.sortableId;
+    }
+    const inside = [].find.call(element.querySelectorAll("[data-sortable-id]"), (el) => el.closest("[data-sortable]") === this.element && el.dataset.sortableId !== "");
+    return inside ? inside.dataset.sortableId : null;
+  }
+
+  /**
+   * drop
+   * An element dropped in this list: the form is sent, after the confirmation of the user when the element comes from
+   * another list and the list has data-sortable-confirm (refused: the page is reloaded, the element goes back to its
+   * place).
+   *
+   * @param {HTMLElement} item - The element moved
+   * @param {boolean} fromAnotherList
    * @return {void}
    */
-  submitForm() {
+  drop(item, fromAnotherList) {
+    const text = this.element.dataset.sortableConfirm;
+    if (!fromAnotherList || !text) {
+      this.submitForm(item);
+      return;
+    }
+    const title = this.element.dataset.sortableConfirmTitle;
+    Confirm.ask({
+      title: title || text,
+      text: title ? text : "",
+      yes: this.element.dataset.sortableConfirmYes,
+      no: this.element.dataset.sortableConfirmNo,
+    }, () => {
+      this.submitForm(item);
+    }, () => {
+      window.location.reload();
+    });
+  }
+
+  /**
+   * submitForm
+   * Writes the ids of the elements, in their new order, in the form data-sortable-form, with the id of the element
+   * moved (data-sortable-form-item) and the values of the list (data-sortable-form-values), and sends it.
+   *
+   * @param {HTMLElement|null} item - The element moved
+   * @return {void}
+   */
+  submitForm(item = null) {
     const form = document.querySelector(this.element.dataset.sortableForm);
     if(!(form instanceof HTMLFormElement))
     {
@@ -166,17 +481,21 @@ export default class Sortable extends abstractComponent {
     form.querySelectorAll("input[data-sortable-form-value]").forEach((input) => input.remove());
     const elements = this.element.dataset.sortableDraggable ? this.element.querySelectorAll(":scope > " + this.element.dataset.sortableDraggable) : this.element.children;
     [].forEach.call(elements, (element) => {
-      const id = element.dataset.sortableId ?? element.querySelector("[data-sortable-id]")?.dataset.sortableId;
-      if(id === undefined || id === "")
+      const id = this.sortableId(element);
+      if(id !== null)
       {
-        return;
+        this.addFormValue(form, fieldName, id);
       }
-      const input = document.createElement("input");
-      input.type = "hidden";
-      input.name = fieldName;
-      input.value = id;
-      input.setAttribute("data-sortable-form-value", "");
-      form.appendChild(input);
+    });
+    const itemId = item ? this.sortableId(item) : null;
+    if(itemId !== null)
+    {
+      this.addFormValue(form, this.element.dataset.sortableFormItem || "item", itemId);
+    }
+    Object.entries(this.formValues()).forEach(([name, value]) => {
+      (Array.isArray(value) ? value : [value]).forEach((oneValue) => {
+        this.addFormValue(form, name, oneValue === null || oneValue === undefined ? "" : String(oneValue));
+      });
     });
     if(typeof form.requestSubmit === "function")
     {
@@ -186,6 +505,43 @@ export default class Sortable extends abstractComponent {
     {
       form.submit();
     }
+  }
+
+  /**
+   * formValues
+   * The values of data-sortable-form-values (a JSON object), an empty object without it or when it is not an object.
+   *
+   * @return {Object<string, *>}
+   */
+  formValues() {
+    if(!this.element.dataset.sortableFormValues)
+    {
+      return {};
+    }
+    try {
+      const values = JSON.parse(this.element.dataset.sortableFormValues);
+      return values !== null && typeof values === "object" && !Array.isArray(values) ? values : {};
+    } catch (e) {
+      return {};
+    }
+  }
+
+  /**
+   * addFormValue
+   * Adds a hidden field written by the component (data-sortable-form-value: removed before the next sending).
+   *
+   * @param {HTMLFormElement} form
+   * @param {string} name
+   * @param {string} value
+   * @return {void}
+   */
+  addFormValue(form, name, value) {
+    const input = document.createElement("input");
+    input.type = "hidden";
+    input.name = name;
+    input.value = value;
+    input.setAttribute("data-sortable-form-value", "");
+    form.appendChild(input);
   }
 
   execute(formData) {

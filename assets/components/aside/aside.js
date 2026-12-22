@@ -21,6 +21,10 @@ import abstractComponent from "@austral/design/core/abstract/abstractComponent";
  * [data-aside-close] close it. The focus goes into the panel and back to its button.
  * Events: component::action.open / component::action.close (on the element), component::aside.insert_finish,
  * component::open.finish / component::close.finish.
+ *
+ * Docked (class docked, see _aside.scss): from $breakpoints-aside-docked the panel is a column of the page
+ * (--aside-docked: 1): no role, it does not open nor close; below, the panel with the role dialog. Checked at the
+ * creation and when the window is resized; a panel open when it gets docked is closed without moving the focus.
  */
 export default class Aside extends abstractComponent {
 
@@ -30,6 +34,8 @@ export default class Aside extends abstractComponent {
 
   create() {
     this.currentButton = null;
+    this.dockable = this.element.classList.contains("docked");
+    this.docked = null;
     this.buttons = this.element.id ? document.querySelectorAll("*[data-aside-container='#" + this.element.id + "']") : [];
     this.buttons.forEach((button) => {
       button.setAttribute("aria-controls", this.element.id);
@@ -66,6 +72,46 @@ export default class Aside extends abstractComponent {
         this.close();
       }
     }, document);
+    if (this.dockable) {
+      this.addExternalListener("resize", () => this.updateDocked(), window);
+      this.updateDocked();
+    }
+  }
+
+  /**
+   * Docked panel: a column of the page from $breakpoints-aside-docked (--aside-docked: 1, see _aside.scss).
+   *
+   * @return {boolean}
+   */
+  isDocked() {
+    return this.dockable && getComputedStyle(this.element).getPropertyValue("--aside-docked").trim() === "1";
+  }
+
+  /**
+   * The role of a docked panel: none when it is a column of the page, dialog when it is a panel above the page. A
+   * panel open when it gets docked is closed, its button reset, the focus left where it is.
+   *
+   * @return {void}
+   */
+  updateDocked() {
+    const docked = this.isDocked();
+    if (docked === this.docked) {
+      return;
+    }
+    this.docked = docked;
+    if (docked) {
+      this.element.removeAttribute("role");
+      if (this.isOpen()) {
+        this.element.classList.remove("open");
+        if (this.currentButton) {
+          this.setButtonState(this.currentButton, false);
+        }
+        this.currentButton = null;
+      }
+    }
+    else {
+      this.element.setAttribute("role", "dialog");
+    }
   }
 
   isOpen() {
@@ -77,6 +123,9 @@ export default class Aside extends abstractComponent {
    * @return {void}
    */
   open(button = null) {
+    if (this.isDocked()) {
+      return;
+    }
     Debug.log("-- -- Component - Open : " + this.componentName + " -> " + this.uuid);
     if (this.currentButton && this.currentButton !== button) {
       this.setButtonState(this.currentButton, false);

@@ -92,16 +92,43 @@ export default class Toggle extends abstractComponent {
       return;
     }
     Debug.log("-- -- Component - Open : " + this.componentName + " -> " + this.uuid);
+    // The height before the class is-opening (its height: auto has no transition), fixed, then a reflow, then the
+    // height of the content: the transition needs two values (as close())
+    const from = this.element.offsetHeight;
     this.element.classList.remove("is-closing");
     this.element.classList.add("is-opening");
-    const from = this.element.offsetHeight;
-    this.element.style.height = this.element.scrollHeight + "px";
+    this.element.style.height = from + "px";
+    void this.element.offsetHeight;
+    const to = this.element.scrollHeight;
+    this.element.style.height = to + "px";
     this.setButtonsState(true);
     this.elementsToAddClass.forEach((el) => el.classList.add("toggle-open"));
     // No transitionend without transition or when the height does not change
-    if (!this.hasTransition() || from === this.element.scrollHeight) {
+    if (!this.hasTransition() || from === to) {
       this.finishOpen();
+      return;
     }
+    this.finishLater("is-opening", () => this.finishOpen());
+  }
+
+  /**
+   * finishLater
+   * Ends an opening or a closing after the duration of the transition when no transitionend comes (a transition
+   * cancelled, the element hidden by a parent...): the height is never left fixed (the children of an element opened
+   * inside it would be cut).
+   *
+   * @param {string} state - is-opening or is-closing
+   * @param {Function} finish
+   * @return {void}
+   */
+  finishLater(state, finish) {
+    window.clearTimeout(this.finishTimer);
+    const durations = window.getComputedStyle(this.element).transitionDuration.split(",").map((duration) => parseFloat(duration) * (duration.trim().endsWith("ms") ? 1 : 1000));
+    this.finishTimer = window.setTimeout(() => {
+      if (this.element && this.element.classList.contains(state)) {
+        finish();
+      }
+    }, Math.max(0, ...durations) + 50);
   }
 
   /**
@@ -110,6 +137,7 @@ export default class Toggle extends abstractComponent {
    * @return {void}
    */
   finishOpen() {
+    window.clearTimeout(this.finishTimer);
     this.element.classList.remove("is-opening");
     this.element.classList.add("open");
     this.element.style.height = "auto";
@@ -133,7 +161,9 @@ export default class Toggle extends abstractComponent {
     this.elementsToAddClass.forEach((el) => el.classList.remove("toggle-open"));
     if (!this.hasTransition() || 0 === from) {
       this.finishClose();
+      return;
     }
+    this.finishLater("is-closing", () => this.finishClose());
   }
 
   /**
@@ -142,6 +172,7 @@ export default class Toggle extends abstractComponent {
    * @return {void}
    */
   finishClose() {
+    window.clearTimeout(this.finishTimer);
     this.element.classList.remove("is-closing");
     DomEventManager.dispatch("component::close.finish", {"componentName": this.componentName, "component": this});
   }

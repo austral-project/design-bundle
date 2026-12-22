@@ -18,7 +18,7 @@ export default {
     template: twig`
       <div class="section-container section-storybook-demo {{ sectionTheme }}">
         <twig:Austral:Button htmlTag="button" type="button" isInternal="{{ false }}" entitled="Open the panel" data-aside-container="#{{ id }}"/>
-        <twig:Austral:Aside id="{{ id }}" title="{{ title }}" titleTag="{{ titleTag }}" position="{{ position }}" closable="{{ closable }}" class="{{ size }} {{ dark ? 'dark' : '' }}">
+        <twig:Austral:Aside id="{{ id }}" title="{{ title }}" titleTag="{{ titleTag }}" position="{{ position }}" docked="{{ docked }}" closable="{{ closable }}" class="{{ size }} {{ dark ? 'dark' : '' }}">
           <twig:block name="content">
             <twig:Austral:Text value="{{ content }}"/>
           </twig:block>
@@ -65,6 +65,12 @@ const argTypes = {
     control: {type: 'radio', required: true},
     table: {type: {summary: 'string'}, defaultValue: {summary: 'left'}}
   },
+  docked: {
+    name: 'Docked',
+    description: 'From 1440px ($breakpoints-aside-docked), a column of the page; the panel below',
+    control: {type: 'boolean'},
+    table: {type: {summary: 'boolean'}, defaultValue: {summary: 'false'}}
+  },
   closable: {
     name: 'Closable',
     description: 'The close button (icon-only Austral:Button)',
@@ -102,6 +108,7 @@ const args = {
   titleTag: "h2",
   position: "right",
   closable: true,
+  docked: false,
   size: "",
   dark: false,
   footer: true,
@@ -140,6 +147,26 @@ export const Right = {
             <twig:block name="picto"><twig:Austral:Picto name="austral-picto/cross"/></twig:block>
           </twig:Austral:Button>
           <twig:Austral:Title htmlTag="h2" value="Panel on the right" text="Filters, a menu, details..."/>
+        </div>
+      </div>
+    `
+  }),
+};
+
+export const Docked = {
+  render: () => ({
+    template: twig`
+      <div class="area-container area-storybook-demo section-theme-primary">
+        <div class="flex">
+          <div>
+            <twig:Austral:Button htmlTag="button" type="button" entitled="Filters (below 1440px)" data-aside-container="#aside-docked"/>
+            <twig:Austral:Text value="The content of the page. From 1440px the panel is a column on its right, always visible."/>
+          </div>
+          <twig:Austral:Aside id="aside-docked" title="Filters" position="right" docked="{{ true }}">
+            <twig:block name="content">
+              <twig:Austral:Text value="The fields of the filters."/>
+            </twig:block>
+          </twig:Austral:Aside>
         </div>
       </div>
     `

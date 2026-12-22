@@ -62,9 +62,12 @@
   {%- endif -%}
 {%- endblock austral_filter_form -%}
 
-{# The title, the parameters to keep (sort, other groups), the fields and the buttons #}
+{#- The title (unless filter_show_title is false: a page that renders the form under its own title), the parameters to
+ # keep (sort, other groups), the fields and the buttons -#}
 {%- block austral_filter_form_content -%}
-  <twig:Austral:Title htmlTag="h2" size="xs" value="{{ title }}" class="austral-filter-title"/>
+  {%- if filter_show_title ?? true -%}
+    <twig:Austral:Title htmlTag="h2" size="xs" value="{{ title }}" class="austral-filter-title"/>
+  {%- endif -%}
   {%- for parameter in filter.preserved ?? [] -%}
     <input type="hidden" name="{{ parameter.name }}" value="{{ parameter.value }}">
   {%- endfor -%}

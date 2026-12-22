@@ -25,6 +25,7 @@ final class Modal
   public ?string $returnUrl = null;
   public ?string $classValue = null;
   public bool $hasLoader = false;
+  public bool $open = false;
 
   /**
    * optionsResolver
@@ -48,6 +49,9 @@ final class Modal
 
     $resolver->setDefault('hasLoader', true)
       ->setAllowedTypes('hasLoader', ['boolean']);
+
+    $resolver->setDefault('open', false)
+      ->setAllowedTypes('open', ['boolean']);
 
     $resolver->setDefault('returnUrl', null)
       ->setAllowedTypes('returnUrl', ['null', 'string']);

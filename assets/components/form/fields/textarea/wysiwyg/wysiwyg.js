@@ -23,8 +23,12 @@ import icons from "./icons";
  * toolbar (or where the toolbar puts it): a dropdown of the variables, by group, which inserts %key% at the cursor.
  * Its texts come from data-wysiwyg-labels (form theme of the bundle), in English by default.
  *
- * Another component inserts a link with the event "wysiwyg::link" dispatched on the textarea ({url, label}): at the
- * selection of the editor, whose text becomes the text of the link, or at the cursor with the label.
+ * "linkSelector" (true, option linkSelector of the field) adds the button "linkSelector" next to the link of the
+ * toolbar (or where the toolbar puts it, at the end without link): it dispatches "wysiwyg::link-selector" on the
+ * textarea (bubbles), for the component that offers the links to choose (e.g. the selector of the internal links of
+ * austral/content-block-bundle). It answers with the event "wysiwyg::link" dispatched on the textarea ({url, label}):
+ * the link is inserted at the selection of the editor, whose text becomes the text of the link, or at the cursor with
+ * the label.
  */
 export default class Wysiwyg extends abstractComponent {
 
@@ -50,7 +54,8 @@ export default class Wysiwyg extends abstractComponent {
     "codeview": "codeView",
     "fullscreen": "fullScreen",
     "showblocks": "showBlocks",
-    "variables": "variables"
+    "variables": "variables",
+    "linkSelector": "linkSelector"
   };
 
   // Icons of the field => icons of SunEditor.
@@ -116,7 +121,8 @@ export default class Wysiwyg extends abstractComponent {
   // Texts of the button of the variables when the field gives none (data-wysiwyg-labels).
   static DEFAULT_LABELS = {
     "variables": "Insert a variable",
-    "variablesOther": "Other"
+    "variablesOther": "Other",
+    "linkSelector": "Internal link"
   };
 
   // Tags kept when pasting.
@@ -182,8 +188,12 @@ export default class Wysiwyg extends abstractComponent {
     labels = { ...Wysiwyg.DEFAULT_LABELS, ...labels };
 
     const variables = Wysiwyg.variables(options.variables);
-    const buttonList = Wysiwyg.buttonList(options.toolbar ?? Wysiwyg.DEFAULT_TOOLBAR, variables.length > 0);
-    const editorPlugins = variables.length > 0 ? { ...plugins, variables: Wysiwyg.variablesPlugin(interfaces.PluginDropdown) } : plugins;
+    const linkSelector = options.linkSelector === true;
+    const buttonList = Wysiwyg.buttonList(options.toolbar ?? Wysiwyg.DEFAULT_TOOLBAR, variables.length > 0, linkSelector);
+    let editorPlugins = variables.length > 0 ? { ...plugins, variables: Wysiwyg.variablesPlugin(interfaces.PluginDropdown) } : plugins;
+    if(linkSelector) {
+      editorPlugins = { ...editorPlugins, linkSelector: Wysiwyg.linkSelectorPlugin(interfaces.PluginCommand, this.element, labels.linkSelector) };
+    }
     let editorOptions = {
       plugins: Wysiwyg.usedPlugins(editorPlugins, buttonList),
       buttonList: buttonList,
@@ -225,15 +235,16 @@ export default class Wysiwyg extends abstractComponent {
   /**
    * Toolbar of the field ([[group, [buttons]], ...]) => buttonList of SunEditor ([[buttons], ...]).
    * With variables, the button "variables" is kept where the toolbar puts it, or else added in its own group at the
-   * end; without variables, it is removed.
+   * end; without variables, it is removed. With the link selector, the button "linkSelector" is kept where the toolbar
+   * puts it, or else added after the link (in its own group at the end without link); without it, it is removed.
    */
-  static buttonList(toolbar, withVariables = false) {
+  static buttonList(toolbar, withVariables = false, withLinkSelector = false) {
     let buttonList = [];
     toolbar.forEach((group) => {
       let buttons = [];
       (Array.isArray(group) ? (group[1] ?? []) : []).forEach((name) => {
         let button = Wysiwyg.BUTTONS[name];
-        if(button === "variables" && !withVariables) {
+        if((button === "variables" && !withVariables) || (button === "linkSelector" && !withLinkSelector)) {
           return;
         }
         if(button && !buttons.includes(button)) {
@@ -245,7 +256,16 @@ export default class Wysiwyg extends abstractComponent {
       }
     });
     if(buttonList.length === 0) {
-      return Wysiwyg.buttonList(Wysiwyg.DEFAULT_TOOLBAR, withVariables);
+      return Wysiwyg.buttonList(Wysiwyg.DEFAULT_TOOLBAR, withVariables, withLinkSelector);
+    }
+    if(withLinkSelector && !buttonList.flat().includes("linkSelector")) {
+      const links = buttonList.find((buttons) => buttons.includes("link"));
+      if(links) {
+        links.splice(links.indexOf("link") + 1, 0, "linkSelector");
+      }
+      else {
+        buttonList.push(["linkSelector"]);
+      }
     }
     if(withVariables && !buttonList.flat().includes("variables")) {
       buttonList.push(["variables"]);
@@ -358,6 +378,32 @@ export default class Wysiwyg extends abstractComponent {
   }
 
   /**
+   * Plugin "linkSelector" of SunEditor: a button which asks for a link to choose, with the event
+   * "wysiwyg::link-selector" dispatched on the textarea (bubbles); the link chosen comes back by "wysiwyg::link".
+   *
+   * @param {Function} PluginCommand base class of the command plugins of SunEditor 3
+   * @param {HTMLTextAreaElement} textarea
+   * @param {string} title
+   * @return {Function}
+   */
+  static linkSelectorPlugin(PluginCommand, textarea, title) {
+    return class extends PluginCommand {
+      static key = "linkSelector";
+      static className = "";
+
+      constructor(kernel) {
+        super(kernel);
+        this.title = Wysiwyg.escape(title);
+        this.icon = "link_selector";
+      }
+
+      action() {
+        DomEventManager.dispatch("wysiwyg::link-selector", {}, textarea, { bubbles: true });
+      }
+    };
+  }
+
+  /**
    * Text => HTML text: SunEditor writes the title and the content of the items of a dropdown as HTML.
    *
    * @return {string}
@@ -409,7 +455,8 @@ export default class Wysiwyg extends abstractComponent {
       expansion: icons["maximize"],
       reduction: icons["minimize"],
       show_blocks: icons["content-left"],
-      variables: icons["percent"]
+      variables: icons["percent"],
+      link_selector: icons["file-text"]
     };
     Object.entries(fieldIcons).forEach(([name, pictoClass]) => {
       let key = Wysiwyg.ICONS[name];

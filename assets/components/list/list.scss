@@ -20,6 +20,9 @@
 // Variables of the theme: --list-<variant>-<property> (e.g. $list-default-header-background-color: var(--color-1-10);).
 // gap: between the list and the pagination; header-*: the head of the table; cell-*: the cells;
 // row-*: the rows (hover: the row under the mouse); depth-indent: indentation of a child by level;
+// item-*: a row of the layout list (padding: its height); children-indent: the indentation of the children of the layout
+// list; toggle-size: the width of the button that shows the children; drop-height: the height of an empty list of
+// children during a drag (a place to drop);
 // choice-*: the choices of a column drawn by a theme itself (current: the value of the row; the choices of this theme
 // are Austral:Buttons). The switch of a column is the toggle of the forms (Austral:Form:Fields:Toggle, variables
 // --form-toggle-*), the pagination is Austral:Pagination, the actions are Austral:Buttons.
@@ -40,6 +43,10 @@ $list: (
     row-hover-background-color:         var(--color-7-10),
     depth-indent:                       2.4rem,
     depth-indent-enabled:               0,
+    item-padding:                       2rem 1.5rem,
+    children-indent:                    3.2rem,
+    toggle-size:                        3.2rem,
+    drop-height:                        4rem,
     image-size:                         4.8rem,
     choice-background-color:            var(--base-10),
     choice-color:                       var(--section-neutral-dark),
@@ -206,6 +213,8 @@ $list: (
   // -------------------------------------------------------------------
   // Layout "list"
   // -------------------------------------------------------------------
+  // No frame around the list: rows separated by a line, the children indented. Not overflow: hidden anywhere, which
+  // would cut the menu of the actions of a row (toast).
   .austral-list-items,
   .austral-list-children {
     @include flex.display();
@@ -214,39 +223,103 @@ $list: (
     padding: 0;
     list-style: none;
   }
-  .austral-list-items {
-    overflow: hidden;
-    border: 1px solid var(--list-border-color);
-    @include global.radius(var(--list-radius));
-    background: var(--list-background-color);
+  .austral-list-items > .austral-list-row:first-child > .austral-list-row-content {
+    border-top: 1px solid var(--list-row-border-color);
   }
   .austral-list-row-content {
     @include flex.display();
     @include flex.align-items(center);
     @include global.transition-default(background);
     gap: var(--margin-sm);
-    padding: var(--list-cell-padding);
-    border-top: 1px solid var(--list-row-border-color);
+    padding: var(--list-item-padding);
+    border-bottom: 1px solid var(--list-row-border-color);
     color: var(--list-cell-color);
     &:hover {
       background: var(--list-row-hover-background-color);
     }
+    // A cell: the width of its content; the cell "col--fill" (e.g. the name) takes the rest of the row, the cells after
+    // it are on the right
     .austral-list-cell {
-      @include flex.flex(1);
-      &--image {
-        @include flex.flex(0 0 auto);
+      @include flex.flex(0 0 auto);
+      &.col--fill {
+        @include flex.flex(1 1 auto);
+        min-width: 0;
       }
     }
     .austral-list-actions {
       @include flex.flex(0 0 auto);
+      margin-left: auto;
     }
   }
-  .austral-list-items > .austral-list-row:first-child > .austral-list-row-content {
-    border-top: 0;
+  // The place of the button that shows the children: the same on every row (alignment)
+  .austral-list-row-toggle {
+    @include flex.display();
+    @include flex.flex(0 0 auto);
+    @include flex.align-items(center);
+    @include flex.justify-content(center);
+    width: var(--list-toggle-size);
+    .austral-list-children-toggle .picto {
+      @include global.transition-default(transform);
+    }
+    .austral-list-children-toggle.open .picto {
+      @include global.rotate(-180deg);
+    }
   }
   .austral-list-children {
-    margin-left: calc(var(--list-depth-indent) * var(--list-depth-indent-enabled));
-    border-left: calc(1px * var(--list-depth-indent-enabled)) solid var(--list-row-border-color);
+    padding-left: var(--list-children-indent);
+    // An empty list of children (a tree: data-sortable-group): no height, it receives by the middle of its row only
+    &:empty {
+      min-height: 0;
+    }
+  }
+  // A tree (sortable.js, data-sortable-drop-into): the place where the element dragged goes (sortable-ghost), and the
+  // row it is dropped into by the middle of the row (is-drop-into). Nothing changes the size of a list during a drag.
+  .austral-list-row.sortable-ghost > .austral-list-row-content {
+    background: var(--list-row-hover-background-color);
+  }
+  .austral-list-row-content.is-drop-into {
+    background: var(--list-row-hover-background-color);
+    box-shadow: inset 0 0 0 2px var(--list-row-border-color);
+  }
+
+  // The picto of a row and the handle of a sortable row at its place (span.austral-list-picto-handle, e.g. the pages of
+  // the admin): the handle appears in place of the picto when the row is hovered or has the focus
+  .austral-list-picto-handle {
+    @include flex.display(inline-flex);
+    @include flex.align-items(center);
+    @include flex.justify-content(center);
+    position: relative;
+    // The picto: an Austral:Picto, or wrapped in span.austral-list-picto (e.g. the page picto of website-bundle)
+    > .picto,
+    > .austral-list-picto {
+      @include global.transition-default(opacity);
+    }
+    > .austral-list-sort-handle {
+      @include flex.justify-content(center);
+      @include global.transition-default(opacity);
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      .picto {
+        position: relative;
+        top: auto;
+        right: auto;
+        transform: none;
+        opacity: 1;
+      }
+    }
+  }
+  .austral-list-row-content:hover,
+  .austral-list-row-content:focus-within {
+    .austral-list-picto-handle:has(> .austral-list-sort-handle) {
+      > .picto,
+      > .austral-list-picto {
+        opacity: 0;
+      }
+      > .austral-list-sort-handle {
+        opacity: 1;
+      }
+    }
   }
   .has-link > .austral-list-row-content {
     cursor: pointer;

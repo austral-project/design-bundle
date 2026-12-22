@@ -264,7 +264,7 @@ final class EntitySelectThemeTest extends KernelTestCase
     {
       if (\array_key_exists('austral', $options))
       {
-        $view->children[$name]->vars['austral'] = ['field_class' => 'entityField', 'widget' => $options['austral'], 'label_position' => null, 'helper' => null, 'before' => null, 'after' => null, 'container_class' => '', 'size' => ''];
+        $view->children[$name]->vars['austral'] = ['field_class' => 'entityField', 'widget' => $options['austral'], 'label_position' => null, 'helper' => null, 'before' => null, 'after' => null, 'outside' => null, 'container_class' => '', 'size' => ''];
       }
     }
 

@@ -80,6 +80,7 @@ final class ContainerTest extends TestCase
     self::COMPONENT_NAMESPACE.'Spacer\\Spacer' => ['Austral:Spacer', '@AustralDesign/components/spacer/spacer.html.twig'],
     self::COMPONENT_NAMESPACE.'Text\\Text' => ['Austral:Text', '@AustralDesign/components/text/text.html.twig'],
     self::COMPONENT_NAMESPACE.'Status\\Status' => ['Austral:Status', '@AustralDesign/components/status/status.html.twig'],
+    self::COMPONENT_NAMESPACE.'SelectStatus\\SelectStatus' => ['Austral:SelectStatus', '@AustralDesign/components/select-status/select-status.html.twig'],
     self::COMPONENT_NAMESPACE.'Tag\\Tag' => ['Austral:Tag', '@AustralDesign/components/tag/tag.html.twig'],
     self::COMPONENT_NAMESPACE.'Tiles\\Tiles' => ['Austral:Tiles', '@AustralDesign/components/tiles/tiles.html.twig'],
     self::COMPONENT_NAMESPACE.'Title\\Title' => ['Austral:Title', '@AustralDesign/components/title/title.html.twig'],

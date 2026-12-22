@@ -18,6 +18,9 @@ $media-mobile-min: "screen and (min-width: #{austral.$breakpoints-xsm})";
 // screen and (width <= #{austral.$breakpoints-xsm})
 $media-mobile-max: "screen and (max-width: #{austral.$breakpoints-xsm})";
 
+// screen and (width >= #{austral.$breakpoints-aside-docked}): a docked Austral:Aside is a column of the page
+$media-aside-docked: "screen and (min-width: #{austral.$breakpoints-aside-docked})";
+
 $media-desktop-max-portait: "screen and (max-width: #{austral.$breakpoints-lg}) and (orientation: portrait)";
 
 $media-portrait: "screen and (orientation: portrait)";

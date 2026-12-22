@@ -35,6 +35,12 @@ import abstractComponent from "@austral/design/core/abstract/abstractComponent";
  * the user confirms, "confirm::accepted" is dispatched on the button, up to its ancestors (bubbles), where the page
  * does the action. Without the modal on the page, the confirmation of the browser is used.
  *
+ *   Confirm.ask({title: "Move this element?", text: "…", yes: "Confirm", no: "Cancel"}, onAccept, onRefuse);
+ *
+ * An action of another component (no element [data-confirm], e.g. a drop of the component sortable): the modal is opened
+ * with the texts given; onAccept is called when the user confirms, onRefuse when the modal is closed otherwise (its
+ * cancel button, Escape, a click outside). Without the modal on the page, the confirmation of the browser is used.
+ *
  * The texts come from the template (translated by Twig): no inline script, compatible with a strict CSP.
  * The color and the style of the confirm button of the modal are given by the element, as its texts:
  * data-confirm-color (primary, secondary, tertiary: the danger color, e.g. a deletion) and data-confirm-theme (solid,
@@ -111,6 +117,66 @@ export default class Confirm extends abstractComponent {
       form.setAttribute("data-confirm-sent", "");
       DomEventManager.dispatch("modal::" + Confirm.MODAL_ID + "::close");
     }, modal, true);
+  }
+
+  /**
+   * ask
+   * Asks the confirmation of an action of another component in the confirmation modal, with the texts given (the same
+   * as data-confirm, data-confirm-text, data-confirm-yes, data-confirm-no, data-confirm-color, data-confirm-theme):
+   * onAccept when the user confirms, onRefuse when the modal is closed without confirmation. Without the modal on the
+   * page, the confirmation of the browser.
+   *
+   * @param {{title?: string, text?: string, yes?: string, no?: string, color?: string, theme?: string}} texts
+   * @param {function(): void} onAccept
+   * @param {function(): void|null} [onRefuse=null]
+   * @return {void}
+   */
+  static ask(texts, onAccept, onRefuse = null) {
+    const dataset = Object.fromEntries(Object.entries({
+      confirm: texts.title ?? "",
+      confirmText: texts.text ?? "",
+      confirmYes: texts.yes,
+      confirmNo: texts.no,
+      confirmColor: texts.color,
+      confirmTheme: texts.theme,
+    }).filter(([, value]) => value !== undefined && value !== null));
+    const modal = document.getElementById(Confirm.MODAL_ID);
+    if (!modal?.querySelector("[data-confirm-form]")) {
+      if (window.confirm([dataset.confirm, dataset.confirmText].filter((value) => value).join("\n"))) {
+        onAccept();
+      } else if (onRefuse) {
+        onRefuse();
+      }
+      return;
+    }
+    Confirm.bindModal();
+    modal.querySelector("[data-confirm-form]").removeAttribute("action");
+    // The answer of the modal: send() when the user confirms (see bindModal()), else its closing
+    let answered = false;
+    const answer = {
+      send: () => {
+        answered = true;
+        onAccept();
+      },
+    };
+    const closed = () => {
+      DomEventManager.removeListener("modal::" + Confirm.MODAL_ID + "::close.finish", closed);
+      if (answered) {
+        return;
+      }
+      answered = true;
+      if (Confirm.current === answer) {
+        Confirm.current = null;
+      }
+      if (onRefuse) {
+        onRefuse();
+      }
+    };
+    DomEventManager.addListener("modal::" + Confirm.MODAL_ID + "::close.finish", closed);
+    // open() reads the texts in the dataset of the element of the component: an object with the texts given
+    const confirm = Object.create(Confirm.prototype);
+    confirm.element = {dataset: dataset};
+    confirm.open(modal, answer);
   }
 
   create() {

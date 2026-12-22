@@ -28,6 +28,10 @@ use Symfony\UX\TwigComponent\Attribute\PreMount;
  *     <twig:block name="content">…</twig:block>
  *   </twig:Austral:Aside>
  *
+ * Docked (prop docked): from $breakpoints-aside-docked (1440px), the panel is a column of the page (sticky, always
+ * visible, without close button nor role dialog), next to the content in a flex container; below, the panel above
+ * the page, opened by its buttons.
+ *
  * Blocks: header (after the title), content, footer. Other attributes (class, data-*, aria-*) go to the panel.
  *
  * @author Matthieu Beurel <matthieu@austral.dev>
@@ -46,6 +50,11 @@ final class Aside
   public string $position = 'left';
 
   public bool $closable = true;
+
+  /**
+   * A column of the page from $breakpoints-aside-docked, the panel below.
+   */
+  public bool $docked = false;
 
   /**
    * Label of the close button, the translation of actions.close by default.
@@ -78,6 +87,8 @@ final class Aside
       ->setAllowedValues('position', self::POSITIONS);
     $resolver->setDefault('closable', true)
       ->setAllowedTypes('closable', ['bool']);
+    $resolver->setDefault('docked', false)
+      ->setAllowedTypes('docked', ['bool']);
     $resolver->setDefault('closeLabel', null)
       ->setAllowedTypes('closeLabel', ['null', 'string']);
 

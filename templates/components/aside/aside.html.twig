@@ -10,11 +10,17 @@
  # Aside: the markup of the JavaScript component aside (assets/components/aside): [data-aside], class right for the
  # right side, its title (the label of the dialog, [data-aside-title]), the block header, the close button
  # [data-aside-close], the blocks content and footer. Styles: assets/components/aside.
+ #
+ # Docked (class docked): a column of the page from $breakpoints-aside-docked, without role; aside.js gives it the
+ # role dialog below that width, where it is a panel again.
  #}
 {%- set headerHtml -%}{%- block header -%}{%- endblock -%}{%- endset -%}
 {%- set footerHtml -%}{%- block footer -%}{%- endblock -%}{%- endset -%}
 {%- set close_label = closeLabel ?? 'actions.close'|trans({}, 'austral') -%}
-{%- set defaults = {id: id, class: 'aside-container' ~ (position == 'right' ? ' right'), 'data-aside': '', role: 'dialog'} -%}
+{%- set defaults = {id: id, class: 'aside-container' ~ (position == 'right' ? ' right') ~ (docked ? ' docked'), 'data-aside': ''} -%}
+{%- if not docked -%}
+  {%- set defaults = defaults|merge({role: 'dialog'}) -%}
+{%- endif -%}
 {%- if title -%}
   {%- set defaults = defaults|merge({'aria-labelledby': id ~ '-title'}) -%}
 {%- endif -%}

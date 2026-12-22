@@ -53,7 +53,8 @@ $wysiwyg-editor: (
   color: var(--wysiwyg-editor-text-color);
   background-color: transparent;
   width: 100% !important;
-  min-width: 50rem;
+  min-width: 40rem;
+  --se-icon-size: 1.4rem;
 
   del {
     text-decoration: line-through;
@@ -126,7 +127,7 @@ $wysiwyg-editor: (
       @include flex.wrap(wrap);
       @include global.transition-default();
       padding: 0;
-      border-top: 1px solid var(--field-border-color);
+      border-top: 0;
       border-bottom: 1px solid var(--wysiwyg-editor-separator-color);
       .se-btn-module-border {
         border-radius: 0;

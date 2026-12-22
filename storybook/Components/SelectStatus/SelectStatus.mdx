@@ -1,0 +1,83 @@
+import { Canvas, Meta } from '@storybook/addon-docs';
+
+import * as SelectStatus from './SelectStatus.stories.js';
+
+<Meta of={SelectStatus} title="Components/SelectStatus"/>
+
+# Select status
+
+The current value among choices, in the colors of its status (<a href="/?path=/docs/components-status--documentation" target="_top">Status</a>), and a menu of the choices to change it (<code>Austral:SelectStatus</code>, <code>assets/components/select-status</code>). Used by the list theme for the columns of choices (<code>ChoicesColumn</code> of list-bundle).
+
+The button of the current value opens the menu (<code>aria-haspopup="menu"</code>, <code>aria-expanded</code>): under the button, or above it when there is not enough space under it; a panel at the bottom of the screen on mobile. The current choice is checked (<code>menuitemradio</code>, <code>aria-checked</code>), a choice without URL is disabled. Keyboard: the arrows, Home and End move between the choices, Enter or Space chooses, Escape closes the menu and gives the focus back to the button, Tab closes it. A choice with <code>confirm</code> opens the confirmation modal (component <code>confirm</code>) first. Without a choice that changes the value, only the current value.
+
+## Examples
+
+### Choices that change the value
+<Canvas of={SelectStatus.Default} />
+
+### A choice with a confirmation
+<Canvas of={SelectStatus.WithConfirmation} />
+
+### The current value only
+<Canvas of={SelectStatus.ReadOnly} />
+
+## Twig component
+
+```twig
+<twig:Austral:SelectStatus id="page-12-status" method="post" token="{{ csrf_token('admin') }}" choices="{{ [
+  {label: 'Published', value: 'published', status: 'success', url: '/pages/12/status/published'},
+  {label: 'Draft', value: 'draft', status: 'warning', url: '/pages/12/status/draft', current: true},
+  {label: 'Unpublished', value: 'unpublished', status: 'neutral', url: '/pages/12/status/unpublished', confirm: true},
+] }}"/>
+```
+
+<table>
+  <thead>
+    <tr>
+      <th>Prop</th>
+      <th>Default</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>id</code></td>
+      <td>required</td>
+      <td>unique in the page; the menu is <code>&lt;id&gt;-menu</code></td>
+    </tr>
+    <tr>
+      <td><code>choices</code></td>
+      <td><code>[]</code></td>
+      <td>a choice: <code>label</code> (required, escaped), <code>value</code> (required), <code>url</code>, <code>picto</code>, <code>status</code> (<code>success</code>, <code>warning</code>, <code>error</code>, <code>info</code>, <code>neutral</code> by default), <code>confirm</code> (<code>false</code>), <code>current</code> (<code>false</code>), <code>class</code></td>
+    </tr>
+    <tr>
+      <td><code>currentValue</code></td>
+      <td><code>null</code></td>
+      <td>the value of the current choice, when no choice has <code>current</code></td>
+    </tr>
+    <tr>
+      <td><code>editable</code></td>
+      <td><code>true</code></td>
+      <td><code>false</code>: the current value only</td>
+    </tr>
+    <tr>
+      <td><code>method</code></td>
+      <td><code>get</code></td>
+      <td><code>get</code>: a link by choice; <code>post</code>: a form by choice (never a link that changes data), sent by the ReloadTrigger module</td>
+    </tr>
+    <tr>
+      <td><code>token</code></td>
+      <td><code>null</code></td>
+      <td>the CSRF token of the forms (field <code>_token</code>, method <code>post</code>)</td>
+    </tr>
+    <tr>
+      <td><code>translationDomain</code></td>
+      <td><code>null</code></td>
+      <td>the domain of the labels; <code>null</code>: the labels are already translated</td>
+    </tr>
+  </tbody>
+</table>
+
+Texts (domain <code>austral</code>, en/fr): <code>select_status.change</code>, <code>select_status.label</code>, <code>select_status.confirm.title</code>, <code>select_status.confirm.text</code>.
+
+Styles: <code>assets/components/select-status</code>, variables <code>--select-status-*</code> (<code>$select-status-default-menu-min-width</code>…); the values are <code>Austral:Status</code> (variables <code>--status-*</code>).

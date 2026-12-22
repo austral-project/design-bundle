@@ -96,18 +96,62 @@
   {%- endfor -%}
 {%- endblock austral_list_table_row -%}
 
-{# Layout "list" #}
+{# Layout "list".
+ # list_body_attr: the attributes of the ol of the rows (list.body_attr), also given to the ol of the children (sortable
+ # between siblings). A confirmation of a drop coming from another list (data-sortable-confirm, the text) gets the
+ # default title and buttons when the list does not give them (list.sort.move.title, confirm.yes, confirm.no), and the
+ # default text when it is empty or true (list.sort.move.text).
+ # A tree whose elements move from a parent to another (data-sortable-group): every row renders the ol of its children,
+ # even empty (it receives an element dropped into the middle of the row), with data-sortable-form-values
+ # {parent: <key of the row>}; its lists have data-sortable-drop-into (component sortable: drop into a row).
+ # list_has_toggle: a tree, or a row of the list has children: every row keeps the place of the button that shows its
+ # children (the sections of a tree are aligned). #}
 {%- block austral_list_list -%}
-  <ol class="austral-list-items"{% with {attr: list.body_attr ?? {}} only %}{{ block('austral_list_attributes') }}{% endwith %}>
+  {%- set list_body_attr = list.body_attr ?? {} -%}
+  {%- set sortable_confirm = list_body_attr['data-sortable-confirm'] ?? null -%}
+  {%- if sortable_confirm is not null and sortable_confirm is not same as(false) -%}
+    {%- set list_body_attr = {
+      'data-sortable-confirm-title': 'list.sort.move.title'|trans({}, 'austral'),
+      'data-sortable-confirm-yes': 'confirm.yes'|trans({}, 'austral'),
+      'data-sortable-confirm-no': 'confirm.no'|trans({}, 'austral'),
+    }|merge(list_body_attr)|merge(sortable_confirm is same as(true) or sortable_confirm == '' ? {'data-sortable-confirm': 'list.sort.move.text'|trans({}, 'austral')} : {}) -%}
+  {%- endif -%}
+  {%- set list_is_tree = (list_body_attr['data-sortable-group'] ?? null) is not null -%}
+  {%- if list_is_tree -%}
+    {%- set list_body_attr = list_body_attr|merge({'data-sortable-drop-into': ''}) -%}
+  {%- endif -%}
+  {%- set list_has_toggle = list_is_tree or list.rows|filter(list_row => list_row.children)|length > 0 -%}
+  <ol class="austral-list-items"{% with {attr: list_body_attr} only %}{{ block('austral_list_attributes') }}{% endwith %}>
     {%- for row in list.rows -%}
       {{- block('austral_list_list_row') -}}
     {%- endfor -%}
   </ol>
 {%- endblock austral_list_list -%}
 
+{# A row: its li holds the row and its children; its content (div.austral-list-row-content, its cells and its
+ # actions) opens the URL of the row with the ReloadTrigger module, as the tr of the layout "table" (not the li: a click
+ # on a child would open the parent).
+ # Its children: ol#<id of the row>-children, closed (component toggle), opened and closed by the button at the left of
+ # the content (an Austral:Button, picto simply-down); a row without children keeps the place of the button. In a tree
+ # (data-sortable-group), a row without children renders an empty ol (no toggle): its children, once an element is
+ # dropped into the row. #}
 {%- block austral_list_list_row -%}
-  <li id="{{ row.id }}" class="{{ block('austral_list_row_class') }}"{% with {attr: row.attr|merge(row.url ? {'data-url': row.url} : {})} only %}{{ block('austral_list_attributes') }}{% endwith %}>
-    <div class="austral-list-row-content">
+  {%- set list_body_attr = list_body_attr|default(list.body_attr ?? {}) -%}
+  {%- set list_is_tree = list_is_tree|default((list_body_attr['data-sortable-group'] ?? null) is not null) -%}
+  {%- set list_has_toggle = list_has_toggle|default(list_is_tree or list.rows|filter(list_row => list_row.children)|length > 0) -%}
+  {%- set children_id = row.id ~ '-children' -%}
+  <li id="{{ row.id }}" class="{{ block('austral_list_row_class') }}"{% with {attr: row.attr} only %}{{ block('austral_list_attributes') }}{% endwith %}>
+    <div class="austral-list-row-content"{% with {attr: row.url ? {"data-reload-trigger":"", "data-reload-trigger-options":{"pathUrl": row.url}} : {}} only %}{{ block('austral_list_attributes') }}{% endwith %}>
+      {%- if list_has_toggle -%}
+        <div class="austral-list-row-toggle">
+          {%- if row.children -%}
+            {%- set toggle_label = 'list.children.toggle'|trans({}, 'austral') -%}
+            <twig:Austral:Button htmlTag="button" type="button" theme="link" color="primary" hideEntitled="{{ true }}" isInternal="{{ false }}" class="austral-list-children-toggle" entitled="{{ toggle_label }}" aria-label="{{ toggle_label }}" aria-expanded="false" aria-controls="{{ children_id }}" data-toggle-container="#{{ children_id }}" data-reload-trigger-ignore="">
+              <twig:block name="picto"><twig:Austral:Picto name="austral-picto/simply-down"/></twig:block>
+            </twig:Austral:Button>
+          {%- endif -%}
+        </div>
+      {%- endif -%}
       {%- for cell in row.cells -%}
         <div id="{{ cell.id }}" class="{{ block('austral_list_cell_class') }}"{% with {attr: cell.attr} only %}{{ block('austral_list_attributes') }}{% endwith %}>
           {{- block('austral_list_cell') -}}
@@ -119,12 +163,17 @@
         </div>
       {%- endif -%}
     </div>
-    {%- if row.children -%}
-      <ol class="austral-list-children">
-        {%- for child in row.children -%}
-          {%- with {row: child} -%}{{ block('austral_list_list_row') }}{%- endwith -%}
-        {%- endfor -%}
-      </ol>
+    {%- if row.children or list_is_tree -%}
+      {%- set children_attr = list_is_tree ? list_body_attr|merge({'data-sortable-form-values': {parent: row.key}}) : list_body_attr -%}
+      {%- if row.children -%}
+        <ol id="{{ children_id }}" class="austral-list-children toggle-element" data-toggle=""{% with {attr: children_attr} only %}{{ block('austral_list_attributes') }}{% endwith %}>
+          {%- for child in row.children -%}
+            {%- with {row: child} -%}{{ block('austral_list_list_row') }}{%- endwith -%}
+          {%- endfor -%}
+        </ol>
+      {%- else -%}
+        <ol id="{{ children_id }}" class="austral-list-children"{% with {attr: children_attr} only %}{{ block('austral_list_attributes') }}{% endwith %}></ol>
+      {%- endif -%}
     {%- endif -%}
   </li>
 {%- endblock austral_list_list_row -%}
@@ -173,34 +222,24 @@
   {%- endif -%}
 {%- endblock austral_list_cell_image -%}
 
-{# Choices: an Austral:Button by choice when granted (theme link, with its picto): a link to the choice, the current
- # choice in the current state of the button (a span, aria-current), a choice without URL disabled; the label of the
- # current choice otherwise #}
+{# Choices: the component Austral:SelectStatus (assets/components/select-status), id "<id of the cell>-status": the
+ # current value in the colors of its status (status of the choice, neutral without it) and, when granted with a choice
+ # that has a URL, the menu of the choices (the current one checked, a choice without URL disabled, a choice with
+ # confirm after the confirmation modal); else the current value only, nothing without it. The labels are translated
+ # with the domain of the list. The URLs are links (GET); a theme that changes data in POST gives the variables
+ # select_status_method ('post') and select_status_token (the CSRF token), e.g. the theme of the admin. #}
 {%- block austral_list_cell_choices -%}
-  {%- if cell.vars.granted and cell.vars.choices|filter(choice => choice.url)|length > 0 -%}
-    <ul class="austral-list-choices">
-      {%- for choice in cell.vars.choices -%}
-        {%- set choice_label = choice.label|trans({}, domain) -%}
-        <li class="{{ ['austral-list-choice', choice.current ? 'is-current', choice.class]|filter(class => class)|join(' ') }}"{% if choice.style %} style="{{ choice.style }}"{% endif %}>
-          {%- if choice.current -%}
-            <twig:Austral:Button htmlTag="span" isCurrent="{{ true }}" theme="link" color="primary" size="sm" entitled="{{ choice_label }}" aria-current="true">
-              <twig:block name="picto">{%- if choice.picto -%}<twig:Austral:Picto name="{{ choice.picto }}"/>{%- endif -%}</twig:block>
-            </twig:Austral:Button>
-          {%- elseif choice.url -%}
-            <twig:Austral:Button href="{{ choice.url }}" theme="link" color="primary" size="sm" entitled="{{ choice_label }}">
-              <twig:block name="picto">{%- if choice.picto -%}<twig:Austral:Picto name="{{ choice.picto }}"/>{%- endif -%}</twig:block>
-            </twig:Austral:Button>
-          {%- else -%}
-            <twig:Austral:Button htmlTag="span" disabled="{{ true }}" theme="link" color="primary" size="sm" entitled="{{ choice_label }}">
-              <twig:block name="picto">{%- if choice.picto -%}<twig:Austral:Picto name="{{ choice.picto }}"/>{%- endif -%}</twig:block>
-            </twig:Austral:Button>
-          {%- endif -%}
-        </li>
-      {%- endfor -%}
-    </ul>
-  {%- elseif cell.vars.current_label is not null -%}
-    {{- cell.vars.current_label|trans({}, domain) -}}
-  {%- endif -%}
+  {%- set choices = cell.vars.choices|map(choice => {
+    label: choice.label|trans({}, domain),
+    value: choice.value,
+    url: cell.vars.granted ? choice.url : null,
+    picto: choice.picto,
+    status: choice.status ?? null,
+    confirm: choice.confirm ?? false,
+    current: choice.current,
+    class: choice.class,
+  }) -%}
+  <twig:Austral:SelectStatus id="{{ cell.id ~ '-status' }}" choices="{{ choices }}" method="{{ select_status_method|default('get') }}" token="{{ select_status_token|default(null) }}"/>
 {%- endblock austral_list_cell_choices -%}
 
 {# The label of a choice with its picto (used by the themes that render a choice themselves, e.g. in a form) #}

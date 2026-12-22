@@ -406,8 +406,8 @@ $upload-mobile: (
 // -------------------------------------------------------------------
 .file-upload-helper {
   position: absolute;
-  top: 0;
-  right: 0;
+  top: 1rem;
+  right: 1rem;
   z-index: 30;
   // The button: an icon-only Austral:Button (its own styles), its tooltip on hover and focus
   .file-upload-info {

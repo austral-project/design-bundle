@@ -9,6 +9,7 @@
 @use "./../../styles/mixin/grid" as grid;
 @use "./../../styles/mixin/global" as global;
 @use "./../../styles/mixin/flex" as flex;
+@use "./../../styles/config/font" as font;
 @use "./../../styles/mixin/declaration";
 
 // -------------------------------------------------------------------
@@ -54,6 +55,7 @@ $card: (
       &[data-collapse-trigger] {
         cursor: pointer;
       }
+      @extend .font-1-lg;
     }
     > .card-toggle {
       @include flex.shrink(0);
@@ -76,6 +78,11 @@ $card: (
       @include flex.direction(column);
       gap: var(--card-gap);
       min-width: 0;
+
+      .details-area {
+        --details-item-padding: 2rem 0;
+      }
+
     }
   }
 

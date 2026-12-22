@@ -77,6 +77,29 @@ final class ConfirmModalTest extends KernelTestCase
     self::assertSame(1, $xpath->query('//*[@id="modal-confirm-title"]/following::*[@data-confirm-text]')->length, 'After the title.');
   }
 
+  public function testAModalIsOpenWithThePageOnlyWhenAsked(): void
+  {
+    $xpath = $this->render([]);
+    self::assertArrayNotHasKey('open', self::options($xpath, 'modal-confirm'));
+
+    $twig = self::getContainer()->get('twig');
+    self::assertInstanceOf(Environment::class, $twig);
+    $document = new \DOMDocument();
+    $document->loadHTML($twig->createTemplate('<twig:Austral:Modal modalId="codes" open="{{ true }}"/>')->render(), \LIBXML_NOERROR | \LIBXML_NOWARNING);
+    self::assertTrue(self::options(new \DOMXPath($document), 'codes')['open'] ?? null, 'Read by modal.js.');
+  }
+
+  /**
+   * @return array<string, mixed> data-modal
+   */
+  private static function options(\DOMXPath $xpath, string $id): array
+  {
+    $options = json_decode($xpath->evaluate("string(//*[@id='{$id}']/@data-modal)"), true);
+    self::assertIsArray($options);
+
+    return $options;
+  }
+
   /**
    * @param array<string, mixed> $variables
    */

@@ -160,6 +160,31 @@ of the administration.
 > `_top` and without `isInternal=false` is now loaded by the ReloadTrigger module (a request of the script instead of a
 > navigation): give it `isInternal=false` or `target="_blank"`.
 
+### Choices of the list theme: `Austral:SelectStatus`
+
+The block `austral_list_cell_choices` of the list theme renders a column of choices (`ChoicesColumn` of list-bundle)
+with the component `Austral:SelectStatus`: the current value in the colors of its status, and a menu of the choices
+when the column is granted with a URL (the script `select-status`, in `assets/components`: rebuild the assets). In an
+earlier 4.x-dev, it was a list of `Austral:Button` links (`ul.austral-list-choices > li.austral-list-choice`), and the
+text of the current value without right.
+
+- The color of a choice is its `status` (`success`, `warning`, `error`, `info`, `neutral`), a key of the choice in
+  list-bundle; `confirm: true` opens the confirmation modal before the change (the modal of
+  `@AustralDesign/components/modal/confirm.html.twig` must be in the layout, else the confirmation of the browser).
+- The key `style` of a choice is no longer rendered (an inline style is refused by a strict CSP): use `status`, or
+  `class` (added to the item of the choice) and your styles.
+- A theme that changed the block for its own markup or selectors (`.austral-list-choices`, `.austral-list-choice`)
+  adapts them to the markup of the component (`[data-select-status]`, `[role="menuitemradio"]`).
+- A theme that sends the choices in POST gives the method and the CSRF token to the block:
+
+```twig
+{%- block austral_list_cell_choices -%}
+  {%- with {select_status_method: 'post', select_status_token: csrf_token('my_intention')} -%}
+    {{- parent() -}}
+  {%- endwith -%}
+{%- endblock austral_list_cell_choices -%}
+```
+
 ### `data-reload-trigger` of `Austral:Button`
 
 An internal `Austral:Button` (the default) gets `data-reload-trigger` only when it is a link (`htmlTag` `a`) with an
@@ -416,3 +441,22 @@ WysiwygField::create('content', [
 
 `color`, `background-color`, `font-size` and `font-family` have an effect only when the button that loads the
 matching plugin is in the toolbar; no button of the toolbar of the bundle loads them for now.
+
+## Root font size by breakpoint
+
+`--font-size-root` (`assets/styles/config/_root.scss`) no longer follows the width of the window
+(`calc(10 * var(--width-vw) / var(--size-referal))`), which cancelled the zoom of the browser: it changes by breakpoint,
+in % of the font size of the user.
+
+| Width of the window | Variable | Default | 1rem |
+| --- | --- | --- | --- |
+| up to lg (1024px) | `--font-size-root-tablet` | `62.5%` | 10px |
+| lg to 1439px | `--font-size-root-1024` | `56.25%` | 9px |
+| 1440px to 1679px | `--font-size-root-1440` | `62.5%` | 10px |
+| 1680px to 1919px | `--font-size-root-1680` | `68.75%` | 11px |
+| 1920px to 2559px | `--font-size-root-1920` | `81.25%` | 13px |
+| from 2560px | `--font-size-root-2560` | `100%` | 16px |
+
+A project changes a step with its variable (in `:root`). Sizes in `rem` grow by steps between two breakpoints instead
+of continuously; `--size-referal`, `--zoom-referal` and `--storybook-marge` no longer change the root font size.
+

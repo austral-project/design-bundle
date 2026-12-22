@@ -1,0 +1,12 @@
+{#
+ # This file is part of the Austral Design Bundle package.
+ #
+ # (c) Austral <support@austral.dev>
+ #
+ # For the full copyright and license information, please view the LICENSE
+ # file that was distributed with this source code.
+ #}
+{# A value of Austral:SelectStatus (the current one, a choice of the menu): its picto, its label in the colors of its
+ # status (Austral:Status). Variables: choice (a choice of SelectStatus::normalize()), translationDomain. #}
+{%- if choice.picto -%}<twig:Austral:Picto class="select-status-picto" name="{{ choice.picto }}" size="sm" aria-hidden="true"/>{%- endif -%}
+<twig:Austral:Status class="select-status-value" status="{{ choice.status }}" value="{{ translationDomain ? choice.label|trans({}, translationDomain) : choice.label }}"/>

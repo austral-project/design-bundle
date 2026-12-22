@@ -13,7 +13,7 @@ import gsap from "gsap";
 
 /**
  * Modal (Austral:Modal): opened by its buttons [data-modal-open="<modalId>"], closed by [data-modal-close] (its close
- * button, the overlay) and by Escape.
+ * button, the overlay) and by Escape. With the option "open" (prop of Austral:Modal), it is open when the page is loaded.
  *
  * Nested modals: a modal opens over the open ones without closing them (a stack, in the order of the opening). The last
  * one opened is on top: the highest z-index (--modal-stack-level), Escape and Tab for it only. Closing it goes back to
@@ -66,7 +66,8 @@ export default class Modal extends abstractComponent {
     }
     this.options = Object.assign({
       modalId: "modal-master",
-      theme: "full"
+      theme: "full",
+      open: false
     }, options);
 
     this.modalContent = this.ownElement("*[data-modal-content]");
@@ -127,6 +128,11 @@ export default class Modal extends abstractComponent {
     else
     {
       this.timeline.to(this.modalContainer, {duration: 0.4, scaleY: 1, scaleX: 1, opacity: 1});
+    }
+
+    if(this.options.open)
+    {
+      this.open();
     }
   }
 

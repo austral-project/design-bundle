@@ -18,6 +18,7 @@ import ListSwitch from './list';
 import ContextMenu from './context-menu';
 import MultiUser from './multi-user';
 import Search from './search';
+import SelectStatus from './select-status';
 import Sticky from './sticky';
 import Tab from './tab';
 import Toast from './toast';
@@ -37,6 +38,7 @@ export {
   ContextMenu,
   MultiUser,
   Search,
+  SelectStatus,
   Sticky,
   Tab,
   Toast,

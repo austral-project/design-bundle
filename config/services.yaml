@@ -202,6 +202,10 @@ services:
     tags:
       - { name: twig.component, key: 'Austral:Status', template: '@AustralDesign/components/status/status.html.twig', expose_public_props: true }
 
+  Austral\DesignBundle\Twig\Components\SelectStatus\SelectStatus:
+    tags:
+      - { name: twig.component, key: 'Austral:SelectStatus', template: '@AustralDesign/components/select-status/select-status.html.twig', expose_public_props: true }
+
   Austral\DesignBundle\Twig\Components\Tag\Tag:
     tags:
       - { name: twig.component, key: 'Austral:Tag', template: '@AustralDesign/components/tag/tag.html.twig', expose_public_props: true }
