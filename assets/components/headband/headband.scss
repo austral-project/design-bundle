@@ -57,6 +57,9 @@ html:has(.headband[data-sticky-bandeau]) {
   &[data-sticky-bandeau] {
     position: sticky;
     top: calc(-1 * var(--sticky-offset, 0px));
+    // The height lost when it sticks (smaller padding and title), given back below it by components/sticky: the page
+    // keeps its height, the scroll does not jump
+    margin-bottom: var(--sticky-compensation, 0px);
     &.sticky {
       --headband-padding: var(--margin-2xs) 0 var(--margin-3xs);
       .headband-main {

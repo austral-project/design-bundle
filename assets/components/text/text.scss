@@ -34,11 +34,12 @@ $text: (
   ),
   lg: (ul-li-before-top: 0, ol-li-before-width: 3rem, ol-li-padding-left: 3rem, ol-li-before-font-size: 1.6rem),
   sm: (ul-li-padding-left: 1rem, ul-li-before-font-size: 0.5rem, ol-li-padding-left: 2rem, ol-li-before-font-size: 1rem),
+  xs: (ul-li-padding-left: 1rem, ul-li-before-font-size: 0.5rem, ol-li-padding-left: 2rem, ol-li-before-font-size: 1rem),
   center: (align: center),
   right:  (align: right),
 );
 
-$text-selectors: (lg: "&.size-lg", sm: "&.size-sm", center: ".block-text.option-center &", right: ".block-text.option-right &");
+$text-selectors: (lg: "&.size-lg", sm: "&.size-sm", xs: "&.size-xs", center: ".block-text.option-center &", right: ".block-text.option-right &");
 
 :root .sun-editor .se-container .sun-editor-editable,
 .text-area {
@@ -57,6 +58,12 @@ $text-selectors: (lg: "&.size-lg", sm: "&.size-sm", center: ".block-text.option-
     --font-weight: var(--fonts-font-1-sm-weight);
     --font-line-height: var(--fonts-font-1-sm-line-height);
     --font-letter-spacing: var(--fonts-font-1-sm-letter-spacing);
+  }
+  &.size-xs {
+    --font-size: var(--fonts-font-1-xs-size);
+    --font-weight: var(--fonts-font-1-xs-weight);
+    --font-line-height: var(--fonts-font-1-xs-line-height);
+    --font-letter-spacing: var(--fonts-font-1-xs-letter-spacing);
   }
   &.size-md {
     --font-size: var(--fonts-font-1-md-size);

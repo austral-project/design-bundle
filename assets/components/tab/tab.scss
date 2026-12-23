@@ -22,7 +22,7 @@
 $tabs: (
   default: (
     gap:                          var(--margin-md),
-    choices-gap:                  var(--margin-sm),
+    choices-gap:                  0,
     border-color:                 var(--content-border-color),
     choice-active-border-color:   var(--section-color-1-md),
     choice-active-border-size:    2px,
@@ -40,6 +40,9 @@ $tabs: (
     @include flex.wrap(wrap);
     gap: var(--tabs-choices-gap);
     border-bottom: 1px solid var(--tabs-border-color);
+    .button {
+      border-radius: 0;
+    }
   }
   // The underline of the active choice, on the line of .tabs-choices (::before: ::after of the button draws its focus)
   *[data-tab-choice] {

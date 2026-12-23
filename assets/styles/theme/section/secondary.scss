@@ -80,6 +80,11 @@ $content-border-color-active: var(--section-color-1-md);
 // The colors of the buttons are built by components/button/button.scss from the variables of the section above.
 // Declare here only a value to change, e.g. $button-ghost-primary-entitled-color-hover: var(--color-1-300);
 $button-link-primary-picto-background-hover: var(--base-10);
+// The ghost button on hover and in its current state: its soft background (--color-x-10) is lost on the background of
+// this section (--color-2-10), on the light color instead, as the tags
+$button-ghost-primary-background-color-hover: var(--neutral-light);
+$button-ghost-secondary-background-color-hover: var(--neutral-light);
+$button-ghost-tertiary-background-color-hover: var(--neutral-light);
 
 /** TAG **/
 // The neutral tag reads the grey of the background of this section: on the light color instead.

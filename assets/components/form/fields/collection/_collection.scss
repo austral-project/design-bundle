@@ -153,26 +153,6 @@ $collection-mobile: (
     > .field-content:has(> .collection-embed-fields-embedded) {
       background: transparent;
     }
-    .collection-embed-fields-embedded {
-      > .collection-embed-forms {
-        gap: var(--margin-md);
-        padding: 0;
-        margin: 0;
-        background: transparent;
-        > .collection-embed-element {
-          margin: 0;
-          padding: 0;
-          > .hover {
-            padding-bottom: 0;
-            border-bottom: 0;
-            .fieldset-content {
-              padding: 0;
-            }
-          }
-        }
-      }
-    }
-
     .collection-embed-element {
       .card-area {
         --card-border-color: var(--section-background-color);

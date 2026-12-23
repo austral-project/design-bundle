@@ -26,6 +26,7 @@
 // choice-*: the choices of a column drawn by a theme itself (current: the value of the row; the choices of this theme
 // are Austral:Buttons). The switch of a column is the toggle of the forms (Austral:Form:Fields:Toggle, variables
 // --form-toggle-*), the pagination is Austral:Pagination, the actions are Austral:Buttons.
+// wrap-min-width: the minimum width of a cell of the size col--wrap.
 $list: (
   default: (
     gap:                                var(--margin-md),
@@ -48,6 +49,7 @@ $list: (
     toggle-size:                        3.2rem,
     drop-height:                        4rem,
     image-size:                         4.8rem,
+    wrap-min-width:                     16rem,
     choice-background-color:            var(--base-10),
     choice-color:                       var(--section-neutral-dark),
     choice-background-color-current:    var(--color-1-10),
@@ -210,6 +212,13 @@ $list: (
     text-align: right;
   }
 
+  // A column of long values without spaces (e.g. a class name, a URL): its text is broken anywhere instead of widening
+  // the list, the cell never narrower than --list-wrap-min-width
+  .col--wrap {
+    min-width: var(--list-wrap-min-width);
+    overflow-wrap: anywhere;
+  }
+
   // -------------------------------------------------------------------
   // Layout "list"
   // -------------------------------------------------------------------
@@ -238,12 +247,15 @@ $list: (
       background: var(--list-row-hover-background-color);
     }
     // A cell: the width of its content; the cell "col--fill" (e.g. the name) takes the rest of the row, the cells after
-    // it are on the right
+    // it are on the right; the cell "col--wrap" can shrink to its minimum width
     .austral-list-cell {
       @include flex.flex(0 0 auto);
       &.col--fill {
         @include flex.flex(1 1 auto);
         min-width: 0;
+      }
+      &.col--wrap {
+        @include flex.flex(1 1 auto);
       }
     }
     .austral-list-actions {

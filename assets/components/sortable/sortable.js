@@ -44,9 +44,11 @@ SortableJs.mount(new AutoScroll(), new Swap(), new MultiDrag());
  * closed children (a [data-toggle] list not open: the element would disappear) nor into its own children.
  *
  * Drop into an element (data-sortable-drop-into on the lists, e.g. the tree of the layout list of the list theme): an
- * element is put before or after another one by the top or the bottom of its row (.austral-list-row-content), and into
+ * element is put before or after another one by the top or the bottom of its row (.austral-list-row-content, inverted
+ * swap of SortableJS: the band on the side of the pointer), and into
  * it, as its last child, by the middle of its row (DROP_INTO_BAND: the part of the height at the top and at the bottom
- * that is not the middle): the row has the class is-drop-into, and the element goes into the sortable list of its
+ * that is not the middle): the row has the class is-drop-into; its closed children (component toggle) open after
+ * OPEN_DELAY on that middle, to put the element among them, and the element goes into the sortable list of its
  * children when it is dropped (opened when closed), sent by that list. Nothing changes the size of a list during the
  * drag (an empty list of children receives nothing but this drop), and the element follows the pointer as a copy
  * (forceFallback of SortableJS, not the drag and drop of the browser).
@@ -64,6 +66,10 @@ export default class Sortable extends abstractComponent {
 
   // Part of the height of a row, at its top and at its bottom, that puts an element before or after it (drop into)
   static DROP_INTO_BAND = 0.25;
+
+  // Time (ms) on the middle of a row (drop into) before its closed children open
+  static OPEN_DELAY = 600;
+  static openTimer = null;
 
   // During a drag: the element dragged, the group of its list, and the row it is dropped into (drop into)
   static dragged = null;
@@ -158,6 +164,30 @@ export default class Sortable extends abstractComponent {
     Sortable.dropIntoRow?.querySelector(":scope > .austral-list-row-content")?.classList.remove("is-drop-into");
     Sortable.dropIntoRow = row;
     row?.querySelector(":scope > .austral-list-row-content")?.classList.add("is-drop-into");
+    Sortable.scheduleOpen(row);
+  }
+
+  /**
+   * scheduleOpen
+   * Opens the closed children (component toggle) of the row chosen to drop into when the pointer stays on its middle
+   * OPEN_DELAY ms: the element can then be put among them. Another row, or the end of the drag, cancels it.
+   *
+   * @param {HTMLElement|null} row
+   * @return {void}
+   */
+  static scheduleOpen(row) {
+    window.clearTimeout(Sortable.openTimer);
+    Sortable.openTimer = null;
+    const children = row ? Sortable.childrenList(row) : null;
+    if (!children || !children.hasAttribute("data-toggle") || children.classList.contains("open")) {
+      return;
+    }
+    Sortable.openTimer = window.setTimeout(() => {
+      Sortable.openTimer = null;
+      if (Sortable.dropIntoRow === row && Sortable.dragged) {
+        DomEventManager.dispatch("component::action.open", {}, children);
+      }
+    }, Sortable.OPEN_DELAY);
   }
 
   /**
@@ -272,7 +302,10 @@ export default class Sortable extends abstractComponent {
       bubbleScroll: true // apply autoscroll to all parent elements, allowing for easier movement
     };
     // Drop into an element (a tree): a copy follows the pointer (no drag and drop of the browser), the element goes
-    // before or after another one at the half of its row, never into an empty list by its edge
+    // before or after another one by the top or the bottom band of its row (inverted swap: the zones of the edges,
+    // DROP_INTO_BAND each, on the side of the pointer), the middle being the drop into (onMove refuses the swap there);
+    // never into an empty list by its edge. A regular swap zone (the middle of the row) would be the band of the drop
+    // into: two siblings could never be swapped.
     const dropInto = this.element.hasAttribute("data-sortable-drop-into");
     if(dropInto)
     {
@@ -280,8 +313,8 @@ export default class Sortable extends abstractComponent {
         forceFallback: true,
         fallbackOnBody: false,
         fallbackTolerance: 3,
-        invertSwap: false,
-        swapThreshold: 0.5,
+        invertSwap: true,
+        invertedSwapThreshold: Sortable.DROP_INTO_BAND * 2,
         emptyInsertThreshold: 0,
         ghostClass: 'sortable-ghost',
       });

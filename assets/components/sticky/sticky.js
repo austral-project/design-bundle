@@ -25,6 +25,11 @@ import abstractComponent from "@austral/design/core/abstract/abstractComponent";
  * The bar is smaller when it is sticky (padding, title): the browser must not move the scroll to keep the content
  * in place (scroll anchoring of Firefox, disabled by components/headband), otherwise the bar jumps. The class is
  * removed a few pixels after the threshold where it is added, so that it never switches back and forth.
+ *
+ * The height lost by the bar when it sticks is given back below it (--sticky-compensation, its margin-bottom in
+ * components/headband): the height of the page does not change. Otherwise, near the bottom of a page a little taller
+ * than the window, the page gets shorter than the scroll, the browser moves the scroll up, the bar is no longer
+ * sticky and grows again: the scroll jumps.
  */
 export default class Sticky extends abstractComponent {
 
@@ -62,6 +67,7 @@ export default class Sticky extends abstractComponent {
 
   destroy() {
     document.body.classList.remove("is-bandeau-sticky");
+    this.element?.style.removeProperty("--sticky-compensation");
     super.destroy();
   }
 
@@ -97,8 +103,33 @@ export default class Sticky extends abstractComponent {
     const top = parseFloat(window.getComputedStyle(this.element).top);
     const threshold = (Number.isNaN(top) ? 0 : top) + 1 + (this.element.classList.contains("sticky") ? Sticky.HYSTERESIS : 0);
     const sticky = window.scrollY > 0 && this.element.getBoundingClientRect().top <= threshold;
-    this.element.classList.toggle("sticky", sticky);
+    if (sticky !== this.element.classList.contains("sticky")) {
+      this.setSticky(sticky);
+    }
     document.body.classList.toggle("is-bandeau-sticky", sticky);
+  }
+
+  /**
+   * The class "sticky", and the height the bar loses with it given back below it (--sticky-compensation): the height
+   * of the page stays the same.
+   *
+   * @param {boolean} sticky
+   * @return {void}
+   */
+  setSticky(sticky) {
+    const element = this.element;
+    if (sticky) {
+      // The whole height first, then the exact one: the page is never shorter than the scroll while the sticky bar is
+      // measured (the browser would move the scroll up at once)
+      const height = element.offsetHeight;
+      element.style.setProperty("--sticky-compensation", height+"px");
+      element.classList.add("sticky");
+      element.style.setProperty("--sticky-compensation", Math.max(0, height - element.offsetHeight)+"px");
+    }
+    else {
+      element.classList.remove("sticky");
+      element.style.removeProperty("--sticky-compensation");
+    }
   }
 }
 DomEventManager.addListener("component::initialize", () => {
