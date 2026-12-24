@@ -8,7 +8,8 @@
  #}
 {#
  # Tiles: the tiles normalized by the component (Tiles.php): color, illustration. A tile is a link (htmlTag a, loaded
- # by the ReloadTrigger module) or a button (htmlTag button: type button, no url); size xs, sm, md or lg (class
+ # by the ReloadTrigger module; without url a block of information, class tile-info) or a button (htmlTag button:
+ # type button, no url); its value (class tile-value) above its title; size xs, sm, md or lg (class
  # size-<size>; xs: picto only, the title visually hidden and in the attribute title of the tile, unless its attributes
  # have one); theme soft or outline (class theme-<theme>); pictoBackground false: a picto of the design system without
  # its coloured square (class picto-background-none).
@@ -17,11 +18,14 @@
 {%- set tiles_picto_only = size == 'xs' -%}
 <ul {{ attributes.defaults({class: 'tiles-area size-' ~ size ~ ' theme-' ~ theme ~ (pictoBackground ? '' : ' picto-background-none')}) }}>
   {%- for tile in tiles -%}
+    {%- set tile_tag = htmlTag == 'a' and tile.url is null ? 'div' : htmlTag -%}
     {%- set tile_entitled = tile.translate ? tile.entitled|trans({}, translationDomain) : tile.entitled -%}
     {%- set tile_has_title = tiles_picto_only and tile.attributes.title is not defined -%}
     <li class="tile tile--color-{{ tile.color }}{{ tile.keyname ? ' tile--' ~ tile.keyname }}">
       {%- if htmlTag == 'button' -%}
         <button type="button" class="tile-link tile-button"{% for name, value in tile.attributes %} {{ name }}="{{ value }}"{% endfor %}{% if tile_has_title %} title="{{ tile_entitled }}"{% endif %}>
+      {%- elseif tile_tag == 'div' -%}
+        <div class="tile-link tile-info"{% for name, value in tile.attributes %} {{ name }}="{{ value }}"{% endfor %}{% if tile_has_title %} title="{{ tile_entitled }}"{% endif %}>
       {%- else -%}
         <a data-reload-trigger class="tile-link" href="{{ tile.url }}"{% for name, value in tile.attributes %} {{ name }}="{{ value }}"{% endfor %}{% if tile_has_title %} title="{{ tile_entitled }}"{% endif %}>
       {%- endif -%}
@@ -32,8 +36,11 @@
         {%- else -%}
           <span class="tile-picto tile-picto--design" aria-hidden="true"><twig:Austral:Picto name="{{ tile.picto }}" size="lg"/></span>
         {%- endif -%}
+        {%- if tile.value is not null -%}
+          <span class="tile-value">{{ tile.value }}</span>
+        {%- endif -%}
         <span class="tile-title{{ tiles_picto_only ? ' visually-hidden' }}">{{ tile_entitled }}</span>
-      </{{ htmlTag == 'button' ? 'button' : 'a' }}>
+      </{{ tile_tag }}>
     </li>
   {%- endfor -%}
 </ul>

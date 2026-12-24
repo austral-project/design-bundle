@@ -22,6 +22,13 @@ A bubble (<code>.toast-container</code>, <code>[data-toast]</code>) placed next 
 ### Left
 <Canvas of={Toast.Left} />
 
+### Fixed
+A bubble in a container that scrolls (e.g. the table of a list, the menu of the actions of a row): with
+<code>data-toast-strategy=&quot;fixed&quot;</code>, it is not cut by the container and follows its button when the
+container or the page scrolls.
+
+<Canvas of={Toast.Fixed} />
+
 ## Markup
 
 ```twig
@@ -71,6 +78,11 @@ A bubble (<code>.toast-container</code>, <code>[data-toast]</code>) placed next 
       <td><code>data-toast-position-origin</code></td>
       <td>the bubble</td>
       <td>element it is placed by: a selector, <code>self</code>; its parent by default</td>
+    </tr>
+    <tr>
+      <td><code>data-toast-strategy=&quot;fixed&quot;</code></td>
+      <td>the bubble</td>
+      <td>position fixed (class <code>toast-fixed</code>), in the coordinates of the screen: not cut by a container that scrolls; open, placed again at a scroll and at a resize (class <code>toast-placing</code>: without transition)</td>
     </tr>
     <tr>
       <td><code>data-toast-container=&quot;#&lt;id&gt;&quot;</code></td>

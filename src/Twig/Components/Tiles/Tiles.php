@@ -26,10 +26,12 @@ use Symfony\UX\TwigComponent\Attribute\PreMount;
  *
  *   <twig:Austral:Tiles tiles="{{ [{entitled: 'Redirections', url: '/seo/redirections', picto: 'link'}] }}"/>
  *
- * A tile: entitled (required), url, keyname (class tile--<keyname>), translate (entitled is a translation key of
- * translationDomain), picto, image, color (1 to 6, its position by default), attributes (of the link or the button).
+ * A tile: entitled (required), url (a tile of links without url is a tile of information, neither a link nor a button,
+ * e.g. a value the user cannot open), keyname (class tile--<keyname>), translate (entitled is a translation key of
+ * translationDomain), picto, image, color (1 to 6, its position by default), attributes (of the link or the button),
+ * value (a number or a short text shown big above the title, as the values of the dashboard of 3.1: "15 Urls").
  *
- * htmlTag: "a" (links, loaded by the ReloadTrigger module) or "button" (tiles that are choices handled by a script,
+ * htmlTag: "a" (links, loaded by the ReloadTrigger module), "button" (tiles that are choices handled by a script,
  * e.g. the types of an add panel: <button type="button">, no url, their attributes such as data-* or draggable).
  *
  *   <twig:Austral:Tiles htmlTag="button" tiles="{{ [{entitled: 'Text', picto: 'austral-picto/text', attributes: {'data-type': 'text'}}] }}"/>
@@ -126,21 +128,23 @@ final class Tiles
       ->setAllowedTypes('entitled', ['string'])
       ->setDefaults([
         'keyname' => null,
-        'url' => '#',
+        'url' => null,
         'translate' => false,
         'picto' => null,
         'image' => null,
         'color' => null,
         'attributes' => [],
+        'value' => null,
       ])
       ->setAllowedTypes('keyname', ['null', 'string'])
-      ->setAllowedTypes('url', ['string'])
+      ->setAllowedTypes('url', ['null', 'string'])
       ->setAllowedTypes('translate', ['bool'])
       ->setAllowedTypes('picto', ['null', 'string'])
       ->setAllowedTypes('image', ['null', 'string'])
       ->setAllowedTypes('color', ['null', 'int'])
       ->setAllowedValues('color', static fn (?int $color): bool => null === $color || ($color >= 1 && $color <= self::COLORS))
-      ->setAllowedTypes('attributes', ['array']);
+      ->setAllowedTypes('attributes', ['array'])
+      ->setAllowedTypes('value', ['null', 'int', 'string']);
 
     $normalized = [];
     foreach (array_values($tiles) as $position => $tile)

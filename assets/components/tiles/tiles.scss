@@ -30,7 +30,8 @@
 // without its coloured square and its shadow, in the color of the titles, whatever the color or the theme of the tile.
 // current-color: border of the current tile (a button aria-pressed="true", a link aria-current), e.g. the value of a
 // choice.
-// title-font: class of the font of the title (not a variable).
+// title-font: class of the font of the title (not a variable); value-font: class of the font of the value of a tile
+// (not a variable), shown big above its title (e.g. "15" above "Urls").
 $tiles: (
   default: (
     width:              calc((100% - (var(--tiles-gap) * 4)) / 5),
@@ -56,6 +57,7 @@ $tiles: (
     design-picto-shadow-offset: .5rem,
     design-picto-shadow-color: var(--color-2-300),
     title-font:         font-1-xl,
+    value-font:         font-1-3xl,
   ),
   size-xs: (
     width:              5.6rem,
@@ -138,7 +140,7 @@ $tiles-media-small: "screen and (max-width: #{austral.$breakpoints-md})";
     theme-outline: "&.theme-outline, &.theme-outline .tile",
     // After theme-outline: it wins over the color and the theme
     picto-background-none: "&.picto-background-none, &.picto-background-none .tile",
-  ), (), (title-font: ".tile-title"));
+  ), (), (title-font: ".tile-title", value-font: ".tile-value"));
   @include flex.display();
   @include flex.wrap(wrap);
   gap: var(--tiles-gap);
@@ -180,6 +182,14 @@ $tiles-media-small: "screen and (max-width: #{austral.$breakpoints-md})";
     &[aria-current]:not([aria-current="false"]) {
       border-color: var(--tiles-current-color);
       box-shadow: inset 0 0 0 1px var(--tiles-current-color);
+    }
+    // A tile of information (htmlTag div): no hover, no pointer
+    &.tile-info {
+      cursor: default;
+      &:hover {
+        box-shadow: none;
+        @include global.transform(none);
+      }
     }
     // A tile that is a button (htmlTag button): the look of a link
     &.tile-button {
@@ -242,6 +252,18 @@ $tiles-media-small: "screen and (max-width: #{austral.$breakpoints-md})";
     @include global.radius(var(--tiles-image-radius));
     img {
       @include global.image-cover(cover);
+    }
+  }
+
+  // The value of a tile (e.g. a number of the dashboard): at the bottom, above the title
+  .tile-value {
+    margin-top: auto;
+    width: 100%;
+    font-weight: var(--fonts-font-1-weight-bd, 700);
+    line-height: 1;
+    word-break: break-word;
+    + .tile-title {
+      margin-top: .4rem;
     }
   }
 

@@ -173,3 +173,18 @@ export const Buttons = {
     `
   }),
 };
+
+export const Values = {
+  render: () => ({
+    template: twig`
+      <div class="area-container area-storybook-demo section-theme-primary">
+        <div class="section-storybook-demo">
+          <twig:Austral:Tiles tiles="{{ [
+            {entitled: 'Urls accessibles', url: '#', picto: 'link', value: 15, color: 4},
+            {entitled: 'Url privée', picto: 'link', value: 0, color: 5},
+          ] }}"/>
+        </div>
+      </div>
+    `
+  }),
+};

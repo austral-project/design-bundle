@@ -125,6 +125,20 @@ body {
   cursor: context-menu;
 }
 
+// Toast fixed: a container that scrolls (both ways), its content larger and higher than it
+.storybook-demo-scroll {
+  max-width: 40rem;
+  height: 20rem;
+  margin: 2rem auto;
+  overflow: auto;
+  border: 1px dashed var(--content-border-color);
+  border-radius: var(--radius-lg);
+}
+.storybook-demo-scroll-content {
+  width: 80rem;
+  padding: 8rem 4rem 30rem;
+}
+
 // Sticky: a page high enough to scroll past the headband
 .storybook-demo-sticky-page {
   min-height: 150vh;

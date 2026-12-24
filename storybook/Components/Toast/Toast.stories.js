@@ -82,3 +82,24 @@ export const Left = {
     `
   }),
 };
+
+// data-toast-strategy="fixed": the bubble is not cut by the container that scrolls (e.g. the table of a list), and
+// follows its button when the container or the page scrolls
+export const Fixed = {
+  render: () => ({
+    template: twig`
+      <div class="area-container area-storybook-demo section-theme-primary">
+        <div class="storybook-demo-scroll">
+          <div class="storybook-demo-scroll-content">
+            <div class="storybook-demo-relative">
+              <twig:Austral:Button htmlTag="button" type="button" entitled="Fixed" theme="outline" data-toast-container="#toast-fixed"/>
+              <div id="toast-fixed" class="toast-container" data-toast="" data-toast-position="bottom-left" data-toast-strategy="fixed">
+                <twig:Austral:Text size="sm" value="A bubble out of the container that scrolls: scroll it, the bubble follows its button."/>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    `
+  }),
+};

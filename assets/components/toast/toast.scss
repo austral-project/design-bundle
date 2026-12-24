@@ -18,6 +18,8 @@
 // Variables of the theme: --toast-<variant>-<property> (e.g. $toast-default-width: 24rem;).
 // Variants: size-md, size-lg, size-full (width), error (colors of a toast in a row in error).
 // toast.js places the bubble at its offset (top / bottom / left / right): the transition moves it 15px.
+// data-toast-strategy="fixed" (class toast-fixed): the position is fixed, in the coordinates of the screen (not cut by
+// a container that scrolls); toast-placing: placed again by toast.js (scroll, resize), without transition.
 $toast: (
   default: (
     width:            20rem,
@@ -65,6 +67,12 @@ $toast: (
     pointer-events: auto;
     transition: opacity var(--toast-duration) linear, top var(--toast-duration) linear, bottom var(--toast-duration) linear,
       left var(--toast-duration) linear, right var(--toast-duration) linear, visibility 0s;
+  }
+  &.toast-fixed {
+    position: fixed;
+  }
+  &.toast-placing {
+    transition: none;
   }
   @media (prefers-reduced-motion: reduce) {
     transition: none;

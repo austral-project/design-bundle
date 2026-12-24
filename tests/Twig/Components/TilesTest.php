@@ -79,7 +79,7 @@ final class TilesTest extends KernelTestCase
   {
     $tile = Tiles::normalize([['entitled' => 'Tile']])[0];
 
-    self::assertSame('#', $tile['url']);
+    self::assertNull($tile['url'], 'A tile of information without url.');
     self::assertFalse($tile['translate']);
     self::assertNull($tile['keyname']);
     self::assertSame([], $tile['attributes']);
@@ -148,7 +148,36 @@ final class TilesTest extends KernelTestCase
   public function testAnUnknownHtmlTagIsRefused(): void
   {
     $this->expectException(InvalidOptionsException::class);
-    new Tiles()->preMount(['htmlTag' => 'div']);
+    new Tiles()->preMount(['htmlTag' => 'span']);
+  }
+
+  public function testTheValueAndTheTilesOfInformation(): void
+  {
+    $twig = self::getContainer()->get('twig');
+    self::assertInstanceOf(Environment::class, $twig);
+    $tiles = ['tiles' => [['entitled' => 'Urls', 'picto' => 'link', 'value' => 15], ['entitled' => 'Private <b>', 'picto' => 'link', 'value' => '0']]];
+
+    $html = $twig->createTemplate('<twig:Austral:Tiles tiles="{{ tiles }}"/>')->render($tiles);
+    $document = new \DOMDocument();
+    $document->loadHTML('<?xml encoding="utf-8"?><body>'.$html.'</body>', \LIBXML_NOERROR | \LIBXML_NOWARNING);
+    $xpath = new \DOMXPath($document);
+    self::assertSame(2, $xpath->query('//li/div[contains(@class, "tile-link")][contains(@class, "tile-info")]')->length, 'Without url: neither a link nor a button.');
+    self::assertSame(0, $xpath->query('//a | //button')->length);
+    self::assertSame('15', $xpath->evaluate('string(//li[1]/div/span[@class="tile-value"])'));
+    self::assertSame('tile-title', $xpath->evaluate('string(//li[1]/div/span[@class="tile-value"]/following-sibling::span[1]/@class)'), 'The value above the title.');
+    self::assertSame('0', $xpath->evaluate('string(//li[2]/div/span[@class="tile-value"])'), 'A value 0 is shown.');
+    self::assertStringNotContainsString('<b>', $html);
+
+    $html = $twig->createTemplate('<twig:Austral:Tiles tiles="{{ tiles }}"/>')->render(['tiles' => [['entitled' => 'Pages', 'url' => '/pages'], ['entitled' => 'Domains', 'value' => 3]]]);
+    self::assertStringNotContainsString('<span class="tile-value">', explode('</li>', $html)[0], 'No value: no element.');
+    self::assertStringContainsString('href="/pages"', $html);
+    self::assertSame(1, substr_count($html, 'tile-info'), 'Links and tiles of information together.');
+  }
+
+  public function testAValueThatIsNotANumberOrATextIsRefused(): void
+  {
+    $this->expectException(InvalidOptionsException::class);
+    Tiles::normalize([['entitled' => 'Tile', 'value' => ['15']]]);
   }
 
   public function testAnEntitledIsRequired(): void

@@ -28,6 +28,9 @@ Squares linking to a page (<code>Austral:Tiles</code>), as in 3.1: the children 
 ### A picto only (size xs)
 <Canvas of={Tiles.PictoOnly} />
 
+### Values (a tile without url is a tile of information)
+<Canvas of={Tiles.Values} />
+
 ## Twig component
 
 ```twig
@@ -94,14 +97,19 @@ Squares linking to a page (<code>Austral:Tiles</code>), as in 3.1: the children 
       <td>the title</td>
     </tr>
     <tr>
+      <td><code>value</code></td>
+      <td><code>null</code></td>
+      <td>a number or a short text shown big above the title (class <code>tile-value</code>, font <code>value-font</code>), as the values of the dashboard: <code>15</code> above <code>Urls</code></td>
+    </tr>
+    <tr>
       <td><code>translate</code></td>
       <td><code>false</code></td>
       <td>the entitled is a translation key</td>
     </tr>
     <tr>
       <td><code>url</code></td>
-      <td><code>#</code></td>
-      <td>the link</td>
+      <td><code>null</code></td>
+      <td>the link; without url (htmlTag <code>a</code>), a tile of information, neither a link nor a button (class <code>tile-info</code>)</td>
     </tr>
     <tr>
       <td><code>picto</code></td>

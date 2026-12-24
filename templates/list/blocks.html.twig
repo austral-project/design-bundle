@@ -361,14 +361,14 @@
 {%- endblock austral_list_action_button -%}
 
 {# A group of actions: a button (its picto, the ellipsis by default; its label as aria-label) and a toast with the
- # actions of the group #}
+ # actions of the group, fixed (data-toast-strategy): not cut by the container of the table, which scrolls #}
 {%- block austral_list_action_group -%}
   {%- set group_id = (row is defined ? row.id : list.name) ~ '-' ~ action.name|replace({'.': '-'}) -%}
   <div class="austral-list-action-group">
     <twig:Austral:Button htmlTag="button" type="button" entitled="{{ label }}" theme="ghost" size="sm" hideEntitled="{{ true }}" aria-label="{{ label }}" data-toast-container="#{{ group_id }}">
       <twig:block name="picto"><twig:Austral:Picto name="{{ action.picto ?: 'austral-picto/ellipsis-vertical' }}"/></twig:block>
     </twig:Austral:Button>
-    <div id="{{ group_id }}" class="toast-container austral-list-action-menu" data-toast="" data-toast-position="left-center">
+    <div id="{{ group_id }}" class="toast-container austral-list-action-menu" data-toast="" data-toast-position="left-center" data-toast-strategy="fixed">
       {%- with {actions: action.actions, place: 'menu'} -%}{{ block('austral_list_actions') }}{%- endwith -%}
     </div>
   </div>

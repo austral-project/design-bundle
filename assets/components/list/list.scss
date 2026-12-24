@@ -90,7 +90,10 @@ $list: (
   // -------------------------------------------------------------------
   // Layout "table"
   // -------------------------------------------------------------------
+  // A table wider than its column (e.g. next to the filters) scrolls horizontally; the menu of the actions of a row is
+  // a fixed toast (data-toast-strategy="fixed"), not cut by this container
   .austral-list-table-container {
+    overflow-x: auto;
     border: 1px solid var(--list-border-color);
     @include global.radius(var(--list-radius));
     background: var(--list-background-color);
@@ -106,7 +109,8 @@ $list: (
       font-weight: var(--fonts-font-1-weight-sb, 600);
       text-align: left;
       vertical-align: middle;
-      white-space: nowrap;
+      // A long label goes to the next line (by word) instead of widening its column (e.g. the label of a switch)
+      white-space: normal;
       height: var(--list-header-height);
     }
     td {
@@ -145,6 +149,7 @@ $list: (
     // The column of the handles of a sortable list: as narrow as its picto
     .austral-list-sort {
       width: 1%;
+      white-space: nowrap;
     }
   }
 
