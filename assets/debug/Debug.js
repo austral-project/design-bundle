@@ -115,7 +115,7 @@ class DebugClass  {
 
     DomEventManager.addListener("keydown", (event) => {
       let flexDebugger = document.querySelector(".flex--debugger");
-      if(event.shiftKey && event.key.toUpperCase() === "G") {
+      if(event.altKey && event.ctrlKey && event.key.toUpperCase() === "G") {
         if(template.classList.contains("view")) {
           template.classList.remove("view");
           template.classList.remove("middle");
@@ -168,7 +168,7 @@ class DebugClass  {
 
     DomEventManager.addListener("keydown", (event) => {
       let gridDebugger = document.querySelector(".grid--debugger");
-      if(event.shiftKey && event.key.toUpperCase() === "A") {
+      if(event.altKey && event.ctrlKey && event.key.toUpperCase() === "A") {
         if(template.classList.contains("view")) {
           template.classList.remove("view");
           template.classList.remove("middle");

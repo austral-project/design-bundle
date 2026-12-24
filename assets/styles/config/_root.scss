@@ -101,8 +101,8 @@
   --font-size-root-1024: 56.25%;   // from lg to 1439px: 9px
   --font-size-root-1440: 62.5%;    // from 1440px to 1679px: 10px
   --font-size-root-1680: 68.75%;   // from 1680px to 1919px: 11px
-  --font-size-root-1920: 81.25%;   // from 1920px to 2559px: 13px
-  --font-size-root-2560: 100%;     // from 2560px: 16px
+  --font-size-root-1920: 68.75%;   // from 1920px to 2559px: 13px
+  --font-size-root-2560: 81.25%;     // from 2560px: 16px
   --font-size-root: var(--font-size-root-1024);
   @media screen and (min-width: 1440px) {
     --font-size-root: var(--font-size-root-1440);
