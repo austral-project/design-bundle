@@ -179,8 +179,16 @@ final class Button extends Action
       throw new \Exception("Color '{$this->color}' not found in component default value");
     }
 
-    $data['role'] = 'button';
-    $data['type'] = $this->type;
+    // A <button> and a link with an href have their own role. Only a clickable element that is neither of them (span,
+    // link without href) needs the role "button"; the current one is not clickable
+    if ('button' === $this->htmlTag)
+    {
+      $data['type'] = $this->type;
+    }
+    elseif (!array_key_exists('href', $data) && !$this->isCurrent && !array_key_exists('aria-current', $data))
+    {
+      $data['role'] ??= 'button';
+    }
 
     return $data;
   }

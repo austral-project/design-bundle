@@ -71,6 +71,12 @@ austral_design:
 <twig:Austral:Picto name="my-project/logo" theme="all"/>
 ```
 
+A picto is decorative: <code>aria-hidden="true"</code>, unless it has <code>aria-label</code>, <code>aria-labelledby</code>, <code>role</code> or <code>aria-hidden</code>. A picto that has a meaning by itself:
+
+```twig
+<twig:Austral:Picto name="austral-picto/lock" role="img" aria-label="Protected"/>
+```
+
 ## Theme variables
 
 A theme of the project declares only what it changes, as a variable of <code>assets/theme</code> (e.g. <code>$title-lg-gap: 2rem;</code> in a section) or as a CSS variable on any parent (e.g. <code>--title-lg-gap: 2rem</code>). See <a href="/?path=/docs/guides-styling-overrides--documentation" target="_top">Styling &amp; Overrides</a>.

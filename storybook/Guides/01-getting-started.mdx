@@ -32,8 +32,17 @@ does it from the `webpack.config.mjs` of the project (`configureAustralAdmin()`)
 
 ## Webpack configuration
 
-Install the libraries of the components you use (optional `peerDependencies` of the `package.json` of the bundle),
-with Encore, webpack, Babel, `sass` and `sass-loader`, then configure your Encore instance with `encore.mjs`:
+Install the libraries of the components (the `peerDependencies` of the `package.json` of the bundle), with Encore,
+webpack, Babel, `sass` and `sass-loader`. The build needs all of them, whatever the components you use; only
+`js-beautify` is optional:
+
+```bash
+npm install --save-dev @simonwep/pickr@1.8.2 autosize@^4.0.2 choices.js@~10.1.0 clipboard@^2.0.11 \
+  codemirror@^5.65.0 cropperjs@^1.6.0 gsap@^3.14.2 intl-tel-input@^25.3.2 sortablejs@^1.15.7 \
+  suneditor@^3.4.3 uuid@^13.0.0
+```
+
+Then configure your Encore instance with `encore.mjs`:
 
 ```js
 // webpack.config.mjs

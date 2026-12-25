@@ -82,6 +82,9 @@ final class Picto
    * The value of the picto (when it is not given): its file in the folders of austral_design.picto (the first folder
    * that has it wins), else the markup of the first provider that has it, else the file of the default picto.
    *
+   * A picto is decorative: hidden from the screen readers (aria-hidden), which would read the title of its SVG. A picto
+   * that has a meaning by itself has its name: aria-label, aria-labelledby or role.
+   *
    * @param array<string, mixed> $data
    *
    * @return array<string, mixed>
@@ -104,6 +107,10 @@ final class Picto
       {
         $this->value = $this->readFile($this->componentPictoParameters['default']);
       }
+    }
+    if (!array_intersect_key($data, ['aria-hidden' => true, 'aria-label' => true, 'aria-labelledby' => true, 'role' => true]))
+    {
+      $data['aria-hidden'] = 'true';
     }
 
     return $data;

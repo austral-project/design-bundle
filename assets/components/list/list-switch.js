@@ -6,15 +6,20 @@
  * For the full copyright and license information, please view the LICENSE
  * file that was distributed with this source code.
  */
-import {abstractComponent, DomEventManager} from "@austral/design";
+import {abstractComponent, Debug, DomEventManager} from "@austral/design";
 
 /**
  * Switch of a list (theme @AustralDesign/list, block austral_list_cell_switch): the checkbox of an
- * Austral:Form:Fields:Toggle with data-list-switch="<url>", the URL of the other value.
+ * Austral:Form:Fields:Toggle with data-list-switch, in its form:
  *
- * Changing it (a click on the toggle, its label or the Space key) goes to this URL: by the ReloadTrigger module when the
- * page uses it (the checkbox is added as a reload trigger element, without click, then reloadTrigger::send), else by a
- * navigation of the browser. A disabled checkbox (no URL) does nothing.
+ *   <form method="post" action="<URL of the other value>" class="austral-list-toggle" data-reload-trigger="">
+ *     <input type="hidden" name="_token" value="…">
+ *     <input type="checkbox" role="switch" data-list-switch="">
+ *   </form>
+ *
+ * Changing it (a click on the toggle, its label or the Space key) sends this form in POST: in AJAX by the ReloadTrigger
+ * module when the page uses it, else by the browser. A disabled checkbox (no URL) or a checkbox out of its form does
+ * nothing.
  */
 export default class ListSwitch extends abstractComponent {
 
@@ -28,29 +33,31 @@ export default class ListSwitch extends abstractComponent {
   addEventListener() {
     super.addEventListener();
     DomEventManager.addListener("change", () => {
-      this.go();
+      this.send();
     }, this.element);
   }
 
   /**
-   * go
-   * Goes to the URL of the switch.
+   * send
+   * Sends the form of the switch, only the one of the theme (class austral-list-toggle): in a list written inside
+   * another form, the browser ignores the form of the switch, and the other form must not be sent.
    *
    * @return {void}
    */
-  go() {
-    const url = this.element.getAttribute("data-list-switch");
-    if (!url || this.element.disabled) {
+  send() {
+    if (this.element.disabled) {
       return;
     }
-    if (!this.element.hasAttribute("data-reload-trigger-uuid")) {
-      DomEventManager.dispatch("reload-trigger::add", {element: this.element, clickEvent: false, options: {pathUrl: url}});
-    }
-    if (this.element.hasAttribute("data-reload-trigger-uuid")) {
-      DomEventManager.dispatch("reloadTrigger::send", {pathUrl: url}, this.element);
+    const form = this.element.closest("form.austral-list-toggle");
+    if (!form) {
+      Debug.log("ListSwitch - no form.austral-list-toggle around the switch: " + this.element.id);
       return;
     }
-    window.location.assign(url);
+    if (typeof form.requestSubmit === "function") {
+      form.requestSubmit();
+    } else {
+      HTMLFormElement.prototype.submit.call(form);
+    }
   }
 }
 DomEventManager.addListener("component::initialize", () => {

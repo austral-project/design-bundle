@@ -14,8 +14,15 @@ declare(strict_types=1);
 namespace Austral\DesignBundle\Tests\Theme;
 
 use Austral\DesignBundle\Tests\Fixtures\DesignKernel;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\ErrorHandler\ErrorHandler;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\RequestStack;
+use Symfony\Component\HttpFoundation\Session\Session;
+use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
+use Symfony\Component\Security\Csrf\CsrfToken;
+use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
 use Twig\Environment;
 
 /**
@@ -197,9 +204,11 @@ final class ListThemeTest extends KernelTestCase
       ])],
     ]));
 
-    // The switch: the component Austral:Form:Fields:Toggle, role switch, the URL of the other value for list-switch.js
-    $switch = '//td[@id="articles-enabled-1"]/div[@class="austral-list-toggle"]';
-    self::assertSame(1, $xpath->query($switch)->length);
+    // The switch: the component Austral:Form:Fields:Toggle, role switch, in a form that sends the URL of the other value in POST
+    $switch = '//td[@id="articles-enabled-1"]/form[@class="austral-list-toggle"]';
+    self::assertSame('post', $this->attribute($xpath, $switch, 'method'));
+    self::assertSame('/enabled/1/0', $this->attribute($xpath, $switch, 'action'), 'The URL of the other value.');
+    self::assertSame('', $this->attribute($xpath, $switch, 'data-reload-trigger'), 'Sent by the ReloadTrigger module.');
     $toggle = $switch.'/div[contains(@class, "field-toggle")][@data-field-toggle]';
     self::assertSame('--form-toggle-indicator-color-checked: green;', $this->attribute($xpath, $toggle, 'style'), 'The colors of the SwitchColumn.');
     self::assertSame(1, $xpath->query($toggle.'/div[@class="toggle-button-content"]/span[@class="toggle-button"]/span[@class="indicator"]')->length, 'The toggle of the forms.');
@@ -207,28 +216,104 @@ final class ListThemeTest extends KernelTestCase
     self::assertSame('switch', $this->attribute($xpath, $input, 'role'));
     self::assertSame('checked', $this->attribute($xpath, $input, 'checked'), 'Checked: the value of the row.');
     self::assertNull($this->attribute($xpath, $input, 'disabled'));
-    self::assertSame('/enabled/1/0', $this->attribute($xpath, $input, 'data-list-switch'), 'The URL of the other value.');
+    self::assertSame('', $this->attribute($xpath, $input, 'data-list-switch'), 'For list-switch.js, no URL: it is the action of the form.');
     self::assertSame('switch.value.1', $xpath->evaluate('string('.$switch.'/label[@for="articles-enabled-1-switch"][@class="visually-hidden"])'), 'Its label, visually hidden.');
 
-    // The choices: Austral:SelectStatus, its id from the id of the cell, the current one checked, a link by choice
+    // The choices: Austral:SelectStatus, its id from the id of the cell, the current one checked, a form by choice
     $select = '//td[@id="articles-status-1"]/div[@id="articles-status-1-status"][@data-select-status]';
     self::assertSame(1, $xpath->query($select)->length);
     self::assertSame('articles-status-1-status-menu', $this->attribute($xpath, $select.'//button[@data-select-status-toggle]', 'aria-controls'));
     self::assertSame('Published', trim($xpath->evaluate('string('.$select.'//button[@data-select-status-toggle]//*[contains(@class, "status-success")])')), 'The current value in the colors of its status.');
-    $link = $select.'//a[@role="menuitemradio"]';
-    self::assertSame('/status/1/draft', $this->attribute($xpath, $link, 'href'));
-    self::assertSame('false', $this->attribute($xpath, $link, 'aria-checked'));
-    self::assertSame('', $this->attribute($xpath, $link, 'data-reload-trigger'), 'An internal link: loaded by the ReloadTrigger module.');
-    self::assertSame('Draft', trim($xpath->evaluate('string('.$link.')')), 'Its label, translated with the domain of the list.');
-    self::assertSame(1, $xpath->query($link.'//*[contains(@class, "status-neutral")]')->length, 'Neutral without status.');
+    $form = $select.'//form[@method="post"][@action="/status/1/draft"]';
+    self::assertSame('', $this->attribute($xpath, $form, 'data-reload-trigger'), 'Sent by the ReloadTrigger module.');
+    $draft = $form.'/button[@type="submit"][@role="menuitemradio"]';
+    self::assertSame('false', $this->attribute($xpath, $draft, 'aria-checked'));
+    self::assertSame('Draft', trim($xpath->evaluate('string('.$draft.')')), 'Its label, translated with the domain of the list.');
+    self::assertSame(1, $xpath->query($draft.'//*[contains(@class, "status-neutral")]')->length, 'Neutral without status.');
     $current = $select.'//*[@role="menuitemradio"][@aria-checked="true"]';
     self::assertSame('true', $this->attribute($xpath, $current, 'aria-disabled'));
-    self::assertNull($this->attribute($xpath, $current, 'href'));
+    self::assertSame('span', $xpath->evaluate('name('.$current.')'), 'The current choice sends nothing.');
     self::assertSame(1, $xpath->query($current.'//span[contains(@class, "select-status-picto")]/svg')->length, 'The picto of the choice (austral-picto/check).');
-    self::assertSame(0, $xpath->query($link.'//span[contains(@class, "select-status-picto")]')->length, 'No picto: none rendered.');
+    self::assertSame(0, $xpath->query($draft.'//span[contains(@class, "select-status-picto")]')->length, 'No picto: none rendered.');
     self::assertSame(1, $xpath->query($select.'//li[contains(@class, "is-current")]')->length);
-    self::assertSame(1, $xpath->query($select.'//button[@type="button"][@data-confirm][@data-select-status-url="/status/1/archived"]')->length, 'A choice with confirm: the confirmation modal first.');
-    self::assertSame(0, $xpath->query('//form')->length, 'The links of the design theme: no form.');
+    self::assertSame(1, $xpath->query($select.'//form[@method="post"][@action="/status/1/archived"]/button[@type="button"][@data-confirm]')->length, 'A choice with confirm: the confirmation modal first.');
+    self::assertSame(3, $xpath->query('//form')->length, 'The switch and the two other choices.');
+    self::assertSame(0, $xpath->query('//td//a | //*[@data-select-status-url]')->length, 'Nothing is changed in GET.');
+    self::assertSame(0, $xpath->query('//input[@name="_token"]')->length, 'The CSRF protection is not enabled: no token.');
+  }
+
+  public function testTheSwitchAndTheChoicesSendTheCsrfToken(): void
+  {
+    $session = self::bootWithCsrfProtection();
+    $xpath = $this->render(self::editableView());
+
+    foreach (['/enabled/1/0', '/status/1/draft', '/status/1/archived'] as $url)
+    {
+      $token = $this->attribute($xpath, '//form[@action="'.$url.'"]/input[@type="hidden"][@name="_token"]', 'value');
+      self::assertTrue(self::csrfTokenManager()->isTokenValid(new CsrfToken('austral_list', $token)), "The token of {$url} is the one of the lists.");
+    }
+    self::assertSame(3, $xpath->query('//input[@name="_token"]')->length);
+    self::assertTrue($session->isStarted(), 'Reading the token starts the session.');
+  }
+
+  /**
+   * @return iterable<string, array{array<string, mixed>}>
+   */
+  public static function cellsThatChangeNothing(): iterable
+  {
+    yield 'switch without URL' => [self::switchCell(['off_url' => null])];
+    yield 'choices without URL' => [self::choicesCell(['choices' => [self::choice('draft', null), self::choice('published', null, ['current' => true])]])];
+    yield 'only the current choice has a URL' => [self::choicesCell(['choices' => [self::choice('draft', null), self::choice('published', '/status/1/published', ['current' => true])]])];
+    yield 'choices not granted' => [self::choicesCell(['granted' => false])];
+  }
+
+  /**
+   * The token starts the session: a list that changes nothing must not read it.
+   *
+   * @param array<string, mixed> $cell
+   */
+  #[DataProvider('cellsThatChangeNothing')]
+  public function testNoTokenIsReadForACellThatChangesNothing(array $cell): void
+  {
+    $session = self::bootWithCsrfProtection();
+    $xpath = $this->render(self::view(['rows' => [self::row('1', [$cell])]]));
+
+    self::assertSame(1, $xpath->query('//td[@id="'.$cell['id'].'"]/*')->length, 'The cell is rendered.');
+    self::assertSame(0, $xpath->query('//form | //input[@name="_token"]')->length);
+    self::assertFalse($session->isStarted(), 'No token: the session is not started.');
+  }
+
+  public function testAThemeGivesItsOwnTokens(): void
+  {
+    $session = self::bootWithCsrfProtection();
+    $xpath = $this->renderChildTheme("{select_status_token: 'token-of-the-choices', list_switch_token: 'token-of-the-switch'}");
+
+    self::assertSame('token-of-the-switch', $this->attribute($xpath, '//form[@action="/enabled/1/0"]/input[@name="_token"]', 'value'));
+    self::assertSame('token-of-the-choices', $this->attribute($xpath, '//form[@action="/status/1/draft"]/input[@name="_token"]', 'value'));
+    self::assertSame('token-of-the-choices', $this->attribute($xpath, '//form[@action="/status/1/archived"]/input[@name="_token"]', 'value'));
+    self::assertFalse($session->isStarted(), 'The token of the lists is not read.');
+  }
+
+  public function testAThemeCanSendNoToken(): void
+  {
+    $session = self::bootWithCsrfProtection();
+    $xpath = $this->renderChildTheme('{select_status_token: null, list_switch_token: null}');
+
+    self::assertSame(3, $xpath->query('//form[@method="post"]')->length);
+    self::assertSame(0, $xpath->query('//input[@name="_token"]')->length);
+    self::assertFalse($session->isStarted());
+  }
+
+  public function testAThemeCanKeepTheChoicesInGet(): void
+  {
+    $session = self::bootWithCsrfProtection();
+    $xpath = $this->renderChildTheme("{select_status_method: 'get', list_switch_token: 'token-of-the-switch'}");
+
+    $select = '//div[@id="articles-status-1-status"]';
+    self::assertSame(0, $xpath->query($select.'//form')->length);
+    self::assertSame('', $this->attribute($xpath, $select.'//a[@role="menuitemradio"][@href="/status/1/draft"]', 'data-reload-trigger'));
+    self::assertSame(1, $xpath->query($select.'//button[@data-confirm][@data-select-status-url="/status/1/archived"]')->length);
+    self::assertFalse($session->isStarted(), 'Links: no token is read.');
   }
 
   public function testASwitchWithoutUrlIsDisabledAndAChoiceWithoutUrlToo(): void
@@ -248,6 +333,9 @@ final class ListThemeTest extends KernelTestCase
 
     $switch = '//td[@id="articles-enabled-1"]/div[@class="austral-list-toggle is-disabled"]';
     self::assertSame('Enabled', $this->attribute($xpath, $switch, 'title'));
+    self::assertSame(0, $xpath->query('//td[@id="articles-enabled-1"]//form')->length, 'No URL: no form.');
+    self::assertNull($this->attribute($xpath, $switch, 'action'));
+    self::assertNull($this->attribute($xpath, $switch, 'data-reload-trigger'));
     $input = $switch.'//input[@id="articles-enabled-1-switch"]';
     self::assertNull($this->attribute($xpath, $input, 'checked'));
     self::assertNotNull($this->attribute($xpath, $input, 'disabled'), 'No URL: disabled.');
@@ -257,7 +345,7 @@ final class ListThemeTest extends KernelTestCase
 
     $disabled = '//td[@id="articles-status-1"]//*[@role="menuitemradio"][normalize-space(.)="Archived"]';
     self::assertSame('true', $this->attribute($xpath, $disabled, 'aria-disabled'), 'A choice without URL: a disabled item.');
-    self::assertNull($this->attribute($xpath, $disabled, 'href'));
+    self::assertSame('span', $xpath->evaluate('name('.$disabled.')'));
   }
 
   public function testTheChoicesWithoutRightShowTheCurrentValue(): void
@@ -522,7 +610,27 @@ final class ListThemeTest extends KernelTestCase
    */
   private function render(array $view): \DOMXPath
   {
-    $html = self::twig()->render('@AustralDesign/list/austral-list.html.twig', ['list' => $view]);
+    return self::xpath(self::twig()->render('@AustralDesign/list/austral-list.html.twig', ['list' => $view]));
+  }
+
+  /**
+   * The editable view, rendered by a theme that gives variables to the switches and the choices with parent().
+   *
+   * @param string $variables Twig hash
+   */
+  private function renderChildTheme(string $variables): \DOMXPath
+  {
+    $template = "{% extends '@AustralDesign/list/austral-list.html.twig' %}";
+    foreach (['austral_list_cell_switch', 'austral_list_cell_choices'] as $block)
+    {
+      $template .= "{% block {$block} %}{% with {$variables} %}{{ parent() }}{% endwith %}{% endblock %}";
+    }
+
+    return self::xpath(self::twig()->createTemplate($template)->render(['list' => self::editableView()]));
+  }
+
+  private static function xpath(string $html): \DOMXPath
+  {
     $document = new \DOMDocument();
     $document->loadHTML('<?xml encoding="utf-8"?><body>'.$html.'</body>', \LIBXML_NOERROR | \LIBXML_NOWARNING);
 
@@ -535,6 +643,30 @@ final class ListThemeTest extends KernelTestCase
     self::assertInstanceOf(\DOMElement::class, $node, "No element {$query}.");
 
     return $node->hasAttribute($name) ? $node->getAttribute($name) : null;
+  }
+
+  /**
+   * Boots the application with the CSRF protection, in a request with a session.
+   */
+  private static function bootWithCsrfProtection(): Session
+  {
+    self::bootKernel(['environment' => DesignKernel::ENVIRONMENT_CSRF]);
+    $session = new Session(new MockArraySessionStorage());
+    $request = Request::create('/');
+    $request->setSession($session);
+    $requestStack = self::getContainer()->get('request_stack');
+    self::assertInstanceOf(RequestStack::class, $requestStack);
+    $requestStack->push($request);
+
+    return $session;
+  }
+
+  private static function csrfTokenManager(): CsrfTokenManagerInterface
+  {
+    $manager = self::getContainer()->get('security.csrf.token_manager');
+    self::assertInstanceOf(CsrfTokenManagerInterface::class, $manager);
+
+    return $manager;
   }
 
   private static function twig(): Environment
@@ -596,6 +728,53 @@ final class ListThemeTest extends KernelTestCase
   private static function cell(string $name, mixed $value, array $cell = []): array
   {
     return $cell + ['name' => $name, 'widget' => 'value', 'id' => "articles-{$name}-1", 'value' => $value, 'translate_value' => false, 'class' => null, 'size' => null, 'align' => null, 'attr' => [], 'template' => null, 'template_vars' => [], 'vars' => []];
+  }
+
+  /**
+   * A list with a switch and choices that can be changed.
+   *
+   * @return array<string, mixed>
+   */
+  private static function editableView(): array
+  {
+    return self::view(['rows' => [self::row('1', [self::switchCell(), self::choicesCell()])]]);
+  }
+
+  /**
+   * @param array<string, mixed> $vars
+   *
+   * @return array<string, mixed>
+   */
+  private static function switchCell(array $vars = []): array
+  {
+    return self::cell('enabled', 1, ['widget' => 'switch', 'vars' => $vars + [
+      'checked' => true, 'on_url' => '/enabled/1/1', 'off_url' => '/enabled/1/0', 'on_label' => 'switch.value.1', 'off_label' => 'switch.value.0',
+      'show_label' => false, 'title' => null, 'style' => null,
+    ]]);
+  }
+
+  /**
+   * @param array<string, mixed> $vars
+   *
+   * @return array<string, mixed>
+   */
+  private static function choicesCell(array $vars = []): array
+  {
+    return self::cell('status', 'published', ['widget' => 'choices', 'vars' => $vars + ['granted' => true, 'current_label' => 'Published', 'choices' => [
+      self::choice('draft', '/status/1/draft'),
+      self::choice('published', '/status/1/published', ['current' => true]),
+      self::choice('archived', '/status/1/archived', ['confirm' => true]),
+    ]]]);
+  }
+
+  /**
+   * @param array<string, mixed> $choice
+   *
+   * @return array<string, mixed>
+   */
+  private static function choice(string $value, ?string $url, array $choice = []): array
+  {
+    return $choice + ['value' => $value, 'label' => ucfirst($value), 'picto' => null, 'class' => null, 'style' => null, 'status' => null, 'confirm' => false, 'url' => $url, 'current' => false];
   }
 
   /**

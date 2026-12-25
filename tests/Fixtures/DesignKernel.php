@@ -30,10 +30,19 @@ use Symfony\UX\TwigComponent\TwigComponentBundle;
  * Application of the rendering tests: Twig, the Twig components and the design system, to render the templates of
  * the bundle (themes, components) as an application does. The channel of the pictos: a JSON of another library
  * (austral_design.picto.sources) and a provider of the pictos "brands/*" (ProviderFixture).
+ *
+ * The CSRF protection (and the session it needs) is enabled in the environment ENVIRONMENT_CSRF only.
  */
 final class DesignKernel extends Kernel implements CompilerPassInterface
 {
   use MicroKernelTrait;
+
+  /**
+   * Environment of the tests with the CSRF protection: bootKernel(['environment' => DesignKernel::ENVIRONMENT_CSRF]).
+   *
+   * @var string
+   */
+  public const string ENVIRONMENT_CSRF = 'test_csrf';
 
   public function registerBundles(): iterable
   {
@@ -75,6 +84,13 @@ final class DesignKernel extends Kernel implements CompilerPassInterface
         'form' => true,
         'csrf_protection' => false,
       ]);
+      if (self::ENVIRONMENT_CSRF === $container->getParameter('kernel.environment'))
+      {
+        $container->loadFromExtension('framework', [
+          'session' => ['storage_factory_id' => 'session.storage.factory.mock_file'],
+          'csrf_protection' => true,
+        ]);
+      }
       $container->loadFromExtension('twig', ['strict_variables' => true]);
       $container->loadFromExtension('twig_component', ['anonymous_template_directory' => 'components/']);
       // No log on the output of the tests (the default logger writes the debug messages of the Twig components)

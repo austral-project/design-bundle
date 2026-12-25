@@ -28,6 +28,7 @@ export default class Request {
     this.requestParameters = requestParameters;
     this.headers = new Headers();
     this.dispatchName = null;
+    this.failure = null;
   }
 
   /**
@@ -76,6 +77,10 @@ export default class Request {
   /**
    * Executes an HTTP request based on the defined settings and handles the response.
    *
+   * After it, `failure` is "network" (no answer: network down, server unreachable), "server" (answer 5xx) or null. The
+   * page of an answer 5xx is not given to a `Response`: it never replaces the current page. A hook `request.response`
+   * or `request.error` that returns false handles the failure itself: `failure` stays null.
+   *
    * @param {null|Response|Function} response - Optional. The response handler. It could be:
    *   - `null`: No response-specific logic will be executed.
    *   - An instance of `Response`: Executes the `execute` method on the provided response object.
@@ -85,6 +90,7 @@ export default class Request {
    */
   async execute(response = null, formData = null) {
     this.timeLoadPage = new Date().getTime();
+    this.failure = null;
     Debug.log("Request - Execute - Start - "+this.method);
 
     const hookStart = await RequestHook.run('request.start', { request: this });
@@ -119,25 +125,35 @@ export default class Request {
         }
       });
     }
+    let url = this.url;
     if (["POST", "PUT", "PATCH"].includes(this.method.toUpperCase()) && formData) {
       fetchOptions["body"] = formData;
     }
     else if (this.method.toUpperCase() === "GET" && formData) {
+      // The URL of the request is kept: the same form can be sent again
       const params = new URLSearchParams(formData);
-      this.url += `?${params.toString()}`;
+      url = `${url ?? ""}?${params.toString()}`;
     }
 
-    await fetch(this.url !== null ? this.url : "", fetchOptions).then(async (fetchResponse) => {
+    let received = false;
+    await fetch(url !== null ? url : "", fetchOptions).then(async (fetchResponse) => {
+      received = true;
 
       // Hook après la réponse
       const hookResponse = await RequestHook.run('request.response', { request: this, fetchResponse });
       if(hookResponse === false) return;
 
+      if (fetchResponse.status >= 500) {
+        this.failure = "server";
+      }
+
       if (this.dispatchName) {
         DomEventManager.dispatch(this.dispatchName, {fetchResponse: fetchResponse});
       }
       if (response instanceof Response) {
-        await response.execute(fetchResponse);
+        if (!this.failure) {
+          await response.execute(fetchResponse);
+        }
       } else if (typeof response === 'function') {
         Debug.log("Response function - Start");
         await Promise.resolve( response(fetchResponse));
@@ -147,7 +163,10 @@ export default class Request {
       Debug.log("Request - Execute - Stop - "+this.method);
     })
     .catch(async (err) => {
-      await RequestHook.run('request.error', {request: this});
+      const hookError = await RequestHook.run('request.error', {request: this});
+      if (!received && hookError !== false) {
+        this.failure = "network";
+      }
       this.error(err);
     });
   }

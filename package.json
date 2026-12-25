@@ -61,40 +61,7 @@
     "uuid": "^13.0.0"
   },
   "peerDependenciesMeta": {
-    "@simonwep/pickr": {
-      "optional": true
-    },
-    "autosize": {
-      "optional": true
-    },
-    "choices.js": {
-      "optional": true
-    },
-    "clipboard": {
-      "optional": true
-    },
-    "codemirror": {
-      "optional": true
-    },
-    "cropperjs": {
-      "optional": true
-    },
-    "gsap": {
-      "optional": true
-    },
-    "intl-tel-input": {
-      "optional": true
-    },
     "js-beautify": {
-      "optional": true
-    },
-    "sortablejs": {
-      "optional": true
-    },
-    "suneditor": {
-      "optional": true
-    },
-    "uuid": {
       "optional": true
     }
   },

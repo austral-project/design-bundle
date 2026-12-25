@@ -516,8 +516,15 @@ $button-sizes-mobile: (
     min-width: auto;
     gap: 0;
     padding: 0;
+    // Not shown, but read by the screen readers: the name of the button (same technique as .visually-hidden)
     .entitled {
-      display: none;
+      position: absolute !important;
+      border: 0 !important;
+      height: 1px !important;
+      width: 1px !important;
+      padding: 0 !important;
+      overflow: hidden !important;
+      clip: rect(0, 0, 0, 0) !important;
     }
     &.has-picto-left {
       &.has-picto-right {

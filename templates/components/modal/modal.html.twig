@@ -12,14 +12,14 @@
       {% block topBefore %}{% endblock %}
       {% block top %}
         {% if returnUrl %}
-          <twig:Austral:Button hideEntitled="{{ true }}" theme="ghost" class="return" size="sm">
+          <twig:Austral:Button href="{{ returnUrl }}" entitled="{{ 'actions.back'|trans({}, 'austral') }}" hideEntitled="{{ true }}" theme="ghost" class="return" size="sm">
             <twig:block name="picto">
               <twig:Austral:Picto name="austral-picto/arrow-left" />
             </twig:block>
           </twig:Austral:Button>
         {% endif %}
         {% if close %}
-          <twig:Austral:Button hideEntitled="{{ true }}" htmlTag="button" theme="solid" data-modal-close="" class="close" size="sm">
+          <twig:Austral:Button entitled="{{ 'actions.close'|trans({}, 'austral') }}" hideEntitled="{{ true }}" htmlTag="button" theme="solid" data-modal-close="" class="close" size="sm">
             <twig:block name="picto">
               <twig:Austral:Picto name="austral-picto/cross" />
             </twig:block>

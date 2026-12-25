@@ -91,6 +91,25 @@ add `data-reload-trigger-ignore` to exclude another element:
 </tr>
 ```
 
+The pages are loaded in AJAX when the `<body>` has the attribute `data-reload-trigger-enabled`; without it, the links and
+the forms are those of the browser:
+
+```twig
+<body
+  data-uri="{{ app.request.uri }}"
+  data-reload-trigger-enabled="{{ {refresh: {default: ['#content']}, refreshElementsClass: []}|json_encode }}"
+>
+```
+
+- `data-uri`: the URL of the page, shown in the browser after a page loaded in AJAX (without it, the URL of the answer);
+- `data-reload-trigger-enabled`: the options in JSON. `refresh.default` lists the CSS selectors of the elements replaced
+  by those of the new page (`["body"]` by default), `refreshElementsClass` those whose classes only are replaced
+  (`["#header-area"]` by default). An empty attribute or `{}` gives the default values.
+
+When the server cannot be reached or answers with an error 5xx, the page and the values typed stay, and a notification
+tells it to the user (`notification.network_error`, `notification.server_error`, domain `austral`, given by the template
+`@AustralDesign/components/notification/notifications.html.twig`).
+
 ### Twig components
 
 ```twig
@@ -101,8 +120,8 @@ add `data-reload-trigger-ignore` to exclude another element:
 
 Components: `Austral:Aside`, `Austral:Avatar`, `Austral:Breadcrumb`, `Austral:Button`, `Austral:Buttons`, `Austral:Card`,
 `Austral:Details`, `Austral:Filter`, `Austral:Headband`, `Austral:List`, `Austral:Modal`, `Austral:Navigation`,
-`Austral:Pagination`, `Austral:Picto`, `Austral:Picture`, `Austral:Spacer`, `Austral:Status`, `Austral:Tag`,
-`Austral:Text`, `Austral:Tiles`, `Austral:Title`, `Austral:Form` and its parts (`Austral:Form:Row`,
+`Austral:Pagination`, `Austral:Picto`, `Austral:Picture`, `Austral:SelectStatus`, `Austral:Spacer`, `Austral:Status`,
+`Austral:Tag`, `Austral:Text`, `Austral:Tiles`, `Austral:Title`, `Austral:Form` and its parts (`Austral:Form:Row`,
 `Austral:Form:Label`, `Austral:Form:Fieldset`, `Austral:Form:Fields:*`: `ChoiceList`, `Collection`,
 `CollectionEntry`, `Input`, `Picto`, `Select`, `Switcher`, `Textarea`, `Toggle`, `Upload`). `Austral:Form:Fields:Picker`
 and `Austral:Form:Fields:PictoSelector` are internal parts of the field of a picto. `Austral:Form:Fields:EntityModal` is
@@ -134,7 +153,20 @@ address suggestions, choices of the lists) are `Austral:Button`s. An internal `A
 `data-reload-trigger` only when it is a link with an `href`; give the attribute to a `button` that must be sent by
 the ReloadTrigger module.
 
+An `Austral:Button` with an `href` is a real link, without `role="button"`; without `href` (`span`, `a`), it has this
+role, unless it is the current one.
+
 The props of each component are documented in the Storybook (`Components/*`).
+
+A button without visible text (`hideEntitled`) keeps its `entitled` for the screen readers: always give it. The pictos are
+decorative (`aria-hidden="true"`); a picto that has a meaning by itself gets its name:
+
+```twig
+<twig:Austral:Picto name="austral-picto/lock" role="img" aria-label="Protected"/>
+```
+
+`Austral:Title` and `Austral:Text` write the HTML they are given: escape a text typed by a user (`|e`). The label of
+`Austral:Form:Label` is escaped.
 
 A link of `Austral:Button` is internal by default (`isInternal`): it is loaded by the ReloadTrigger module.
 `isInternal=false` makes a normal link, in the same tab without `target`; `target="_blank"` opens a new tab and is
@@ -244,6 +276,19 @@ The theme reuses the components: the actions are `Austral:Buttons`, the paginati
 `urls`, `previousUrl`, `nextUrl`: the URLs of the view), the switch is drawn as the toggle of the forms (variables
 `--form-toggle-*`, also set by the colors of a `SwitchColumn`).
 
+The list changes nothing in GET: the switches and the choices are forms sent in POST to their URL, with the CSRF token
+`austral_list_csrf_token()` in the field `_token` (no field when the CSRF protection of Symfony is not enabled). The
+controller only accepts POST and checks the token (attribute read by symfony/security-bundle):
+
+```php
+#[Route('/articles/{id}/enabled/{value}', name: 'app_article_enabled', methods: ['POST'])]
+#[IsCsrfTokenValid('austral_list')]
+public function enabled(Article $article, bool $value): Response
+```
+
+A theme gives another token to the blocks `austral_list_cell_switch` (variable `list_switch_token`) and
+`austral_list_cell_choices` (`select_status_token`, and `select_status_method`: `post` by default).
+
 ## Building the design system
 
 The design system is built by the project, never in the bundle: there is no compiled file to update in the
@@ -282,8 +327,15 @@ import { Loader } from "@austral/design";
 window.addEventListener("DOMContentLoaded", () => Loader.initialize());
 ```
 
-The libraries used by the components are optional `peerDependencies` of `@austral/design` (`package.json` of the
-bundle): the project installs those of the components it uses, with Encore, webpack, Babel, `sass` and `sass-loader`.
+The libraries used by the components are the `peerDependencies` of `@austral/design` (`package.json` of the bundle). The
+build needs all of them, whatever the components used: the project installs them, with Encore, webpack, Babel, `sass`
+and `sass-loader`. The big ones are in chunks loaded by the pages that need them. Only `js-beautify` is optional.
+
+```bash
+npm install --save-dev @simonwep/pickr@1.8.2 autosize@^4.0.2 choices.js@~10.1.0 clipboard@^2.0.11 \
+  codemirror@^5.65.0 cropperjs@^1.6.0 gsap@^3.14.2 intl-tel-input@^25.3.2 sortablejs@^1.15.7 \
+  suneditor@^3.4.3 uuid@^13.0.0
+```
 
 A file of `assets/theme` in the project replaces the file of the same path in `assets/styles/theme` of the bundle
 (colors of the light and dark modes); change the folder with the option `themePath`.

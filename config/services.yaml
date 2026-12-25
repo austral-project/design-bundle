@@ -38,6 +38,14 @@ services:
     tags:
       - { name: kernel.reset, method: reset }
 
+  ##### Lists: the CSRF token of the switches and the choices of the list theme (austral_list_csrf_token()), null when
+  ##### the CSRF protection of the application is not enabled.
+  Austral\DesignBundle\Twig\ListExtension:
+    arguments:
+      $csrfTokenManager: '@?security.csrf.token_manager'
+    tags:
+      - { name: twig.extension }
+
   ##### Twig components (symfony/ux-twig-component): declared only by their tag (no #[AsTwigComponent] attribute, no
   ##### autoconfiguration); without expose_public_props, the public properties are not passed to the template.
   ##### Templates: templates/components/<component>/, the folders of src/Twig/Components in lowercase kebab-case.

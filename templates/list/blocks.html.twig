@@ -226,8 +226,9 @@
  # current value in the colors of its status (status of the choice, neutral without it) and, when granted with a choice
  # that has a URL, the menu of the choices (the current one checked, a choice without URL disabled, a choice with
  # confirm after the confirmation modal); else the current value only, nothing without it. The labels are translated
- # with the domain of the list. The URLs are links (GET); a theme that changes data in POST gives the variables
- # select_status_method ('post') and select_status_token (the CSRF token), e.g. the theme of the admin. #}
+ # with the domain of the list. Each choice is a form sent in POST with the CSRF token of the lists
+ # (austral_list_csrf_token(), field _token), read only when a choice changes the value: it starts the session. A theme
+ # changes them with the variables select_status_method and select_status_token, e.g. the theme of the admin. #}
 {%- block austral_list_cell_choices -%}
   {%- set choices = cell.vars.choices|map(choice => {
     label: choice.label|trans({}, domain),
@@ -239,7 +240,10 @@
     current: choice.current,
     class: choice.class,
   }) -%}
-  <twig:Austral:SelectStatus id="{{ cell.id ~ '-status' }}" choices="{{ choices }}" method="{{ select_status_method|default('get') }}" token="{{ select_status_token|default(null) }}"/>
+  {%- set method = select_status_method|default('post') -%}
+  {%- set editable = choices|filter(choice => choice.url and not choice.current)|length > 0 -%}
+  {%- set token = select_status_token is defined ? select_status_token : (editable and method == 'post' ? austral_list_csrf_token() : null) -%}
+  <twig:Austral:SelectStatus id="{{ cell.id ~ '-status' }}" choices="{{ choices }}" method="{{ method }}" token="{{ token }}"/>
 {%- endblock austral_list_cell_choices -%}
 
 {# The label of a choice with its picto (used by the themes that render a choice themselves, e.g. in a form) #}
@@ -249,20 +253,25 @@
 {%- endblock austral_list_choice_label -%}
 
 {# Switch: the component Austral:Form:Fields:Toggle (role switch, the colors of a SwitchColumn in the variables
- # --form-toggle-*), disabled without URL; changing it goes to the URL of the other value (data-list-switch, read by
- # the component list-switch: assets/components/list/list-switch.js). Its label: shown or visually hidden. #}
+ # --form-toggle-*), in a form that sends the URL of the other value in POST with the CSRF token of the lists
+ # (austral_list_csrf_token(), field _token; another one with the variable list_switch_token). Changing the checkbox
+ # (data-list-switch) sends the form: component list-switch, assets/components/list/list-switch.js. Without URL: a div,
+ # the checkbox disabled, no token (it starts the session). Its label: shown or visually hidden. #}
 {%- block austral_list_cell_switch -%}
   {%- set url = cell.vars.checked ? cell.vars.off_url : cell.vars.on_url -%}
   {%- set label = (cell.vars.checked ? cell.vars.on_label : cell.vars.off_label)|trans({}, domain) -%}
   {%- set switch_id = cell.id ~ '-switch' -%}
-  {%- set attr = {
+  {%- set tag = url ? 'form' : 'div' -%}
+  {%- set token = url ? (list_switch_token is defined ? list_switch_token : austral_list_csrf_token()) : null -%}
+  {%- set attr = (url ? {method: 'post', action: url, 'data-reload-trigger': ''} : {})|merge({
     class: ['austral-list-toggle', url ? null : 'is-disabled']|filter(class => class)|join(' '),
     title: cell.vars.title ? cell.vars.title|trans({}, domain) : null,
-  } -%}
-  <div{{ block('austral_list_attributes') }}>
-    <twig:Austral:Form:Fields:Toggle id="{{ switch_id }}" name="{{ switch_id }}" checked="{{ cell.vars.checked ? true : false }}" disabled="{{ url ? false : true }}" field="{{ {widget: {style: cell.vars.style} } }}" datas="{{ {role: 'switch', 'data-list-switch': url}|filter(value => value is not null) }}"/>
+  }) -%}
+  <{{ tag }}{{ block('austral_list_attributes') }}>
+    {%- if token %}<input type="hidden" name="_token" value="{{ token }}">{% endif %}
+    <twig:Austral:Form:Fields:Toggle id="{{ switch_id }}" name="{{ switch_id }}" checked="{{ cell.vars.checked ? true : false }}" disabled="{{ url ? false : true }}" field="{{ {widget: {style: cell.vars.style} } }}" datas="{{ {role: 'switch'}|merge(url ? {'data-list-switch': ''} : {}) }}"/>
     <label for="{{ switch_id }}" class="{{ cell.vars.show_label ? 'austral-list-switch-label' : 'visually-hidden' }}">{{ label }}</label>
-  </div>
+  </{{ tag }}>
 {%- endblock austral_list_cell_switch -%}
 
 {# The toggle and the label of a switch drawn by a theme that renders the switch itself (e.g. a button of a form) #}

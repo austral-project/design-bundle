@@ -30,6 +30,7 @@
     "symfony/form": "^7.4",
     "symfony/http-kernel": "^7.4",
     "symfony/options-resolver": "^7.4",
+    "symfony/security-csrf": "^7.4",
     "symfony/service-contracts": "^3.5",
     "symfony/translation-contracts": "^3.5",
     "symfony/twig-bundle": "^7.4",

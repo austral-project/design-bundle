@@ -25,7 +25,10 @@ final class Form
    */
   public ?FormView $form = null;
 
-  public string $buttonEntitled = 'form.button.entitled';
+  /**
+   * Label of the button, translated (domain messages), or null: "form.button.entitled" of the domain austral.
+   */
+  public ?string $buttonEntitled = null;
 
   /**
    * optionsResolver

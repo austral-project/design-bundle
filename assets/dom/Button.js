@@ -36,7 +36,10 @@ export default class Button {
 
   create() {
     const button = document.createElement(this.htmlTag);
-    button.type = this.type ?? "button";
+    if(this.htmlTag === "button")
+    {
+      button.type = this.type ?? "button";
+    }
     button.classList.add("button");
     button.classList.add("theme-"+this.theme);
     button.classList.add("color-"+this.color);
@@ -78,6 +81,7 @@ export default class Button {
         const pictoLeft = document.createElement("span");
         pictoLeft.classList.add("picto");
         pictoLeft.classList.add("fill");
+        pictoLeft.setAttribute("aria-hidden", "true");
         pictoLeft.innerHTML = pictoLeftContent;
         masterContent.appendChild(pictoLeft);
       }
@@ -106,6 +110,7 @@ export default class Button {
         const pictoRight = document.createElement("span");
         pictoRight.classList.add("picto");
         pictoRight.classList.add("fill");
+        pictoRight.setAttribute("aria-hidden", "true");
         pictoRight.innerHTML = pictoRightContent;
         additionalContent.appendChild(pictoRight);
         buttonContent.appendChild(additionalContent);

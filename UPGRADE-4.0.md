@@ -175,15 +175,56 @@ text of the current value without right.
   `class` (added to the item of the choice) and your styles.
 - A theme that changed the block for its own markup or selectors (`.austral-list-choices`, `.austral-list-choice`)
   adapts them to the markup of the component (`[data-select-status]`, `[role="menuitemradio"]`).
-- A theme that sends the choices in POST gives the method and the CSRF token to the block:
+- The choices are sent in POST with the CSRF token of the lists: see
+  [Switches and choices of the list theme in POST](#switches-and-choices-of-the-list-theme-in-post). A theme that uses
+  its own CSRF token gives it to the block (`select_status_method` is `post` by default):
 
 ```twig
 {%- block austral_list_cell_choices -%}
-  {%- with {select_status_method: 'post', select_status_token: csrf_token('my_intention')} -%}
+  {%- with {select_status_token: csrf_token('my_intention')} -%}
     {{- parent() -}}
   {%- endwith -%}
 {%- endblock austral_list_cell_choices -%}
 ```
+
+### Switches and choices of the list theme in POST
+
+In the theme `@AustralDesign/list`, a switch (`SwitchColumn` of list-bundle) and a choice (`ChoicesColumn`) that change
+a value are forms sent in POST, no longer links or navigations in GET: a page loaded in advance, a robot or a link of
+another site can no longer change data. The URLs given to the columns do not change; their controllers accept POST and
+check the CSRF token of the id `austral_list` (`ListExtension::CSRF_TOKEN_ID`), sent in the field `_token`:
+
+```diff
++ use Symfony\Component\Security\Http\Attribute\IsCsrfTokenValid;
+
+- #[Route('/articles/{id}/enabled/{value}', name: 'app_article_enabled', methods: ['GET'])]
++ #[Route('/articles/{id}/enabled/{value}', name: 'app_article_enabled', methods: ['POST'])]
++ #[IsCsrfTokenValid('austral_list')]
+  public function enabled(Article $article, bool $value): Response
+  {
+    $article->setEnabled($value);
+    $this->entityManager->flush();
+
+-   return $this->redirectToRoute('app_article_list');
++   return $this->redirectToRoute('app_article_list', [], Response::HTTP_SEE_OTHER);
+  }
+```
+
+- `#[IsCsrfTokenValid]` is read by symfony/security-bundle: without this bundle, it is ignored. The controller then
+  checks the token itself, `$this->isCsrfTokenValid('austral_list', $request->getPayload()->getString('_token'))`.
+- The token needs the CSRF protection of Symfony (`framework.csrf_protection`, enabled by default with the session).
+  When it is disabled, the forms have no field `_token` and nothing protects the route. The bundle now requires
+  `symfony/security-csrf`: in a project that did not have it, Symfony enables this protection by default, for its forms
+  too. The session is started only when a cell of the page can be changed.
+- Rebuild the assets: the component `list-switch` sends the form of the switch.
+- A theme with another CSRF token gives it to the blocks: `list_switch_token` (`austral_list_cell_switch`) and
+  `select_status_token` (`austral_list_cell_choices`), in a `with` around `parent()`.
+- `Austral:SelectStatus` used alone does not change (`method` is `get` by default).
+- A list with switches or choices is not rendered inside another form: a form in a form is ignored by the browser.
+
+> **Warning:** a route that only accepts GET answers 405 to the switch or the choice. A route without `methods` works
+> without any error but does not check the token, and still changes the data in GET: add `methods: ['POST']` and the
+> check of the token.
 
 ### `data-reload-trigger` of `Austral:Button`
 
@@ -195,6 +236,50 @@ module gives the attribute itself:
 - <twig:Austral:Button htmlTag="button" type="button" entitled="Refresh" data-reload-trigger-options="{{ {pathUrl: url}|json_encode }}"/>
 + <twig:Austral:Button htmlTag="button" type="button" entitled="Refresh" data-reload-trigger="" data-reload-trigger-options="{{ {pathUrl: url}|json_encode }}"/>
 ```
+
+### Pages loaded in AJAX: attributes of the body
+
+The links and the forms are loaded in AJAX only when the `<body>` has `data-reload-trigger-enabled`; without it, they are
+those of the browser. A front that wants the AJAX writes the attribute (the administration has it):
+
+```twig
+<body data-uri="{{ app.request.uri }}" data-reload-trigger-enabled="{{ {refresh: {default: ['#content']}, refreshElementsClass: []}|json_encode }}">
+```
+
+`refresh.default` is a list, `["body"]` by default.
+
+When the server cannot be reached or answers 5xx, the page stays and a notification is shown: a project that did it with
+the hooks `request.error` and `request.response` removes them, or returns `false` in both of them.
+
+### Escaped label and decorative pictos
+
+- `Austral:Form:Label` and the `label` of the `choices` of `Austral:Form:Fields:ChoiceList` / `Switcher` are escaped. A
+  label with HTML is written in the block of its component (e.g. `label_external` of `Austral:Form:Row`), without
+  `Austral:Form:Label`.
+- `Austral:Picto` is hidden from the screen readers. An icon-only `Austral:Button` needs its `entitled` (or an
+  `aria-label`), a picto that has a meaning by itself needs `role="img"` and `aria-label`.
+- `Austral:Form`: the default label of the button is `form.button.entitled` of the domain `austral`; a translation of this
+  key in the domain `messages` of the project moves to `austral`, or is given with `buttonEntitled="form.button.entitled"`.
+
+> **Warning:** no error is raised: a label with HTML shows its tags, a button without `entitled` has no name.
+
+### Links of `Austral:Button`: no `role="button"`
+
+A link with an `href` rendered by `Austral:Button` no longer has `role="button"` nor `type="button"`: the screen readers
+announce a link. A `<button>` keeps its `type` and loses its redundant `role`; a `span` or a link without `href` keeps
+`role="button"`, without `type`, unless it is the current one (`isCurrent`, `aria-current`). A `role` given to the
+component is kept.
+
+| Selector of the project | 4.0 |
+|-------------------------|-----|
+| `[role="button"]`, `a[role="button"]` | `.button` (every `Austral:Button`), `a.button[href]` (its links) |
+| `[type="button"]` | `button[type="button"]`, `a.button[href]` (its links) |
+
+Search them in the styles, the scripts and the tests of the project (`getByRole("button")` becomes
+`getByRole("link")` for a link). The space bar no longer opens a link with an `href` (it scrolls the page, as in the
+browser): Enter does.
+
+> **Warning:** no error is raised: a selector that matches nothing does nothing.
 
 ### Buttons of the components and theme variables
 
@@ -216,15 +301,17 @@ A script that adds a notification or a suggestion of the address autocomplete cl
 keeps the `<template>`.
 
 The switch of the list theme (block `austral_list_cell_switch`) is an `Austral:Form:Fields:Toggle` in a
-`div.austral-list-toggle`; the change goes to the URL of the other value through `data-list-switch` (component
-`list-switch`):
+`form.austral-list-toggle`, sent in POST to the URL of the other value when its checkbox `data-list-switch` changes
+(component `list-switch`); without URL, in a `div.austral-list-toggle.is-disabled`. See
+[Switches and choices of the list theme in POST](#switches-and-choices-of-the-list-theme-in-post):
 
 ```diff
 - <a href="{{ url }}" class="austral-list-switch is-checked" role="switch" aria-checked="true">…</a>
-+ <div class="austral-list-toggle">
-+   <input type="checkbox" role="switch" data-list-switch="{{ url }}" …>
++ <form method="post" action="{{ url }}" data-reload-trigger="" class="austral-list-toggle">
++   <input type="hidden" name="_token" value="{{ austral_list_csrf_token() }}">
++   <input type="checkbox" role="switch" data-list-switch="" …>
 +   <label for="…">…</label>
-+ </div>
++ </form>
 ```
 
 A list theme of the project that styles `.austral-list-switch` or overrides the block keeps this markup.
@@ -358,7 +445,7 @@ The classes `.font-austral-*` of the administration only keep their size.
 
 ### Root font size of the administration
 
-The administration is still sized in `rem`, but the root follows the font size chosen by the user and the browser zoom: 1rem = 10px with the default font size (16px) up to 1440px of width, then up to 12px on wide screens. Sizes given in `px` in your styles do not follow these settings: prefer `rem`.
+The administration is still sized in `rem`, but the root follows the font size chosen by the user and the browser zoom: 1rem = 9px to 13px according to the width of the window, with the default font size of 16px (see [Root font size by breakpoint](#root-font-size-by-breakpoint)). Sizes given in `px` in your styles do not follow these settings: prefer `rem`.
 
 ### Dark theme
 
@@ -454,8 +541,8 @@ in % of the font size of the user.
 | lg to 1439px | `--font-size-root-1024` | `56.25%` | 9px |
 | 1440px to 1679px | `--font-size-root-1440` | `62.5%` | 10px |
 | 1680px to 1919px | `--font-size-root-1680` | `68.75%` | 11px |
-| 1920px to 2559px | `--font-size-root-1920` | `81.25%` | 13px |
-| from 2560px | `--font-size-root-2560` | `100%` | 16px |
+| 1920px to 2559px | `--font-size-root-1920` | `68.75%` | 11px |
+| from 2560px | `--font-size-root-2560` | `81.25%` | 13px |
 
 A project changes a step with its variable (in `:root`). Sizes in `rem` grow by steps between two breakpoints instead
 of continuously; `--size-referal`, `--zoom-referal` and `--storybook-marge` no longer change the root font size.

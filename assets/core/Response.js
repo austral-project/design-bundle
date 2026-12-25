@@ -34,6 +34,8 @@ export default class Response {
     this.callback = callback;
     this.responseDom = null;
     this.status = null;
+    // URL of the answer (after its redirections), for a page without data-uri on its body
+    this.url = null;
   }
 
   /**
@@ -105,6 +107,7 @@ export default class Response {
    */
   async execute(fetchResponse) {
     Debug.log("Response - Execute - Start");
+    this.url = fetchResponse.url;
     await fetchResponse.text().then(async (text) => {
       let parser = new DOMParser();
       await this.executeResponse(parser.parseFromString(text, "text/html"));
@@ -123,16 +126,17 @@ export default class Response {
 
     this.status = status;
     await ResponseHook.run('response.start', { response: this });
+    const uri = this.responseDom.body.dataset.uri || this.url || window.location.href;
     if (this.pushHistory) {
-      history.pushState({prevUrl: window.location.href}, null, this.responseDom.body.dataset.uri);
+      history.pushState({prevUrl: window.location.href}, null, uri);
     }
 
     if (this.replaceState) {
-      history.replaceState({path: this.responseDom.body.dataset.uri}, null, this.responseDom.body.dataset.uri);
+      history.replaceState({path: uri}, null, uri);
     }
 
     if (this.refreshDom) {
-      Config.dom.body.dataset.uri = this.responseDom.body.dataset.uri;
+      Config.dom.body.dataset.uri = uri;
       if (this.refreshElements) {
         this.refreshBodyClass();
         this.executeRefreshElementsClass();
@@ -292,7 +296,7 @@ export default class Response {
     Debug.log("Response - Refresh Elements Class - Start");
     this.refreshElementsClass.forEach((element) => {
       let newElementClassArray = [];
-      if(this.responseDom.querySelector(element))
+      if(Config.dom.querySelector(element) && this.responseDom.querySelector(element))
       {
         Config.dom.querySelector(element).removeAttribute("class");
         this.responseDom.querySelector(element).classList.forEach((e) => {

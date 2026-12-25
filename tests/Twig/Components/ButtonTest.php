@@ -17,6 +17,7 @@ use Austral\DesignBundle\Tests\Fixtures\DesignKernel;
 use Austral\DesignBundle\Twig\Base\Action;
 use Austral\DesignBundle\Twig\Components\Button\Button;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\ErrorHandler\ErrorHandler;
 use Twig\Environment;
@@ -27,6 +28,7 @@ use Twig\Environment;
  * Internal or external link of Austral:Button (Base\Action): an internal link is loaded by the ReloadTrigger module
  * (data-reload-trigger); target "_blank" always makes the link external; isInternal false no longer forces a target.
  * Only an action with an href gets data-reload-trigger by default: never a button, a span or a link without href.
+ * A link with an href is a link for the screen readers: role "button" is for the clickable elements without role.
  *
  * @author Matthieu Beurel <matthieu@austral.dev>
  */
@@ -205,6 +207,58 @@ final class ButtonTest extends KernelTestCase
 
     self::assertTrue($link->hasAttribute('data-reload-trigger'), 'data-reload-trigger given without href is kept.');
     self::assertSame(['pathUrl' => '/pages'], json_decode($link->getAttribute('data-reload-trigger-options'), true));
+  }
+
+  /**
+   * testTheCurrentButtonKeepsItsClass
+   *
+   * @return void
+   */
+  public function testTheCurrentButtonKeepsItsClass(): void
+  {
+    $button = $this->element('<twig:Austral:Button href="/pages" entitled="Pages" class="my-button" isCurrent="{{ true }}"/>', 'span[contains(@class, "button ")]');
+
+    self::assertStringEndsWith(' my-button current', $button->getAttribute('class'));
+    self::assertStringEndsWith(' current', $this->element('<twig:Austral:Button href="/pages" entitled="Pages" isCurrent="{{ true }}"/>', 'span[contains(@class, "button ")]')->getAttribute('class'));
+  }
+
+  /**
+   * roles
+   *
+   * @return iterable<string, array{string, string, string|null, string|null}> Attributes, tag, role, type
+   */
+  public static function roles(): iterable
+  {
+    yield 'link with an href' => ['href="/pages"', 'a', null, null];
+    yield 'external link' => ['href="/pages" target="_blank"', 'a', null, null];
+    yield 'button' => ['htmlTag="button"', 'button', null, 'button'];
+    yield 'submit button' => ['htmlTag="button" type="submit"', 'button', null, 'submit'];
+    yield 'link without href' => ['data-modal-open="recipe"', 'a', 'button', null];
+    yield 'disabled link' => ['href="/pages" disabled="{{ true }}"', 'a', 'button', null];
+    yield 'span' => ['htmlTag="span"', 'span', 'button', null];
+    yield 'current button' => ['href="/pages" isCurrent="{{ true }}"', 'span', null, null];
+    yield 'current link' => ['aria-current="page"', 'a', null, null];
+    yield 'role given' => ['href="/pages" role="tab"', 'a', 'tab', null];
+    yield 'role given to a span' => ['htmlTag="span" role="presentation"', 'span', 'presentation', null];
+  }
+
+  /**
+   * testOnlyAClickableElementWithoutRoleOfItsOwnHasTheRoleButton
+   *
+   * @param string      $attributes
+   * @param string      $tag
+   * @param string|null $role
+   * @param string|null $type
+   *
+   * @return void
+   */
+  #[DataProvider('roles')]
+  public function testOnlyAClickableElementWithoutRoleOfItsOwnHasTheRoleButton(string $attributes, string $tag, ?string $role, ?string $type): void
+  {
+    $button = $this->element('<twig:Austral:Button entitled="Pages" '.$attributes.' />', $tag.'[contains(concat(" ", @class, " "), " button ")]');
+
+    self::assertSame($role, $button->hasAttribute('role') ? $button->getAttribute('role') : null);
+    self::assertSame($type, $button->hasAttribute('type') ? $button->getAttribute('type') : null);
   }
 
   /**

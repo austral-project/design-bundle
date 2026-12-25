@@ -85,6 +85,16 @@ final class NotificationsTemplateTest extends KernelTestCase
     self::assertSame('Fermer', $xpath->evaluate('string(//div[@data-notifications]/@data-notifications-close)'), 'Label of the notifications of the scripts.');
   }
 
+  public function testTheTextsOfARequestThatFailsAreTranslated(): void
+  {
+    foreach (['en' => ['The server cannot be reached.', 'An error occurred on the server.'], 'fr' => ['Le serveur est injoignable.', 'Une erreur est survenue sur le serveur.']] as $locale => [$network, $server])
+    {
+      $xpath = $this->render([], $locale);
+      self::assertStringStartsWith($network, $xpath->evaluate('string(//div[@data-notifications]/@data-notifications-network-error)'), 'Read by the module ReloadTrigger.');
+      self::assertStringStartsWith($server, $xpath->evaluate('string(//div[@data-notifications]/@data-notifications-server-error)'));
+    }
+  }
+
   public function testWithoutMessageTheStackIsEmpty(): void
   {
     $xpath = $this->render([]);

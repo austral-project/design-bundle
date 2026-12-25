@@ -31,6 +31,11 @@ export default class Pagination extends abstractComponent {
         const sep = pathUrl.includes('?') ? '&' : '?';
         pathUrlFinal = pathUrl + sep + 'page=' + numPage;
       }
+      // The page does not use the ReloadTrigger module: the URL is loaded by the browser
+      if (!this.element.hasAttribute("data-reload-trigger-uuid")) {
+        window.location.assign(pathUrlFinal);
+        return;
+      }
       DomEventManager.dispatch('reloadTrigger::send', {pathUrl: pathUrlFinal}, this.element);
     }, this.element);
 

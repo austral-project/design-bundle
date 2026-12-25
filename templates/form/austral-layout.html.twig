@@ -166,7 +166,7 @@
         {%- elseif after_html -%}
           {{- after_html|raw -}}
         {%- elseif austral.field_class == 'passwordField' -%}
-          <twig:Austral:Button htmlTag="button" type="button" class="password-toggle" hideEntitled="{{ true }}" theme="ghost" data-password-toggle="#{{ id }}">
+          <twig:Austral:Button htmlTag="button" type="button" class="password-toggle" hideEntitled="{{ true }}" theme="ghost" entitled="{{ 'form.password.toggle'|trans({}, 'austral') }}" data-password-toggle="#{{ id }}">
             <twig:block name="picto">
               <twig:Austral:Picto class="show" name="austral-picto/eye"></twig:Austral:Picto>
               <twig:Austral:Picto class="hide" name="austral-picto/eyenot"></twig:Austral:Picto>

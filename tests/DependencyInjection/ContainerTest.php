@@ -22,11 +22,14 @@ use Austral\DesignBundle\Twig\Components\Form\Fields\EntityModal;
 use Austral\DesignBundle\Twig\Components\Form\Fields\Picto as PictoField;
 use Austral\DesignBundle\Twig\Components\Form\Fields\PictoSelector;
 use Austral\DesignBundle\Twig\Components\Picto\Picto as PictoComponent;
+use Austral\DesignBundle\Twig\ListExtension;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\DependencyInjection\Argument\TaggedIteratorArgument;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Definition;
+use Symfony\Component\Security\Csrf\CsrfToken;
+use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
 use Symfony\Component\Translation\IdentityTranslator;
 use Symfony\UX\TwigComponent\Attribute\AsTwigComponent;
 
@@ -265,6 +268,33 @@ final class ContainerTest extends TestCase
 
     self::assertSame([['method' => 'reset']], $container->getDefinition(EntityModalTracker::class)->getTag('kernel.reset'));
     self::assertSame(EntityModalTracker::class, (string) $container->getDefinition(EntityModal::class)->getArgument('$tracker'));
+  }
+
+  public function testTheListExtensionIsATwigExtensionThatWorksWithoutTheCsrfProtection(): void
+  {
+    $container = self::loadExtension();
+    self::assertCount(1, $container->getDefinition(ListExtension::class)->getTag('twig.extension'));
+    $container->getDefinition(ListExtension::class)->setPublic(true);
+    $container->compile();
+
+    $extension = $container->get(ListExtension::class);
+    self::assertInstanceOf(ListExtension::class, $extension);
+    self::assertNull($extension->csrfToken());
+  }
+
+  public function testTheListExtensionReceivesTheCsrfTokenManagerOfTheApplication(): void
+  {
+    $manager = $this->createMock(CsrfTokenManagerInterface::class);
+    $manager->expects(self::once())->method('getToken')->with('austral_list')->willReturn(new CsrfToken('austral_list', 'token-of-the-list'));
+    $container = self::loadExtension();
+    $container->register('security.csrf.token_manager', CsrfTokenManagerInterface::class)->setSynthetic(true)->setPublic(true);
+    $container->getDefinition(ListExtension::class)->setPublic(true);
+    $container->compile();
+    $container->set('security.csrf.token_manager', $manager);
+
+    $extension = $container->get(ListExtension::class);
+    self::assertInstanceOf(ListExtension::class, $extension);
+    self::assertSame('token-of-the-list', $extension->csrfToken());
   }
 
   /**

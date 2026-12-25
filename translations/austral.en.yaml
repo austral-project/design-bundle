@@ -6,6 +6,8 @@ actions:
 
 notification:
   close:                                        Close
+  network_error:                                The server cannot be reached. Check your connection, then try again.
+  server_error:                                 An error occurred on the server. Try again later.
 
 confirm:
   title:                                        Confirm?
@@ -59,6 +61,8 @@ popin:
   pageSelector:
     title:                                      Page selector
 form:
+  button:
+    entitled:                                   Save
   collection:
     add:                                        Add
     delete:                                     Delete
@@ -66,6 +70,8 @@ form:
   number:
     add:                                        Increase the value
     subtract:                                   Decrease the value
+  password:
+    toggle:                                     Show or hide the password
   picker:
     choose:                                     Choose
     clear:                                      Clear

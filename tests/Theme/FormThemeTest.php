@@ -314,6 +314,7 @@ final class FormThemeTest extends KernelTestCase
       self::assertSame('password', $this->attribute($xpath, $row.'//input[@id="form_password_'.$name.'"]', 'type'));
       self::assertSame($label, trim($xpath->evaluate('string('.$row.'//label[@for="form_password_'.$name.'"])')));
       self::assertSame(1, $xpath->query($row.'//button[@data-password-toggle="#form_password_'.$name.'"]')->length, 'Its own button show / hide, on its input.');
+      self::assertSame('Show or hide the password', trim($xpath->evaluate('string('.$row.'//button[@data-password-toggle]//span[@class="entitled"])')), 'Its name for the screen readers.');
     }
     self::assertSame('The values do not match.', trim($xpath->evaluate('string('.$rows.'[1]//*[@id="form_password_first_errors"])')), 'The errors of the field in the row of the first input.');
     self::assertSame(1, $xpath->query('//*[contains(@class, "helper-content")]')->length, 'The helper once.');

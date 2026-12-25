@@ -8,7 +8,7 @@
  */
 
 
-import {abstractModule, DomEventManager, Hook, Config, Request, Response, Debug } from "@austral/design";
+import {abstractModule, DomEventManager, Hook, Config, Request, Response, Debug, utils } from "@austral/design";
 import {v4 as uuidv4} from "uuid";
 
 /**
@@ -18,6 +18,17 @@ import {v4 as uuidv4} from "uuid";
  * @type {string}
  */
 const INTERACTIVE_ELEMENTS_SELECTOR = 'a[href], button, input, select, textarea, label, summary, [contenteditable], [role="button"], [role="switch"], [role="checkbox"], [role="link"], [role="menuitem"], [data-reload-trigger-ignore]';
+
+/**
+ * Texts of a request that fails, without the template of the notifications in the page (which gives them translated:
+ * data-notifications-network-error and data-notifications-server-error).
+ *
+ * @type {Object<string, string>}
+ */
+const FAILURE_TEXTS = {
+  network: "The server cannot be reached. Check your connection, then try again.",
+  server:  "An error occurred on the server. Try again later."
+};
 
 /**
  * This class provides functionality to handle reload triggers within a web page.
@@ -32,6 +43,54 @@ const INTERACTIVE_ELEMENTS_SELECTOR = 'a[href], button, input, select, textarea,
 export default class ReloadTrigger extends abstractModule {
 
   /**
+   * True when the page is loaded in AJAX: the body has the attribute "data-reload-trigger-enabled", with or without value.
+   *
+   * @return {boolean}
+   */
+  static isEnabled() {
+    return document.body.hasAttribute("data-reload-trigger-enabled");
+  }
+
+  /**
+   * Options of the page: the JSON of "data-reload-trigger-enabled" on the body, over the default values. An empty
+   * attribute, "{}" or a JSON that cannot be read gives the default values.
+   *
+   * @return {Object} refresh (the elements replaced, by key), refreshElementsClass and the other keys of the JSON.
+   */
+  static pageOptions() {
+    let options = null;
+    try {
+      options = JSON.parse(document.body.dataset.reloadTriggerEnabled || "{}");
+    } catch(error) {
+      Debug.log("ReloadTrigger - data-reload-trigger-enabled is not a valid JSON", error);
+    }
+    return Object.assign({
+      refreshElementsClass: [
+        "#header-area"
+      ]
+    }, options, {
+      refresh:              Object.assign({
+        "default":    ["body"]
+      }, options?.refresh)
+    });
+  }
+
+  /**
+   * Tells the user that a request failed, with the notification of the design system.
+   *
+   * @param {string} failure - "network" (no answer) or "server" (answer 5xx), see Request.
+   * @return {void}
+   */
+  static notifyFailure(failure) {
+    const dataset = document.querySelector("[data-notifications]")?.dataset ?? {};
+    const texts = {
+      network: dataset.notificationsNetworkError || FAILURE_TEXTS.network,
+      server:  dataset.notificationsServerError || FAILURE_TEXTS.server
+    };
+    utils.notification.notify({text: texts[failure], status: "error"});
+  }
+
+  /**
    * Initializes the reload trigger functionality if the "data-reload-trigger-enabled" attribute
    * is present on the document's body. Configures reload trigger options and sets up event
    * listeners for managing reload triggers.
@@ -39,20 +98,8 @@ export default class ReloadTrigger extends abstractModule {
    * @return {void} Does not return anything.
    */
   async load() {
-    let initialise = document.body.hasAttribute("data-reload-trigger-enabled");
-    let reloadTriggerEnabled  = document.body.dataset.reloadTriggerEnabled;
-    if(reloadTriggerEnabled === undefined)
-    {
-      reloadTriggerEnabled = "{}";
-    }
-    this.reloadTriggerOptions = Object.assign({
-      refresh:              {
-        "default":    "body"
-      },
-      refreshElementsClass: [
-        "#header-area"
-      ]
-    }, JSON.parse(reloadTriggerEnabled));
+    let initialise = ReloadTrigger.isEnabled();
+    this.reloadTriggerOptions = ReloadTrigger.pageOptions();
     this.reloadTriggerElements = {};
 
     if(Config.getParameter("storybook", false) === true)
@@ -87,10 +134,16 @@ export default class ReloadTrigger extends abstractModule {
    * Loads and initializes reload trigger elements by selecting all elements with the `data-reload-trigger` attribute.
    * Ensures each element has a unique identifier and initializes it if necessary.
    * Cleans up previously registered reload trigger elements before processing.
+   * Without the "data-reload-trigger-enabled" attribute on the body, nothing is initialized: the links and the forms are
+   * those of the browser.
    *
    * @return {void} Does not return a value.
    */
   async loadReloadTriggers() {
+    if(!ReloadTrigger.isEnabled())
+    {
+      return;
+    }
     this.cleanReloadTriggerElements();
     document.querySelectorAll("*[data-reload-trigger]").forEach((reloadTriggerElement) => {
       if(!reloadTriggerElement.hasAttribute("data-reload-trigger-uuid"))
@@ -295,7 +348,7 @@ export default class ReloadTrigger extends abstractModule {
     const reloadTriggerElement = this.reloadTriggerElements[objectUuid];
     if (reloadTriggerElement) {
       reloadTriggerElement.request.url = reloadTriggerElement.element.href;
-      this.reloadTriggerElements[uuid] = reloadTriggerElement;
+      this.reloadTriggerElements[objectUuid] = reloadTriggerElement;
     }
   }
 
@@ -369,6 +422,16 @@ export default class ReloadTrigger extends abstractModule {
         DomEventManager.dispatch("page::load");
         await Config.getModule("PageTransition")?.transitionStart(reloadTriggerElement.options.transition);
         await reloadTriggerElement.request.execute(reloadTriggerElement.response);
+        if(reloadTriggerElement.request.failure)
+        {
+          this.requestFailed(reloadTriggerElement.request.failure, reloadTriggerElement.element, true);
+          await Hook.run('reloadTrigger.click.after', {
+            event: event,
+            module: this,
+            reloadTriggerElement: reloadTriggerElement
+          });
+          return;
+        }
         if(Config.getModule("PageTransition"))
         {
           await Config.getModule("PageTransition")?.transitionScroll(
@@ -460,7 +523,17 @@ export default class ReloadTrigger extends abstractModule {
         reloadTriggerElement.request.url = reloadTriggerElement.options.pathUrl;
       }
       await reloadTriggerElement.request.execute(async (fetchResponse) => {
-        await fetchResponse.text().then(async (text) => {
+        // An error of the server (5xx) is not an answer to the form: the page and the values typed stay
+        if(reloadTriggerElement.request.failure)
+        {
+          return;
+        }
+        reloadTriggerElement.response.url = fetchResponse.url;
+        await fetchResponse.text().catch((error) => {
+          // The answer is cut before its end
+          reloadTriggerElement.request.failure = "network";
+          throw error;
+        }).then(async (text) => {
           let parser = new DOMParser();
           responseDom = parser.parseFromString(text, "text/html");
           if(responseDom.querySelectorAll(".field-row.error").length === 0)
@@ -474,7 +547,11 @@ export default class ReloadTrigger extends abstractModule {
           }
         });
       }).then(async resolved => {
-        if(formSuccess) {
+        if(!responseDom) {
+          // No page received: network down, error of the server, or answer stopped by a hook (no text then)
+          this.requestFailed(reloadTriggerElement.request.failure, buttonClick);
+        }
+        else if(formSuccess) {
           await Config.getModule("PageTransition")?.transitionStart(reloadTriggerElement.options.transition);
           setTimeout(async () => {
             await reloadTriggerElement.response.executeResponse(responseDom);
@@ -537,6 +614,24 @@ export default class ReloadTrigger extends abstractModule {
         reloadTriggerElement: reloadTriggerElement
       });
 
+    }
+  }
+
+  /**
+   * Ends a request that failed: the page stays as it is, without its loading state, and the user is told why.
+   *
+   * @param {string|null} failure - "network" or "server" (see Request), null: nothing is told.
+   * @param {HTMLElement|null} element - The element in its loading state: the link, or the button of the form.
+   * @param {boolean} transition - Whether the transition of the page was started: it is ended.
+   * @return {void}
+   */
+  requestFailed(failure, element, transition = false)
+  {
+    this.buttonClickToggle(element, true);
+    DomEventManager.dispatch("page::unload", {transition: transition});
+    if(failure)
+    {
+      ReloadTrigger.notifyFailure(failure);
     }
   }
 

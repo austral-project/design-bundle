@@ -8,6 +8,7 @@
  # The stack is also used for the notifications of a script (event notification::show): their close button is cloned
  # from the <template data-notification-template> (an icon-only Austral:Button), after the stack so that an empty
  # stack stays :empty.
+ # The stack also gives the texts of a request that fails (network down, error 5xx), shown by the module ReloadTrigger.
 -#}
 {%- set statuses = {success: 'success', info: 'info', notice: 'info', warning: 'warning', error: 'error', danger: 'error'} -%}
 {%- set closeLabel = 'notification.close'|trans({}, 'austral') -%}
@@ -16,7 +17,7 @@
     <twig:block name="picto"><twig:Austral:Picto name="austral-picto/cross" size="sm"/></twig:block>
   </twig:Austral:Button>
 {%- endset -%}
-<div class="notifications" data-notifications data-notifications-close="{{ closeLabel }}">
+<div class="notifications" data-notifications data-notifications-close="{{ closeLabel }}" data-notifications-network-error="{{ 'notification.network_error'|trans({}, 'austral') }}" data-notifications-server-error="{{ 'notification.server_error'|trans({}, 'austral') }}">
   {%- for type, messages in flashes|default({}) -%}
     {%- set status = statuses[type] ?? 'info' -%}
     {%- for message in messages -%}

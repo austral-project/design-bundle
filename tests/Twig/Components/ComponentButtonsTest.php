@@ -131,6 +131,24 @@ final class ComponentButtonsTest extends KernelTestCase
   }
 
   /**
+   * testTheChildrenOfButtonsHaveTheirColorAndTheirPictos
+   *
+   * @return void
+   */
+  public function testTheChildrenOfButtonsHaveTheirColorAndTheirPictos(): void
+  {
+    $xpath = $this->render('<twig:Austral:Buttons children="{{ [{entitled: \'Cancel\', href: \'/\'}, {entitled: \'Delete\', htmlTag: \'button\', color: \'tertiary\', picto: \'austral-picto/trash\', pictoRight: \'austral-picto/arrow-right\'}] }}"/>');
+
+    $delete = $this->only($xpath, '//button');
+    self::assertStringContainsString(' color-tertiary', $delete->getAttribute('class'));
+    self::assertStringContainsString(' has-picto-left has-picto-right', $delete->getAttribute('class'));
+    self::assertSame(2, $xpath->query('//button//span[contains(@class, "picto")]/svg')->length);
+    $cancel = $this->only($xpath, '//a');
+    self::assertStringContainsString(' color-primary', $cancel->getAttribute('class'), 'The default color.');
+    self::assertStringNotContainsString('has-picto', $cancel->getAttribute('class'), 'No picto when it is not given.');
+  }
+
+  /**
    * assertIconOnlyLinkButton
    * An icon-only Austral:Button (theme link, color primary) of type button, with a picto, never loaded by the
    * ReloadTrigger module.

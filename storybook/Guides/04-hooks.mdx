@@ -278,6 +278,10 @@ Returning `false` from `request.start` aborts the request; returning `false`
 from `request.response` stops further processing. On network errors,
 `request.error` fires without `fetchResponse`.
 
+When the server cannot be reached or answers with an error 5xx, the module `ReloadTrigger` keeps the page and shows a
+notification. Return `false` from `request.error` or `request.response` to handle the failure yourself: no
+notification is shown.
+
 ## `ResponseHook` — HTTP responses
 
 <table>

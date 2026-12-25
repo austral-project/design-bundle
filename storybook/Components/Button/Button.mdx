@@ -62,19 +62,19 @@ import * as Button from './Button.stories.js';
       <td><code>htmlTag</code></td>
       <td><code>string</code></td>
       <td><code>a</code></td>
-      <td><code>a</code>, <code>button</code>, <code>span</code>; <code>href</code> and <code>target</code> are kept only on <code>a</code></td>
+      <td><code>a</code>, <code>button</code>, <code>span</code>; <code>href</code> and <code>target</code> are kept only on <code>a</code>; without <code>href</code>, <code>a</code> and <code>span</code> have <code>role=&quot;button&quot;</code>, unless they are the current one</td>
     </tr>
     <tr>
       <td><code>type</code></td>
       <td><code>string</code></td>
       <td><code>button</code></td>
-      <td><code>button</code> or <code>submit</code> (<code>htmlTag=&quot;button&quot;</code>)</td>
+      <td><code>button</code> or <code>submit</code>, only on <code>htmlTag=&quot;button&quot;</code></td>
     </tr>
     <tr>
       <td><code>entitled</code></td>
       <td><code>string</code>, <code>null</code></td>
       <td><code>null</code></td>
-      <td>label; also the <code>title</code> when there is none</td>
+      <td>label; also the <code>title</code> when there is none, and the name read by the screen readers with <code>hideEntitled</code></td>
     </tr>
     <tr>
       <td><code>title</code></td>

@@ -8,7 +8,7 @@
     {% block formAfter %}{% endblock %}
   </div>
   {% block button %}
-    <twig:Austral:Button animate="{{ true }}" entitled="{{ buttonEntitled|trans()|raw() }}" htmlTag="button" theme="solid" color="primary" size="md" type="submit"></twig:Austral:Button>
+    <twig:Austral:Button animate="{{ true }}" entitled="{{ buttonEntitled is null ? 'form.button.entitled'|trans({}, 'austral') : buttonEntitled|trans }}" htmlTag="button" theme="solid" color="primary" size="md" type="submit"></twig:Austral:Button>
   {% endblock %}
   {{ form_end(form) }}
   {% block formLegal %}{% endblock %}

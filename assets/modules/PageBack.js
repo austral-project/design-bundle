@@ -8,6 +8,7 @@
  */
 
 import {abstractModule, DomEventManager, Hook, Debug, Request, Response, Config} from "@austral/design";
+import ReloadTrigger from "./ReloadTrigger";
 
 /**
  * The PageTransition class is responsible for managing page transitions,
@@ -45,13 +46,12 @@ export default class PageBack extends abstractModule {
       this.isInitialise = true;
 
       DomEventManager.addListener("popstate", async (event) => {
-        let requestPath = false;
-        if (event.state !== null && (typeof (event.state) !== 'undefined')) {
-          requestPath = event.state.path;
-        } else if (event.srcElement) {
-          requestPath = event.srcElement.location.pathname;
+        // Without data-reload-trigger-enabled on the body, the pages are loaded by the browser
+        if (!ReloadTrigger.isEnabled()) {
+          return;
         }
-        await this.back(requestPath);
+        // The first page visited has no state: its URL is the one of the browser, with its parameters
+        await this.back(event.state ? event.state.path : window.location.pathname + window.location.search);
       }, window);
     }
   }
@@ -78,7 +78,7 @@ export default class PageBack extends abstractModule {
         dispatch:                   null,
         refreshElementsClass:       [],
         transition:                 "default",
-      }, JSON.parse(document.body.dataset.reloadTriggerEnabled));
+      }, ReloadTrigger.pageOptions());
 
       let hookValue = await Hook.run('pageBack.back.options', {
         module: this,
@@ -96,6 +96,15 @@ export default class PageBack extends abstractModule {
       DomEventManager.dispatch("page::load");
       await Config.getModule("PageTransition")?.transitionStart(reloadTriggerOptions.transition);
       await request.execute(response);
+      if (request.failure) {
+        DomEventManager.dispatch("page::unload", {transition: true});
+        ReloadTrigger.notifyFailure(request.failure);
+        await Hook.run('pageBack.back.end', {
+          module: this,
+          path: path
+        });
+        return;
+      }
       await Config.getModule("PageTransition")?.transitionScroll(
         reloadTriggerOptions.autoScroll ? window : null,
         reloadTriggerOptions.scrollToElement,

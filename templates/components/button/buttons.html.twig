@@ -11,12 +11,23 @@
           align="{{ child.align }}"
           target="{{ child.target }}"
           theme="{{ child.theme }}"
+          color="{{ child.color }}"
           disabled="{{ child.disabled }}"
           full="{{ child.full }}"
           hideEntitled="{{ child.hideEntitled }}"
           pictoLoad="{{ child.pictoLoad }}"
           additional="{{ child.additional|default() }}"
         >
+          <twig:block name="picto">
+            {%- if child.picto -%}
+              <twig:Austral:Picto name="{{ child.picto }}"/>
+            {%- endif -%}
+          </twig:block>
+          <twig:block name="pictoRight">
+            {%- if child.pictoRight -%}
+              <twig:Austral:Picto name="{{ child.pictoRight }}"/>
+            {%- endif -%}
+          </twig:block>
         </twig:Austral:Button>
       {% endfor %}
     {% endblock %}

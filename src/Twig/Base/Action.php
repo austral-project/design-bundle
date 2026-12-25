@@ -132,7 +132,7 @@ abstract class Action
 
     if ($this->isCurrent)
     {
-      $data['class'] = 'current';
+      $data['class'] = trim((\is_string($data['class'] ?? null) ? $data['class'] : '').' current');
       $this->htmlTag = 'span';
     }
 

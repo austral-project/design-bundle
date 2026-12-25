@@ -21,6 +21,10 @@ final class Label extends Base
 {
   public string $tag = 'label';
   public string $entitled = 'entitled';
+
+  /**
+   * The entitled written in the label: escaped, an entity already escaped by the caller (|e) is not escaped again.
+   */
   public string $entitledValue = '';
 
   /**
@@ -52,7 +56,7 @@ final class Label extends Base
   public function postMount(array $data): array
   {
     $data = parent::postMount($data);
-    $this->entitledValue = $this->entitled;
+    $this->entitledValue = htmlspecialchars($this->entitled, \ENT_QUOTES | \ENT_SUBSTITUTE, 'UTF-8', false);
 
     return $data;
   }

@@ -74,6 +74,10 @@ if (window.STORYBOOK === undefined) {
       <td>Browser back-navigation handling and state restoration.</td>
     </tr>
     <tr>
+      <td><code>PageTransition</code></td>
+      <td>Scroll and hooks of the change of page (<code>pageTransition.start</code>, <code>pageTransition.end</code>).</td>
+    </tr>
+    <tr>
       <td><code>ReloadTrigger</code></td>
       <td>Partial page reloads triggered by buttons and form submits.</td>
     </tr>
@@ -86,10 +90,10 @@ if (window.STORYBOOK === undefined) {
 
 The module name is the export key from `modules/index.js` (shown above).
 
-### Optional modules
+### Optional module
 
-The core calls two modules when they exist, so a project can add page transitions or scroll animations without
-changing the bundle. Register them with `Config.addModule()` before `Loader.initialize()`:
+The core calls a module `ScrollAnimate` when it exists, so a project can add scroll animations without changing the
+bundle. Register it with `Config.addModule("ScrollAnimate", module)` before `Loader.initialize()`:
 
 <table>
   <thead>
@@ -100,15 +104,14 @@ changing the bundle. Register them with `Config.addModule()` before `Loader.init
   </thead>
   <tbody>
     <tr>
-      <td><code>PageTransition</code></td>
-      <td><code>transitionStart(transition)</code>, <code>transitionScroll(...)</code>, <code>transitionEnd()</code></td>
-    </tr>
-    <tr>
       <td><code>ScrollAnimate</code></td>
       <td><code>execute()</code></td>
     </tr>
   </tbody>
 </table>
+
+The page transitions are not a module to add: `PageTransition` is a module of the bundle, and `Loader` would replace
+yours. Use its hooks `pageTransition.start` and `pageTransition.end`, which wait for the animation. See *Hooks*.
 
 
 ## Components
@@ -176,12 +179,20 @@ Config.disableComponent("wysiwyg");
       <td>Date picker field.</td>
     </tr>
     <tr>
+      <td><code>entity-modal</code></td>
+      <td>Select of an entity created or edited in a modal.</td>
+    </tr>
+    <tr>
       <td><code>field-toggle</code></td>
       <td>Fields shown or hidden by the value of a choice.</td>
     </tr>
     <tr>
       <td><code>form-ajax</code></td>
       <td>Forms sent in ajax (modal forms).</td>
+    </tr>
+    <tr>
+      <td><code>list-switch</code></td>
+      <td>Switch of a list, sent when it changes.</td>
     </tr>
     <tr>
       <td><code>modal</code></td>
@@ -204,6 +215,10 @@ Config.disableComponent("wysiwyg");
       <td>Phone number field (intl-tel-input).</td>
     </tr>
     <tr>
+      <td><code>picto-field</code></td>
+      <td>Field of a picto and its selector.</td>
+    </tr>
+    <tr>
       <td><code>refresh-value-by</code></td>
       <td>Value of a field refreshed from another field.</td>
     </tr>
@@ -214,6 +229,10 @@ Config.disableComponent("wysiwyg");
     <tr>
       <td><code>select</code></td>
       <td>Select fields (Choices.js).</td>
+    </tr>
+    <tr>
+      <td><code>select-status</code></td>
+      <td>Status shown and changed in a menu (<code>Austral:SelectStatus</code>).</td>
     </tr>
     <tr>
       <td><code>sortable</code></td>

@@ -6,6 +6,8 @@ actions:
 
 notification:
   close:                                        Fermer
+  network_error:                                Le serveur est injoignable. Vérifiez votre connexion, puis réessayez.
+  server_error:                                 Une erreur est survenue sur le serveur. Réessayez plus tard.
 
 confirm:
   title:                                        Confirmer ?
@@ -59,6 +61,8 @@ popin:
   pageSelector:
     title:                                      Sélecteur de page
 form:
+  button:
+    entitled:                                   Enregistrer
   collection:
     add:                                        Ajouter
     delete:                                     Supprimer
@@ -66,6 +70,8 @@ form:
   number:
     add:                                        Augmenter la valeur
     subtract:                                   Diminuer la valeur
+  password:
+    toggle:                                     Afficher ou masquer le mot de passe
   picker:
     choose:                                     Choisir
     clear:                                      Vider

@@ -159,8 +159,9 @@ export default class LazyLoading extends abstractModule {
     this.lazyLoadingIframes.forEach((lazyIframe) => {
       lazyIframe.innerHTML = lazyIframe.dataset.iframe;
       this.lazyLoadingIframes = this.lazyLoadingIframes.filter((item) => {
-        return item !== iframe;
+        return item !== lazyIframe;
       });
+      lazyIframe.removeAttribute("data-lazy-load");
     });
     Debug.log("Iframes : End");
 

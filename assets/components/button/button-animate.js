@@ -27,6 +27,8 @@ export default class ButtonAnimate extends abstractComponent {
 
       let duplicate = document.createElement("span");
       duplicate.classList.add("button-content-duplicate");
+      // The copy shown by the animation: its text is not a second name of the button
+      duplicate.setAttribute("aria-hidden", "true");
       duplicate.innerHTML = this.element.querySelector(".button-content").innerHTML;
       this.element.querySelector(".button-content").after(duplicate);
 

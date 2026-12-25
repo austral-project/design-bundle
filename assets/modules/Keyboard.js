@@ -180,6 +180,7 @@ export default class Keyboard extends abstractModule {
 
   /**
    * Identifies and returns the closest clickable element based on the provided event's key.
+   * A link with an href and without role is left to the browser: Enter opens it, the space bar scrolls the page.
    *
    * @param {KeyboardEvent} evt The keyboard event containing the key data used to determine the clickable element.
    * @return {Element|null} The closest clickable element to the active element, or null if none is found or the active element does not exist.
@@ -190,6 +191,10 @@ export default class Keyboard extends abstractModule {
     }
 
     if (evt.key === ' ' || evt.key === 'Spacebar') {
+      if (document.activeElement.closest('a[href]:not([role])')) {
+        return null;
+      }
+
       return document.activeElement.closest('a') ||
         document.activeElement.closest('button') ||
         document.activeElement.closest('[tabindex="0"]');
