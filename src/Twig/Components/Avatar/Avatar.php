@@ -13,15 +13,34 @@ declare(strict_types=1);
 
 namespace Austral\DesignBundle\Twig\Components\Avatar;
 
+use Symfony\Component\OptionsResolver\Options;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\UX\TwigComponent\Attribute\PostMount;
 use Symfony\UX\TwigComponent\Attribute\PreMount;
 
+/**
+ * Austral Avatar.
+ *
+ * The background color is written in the attribute style of the avatar: a hexadecimal color only (#rgb or #rrggbb), any
+ * other value is left out. It is a public property: the template reads the value checked by preMount(), not the one given.
+ *
+ * @author Matthieu Beurel <matthieu@austral.dev>
+ */
 final class Avatar
 {
+  /**
+   * Colors accepted for the background.
+   */
+  public const string BACKGROUND_COLOR_PATTERN = '/^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/iD';
+
   public string $name = '';
   public ?string $initial = '';
   public ?string $image = null;
+
+  /**
+   * @var string|null A hexadecimal color, null for the color of the theme
+   */
+  public ?string $backgroundColor = null;
 
   public function __construct()
   {
@@ -55,7 +74,8 @@ final class Avatar
       ->addAllowedTypes('image', ['null', 'string']);
 
     $resolver->setDefault('backgroundColor', null)
-      ->addAllowedTypes('backgroundColor', ['null', 'string']);
+      ->addAllowedTypes('backgroundColor', ['null', 'string'])
+      ->setNormalizer('backgroundColor', static fn (Options $options, ?string $color): ?string => null !== $color && 1 === preg_match(self::BACKGROUND_COLOR_PATTERN, $color) ? $color : null);
 
     return $resolver;
   }

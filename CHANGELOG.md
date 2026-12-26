@@ -149,6 +149,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- Security: Austral:Avatar wrote `backgroundColor` in its attribute `style` without check, any CSS could be added. Only a
+  hexadecimal color (`#rgb` or `#rrggbb`, `Avatar::BACKGROUND_COLOR_PATTERN`) is written, nothing otherwise (the color of the
+  theme). `backgroundColor` is a public property of the component: the template reads the value checked
 - ReloadTrigger: the default elements replaced are a list (`["body"]`, it was the string `"body"`: JavaScript error, page not changed); an empty `data-reload-trigger-enabled` or `{}` gives the default values, for the back button too (JavaScript error)
 - PageBack: the back button to the first page visited keeps the parameters of its URL (`?page=2`); its content was the one of the page without parameters
 - ReloadTrigger: a form or a link sent without network left the page blocked (class `load`); an error 5xx of a form was handled as a success, the values typed were lost. The page and the values stay and the form can be sent again. The answers 422 do not change
