@@ -109,6 +109,26 @@ export default class LibLoader {
   }
 
   /**
+   * CodeMirror 5, with the addons of the brackets and its styles: loaded only when a page has a code editor
+   * (data-code-editor), which loads the mode of its language.
+   *
+   * @returns {Promise<Function>}
+   */
+  static async codemirror() {
+    if(!this._codemirror)
+    {
+      const [{ default: CodeMirror }] = await Promise.all([
+        import(/* webpackChunkName: "codemirror" */ "codemirror"),
+        import(/* webpackChunkName: "codemirror" */ "codemirror/addon/edit/matchbrackets"),
+        import(/* webpackChunkName: "codemirror" */ "codemirror/addon/edit/closebrackets"),
+        import(/* webpackChunkName: "codemirror" */ "codemirror/lib/codemirror.css")
+      ]);
+      this._codemirror = CodeMirror;
+    }
+    return this._codemirror;
+  }
+
+  /**
    * SunEditor 3, its plugins, its languages, its base classes of plugins and CodeMirror 5 (source code view), with
    * their styles: loaded only when a page has a wysiwyg field (data-wysiwyg). The main module of SunEditor 3 exports
    * the factory (default), the plugins, the languages and the interfaces (PluginDropdown...); its styles are split

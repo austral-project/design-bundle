@@ -1,0 +1,113 @@
+/*!
+ * This file is part of the Austral Design Bundle package.
+ *
+ * (c) Austral <support@austral.dev>
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+@use "sass:string";
+@use "./../../../../../styles/mixin/declaration";
+
+// -------------------------------------------------------------------
+// Styles of the editor CodeMirror (theme code of the textarea)
+// -------------------------------------------------------------------
+// Theme "austral" of CodeMirror 5 (class cm-s-austral). The box of the field is the declaration $code (_textarea.scss).
+// The colors come from the palette, so they follow the dark mode. Variables of the theme:
+// --code-editor-default-<property> (e.g. $code-editor-default-keyword-color: var(--color-7-700);).
+//
+// :root raises the priority of each rule: CodeMirror loads its own styles after ours (LibLoader).
+
+$code-editor: (
+  default: (
+    font-family:          string.unquote("ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"),
+    font-size:            1.3rem,
+    line-height:          1.6,
+    min-height:           12rem,
+    max-height:           60rem,
+    text-color:           var(--section-neutral-dark),
+    gutter-color:         var(--section-base-sg),
+    separator-color:      var(--base-200),
+    selection-color:      var(--color-2-100),
+    bracket-color:        var(--color-2-300),
+    comment-color:        var(--section-base-sg),
+    keyword-color:        var(--color-6-600),
+    string-color:         var(--color-3-700),
+    number-color:         var(--color-4-700),
+    variable-color:       var(--color-7-600),
+    tag-color:            var(--color-5-600),
+  ),
+);
+
+:root .cm-s-austral {
+  @include declaration.declaration(code-editor, $code-editor);
+  width: 100%;
+  // A long line scrolls in the editor, it does not widen the form
+  min-width: 0;
+  height: auto;
+  background: transparent;
+  color: var(--code-editor-text-color);
+  font-family: var(--code-editor-font-family);
+  font-size: var(--code-editor-font-size);
+  line-height: var(--code-editor-line-height);
+
+  .CodeMirror-scroll {
+    min-height: var(--code-editor-min-height);
+    max-height: var(--code-editor-max-height);
+  }
+  .CodeMirror-lines {
+    padding: 1.2rem 0;
+  }
+  pre.CodeMirror-line,
+  pre.CodeMirror-line-like {
+    padding: 0 1.2rem;
+  }
+  .CodeMirror-gutters {
+    background: transparent;
+    border-right: 1px solid var(--code-editor-separator-color);
+  }
+  .CodeMirror-linenumber {
+    padding: 0 .8rem;
+    color: var(--code-editor-gutter-color);
+  }
+  .CodeMirror-cursor {
+    border-left-color: var(--code-editor-text-color);
+  }
+  .CodeMirror-selected,
+  &.CodeMirror-focused .CodeMirror-selected {
+    background: var(--code-editor-selection-color);
+  }
+  .CodeMirror-line::selection,
+  .CodeMirror-line > span::selection,
+  .CodeMirror-line > span > span::selection {
+    background: var(--code-editor-selection-color);
+  }
+  .CodeMirror-matchingbracket {
+    color: inherit;
+    box-shadow: 0 0 0 1px var(--code-editor-bracket-color);
+  }
+
+  .cm-comment { color: var(--code-editor-comment-color); }
+  .cm-keyword,
+  .cm-atom,
+  .cm-builtin,
+  .cm-meta { color: var(--code-editor-keyword-color); }
+  .cm-string,
+  .cm-string-2 { color: var(--code-editor-string-color); }
+  .cm-number { color: var(--code-editor-number-color); }
+  .cm-variable-2,
+  .cm-variable-3,
+  .cm-type,
+  .cm-attribute,
+  .cm-property,
+  .cm-def,
+  .cm-qualifier { color: var(--code-editor-variable-color); }
+  .cm-tag,
+  .cm-header { color: var(--code-editor-tag-color); }
+  .cm-variable,
+  .cm-operator,
+  .cm-bracket { color: inherit; }
+  // An extract of code is often not valid alone: no red on it
+  .cm-error,
+  .CodeMirror-nonmatchingbracket { color: inherit; }
+}

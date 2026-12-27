@@ -15,9 +15,10 @@
 
 
 // -------------------------------------------------------------------
-// Declaration of the textarea, and of its theme wysiwyg
+// Declaration of the textarea, and of its themes wysiwyg and code
 // -------------------------------------------------------------------
-// Variables of the theme: --form-textarea-<property>[-<state>], --form-wysiwyg-<property>[-<state>].
+// Variables of the theme: --form-textarea-<property>[-<state>], --form-wysiwyg-<property>[-<state>],
+// --form-code-<property>[-<state>].
 
 // Textarea
 $textarea: (
@@ -115,8 +116,56 @@ $wysiwyg-mobile: (
   ),
 );
 
+// Theme code (code editor): the background does not change on hover and on focus, the colors of the code are read on it
+$code: (
+  default: (
+    background-color:       var(--section-neutral-light),
+    border-size:            1px,
+    border-color:           var(--base-200),
+    radius:                 0,
+    height:                 4.8rem,
+    padding:                0rem,
+    gap:                    .8rem,
+    outline-color:          transparent,
+    outline-internal-color: var(--section-neutral-light),
+    value-color:            var(--section-neutral-dark),
+    placeholder-color:      var(--section-base-md),
+    addon-background-color: var(--base-10),
+    icon-color:             var(--section-base-sg),
+    interactive-color:      var(--section-color-1-md),
+    opacity:                1,
+  ),
+  error: (
+    background-color:       var(--section-neutral-light),
+    border-color:           var(--others-info-error-md),
+  ),
+  hover: (
+    background-color:       var(--section-neutral-light),
+    border-color:           var(--section-color-2-lg),
+  ),
+  focus: (
+    background-color:       var(--section-neutral-light),
+    border-color:           var(--section-color-2-lg),
+    outline-color:          var(--section-highlight-color),
+    outline-internal-color: var(--section-neutral-light),
+  ),
+  disable: (
+    background-color:       var(--base-50),
+    border-color:           var(--base-200),
+    addon-background-color: var(--base-50),
+    opacity:                var(--opacity-md),
+  ),
+);
+
+$code-mobile: (
+  default: (
+    gap: .6rem,
+  ),
+);
+
 @include field.field-declaration(textarea, "&.field-row-textarea", $textarea, field, $textarea-mobile);
 @include field.field-declaration(wysiwyg, "&.field-row-wysiwyg", $wysiwyg, field, $wysiwyg-mobile);
+@include field.field-declaration(code, "&.field-row-code", $code, field, $code-mobile);
 
 .field-container {
   &.field-container-type-textarea {
@@ -129,12 +178,20 @@ $wysiwyg-mobile: (
       top:0;
     }
   }
-  &.field-container-type-wysiwyg {
+  &.field-container-type-wysiwyg,
+  &.field-container-type-code {
     .field-content {
       padding: 0;
     }
     label {
       top:0;
+    }
+  }
+  // A long line of code scrolls in the editor, it does not widen the form
+  &.field-container-type-code {
+    .field-content,
+    .field {
+      min-width: 0;
     }
   }
 }

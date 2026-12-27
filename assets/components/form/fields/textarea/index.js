@@ -8,7 +8,9 @@
  */
 import Textarea from './textarea.js';
 import Wysiwyg from './wysiwyg/wysiwyg.js';
+import CodeEditor from './code-editor/code-editor.js';
 export {
   Textarea,
-  Wysiwyg
+  Wysiwyg,
+  CodeEditor
 };

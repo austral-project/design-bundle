@@ -181,12 +181,14 @@ export default class Keyboard extends abstractModule {
   /**
    * Identifies and returns the closest clickable element based on the provided event's key.
    * A link with an href and without role is left to the browser: Enter opens it, the space bar scrolls the page.
+   * In an element where a text is typed on several lines, the keys write in it, even when it has a tabindex (the input
+   * of CodeMirror).
    *
    * @param {KeyboardEvent} evt The keyboard event containing the key data used to determine the clickable element.
    * @return {Element|null} The closest clickable element to the active element, or null if none is found or the active element does not exist.
    */
   getClickableElement (evt) {
-    if (!document.activeElement) {
+    if (!document.activeElement || document.activeElement.matches('textarea, [contenteditable="true"]')) {
       return null;
     }
 

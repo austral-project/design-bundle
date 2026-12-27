@@ -1,0 +1,395 @@
+import { Canvas, Meta, Controls } from '@storybook/addon-docs';
+
+import * as Code from './Code.stories';
+
+<Meta of={Code} title="Components/Form/Fields/Code"/>
+
+# Code
+
+A textarea with a code editor (CodeMirror 5: colors, line numbers, indentation of 2 spaces), in a row `typeField="code"`. The textarea always has the code: it is sent with the form as any textarea.
+
+## Demo
+
+<Canvas of={Code.Demo} />
+<Controls of={Code.Demo} />
+
+## Examples
+
+### Default
+<Canvas of={Code.Default} />
+
+### With helper
+<Canvas of={Code.WithHelper} />
+
+### Disabled
+<Canvas of={Code.Disabled} />
+
+### With error
+<Canvas of={Code.WithError} />
+
+### With a language field
+<Canvas of={Code.WithLanguageField} />
+
+## Twig component
+
+<code>Austral:Form:Fields:Textarea</code> with <code>data-code-editor</code>, in a row <code>typeField=&quot;code&quot;</code>.
+
+<table>
+  <thead>
+    <tr>
+      <th>Prop</th>
+      <th>Type</th>
+      <th>Default</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>id</code></td>
+      <td><code>string</code></td>
+      <td><code>null</code></td>
+      <td>id of the input</td>
+    </tr>
+    <tr>
+      <td><code>name</code></td>
+      <td><code>string</code></td>
+      <td><code>null</code></td>
+      <td>name of the input</td>
+    </tr>
+    <tr>
+      <td><code>value</code></td>
+      <td><code>mixed</code></td>
+      <td><code>&#x27;&#x27;</code></td>
+      <td>value</td>
+    </tr>
+    <tr>
+      <td><code>required</code></td>
+      <td><code>bool</code></td>
+      <td><code>false</code></td>
+      <td>attribute <code>required</code></td>
+    </tr>
+    <tr>
+      <td><code>disabled</code></td>
+      <td><code>bool</code></td>
+      <td><code>false</code></td>
+      <td>attribute <code>disabled</code></td>
+    </tr>
+    <tr>
+      <td><code>hidden</code></td>
+      <td><code>bool</code></td>
+      <td><code>false</code></td>
+      <td>class <code>hidden</code> on the field</td>
+    </tr>
+    <tr>
+      <td><code>datas</code></td>
+      <td><code>array</code></td>
+      <td><code>[]</code></td>
+      <td>attributes added to the input (an array is given in JSON)</td>
+    </tr>
+    <tr>
+      <td><code>field</code></td>
+      <td><code>array</code></td>
+      <td><code>null</code></td>
+      <td><code>form.vars.austral</code> of form-bundle (<code>widget</code>: display data of the field)</td>
+    </tr>
+  </tbody>
+</table>
+
+Every other attribute is added to the input. The row (<code>Austral:Form:Row</code>: label, before / after, helper, error) and the options common to every field of form-bundle are described in <a href="/?path=/docs/components-form--documentation" target="_top">Form</a>.
+
+```twig
+<twig:Austral:Form:Row typeField="code" name="content">
+  <twig:block name="label"><twig:Austral:Form:Label tag="label" entitled="Code" for="content"/></twig:block>
+  <twig:block name="field">
+    <twig:Austral:Form:Fields:Textarea id="content" name="content" value="" data-code-editor="php"/>
+  </twig:block>
+</twig:Austral:Form:Row>
+```
+
+## form-bundle
+
+<code>CodeField</code>: <code>TextareaType</code> not trimmed, its line endings in <code>\n</code>.
+
+<table>
+  <thead>
+    <tr>
+      <th>Option</th>
+      <th>Type</th>
+      <th>Default</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>language</code></td>
+      <td><code>string</code>, <code>null</code></td>
+      <td><code>null</code></td>
+      <td>language of the code, see below</td>
+    </tr>
+    <tr>
+      <td><code>language_field</code></td>
+      <td><code>string</code>, <code>null</code></td>
+      <td><code>null</code></td>
+      <td>name of another field of the same form, whose value is the language</td>
+    </tr>
+  </tbody>
+</table>
+
+```php
+$mapper
+    ->add(Field\SelectField::create('language', ['PHP' => 'php', 'YAML' => 'yaml']))
+    ->add(Field\CodeField::create('content', ['language_field' => 'language']));
+```
+
+## JavaScript
+
+<code>code-editor.js</code> loads CodeMirror (only on a page with a code editor), then the mode of its language, and creates the editor on the textarea <code>[data-code-editor]</code>.
+
+<table>
+  <thead>
+    <tr>
+      <th>Attribute</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>data-code-editor</code></td>
+      <td>language: <code>bash</code>, <code>css</code>, <code>diff</code>, <code>dockerfile</code>, <code>dotenv</code>, <code>html</code>, <code>ini</code>, <code>js</code>, <code>json</code>, <code>markdown</code>, <code>nginx</code>, <code>php</code>, <code>scss</code>, <code>sql</code>, <code>twig</code>, <code>xml</code>, <code>yaml</code>; another name (e.g. <code>text</code>) is a text without colors. An extract of PHP has colors without its opening tag</td>
+    </tr>
+    <tr>
+      <td><code>data-code-editor-language-field</code></td>
+      <td>name of the field which has the language, at the level of the textarea: <code>language</code> for <code>form[values][1][language]</code> next to <code>form[values][1][content]</code>. The colors follow its changes</td>
+    </tr>
+    <tr>
+      <td><code>data-code-editor-labels</code></td>
+      <td>JSON, <code>leave</code>: the text for the screen readers (given by the form theme)</td>
+    </tr>
+  </tbody>
+</table>
+
+Each change of the code is written in the textarea and dispatches <code>component::form.change</code> on the form.
+
+### Keyboard
+
+Tab indents (the selected lines, or up to the next indentation), Shift + Tab removes an indentation. Escape, then Tab or Shift + Tab, goes to the next or to the previous field: the editor says it to the screen readers.
+
+## Theme variables
+
+Variables of the theme (<code>field-declaration</code>), to set on a section, a form or a row: <code>--form-&lt;type&gt;-&lt;property&gt;</code> for the default state, <code>-error</code>, <code>-hover</code>, <code>-focus</code>, <code>-disable</code> (and <code>-checked</code>) for the other states. The value given is the default.
+
+### Box
+
+<table>
+  <thead>
+    <tr>
+      <th>Variable</th>
+      <th>default</th>
+      <th>-error</th>
+      <th>-hover</th>
+      <th>-focus</th>
+      <th>-disable</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>--form-code-background-color</code></td>
+      <td><code>var(--section-neutral-light)</code></td>
+      <td><code>var(--section-neutral-light)</code></td>
+      <td><code>var(--section-neutral-light)</code></td>
+      <td><code>var(--section-neutral-light)</code></td>
+      <td><code>var(--base-50)</code></td>
+    </tr>
+    <tr>
+      <td><code>--form-code-border-size</code></td>
+      <td><code>1px</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-code-border-color</code></td>
+      <td><code>var(--base-200)</code></td>
+      <td><code>var(--others-info-error-md)</code></td>
+      <td><code>var(--section-color-2-lg)</code></td>
+      <td><code>var(--section-color-2-lg)</code></td>
+      <td><code>var(--base-200)</code></td>
+    </tr>
+    <tr>
+      <td><code>--form-code-radius</code></td>
+      <td><code>0</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-code-height</code></td>
+      <td><code>4.8rem</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-code-padding</code></td>
+      <td><code>0rem</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-code-gap</code></td>
+      <td><code>.8rem</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-code-outline-color</code></td>
+      <td><code>transparent</code></td>
+      <td></td>
+      <td></td>
+      <td><code>var(--section-highlight-color)</code></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-code-outline-internal-color</code></td>
+      <td><code>var(--section-neutral-light)</code></td>
+      <td></td>
+      <td></td>
+      <td><code>var(--section-neutral-light)</code></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-code-value-color</code></td>
+      <td><code>var(--section-neutral-dark)</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-code-placeholder-color</code></td>
+      <td><code>var(--section-base-md)</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-code-addon-background-color</code></td>
+      <td><code>var(--base-10)</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td><code>var(--base-50)</code></td>
+    </tr>
+    <tr>
+      <td><code>--form-code-icon-color</code></td>
+      <td><code>var(--section-base-sg)</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-code-interactive-color</code></td>
+      <td><code>var(--section-color-1-md)</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>--form-code-opacity</code></td>
+      <td><code>1</code></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td><code>var(--opacity-md)</code></td>
+    </tr>
+  </tbody>
+</table>
+
+### Editor
+
+Default of the variables <code>--code-editor-default-&lt;property&gt;</code>. The colors come from the palette, they follow the dark mode.
+
+<table>
+  <thead>
+    <tr>
+      <th>Variable</th>
+      <th>Default</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>--code-editor-default-font-family</code></td>
+      <td><code>ui-monospace, SFMono-Regular, Menlo, Consolas, monospace</code></td>
+    </tr>
+    <tr>
+      <td><code>--code-editor-default-font-size</code></td>
+      <td><code>1.3rem</code></td>
+    </tr>
+    <tr>
+      <td><code>--code-editor-default-line-height</code></td>
+      <td><code>1.6</code></td>
+    </tr>
+    <tr>
+      <td><code>--code-editor-default-min-height</code></td>
+      <td><code>12rem</code></td>
+    </tr>
+    <tr>
+      <td><code>--code-editor-default-max-height</code></td>
+      <td><code>60rem</code></td>
+    </tr>
+    <tr>
+      <td><code>--code-editor-default-text-color</code></td>
+      <td><code>var(--section-neutral-dark)</code></td>
+    </tr>
+    <tr>
+      <td><code>--code-editor-default-gutter-color</code></td>
+      <td><code>var(--section-base-sg)</code></td>
+    </tr>
+    <tr>
+      <td><code>--code-editor-default-separator-color</code></td>
+      <td><code>var(--base-200)</code></td>
+    </tr>
+    <tr>
+      <td><code>--code-editor-default-selection-color</code></td>
+      <td><code>var(--color-2-100)</code></td>
+    </tr>
+    <tr>
+      <td><code>--code-editor-default-bracket-color</code></td>
+      <td><code>var(--color-2-300)</code></td>
+    </tr>
+    <tr>
+      <td><code>--code-editor-default-comment-color</code></td>
+      <td><code>var(--section-base-sg)</code></td>
+    </tr>
+    <tr>
+      <td><code>--code-editor-default-keyword-color</code></td>
+      <td><code>var(--color-6-600)</code></td>
+    </tr>
+    <tr>
+      <td><code>--code-editor-default-string-color</code></td>
+      <td><code>var(--color-3-700)</code></td>
+    </tr>
+    <tr>
+      <td><code>--code-editor-default-number-color</code></td>
+      <td><code>var(--color-4-700)</code></td>
+    </tr>
+    <tr>
+      <td><code>--code-editor-default-variable-color</code></td>
+      <td><code>var(--color-7-600)</code></td>
+    </tr>
+    <tr>
+      <td><code>--code-editor-default-tag-color</code></td>
+      <td><code>var(--color-5-600)</code></td>
+    </tr>
+  </tbody>
+</table>

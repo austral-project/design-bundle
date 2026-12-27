@@ -26,6 +26,7 @@ use Symfony\Component\Form\Extension\Core\Type\NumberType;
 use Symfony\Component\Form\Extension\Core\Type\PasswordType;
 use Symfony\Component\Form\Extension\Core\Type\RepeatedType;
 use Symfony\Component\Form\Extension\Core\Type\TelType;
+use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormError;
 use Symfony\Component\Form\FormFactoryInterface;
@@ -168,6 +169,33 @@ final class FormThemeTest extends KernelTestCase
     self::assertStringContainsString(' field-row-toggle ', ' '.$this->attribute($render([]), $row, 'class').' ', 'Without it, the rules of the theme.');
     self::assertStringContainsString(' field-row-toggle ', ' '.$this->attribute($render(['austral_type_field' => '']), $row, 'class').' ', 'An empty type is no type.');
     self::assertStringContainsString(' field-row-toggle ', ' '.$this->attribute($render(['austral_type_field' => ['graphic-item']]), $row, 'class').' ', 'Only a string.');
+  }
+
+  public function testTheCodeField(): void
+  {
+    // The attributes given by the CodeField of form-bundle, and its field class
+    $factory = self::getContainer()->get('form.factory');
+    self::assertInstanceOf(FormFactoryInterface::class, $factory);
+    $twig = self::getContainer()->get('twig');
+    self::assertInstanceOf(Environment::class, $twig);
+    $view = $factory->createBuilder(FormType::class)
+      ->add('code', TextareaType::class, ['data' => '  <b>', 'attr' => ['data-code-editor' => 'php', 'data-code-editor-language-field' => 'language']])
+      ->getForm()
+      ->createView();
+    $austral = ['field_class' => 'codeField', 'widget' => [], 'label_position' => null, 'helper' => null, 'before' => null, 'after' => null, 'outside' => null, 'container_class' => '', 'size' => ''];
+    $html = $twig->createTemplate("{% form_theme form '@AustralDesign/form/austral-layout.html.twig' %}<ul>{{ form_row(form.code, {austral: austral}) }}</ul>")
+      ->render(['form' => $view, 'austral' => $austral]);
+    $document = new \DOMDocument();
+    $document->loadHTML('<?xml encoding="utf-8"?><body>'.$html.'</body>', \LIBXML_NOERROR | \LIBXML_NOWARNING);
+    $xpath = new \DOMXPath($document);
+
+    self::assertStringContainsString(' field-row-code ', ' '.$this->attribute($xpath, '//li[contains(concat(" ", @class, " "), " field-row ")]', 'class').' ');
+    self::assertSame('php', $this->attribute($xpath, '//textarea', 'data-code-editor'));
+    self::assertSame('language', $this->attribute($xpath, '//textarea', 'data-code-editor-language-field'));
+    $labels = json_decode((string) $this->attribute($xpath, '//textarea', 'data-code-editor-labels'), true);
+    self::assertIsArray($labels);
+    self::assertSame('Press Escape, then Tab, to leave the editor.', $labels['leave'] ?? null, 'The text for the screen readers.');
+    self::assertSame('  <b>', $xpath->query('//textarea')->item(0)?->textContent, 'The code escaped, its indentation kept.');
   }
 
   public function testTheSwitcherField(): void

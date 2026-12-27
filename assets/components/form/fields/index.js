@@ -9,7 +9,7 @@
 import { Input, PasswordToggle, Phone, Counter, RefreshValue } from './input';
 import { Choice, ChoiceList, Switcher, Toggle } from './choice';
 import { Select, EntityModal } from './select';
-import { Textarea, Wysiwyg } from './textarea';
+import { Textarea, Wysiwyg, CodeEditor } from './textarea';
 import { Datepicker } from './datepicker';
 import { Timepicker } from './timepicker';
 import { Colorpicker } from './colorpicker';
@@ -35,6 +35,7 @@ export {
 
   Textarea,
   Wysiwyg,
+  CodeEditor,
 
   Datepicker,
   Timepicker,

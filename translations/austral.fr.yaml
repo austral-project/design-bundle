@@ -127,6 +127,8 @@ form:
       max_size:                                 "Le fichier fait %size%, la taille maximale est de %limit%"
       dimension_min:                            "L'image fait %dimension% px, le minimum est de %limit% px"
       dimension_max:                            "L'image fait %dimension% px, le maximum est de %limit% px"
+  code:
+    leave:                                      Appuyez sur Échap, puis sur Tab, pour quitter l’éditeur.
   wysiwyg:
     variables:
       title:                                    Insérer une variable

@@ -8,6 +8,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- Code editor: component `code-editor` (`assets/components/form/fields/textarea/code-editor`, exported as `CodeEditor`), CodeMirror 5 on a textarea with `data-code-editor` (its language: bash, css, diff, dockerfile, dotenv, html, ini, js, json, markdown, nginx, php, scss, sql, twig, xml, yaml; another name: no colors), in a row `typeField="code"` (`field-row-code`, variables `--form-code-*` and `--code-editor-default-*`, dark mode); `data-code-editor-language-field`, the field of the same form which has the language; Tab indents, Escape then Tab leaves the editor (text for the screen readers `form.code.leave`, en/fr). Rendered by the form theme for the `CodeField` of form-bundle. Story `Components/Form/Fields/Code`.
+- `LibLoader.codemirror()`: CodeMirror 5 and its styles, loaded only on a page with a code editor.
 - `Austral:Tiles`: the key `value` of a tile (a number or a short text shown big above the title, class `tile-value`, font `value-font`), and tiles of information: a tile without `url` is neither a link nor a button (`div.tile-info`), next to links in the same `Austral:Tiles` (the `url` of a tile is `null` by default, no longer `#`).
 - Toast: `data-toast-strategy="fixed"` on the bubble (class `toast-fixed`), its position fixed and placed by `toast.js` in the coordinates of the screen (or of the containing block of a fixed element, an ancestor with a transform), so it is not cut by a container that scrolls; open, it is placed again at a scroll (capture: of the page or of any container) and at a resize, without the transition of its slide (class `toast-placing`), the listeners removed at the closing; the side is reversed from its box in the screen. Without the attribute, nothing changes. Story `Fixed` of the toast
 - List: the size `col--wrap` (option `size` of a column of list-bundle), a column of long values without spaces (a class name, a URL) broken anywhere (`overflow-wrap: anywhere`) instead of widening the list, never narrower than `--list-wrap-min-width` (16rem, variable `$list-default-wrap-min-width` of the theme); in the layout `list`, the cell can shrink to this width (`flex: 1 1 auto`)
@@ -149,6 +151,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- `Keyboard`: the space bar writes in a `textarea` (or a `contenteditable` element) which has `tabindex="0"`, or which is in an element that has it, instead of clicking on this element (no space could be typed in CodeMirror, the HTML view of the wysiwyg included).
 - Switcher: the highlight follows the selected item when the size of the items changes (window or frame resized, scrollbar,
   fonts loaded after the component, switcher displayed after its creation). It was measured only at the creation and at a
   choice: it stayed beside the item, e.g. in the quick edit of admin-bundle

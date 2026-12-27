@@ -19,7 +19,7 @@ export default class Textarea extends abstractField {
     }
 
     Debug.log("-- Component Initialise : textarea");
-    [].forEach.call(document.querySelectorAll("textarea:not([data-wysiwyg])"), (el) => {
+    [].forEach.call(document.querySelectorAll("textarea:not([data-wysiwyg], [data-code-editor])"), (el) => {
       if(el.getAttribute("data-component-uuid") === undefined || el.getAttribute("data-component-uuid") === null)
       {
         let object = new this(el, "textarea");
