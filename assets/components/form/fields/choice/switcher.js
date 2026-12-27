@@ -31,6 +31,8 @@ export default class Switcher extends abstractField {
     }
 
 
+    this.choiceSelected = null;
+
     this.choiceList.forEach((choice) => {
       let input = choice.querySelector("input");
 
@@ -81,9 +83,46 @@ export default class Switcher extends abstractField {
         DomEventManager.dispatch("click", {}, choice.querySelector(".field-style"));
       }, input);
     });
+
+    // The size of the items changes without a new choice: window or frame resized, scrollbar, fonts loaded after the
+    // component, switcher displayed after its creation (tab, modal)
+    this.resizeObserver = new ResizeObserver(() => this.placeHighlight());
+    this.choiceList.forEach((choice) => this.resizeObserver.observe(choice));
+  }
+
+  destroy() {
+    this.resizeObserver?.disconnect();
+    super.destroy();
+  }
+
+  /**
+   * Puts the highlight on the selected item, without animation; nothing when it is already on it, or on its way to it
+   * after a choice.
+   *
+   * @return {void}
+   */
+  placeHighlight() {
+    if(!this.choiceSelected)
+    {
+      return;
+    }
+    let left = this.choiceSelected.offsetLeft;
+    let width = this.choiceSelected.offsetWidth;
+    if(left === this.highlightLeft && width === this.highlightWidth)
+    {
+      return;
+    }
+    this.highlightLeft = left;
+    this.highlightWidth = width;
+    this.gsap.killTweensOf(this.switcherHighlight);
+    this.switcherHighlight.style.left = left+"px";
+    this.switcherHighlight.style.width = width+"px";
   }
 
   selectSwitch(choice, choiceOptions) {
+    this.choiceSelected = choice;
+    this.highlightLeft = choice.offsetLeft;
+    this.highlightWidth = choice.offsetWidth;
     this.switcherHighlight.style.width = choice.offsetWidth+"px";
     if(!this.switcherHighlightInitialyse)
     {
@@ -109,6 +148,7 @@ export default class Switcher extends abstractField {
   }
 
   removeChoice() {
+    this.choiceSelected = null;
     this.switcherHighlight.style.width = "0px";
     this.switcherHighlight.style.left = "0px";
     this.switcherHighlight.style.background = this.switcherHighlightDefaultBackground;

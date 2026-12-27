@@ -149,6 +149,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- Switcher: the highlight follows the selected item when the size of the items changes (window or frame resized, scrollbar,
+  fonts loaded after the component, switcher displayed after its creation). It was measured only at the creation and at a
+  choice: it stayed beside the item, e.g. in the quick edit of admin-bundle
 - Security: Austral:Avatar wrote `backgroundColor` in its attribute `style` without check, any CSS could be added. Only a
   hexadecimal color (`#rgb` or `#rrggbb`, `Avatar::BACKGROUND_COLOR_PATTERN`) is written, nothing otherwise (the color of the
   theme). `backgroundColor` is a public property of the component: the template reads the value checked
