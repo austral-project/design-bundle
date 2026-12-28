@@ -155,6 +155,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- Page loaded in AJAX (`Response.executeRefreshMeta()`): the structured data (JSON-LD), the alternate links and the meta tags of the page (description, robots, Open Graph, Twitter) are those of the new page; the JSON-LD and the Open Graph tags of the first page stayed, and the alternate links kept their address.
 - ReloadTrigger: the anchor of a link (`/page#title`) was lost: it stays in the address, and the page opens at its element
   (`PageTransition.scrollToAnchor()`, which respects its `scroll-margin`), unless `scrollToElement` is given
 - ReloadTrigger: only Ctrl + click opened a new tab, and the link stayed in its loading state. Cmd + click (macOS) and

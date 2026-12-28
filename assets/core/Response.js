@@ -166,7 +166,7 @@ export default class Response {
    *
    * The method performs the following updates:
    * - Refreshes the page title using the corresponding title from the response DOM.
-   * - Refreshes specific meta tags (e.g., description and og:title) using their counterparts in the response DOM.
+   * - Replaces the alternate links, the meta tags of the page (description, robots, Open Graph, Twitter) and its structured data (JSON-LD).
    * - Updates the canonical link's href attribute if it exists in both the current and response DOMs.
    * - Updates elements marked with a `data-script-refresh` attribute by replacing their content with the matching element from the response DOM.
    *
@@ -192,29 +192,18 @@ export default class Response {
       canonical.href = newCanonical.href;
     }
 
-    // --- Alternate links ---
-    const oldAlternateLinks = Array.from(dom.querySelectorAll("link[rel='alternate']"));
-    const newAlternateLinks = Array.from(responseDom.querySelectorAll("link[rel='alternate']"));
-
-    // Create a map for faster lookup by hreflang
-    const newAlternateMap = Object.fromEntries(newAlternateLinks.map(link => [link.getAttribute("hreflang"), link]));
-
-    // Remove old that no longer exist
-    oldAlternateLinks.forEach(link => {
-      if (!newAlternateMap[link.getAttribute("hreflang")]) {
-        link.remove();
-      }
-    });
-
-    // --- Meta tags ---
-    const metaNames = ["description", "og:title"];
-    metaNames.forEach(name => {
-      const oldMeta = dom.querySelector(`meta[name='${name}']`);
-      const newMeta = responseDom.querySelector(`meta[name='${name}']`);
-      if (oldMeta && newMeta) {
-        oldMeta.content = newMeta.content;
-      }
-    });
+    // --- Alternate links, meta tags, structured data: those of the new page ---
+    const selector = [
+      "link[rel='alternate']",
+      "meta[name='description']",
+      "meta[name='robots']",
+      "meta[name^='twitter:']",
+      "meta[property^='og:']",
+      "meta[property^='article:']",
+      "script[type='application/ld+json']"
+    ].map((element) => `head ${element}`).join(", ");
+    dom.querySelectorAll(selector).forEach((element) => element.remove());
+    responseDom.querySelectorAll(selector).forEach((element) => dom.head.appendChild(document.importNode(element, true)));
 
     // --- Script refresh ---
     const oldScripts = Array.from(dom.querySelectorAll("*[data-script-refresh]"));
