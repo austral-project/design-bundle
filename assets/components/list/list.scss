@@ -380,6 +380,13 @@ $list: (
     }
   }
 
+  // A status (Austral:Status, also in Austral:LabeledStatus and Austral:SelectStatus): the rest of the width of its line,
+  // so that the statuses are aligned from a row to the next one. Out of a list, a badge has the width of its text
+  .status-area {
+    @include flex.justify-content(space-between);
+    flex: 1;
+  }
+
   // Choices: an Austral:Button by choice (its own styles, the value of the row in the current state of the button).
   // A theme that renders a choice itself (a link, a span, a button of a form without the class button): a badge, the
   // value of the row highlighted

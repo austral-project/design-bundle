@@ -42,7 +42,7 @@ $status: (
   ), (), (font: "&"));
   @include flex.display(inline-flex);
   @include flex.align-items(center);
-  @include flex.justify-content(space-between);
+  @include flex.justify-content(center);
   gap: var(--status-gap);
   box-sizing: border-box;
   min-width: var(--status-min-width);
@@ -52,7 +52,6 @@ $status: (
   color: var(--status-color);
   text-align: center;
   white-space: nowrap;
-  flex: 1;
 
   // A status that is a link (href) or a button (htmlTag button): the badge itself, clickable
   &:is(a, button) {
