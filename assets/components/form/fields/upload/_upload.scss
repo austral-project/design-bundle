@@ -454,7 +454,7 @@ $upload-mobile: (
   flex-wrap: wrap;
   gap: var(--margin-xs);
   margin: 0;
-  padding: 0;
+  padding: var(--margin-xs);
   list-style: none;
   &[hidden] {
     display: none;
@@ -509,6 +509,7 @@ $upload-mobile: (
   @include flex.display();
   @include flex.align-items(center);
   gap: var(--margin-2xs);
+  padding-top: var(--margin-2xs);
   @extend .font-1-xs;
 }
 
