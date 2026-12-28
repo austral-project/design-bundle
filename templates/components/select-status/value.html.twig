@@ -7,6 +7,13 @@
  # file that was distributed with this source code.
  #}
 {# A value of Austral:SelectStatus (the current one, a choice of the menu): its picto, its label in the colors of its
- # status (Austral:Status). Variables: choice (a choice of SelectStatus::normalize()), translationDomain. #}
+ # status (Austral:Status). Variables: choice (a choice of SelectStatus::normalize()), translationDomain, and optional:
+ # text (the current value: the text in place of the label, not translated; the label is its title). #}
+{%- set label = translationDomain ? choice.label|trans({}, translationDomain) : choice.label -%}
+{%- set text = text|default(null) -%}
 {%- if choice.picto -%}<twig:Austral:Picto class="select-status-picto" name="{{ choice.picto }}" size="sm" aria-hidden="true"/>{%- endif -%}
-<twig:Austral:Status class="select-status-value" status="{{ choice.status }}" value="{{ translationDomain ? choice.label|trans({}, translationDomain) : choice.label }}"/>
+{%- if text is not null -%}
+  <twig:Austral:Status class="select-status-value" status="{{ choice.status }}" value="{{ text }}" {{ ...(label != text ? {title: label} : {}) }}/>
+{%- else -%}
+  <twig:Austral:Status class="select-status-value" status="{{ choice.status }}" value="{{ label }}"/>
+{%- endif -%}

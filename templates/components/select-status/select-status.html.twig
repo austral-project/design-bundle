@@ -12,16 +12,28 @@
  # form with the CSRF token (method post), with data-reload-trigger; with confirm, a button [data-confirm] (component
  # confirm, an action of the page: the link or the form is sent by select-status.js at "confirm::accepted"). The
  # current choice and a choice without URL are disabled items. Without a choice that changes the value, the current
- # value only. Styles: assets/components/select-status.
+ # value only. With href, the current value is a link (class select-status-link, aria-label hrefLabel) and the button
+ # holds the arrow only; text replaces its label (its title), or is a neutral value without current choice.
+ # Styles: assets/components/select-status.
  #}
+{%- set current_label = current ? (translationDomain ? current.label|trans({}, translationDomain) : current.label) : null -%}
+{%- set value_choice = current ?? (text is not null ? {label: text, value: '', url: null, picto: null, status: 'neutral', confirm: false, current: true, class: null} : null) -%}
+{%- set value_html -%}
+  {%- if value_choice -%}
+    {{- include('@AustralDesign/components/select-status/value.html.twig', {choice: value_choice, translationDomain: current ? translationDomain : null, text: text}, with_context = false) -}}
+  {%- endif -%}
+{%- endset -%}
+{%- set link_html -%}
+  {%- if href and value_choice -%}
+    <a href="{{ href }}" class="select-status-link"{% if hrefLabel %} aria-label="{{ hrefLabel }}"{% endif %}>{{ value_html }}</a>
+  {%- endif -%}
+{%- endset -%}
 {%- if editable -%}
-  {%- set current_label = current ? (translationDomain ? current.label|trans({}, translationDomain) : current.label) : null -%}
-  <div {{ attributes.defaults({class: 'select-status-area', 'data-select-status': '', 'data-reload-trigger-ignore': ''}) }} id="{{ id }}">
+  <div {{ attributes.defaults({class: 'select-status-area' ~ (href ? ' has-link' : ''), 'data-select-status': '', 'data-reload-trigger-ignore': ''}) }} id="{{ id }}">
     <span class="select-status-overlay" data-select-status-overlay="" aria-hidden="true"></span>
+    {{- link_html -}}
     <button type="button" class="select-status-toggle" aria-haspopup="menu" aria-expanded="false" aria-controls="{{ id }}-menu" aria-label="{{ current_label is not null ? 'select_status.label'|trans({'%status%': current_label}, 'austral') : 'select_status.change'|trans({}, 'austral') }}" data-select-status-toggle="">
-      {%- if current -%}
-        {{- include('@AustralDesign/components/select-status/value.html.twig', {choice: current, translationDomain: translationDomain}, with_context = false) -}}
-      {%- endif -%}
+      {%- if not href -%}{{ value_html }}{%- endif -%}
       <twig:Austral:Picto class="select-status-arrow" name="austral-picto/simply-down" size="sm" aria-hidden="true"/>
     </button>
     <ul class="select-status-menu" id="{{ id }}-menu" role="menu" aria-label="{{ 'select_status.change'|trans({}, 'austral') }}" data-select-status-menu="">
@@ -57,8 +69,8 @@
       {%- endfor -%}
     </ul>
   </div>
-{%- elseif current -%}
-  <span {{ attributes.defaults({class: 'select-status-area is-readonly'}) }} id="{{ id }}">
-    {{- include('@AustralDesign/components/select-status/value.html.twig', {choice: current, translationDomain: translationDomain}, with_context = false) -}}
+{%- elseif value_choice -%}
+  <span {{ attributes.defaults({class: 'select-status-area is-readonly' ~ (href ? ' has-link' : '')}) }} id="{{ id }}">
+    {{- href ? link_html : value_html -}}
   </span>
 {%- endif -%}

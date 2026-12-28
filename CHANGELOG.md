@@ -8,6 +8,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- Storybook close to doc.austral.dev: `assets/styles/storybook/_manager.scss` (the interface of the Storybook, its own entry in the project of the Storybook: Poppins, the titles of the groups without capitals, the current item on `--color-2-10`, the brand), and in `storybook.scss` the docs pages (titles in semibold, inline code and blocks of code as in the documentation)
+- `Austral:Status`: props `href` (a link, `a`) and `htmlTag` (`span` by default, `button` with `type="button"`, `a` with `href` only), the other attributes rendered as given (`aria-label`, `data-confirm-url`…); block `picto`, a picto before the text (`span.status-picto`, `aria-hidden`, in the color of the text), on the same line (the badge is an `inline-flex`, its text centered); variables `--status-gap` and `--status-focus-color` (outline of a link or a button). Story `LinksAndButtons`
+- Twig component `Austral:LabeledStatus` (`src/Twig/Components/LabeledStatus`, template `@AustralDesign/components/labeled-status/labeled-status.html.twig`): a frame in two parts, a short label (prop `label`, required; a link with `href`, its `aria-label` `hrefLabel`) and, next to it, the status of what it names (block `content`: an `Austral:Status`, an `Austral:SelectStatus`, a Status button), which takes the rest of the frame; the other attributes on the frame (`role="group"`, `aria-label`…). E.g. the languages of an element in a list (column Languages of admin-bundle). Styles `assets/components/labeled-status` (variables `--labeled-status-*`), story Components/LabeledStatus
+- `Austral:SelectStatus`: props `href` (the current value is a link, `a.select-status-link`, the button holds the arrow only; class `has-link`), `text` (the text of the current value in place of its label, which becomes its title; without current choice, a neutral value) and `hrefLabel` (`aria-label` of the link), e.g. the languages of an element in a list, each one in the colors of its status (column Languages of admin-bundle). Without them, nothing changes. Story `WithLink`
 - Code editor: component `code-editor` (`assets/components/form/fields/textarea/code-editor`, exported as `CodeEditor`), CodeMirror 5 on a textarea with `data-code-editor` (its language: bash, css, diff, dockerfile, dotenv, html, ini, js, json, markdown, nginx, php, scss, sql, twig, xml, yaml; another name: no colors), in a row `typeField="code"` (`field-row-code`, variables `--form-code-*` and `--code-editor-default-*`, dark mode); `data-code-editor-language-field`, the field of the same form which has the language; Tab indents, Escape then Tab leaves the editor (text for the screen readers `form.code.leave`, en/fr). Rendered by the form theme for the `CodeField` of form-bundle. Story `Components/Form/Fields/Code`.
 - `LibLoader.codemirror()`: CodeMirror 5 and its styles, loaded only on a page with a code editor.
 - `Austral:Tiles`: the key `value` of a tile (a number or a short text shown big above the title, class `tile-value`, font `value-font`), and tiles of information: a tile without `url` is neither a link nor a button (`div.tile-info`), next to links in the same `Austral:Tiles` (the `url` of a tile is `null` by default, no longer `#`).
@@ -151,6 +155,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- ReloadTrigger: the anchor of a link (`/page#title`) was lost: it stays in the address, and the page opens at its element
+  (`PageTransition.scrollToAnchor()`, which respects its `scroll-margin`), unless `scrollToElement` is given
+- ReloadTrigger: only Ctrl + click opened a new tab, and the link stayed in its loading state. Cmd + click (macOS) and
+  Shift + click do it too, and the page does not change
+- PageBack: an anchor of the page shown (link of a summary, back button after it) loaded the page again in AJAX: the browser
+  goes to it, without request
+- PageBack: the back button comes back to the position where the page was left (`history.state.scroll`, written before the next
+  page is loaded), or to the anchor of its address
 - `Keyboard`: the space bar writes in a `textarea` (or a `contenteditable` element) which has `tabindex="0"`, or which is in an element that has it, instead of clicking on this element (no space could be typed in CodeMirror, the HTML view of the wysiwyg included).
 - Switcher: the highlight follows the selected item when the size of the items changes (window or frame resized, scrollbar,
   fonts loaded after the component, switcher displayed after its creation). It was measured only at the creation and at a

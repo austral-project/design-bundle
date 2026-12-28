@@ -36,6 +36,8 @@ export default class Response {
     this.status = null;
     // URL of the answer (after its redirections), for a page without data-uri on its body
     this.url = null;
+    // Anchor of the link ("#title"), kept in the address: the server does not receive it, so its answer does not have it
+    this.hash = "";
   }
 
   /**
@@ -127,12 +129,13 @@ export default class Response {
     this.status = status;
     await ResponseHook.run('response.start', { response: this });
     const uri = this.responseDom.body.dataset.uri || this.url || window.location.href;
+    const address = uri.includes("#") ? uri : uri + this.hash;
     if (this.pushHistory) {
-      history.pushState({prevUrl: window.location.href}, null, uri);
+      history.pushState({prevUrl: window.location.href}, null, address);
     }
 
     if (this.replaceState) {
-      history.replaceState({path: uri}, null, uri);
+      history.replaceState({path: address}, null, address);
     }
 
     if (this.refreshDom) {

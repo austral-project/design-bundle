@@ -75,6 +75,18 @@ $select-status: (
       outline-offset: 2px;
     }
   }
+  // The link of the current value (prop href): the value, the button next to it holds the arrow only
+  .select-status-link {
+    @include flex.display(inline-flex);
+    @include flex.align-items(center);
+    @include global.radius(var(--select-status-toggle-radius));
+    color: inherit;
+    text-decoration: none;
+    &:focus-visible {
+      outline: 3px solid var(--select-status-focus-color);
+      outline-offset: 2px;
+    }
+  }
   .select-status-arrow {
     @include global.transition-default(transform, var(--select-status-duration));
     @include global.rotate(0deg);

@@ -1,0 +1,20 @@
+{#
+ # This file is part of the Austral Design Bundle package.
+ #
+ # (c) Austral <support@austral.dev>
+ #
+ # For the full copyright and license information, please view the LICENSE
+ # file that was distributed with this source code.
+ #}
+{# Labeled status: a frame in two parts, the label (a link with href, aria-label hrefLabel) and the status next to it
+ # (block content). Styles: assets/components/labeled-status. #}
+<div {{ attributes.defaults({class: 'labeled-status-area'}) }}>
+  {%- if href -%}
+    <a href="{{ href }}" class="labeled-status-label"{% if hrefLabel %} aria-label="{{ hrefLabel }}"{% endif %}>{{ label }}</a>
+  {%- else -%}
+    <span class="labeled-status-label">{{ label }}</span>
+  {%- endif -%}
+  <div class="labeled-status-value">
+    {%- block content -%}{%- endblock -%}
+  </div>
+</div>

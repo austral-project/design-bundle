@@ -7,13 +7,15 @@
  * file that was distributed with this source code.
  */
 @use "./../../styles/config/font" as font;
+@use "./../../styles/mixin/flex" as flex;
 @use "./../../styles/mixin/declaration";
 
 // -------------------------------------------------------------------
 // Declaration of the status (Austral:Status): a badge in the colors of the status
 // -------------------------------------------------------------------
 // Variables of the theme: --status-<variant>-<property> (e.g. $status-success-background-color: var(--color-3-50);).
-// Variants: success, warning, error, info, neutral. font: class of the font of the text (not a variable).
+// Variants: success, warning, error, info, neutral. font: class of the font of the text (not a variable). gap: between
+// the picto and the text, on one line; focus-color: the outline of a status that is a link or a button.
 $status: (
   default: (
     padding:          .6rem 1.2rem,
@@ -21,6 +23,8 @@ $status: (
     radius:           var(--radius-md),
     background-color: var(--color-2-10),
     color:            var(--base-400),
+    gap:              var(--margin-3xs),
+    focus-color:      var(--content-border-color-active),
     font:             font-1-sm,
   ),
   success: (background-color: var(--others-info-succes-lg), color: var(--others-info-succes-sg)),
@@ -36,7 +40,10 @@ $status: (
     error:   "&.status-error",
     info:    "&.status-info",
   ), (), (font: "&"));
-  display: inline-block;
+  @include flex.display(inline-flex);
+  @include flex.align-items(center);
+  @include flex.justify-content(center);
+  gap: var(--status-gap);
   box-sizing: border-box;
   min-width: var(--status-min-width);
   padding: var(--status-padding);
@@ -45,4 +52,25 @@ $status: (
   color: var(--status-color);
   text-align: center;
   white-space: nowrap;
+
+  // A status that is a link (href) or a button (htmlTag button): the badge itself, clickable
+  &:is(a, button) {
+    margin: 0;
+    border: 0;
+    text-decoration: none;
+    cursor: pointer;
+    &:focus-visible {
+      outline: 3px solid var(--status-focus-color);
+      outline-offset: 2px;
+    }
+  }
+
+  // The picto before the text (block picto), on the same line, in the color of the text
+  .status-picto {
+    @include flex.display(inline-flex);
+    @include flex.shrink(0);
+    .picto {
+      --picto-svg-color: var(--status-color);
+    }
+  }
 }

@@ -52,6 +52,17 @@ export default class ReloadTrigger extends abstractModule {
   }
 
   /**
+   * Anchor of a URL ("#title"), empty without anchor.
+   *
+   * @param {string|null} url
+   * @return {string}
+   */
+  static hash(url) {
+    const position = url ? url.indexOf("#") : -1;
+    return position === -1 ? "" : url.slice(position);
+  }
+
+  /**
    * Options of the page: the JSON of "data-reload-trigger-enabled" on the body, over the default values. An empty
    * attribute, "{}" or a JSON that cannot be read gives the default values.
    *
@@ -409,6 +420,15 @@ export default class ReloadTrigger extends abstractModule {
         return;
       }
 
+      // As the browser does: a new tab (Ctrl, Cmd) or a new window (Shift), the page does not change
+      if (event.ctrlKey || event.metaKey || event.shiftKey) {
+        window.open(reloadTriggerElement.request.url, "_blank");
+        return;
+      }
+
+      const hash = ReloadTrigger.hash(reloadTriggerElement.request.url);
+      reloadTriggerElement.response.hash = hash;
+      this.saveScroll(reloadTriggerElement);
       reloadTriggerElement.element.classList.add("load");
       let loadingOverlay = reloadTriggerElement.element.closest("*[data-loading-overlay]");
       if(loadingOverlay)
@@ -416,45 +436,31 @@ export default class ReloadTrigger extends abstractModule {
         loadingOverlay.classList.add("loading-overlay-view");
       }
 
-      if (event.ctrlKey) {
-        window.open(reloadTriggerElement.options.pathUrl, "_blank");
-      } else {
-        DomEventManager.dispatch("page::load");
-        await Config.getModule("PageTransition")?.transitionStart(reloadTriggerElement.options.transition);
-        await reloadTriggerElement.request.execute(reloadTriggerElement.response);
-        if(reloadTriggerElement.request.failure)
-        {
-          this.requestFailed(reloadTriggerElement.request.failure, reloadTriggerElement.element, true);
-          await Hook.run('reloadTrigger.click.after', {
-            event: event,
-            module: this,
-            reloadTriggerElement: reloadTriggerElement
-          });
-          return;
-        }
-        if(Config.getModule("PageTransition"))
-        {
-          await Config.getModule("PageTransition")?.transitionScroll(
-            reloadTriggerElement.options.autoScroll ? window : null,
-            reloadTriggerElement.options.scrollToElement,
-            reloadTriggerElement.options.scrollTopOffset
-          ).then(async () => {
-            DomEventManager.dispatch("page::init");
-            DomEventManager.dispatch("page::unload", {transition: true});
-            if (reloadTriggerElement.options.dispatch) {
-              DomEventManager.dispatch(reloadTriggerElement.options.dispatch, {});
-            }
-            await Hook.run('reloadTrigger.click.finish', {
-              event: event,
-              module: this,
-              reloadTriggerElement: reloadTriggerElement
-            });
-          });
-        }
-        else
-        {
+      DomEventManager.dispatch("page::load");
+      await Config.getModule("PageTransition")?.transitionStart(reloadTriggerElement.options.transition);
+      await reloadTriggerElement.request.execute(reloadTriggerElement.response);
+      if(reloadTriggerElement.request.failure)
+      {
+        this.requestFailed(reloadTriggerElement.request.failure, reloadTriggerElement.element, true);
+        await Hook.run('reloadTrigger.click.after', {
+          event: event,
+          module: this,
+          reloadTriggerElement: reloadTriggerElement
+        });
+        return;
+      }
+      if(Config.getModule("PageTransition"))
+      {
+        await Config.getModule("PageTransition")?.transitionScroll(
+          reloadTriggerElement.options.autoScroll ? window : null,
+          reloadTriggerElement.options.scrollToElement,
+          reloadTriggerElement.options.scrollTopOffset
+        ).then(async () => {
           DomEventManager.dispatch("page::init");
           DomEventManager.dispatch("page::unload", {transition: true});
+          if (hash && !reloadTriggerElement.options.scrollToElement) {
+            Config.getModule("PageTransition").scrollToAnchor(hash);
+          }
           if (reloadTriggerElement.options.dispatch) {
             DomEventManager.dispatch(reloadTriggerElement.options.dispatch, {});
           }
@@ -463,15 +469,41 @@ export default class ReloadTrigger extends abstractModule {
             module: this,
             reloadTriggerElement: reloadTriggerElement
           });
+        });
+      }
+      else
+      {
+        DomEventManager.dispatch("page::init");
+        DomEventManager.dispatch("page::unload", {transition: true});
+        if (reloadTriggerElement.options.dispatch) {
+          DomEventManager.dispatch(reloadTriggerElement.options.dispatch, {});
         }
-
-        await Hook.run('reloadTrigger.click.after', {
+        await Hook.run('reloadTrigger.click.finish', {
           event: event,
           module: this,
           reloadTriggerElement: reloadTriggerElement
         });
-
       }
+
+      await Hook.run('reloadTrigger.click.after', {
+        event: event,
+        module: this,
+        reloadTriggerElement: reloadTriggerElement
+      });
+    }
+  }
+
+  /**
+   * Keeps the position of the page in its entry of the history, before another page takes its place: the module PageBack
+   * comes back to it.
+   *
+   * @param {Object} reloadTriggerElement - The registered reload trigger element (with its `options`).
+   * @return {void}
+   */
+  saveScroll(reloadTriggerElement) {
+    if(reloadTriggerElement.options.pushHistory)
+    {
+      history.replaceState({...history.state, path: window.location.href, scroll: window.scrollY}, "");
     }
   }
 
@@ -554,6 +586,7 @@ export default class ReloadTrigger extends abstractModule {
         else if(formSuccess) {
           await Config.getModule("PageTransition")?.transitionStart(reloadTriggerElement.options.transition);
           setTimeout(async () => {
+            this.saveScroll(reloadTriggerElement);
             await reloadTriggerElement.response.executeResponse(responseDom);
             await Config.getModule("PageTransition")?.transitionScroll(
               reloadTriggerElement.options.autoScroll ? window : null,

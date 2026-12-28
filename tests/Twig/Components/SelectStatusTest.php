@@ -24,7 +24,8 @@ use Twig\Environment;
 /**
  * Austral:SelectStatus: the choices normalized (status neutral by default, the current one by current or currentValue),
  * editable only with a choice that changes the value; the markup read by select-status.js and confirm.js (menu button,
- * menu of menuitemradio, links or forms with the CSRF token, data-confirm), the current value only otherwise.
+ * menu of menuitemradio, links or forms with the CSRF token, data-confirm), the current value only otherwise; the
+ * current value as a link (href) with a text of its own (text), the button holding the arrow only.
  */
 final class SelectStatusTest extends KernelTestCase
 {
@@ -227,6 +228,39 @@ final class SelectStatusTest extends KernelTestCase
     self::assertSame('Cancel', trim($xpath->evaluate('string(//a[@href="/no"])')));
   }
 
+  public function testTheCurrentValueIsALinkWithATextOfItsOwn(): void
+  {
+    $xpath = $this->render('<twig:Austral:SelectStatus id="page-1-en" href="/pages/1/edit/en" text="EN" hrefLabel="English: edit" method="post" token="csrf-token" choices="{{ choices }}"/>', ['choices' => [
+      ['label' => 'Published', 'value' => 'published', 'status' => 'success', 'url' => '/pages/1/status/published', 'current' => true],
+      ['label' => 'Draft', 'value' => 'draft', 'status' => 'warning', 'url' => '/pages/1/status/draft'],
+    ]]);
+
+    $link = '//div[@id="page-1-en"]/a[@href="/pages/1/edit/en"]';
+    self::assertSame('English: edit', $this->attribute($xpath, $link, 'aria-label'));
+    $value = $link.'//*[contains(@class, "status-success")]';
+    self::assertSame('EN', trim($xpath->evaluate('string('.$value.')')), 'The text in the colors of the status.');
+    self::assertSame('Published', $this->attribute($xpath, $value, 'title'), 'The label of the status as title.');
+    $toggle = '//div[@id="page-1-en"]/button[@data-select-status-toggle]';
+    self::assertSame('Status: Published. Change the status', $this->attribute($xpath, $toggle, 'aria-label'));
+    self::assertSame(0, $xpath->query($toggle.'//*[contains(@class, "status-area")]')->length, 'The button holds the arrow only.');
+    self::assertSame(1, $xpath->query('//form[@action="/pages/1/status/draft"]/input[@name="_token"][@value="csrf-token"]')->length, 'The menu as without link.');
+    self::assertSame('Published', $this->text($xpath, '//ul[@id="page-1-en-menu"]//*[@aria-checked="true"]'), 'The labels in the menu.');
+  }
+
+  public function testALinkWithoutChoiceThatChangesTheValue(): void
+  {
+    $xpath = $this->render('<twig:Austral:SelectStatus id="page-1-fr" href="/pages/1/edit/fr" text="FR" choices="{{ choices }}"/>', ['choices' => [
+      ['label' => 'Draft', 'value' => 'draft', 'status' => 'warning', 'current' => true],
+    ]]);
+
+    self::assertSame(0, $xpath->query('//button | //ul')->length, 'No menu.');
+    self::assertSame('FR', trim($xpath->evaluate('string(//span[@id="page-1-fr"]/a[@href="/pages/1/edit/fr"]//*[contains(@class, "status-warning")])')));
+
+    $xpath = $this->render('<twig:Austral:SelectStatus id="page-1-de" href="/pages/1/edit/de" text="DE"/>', []);
+    self::assertSame('DE', trim($xpath->evaluate('string(//a[@href="/pages/1/edit/de"]//*[contains(@class, "status-neutral")])')), 'Without current choice: the text, neutral.');
+    self::assertSame(0, $xpath->query('//*[@title]')->length, 'No label to give as title.');
+  }
+
   /**
    * @param array<string, mixed> $context
    */
@@ -247,5 +281,25 @@ final class SelectStatusTest extends KernelTestCase
     self::assertInstanceOf(\DOMElement::class, $node, "No element {$query}.");
 
     return $node->hasAttribute($name) ? $node->getAttribute($name) : null;
+  }
+
+  /**
+   * text
+   * The text of an element without the one of its pictos (the title of an SVG).
+   *
+   * @param \DOMXPath $xpath
+   * @param string    $query
+   *
+   * @return string
+   */
+  private function text(\DOMXPath $xpath, string $query): string
+  {
+    $text = '';
+    foreach ($xpath->query($query.'//text()[not(ancestor::svg)]') ?: [] as $node)
+    {
+      $text .= $node->textContent;
+    }
+
+    return trim($text);
   }
 }

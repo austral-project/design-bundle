@@ -391,3 +391,43 @@ body {
     margin-bottom: 0
   }
 }
+
+// Docs pages, close to doc.austral.dev (the font of the design system is given by the theme of the docs,
+// .storybook/theme.js of the project): titles in semibold without border, inline code and blocks of code as in the
+// documentation.
+.sbdocs {
+  .sbdocs-title {
+    font-weight: 600;
+    letter-spacing: -.02em;
+  }
+  .sbdocs-h2,
+  .sbdocs-h3 {
+    border-bottom: 0;
+    font-weight: 600;
+  }
+  :not(pre) > code {
+    padding: .1em .35em;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: var(--color-2-10);
+    font-size: .875em;
+  }
+  .docblock-source {
+    border: 1px solid var(--content-border-color);
+    border-radius: var(--radius-md);
+    background: color-mix(in srgb, var(--color-2-10) 55%, var(--neutral-light));
+    box-shadow: none;
+  }
+}
+
+// Logo of the page Introduction: a fixed width, centered; inverted (black logo) in the dark theme of the toolbar
+.storybook-intro-logo {
+  display: block;
+  width: 32rem;
+  max-width: 100%;
+  height: auto;
+  margin: 2.4rem auto 0;
+  body.dark & {
+    filter: invert(1);
+  }
+}

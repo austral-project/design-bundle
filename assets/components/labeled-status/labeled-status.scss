@@ -1,0 +1,78 @@
+/*!
+ * This file is part of the Austral Design Bundle package.
+ *
+ * (c) Austral <support@austral.dev>
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+@use "./../../styles/config/font" as font;
+@use "./../../styles/mixin/global" as global;
+@use "./../../styles/mixin/flex" as flex;
+@use "./../../styles/mixin/declaration";
+
+// -------------------------------------------------------------------
+// Declaration of the labeled status (Austral:LabeledStatus): a frame in two parts, a label and a status
+// -------------------------------------------------------------------
+// Variables of the theme: --labeled-status-<property> (e.g. $labeled-status-default-border-color: var(--base-100);).
+// label-*: the part of the label (a link with href), separated from the status by a line (separator-color);
+// label-font: class of the font of the label (not a variable). The part of the status takes the rest of the width of
+// the frame.
+$labeled-status: (
+  default: (
+    gap:              var(--margin-3xs),
+    padding:          .2rem,
+    radius:           var(--radius-md),
+    border-color:     var(--content-border-color),
+    background-color: transparent,
+    separator-color:  var(--content-border-color),
+    label-padding:    0 .8rem,
+    label-min-width:  3.6rem,
+    label-color:      var(--base-400),
+    focus-color:      var(--content-border-color-active),
+    label-font:       font-1-sm,
+  ),
+);
+
+.labeled-status-area {
+  @include declaration.declaration(labeled-status, $labeled-status, (), (), (label-font: ".labeled-status-label"));
+  @include flex.display(inline-flex);
+  @include flex.align-items(stretch);
+  gap: var(--labeled-status-gap);
+  @include global.box-sizing(border-box);
+  max-width: 100%;
+  padding: var(--labeled-status-padding);
+  border: 1px solid var(--labeled-status-border-color);
+  @include global.radius(var(--labeled-status-radius));
+  background: var(--labeled-status-background-color);
+
+  // The label: a text or a link, a line between it and the status
+  .labeled-status-label {
+    @include flex.display(inline-flex);
+    @include flex.align-items(center);
+    @include flex.justify-content(center);
+    @include flex.shrink(0);
+    @include global.box-sizing(border-box);
+    min-width: var(--labeled-status-label-min-width);
+    padding: var(--labeled-status-label-padding);
+    border-right: 1px solid var(--labeled-status-separator-color);
+    color: var(--labeled-status-label-color);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  a.labeled-status-label {
+    @include global.radius(var(--labeled-status-radius));
+    &:focus-visible {
+      outline: 3px solid var(--labeled-status-focus-color);
+      outline-offset: 2px;
+    }
+  }
+
+  // The status: the rest of the frame
+  .labeled-status-value {
+    @include flex.display();
+    @include flex.align-items(center);
+    @include flex.grow(1);
+    min-width: 0;
+  }
+}

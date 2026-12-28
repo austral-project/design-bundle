@@ -85,3 +85,25 @@ export const ReadOnly = {
     `
   }),
 };
+
+// The current value is a link (href) shown with a text of its own (text, e.g. the code of a language), the button holds
+// the arrow only: the languages of an element in a list, each one in the colors of its status
+export const WithLink = {
+  render: () => ({
+    template: twig`
+      <div class="area-container area-storybook-demo section-theme-primary">
+        <div class="section-storybook-demo" style="display: flex; gap: 1rem; flex-wrap: wrap; min-height: 22rem;">
+          <twig:Austral:SelectStatus id="story-select-status-link-en" href="#" text="EN" hrefLabel="English: edit (Published)" choices="{{ [
+            {label: 'Published', value: 'published', status: 'success', url: '/demo/status/published', current: true},
+            {label: 'Draft', value: 'draft', status: 'warning', url: '/demo/status/draft'},
+          ] }}"/>
+          <twig:Austral:SelectStatus id="story-select-status-link-fr" href="#" text="FR" hrefLabel="French: edit (Draft)" choices="{{ [
+            {label: 'Published', value: 'published', status: 'success', url: '/demo/status/published'},
+            {label: 'Draft', value: 'draft', status: 'warning', url: '/demo/status/draft', current: true},
+          ] }}"/>
+          <twig:Austral:SelectStatus id="story-select-status-link-de" href="#" text="DE" hrefLabel="German: edit"/>
+        </div>
+      </div>
+    `
+  }),
+};

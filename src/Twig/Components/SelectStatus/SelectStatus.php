@@ -40,6 +40,14 @@ use Symfony\UX\TwigComponent\Attribute\PreMount;
  * neutral by default), confirm (false by default), current (false by default; also the choice whose value is
  * currentValue), class (added to the item of the choice).
  *
+ * The current value can be a link (href, e.g. the page of the element in a language): the link holds the value, the
+ * button the arrow only. text replaces the label of the current value (e.g. the code of a language in the colors of
+ * the status of the element in this language), the label staying the title of the value and the label of the button;
+ * without current choice, text is shown as a neutral value. hrefLabel: the accessible name of the link.
+ *
+ *   <twig:Austral:SelectStatus id="page-12-status-en" href="/pages/12/edit/en" text="EN" hrefLabel="English: edit"
+ *     method="post" token="{{ csrf_token('admin') }}" choices="{{ choices }}"/>
+ *
  * @author Matthieu Beurel <matthieu@austral.dev>
  */
 final class SelectStatus
@@ -108,6 +116,27 @@ final class SelectStatus
   public ?string $translationDomain = null;
 
   /**
+   * URL of the link of the current value, null: no link.
+   *
+   * @var string|null
+   */
+  public ?string $href = null;
+
+  /**
+   * Text of the current value in place of its label (escaped, not translated), null: its label.
+   *
+   * @var string|null
+   */
+  public ?string $text = null;
+
+  /**
+   * Accessible name of the link of the current value (aria-label), null: its text.
+   *
+   * @var string|null
+   */
+  public ?string $hrefLabel = null;
+
+  /**
    * @param array<string, mixed> $data
    *
    * @return array<string, mixed>
@@ -135,6 +164,12 @@ final class SelectStatus
       ->setAllowedTypes('token', ['null', 'string']);
     $resolver->setDefault('translationDomain', null)
       ->setAllowedTypes('translationDomain', ['null', 'string']);
+    foreach (['href', 'text', 'hrefLabel'] as $option)
+    {
+      $resolver->setDefault($option, null)
+        ->setAllowedTypes($option, ['null', 'string'])
+        ->setNormalizer($option, static fn (Options $options, ?string $value): ?string => '' === $value ? null : $value);
+    }
 
     $resolved = $resolver->resolve($data);
     $current = array_values(array_filter($resolved['choices'], static fn (array $choice): bool => $choice['current']))[0] ?? null;

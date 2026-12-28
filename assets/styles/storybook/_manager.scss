@@ -1,0 +1,96 @@
+/*!
+ * This file is part of the Austral Design Bundle package.
+ *
+ * (c) Austral <support@austral.dev>
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+
+// Interface of the Storybook (the manager: the sidebar and the toolbar), close to doc.austral.dev. Loaded by the
+// project of the Storybook as its own entry (link in managerHead), never by the design system: the manager has none of
+// its CSS variables, the colors are the values of the light theme, and of the dark theme under the class austral-dark
+// of the html (set by .storybook/manager.js of the project when the toolbar is in the dark theme). The colors of the manager itself are its theme
+// (.storybook/theme.js of the project); these rules change only what the theme cannot: the titles of the groups without
+// capitals, the current item as in the menu of the documentation, the brand (logo, name, version).
+//
+// The classes and attributes of the sidebar (sidebar-subheading, sidebar-item, data-selected) are those of Storybook 8:
+// check them when Storybook changes of major version.
+
+@use "../config/font-face";
+@use "../theme/colors/lightmode" as colors;
+@use "../theme/colors/darkmode" as dark;
+
+// The brand: brandTitle of the theme (logo, name, version)
+.austral-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: colors.$neutral-dark;
+  font: 600 15px/1 "Poppins", sans-serif;
+  img {
+    width: auto;
+    height: 20px;
+  }
+}
+.austral-brand-version {
+  padding: 3px 6px;
+  border-radius: 4px;
+  background: colors.$color-2-10;
+  color: colors.$base-500;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+// The titles of the groups (Guides, Components...): without capitals, in semibold, as in the documentation
+.sidebar-subheading {
+  color: colors.$neutral-dark !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  letter-spacing: normal !important;
+  text-transform: none !important;
+}
+
+// An item: rounded; the current one on the light color of the documentation, its text dark
+.sidebar-item {
+  border-radius: 6px;
+  &[data-selected="true"] {
+    background: colors.$color-2-10 !important;
+    font-weight: 500;
+    &,
+    * {
+      color: colors.$neutral-dark !important;
+    }
+    svg {
+      color: colors.$color-2-500 !important;
+    }
+  }
+}
+
+// The dark theme of the toolbar (class austral-dark on the html, manager.js): the same rules on the dark colors; the
+// logo (black) inverted
+.austral-dark {
+  .austral-brand {
+    color: dark.$neutral-dark;
+    img {
+      filter: invert(1);
+    }
+  }
+  .austral-brand-version {
+    background: dark.$color-2-100;
+    color: dark.$base-500;
+  }
+  .sidebar-subheading {
+    color: dark.$neutral-dark !important;
+  }
+  .sidebar-item[data-selected="true"] {
+    background: dark.$color-2-100 !important;
+    &,
+    * {
+      color: dark.$neutral-dark !important;
+    }
+    svg {
+      color: dark.$color-2-500 !important;
+    }
+  }
+}

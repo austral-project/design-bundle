@@ -6,5 +6,16 @@
  # For the full copyright and license information, please view the LICENSE
  # file that was distributed with this source code.
  #}
-{# Status: a badge in the colors of the status. Styles: assets/components/status. #}
-<span {{ attributes.defaults({class: 'status-area status-' ~ status}) }}>{{ value }}</span>
+{# Status: a badge in the colors of the status, its picto (block picto) before its text; a link (href) or a button
+ # (htmlTag button, type button by default). Styles: assets/components/status. #}
+{%- set pictoHtml -%}{%- block picto -%}{%- endblock -%}{%- endset -%}
+{%- set defaults = {class: 'status-area status-' ~ status} -%}
+{%- if htmlTag == 'a' -%}
+  {%- set defaults = defaults|merge({href: href}) -%}
+{%- elseif htmlTag == 'button' -%}
+  {%- set defaults = defaults|merge({type: 'button'}) -%}
+{%- endif -%}
+<{{ htmlTag }} {{ attributes.defaults(defaults) }}>
+  {%- if pictoHtml != '' -%}<span class="status-picto" aria-hidden="true">{{ pictoHtml }}</span>{%- endif -%}
+  {{- value -}}
+</{{ htmlTag }}>

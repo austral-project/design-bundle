@@ -7,7 +7,7 @@
  * file that was distributed with this source code.
  */
 
-import {abstractModule, DomEventManager, Hook, Debug, Request, Response, Config} from "@austral/design";
+import {abstractModule, DomEventManager, Hook, Debug, Request, Response, ResponseHook, Config} from "@austral/design";
 import ReloadTrigger from "./ReloadTrigger";
 
 /**
@@ -45,18 +45,48 @@ export default class PageBack extends abstractModule {
       });
       this.isInitialise = true;
 
+      // Address of the page shown: the one of the browser has already changed when the event popstate comes
+      this.location = new URL(window.location.href);
+      ResponseHook.register("response.refresh", () => {
+        this.location = new URL(window.location.href);
+      });
+
       DomEventManager.addListener("popstate", async (event) => {
+        const isAnchor = this.isAnchorChange();
+        this.location = new URL(window.location.href);
         // Without data-reload-trigger-enabled on the body, the pages are loaded by the browser
         if (!ReloadTrigger.isEnabled()) {
           return;
         }
+        // An anchor of the page shown (link of a summary, back button after it): the browser goes to it
+        if (isAnchor) {
+          return;
+        }
         // The first page visited has no state: its URL is the one of the browser, with its parameters
-        await this.back(event.state ? event.state.path : window.location.pathname + window.location.search);
+        await this.back(event.state ? event.state.path : window.location.pathname + window.location.search + window.location.hash, event.state?.scroll ?? null);
       }, window);
     }
   }
 
-  async back(path = null) {
+  /**
+   * Only the anchor of the address has changed since the page was shown.
+   *
+   * @return {boolean}
+   */
+  isAnchorChange() {
+    return this.location.pathname === window.location.pathname
+      && this.location.search === window.location.search
+      && this.location.hash !== window.location.hash;
+  }
+
+  /**
+   * Loads a page of the history.
+   *
+   * @param {string|null} path
+   * @param {number|null} scroll - Position of the page when it was left; without it, the anchor of the path is shown.
+   * @return {Promise<void>}
+   */
+  async back(path = null, scroll = null) {
     Debug.log("PageBack - Back");
 
     if(path) {
@@ -92,6 +122,7 @@ export default class PageBack extends abstractModule {
         true,
         reloadTriggerOptions["refresh"]["default"],
       );
+      response.hash = ReloadTrigger.hash(path);
 
       DomEventManager.dispatch("page::load");
       await Config.getModule("PageTransition")?.transitionStart(reloadTriggerOptions.transition);
@@ -112,6 +143,12 @@ export default class PageBack extends abstractModule {
       ).then(async () => {
         DomEventManager.dispatch("page::init");
         DomEventManager.dispatch("page::unload", {transition: true});
+        if (scroll !== null) {
+          setTimeout(() => window.scrollTo({top: scroll, behavior: "instant"}));
+        }
+        else if (response.hash) {
+          Config.getModule("PageTransition").scrollToAnchor(response.hash);
+        }
         if (reloadTriggerOptions.dispatch) {
           DomEventManager.dispatch(reloadTriggerOptions.dispatch, {});
         }

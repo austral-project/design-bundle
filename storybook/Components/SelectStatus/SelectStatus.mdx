@@ -21,6 +21,9 @@ The button of the current value opens the menu (<code>aria-haspopup="menu"</code
 ### The current value only
 <Canvas of={SelectStatus.ReadOnly} />
 
+### The current value is a link, with a text of its own
+<Canvas of={SelectStatus.WithLink} />
+
 ## Twig component
 
 ```twig
@@ -74,6 +77,21 @@ The button of the current value opens the menu (<code>aria-haspopup="menu"</code
       <td><code>translationDomain</code></td>
       <td><code>null</code></td>
       <td>the domain of the labels; <code>null</code>: the labels are already translated</td>
+    </tr>
+    <tr>
+      <td><code>href</code></td>
+      <td><code>null</code></td>
+      <td>the current value is a link to this URL (<code>a.select-status-link</code>), the button holds the arrow only</td>
+    </tr>
+    <tr>
+      <td><code>text</code></td>
+      <td><code>null</code></td>
+      <td>the text of the current value in place of its label (escaped, not translated), the label being its title; without current choice, a neutral value</td>
+    </tr>
+    <tr>
+      <td><code>hrefLabel</code></td>
+      <td><code>null</code></td>
+      <td>the accessible name of the link (<code>aria-label</code>), e.g. the language and the status</td>
     </tr>
   </tbody>
 </table>

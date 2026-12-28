@@ -1,0 +1,56 @@
+import { Canvas, Meta } from '@storybook/addon-docs';
+
+import * as LabeledStatus from './LabeledStatus.stories.js';
+
+<Meta of={LabeledStatus} title="Components/LabeledStatus"/>
+
+# Labeled status
+
+A frame in two parts (<code>Austral:LabeledStatus</code>): a short label and, next to it, the status of what it names:
+a <a href="/?path=/docs/components-status--documentation" target="_top">Status</a>, a <a href="/?path=/docs/components-selectstatus--documentation" target="_top">SelectStatus</a> or a Status button that does an action.
+
+## Examples
+
+<Canvas of={LabeledStatus.Default} />
+
+### The languages of an element
+<Canvas of={LabeledStatus.Languages} />
+
+## Twig component
+
+```twig
+<twig:Austral:LabeledStatus label="EN" href="/pages/12/edit/en" hrefLabel="English: Published, edit the translation" role="group" aria-label="English">
+  <twig:Austral:SelectStatus id="page-12-status-en" method="post" token="{{ csrf_token('admin') }}" choices="{{ choices }}"/>
+</twig:Austral:LabeledStatus>
+```
+
+<table>
+  <thead>
+    <tr>
+      <th>Prop</th>
+      <th>Default</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>label</code></td>
+      <td>required</td>
+      <td>the text of the label, escaped</td>
+    </tr>
+    <tr>
+      <td><code>href</code></td>
+      <td><code>null</code></td>
+      <td>the label is a link (<code>a.labeled-status-label</code>) to this URL, not checked: a URL of the site</td>
+    </tr>
+    <tr>
+      <td><code>hrefLabel</code></td>
+      <td><code>null</code></td>
+      <td>the accessible name of the link (<code>aria-label</code>), its text by default</td>
+    </tr>
+  </tbody>
+</table>
+
+Block <code>content</code>: the status, in <code>div.labeled-status-value</code>, which takes the rest of the width of the frame. The other attributes go to the frame: with several frames side by side, give each one <code>role="group"</code> and an <code>aria-label</code> (the name of what the label stands for), and give the link and the buttons of its status names that say it too.
+
+Styles: <code>assets/components/labeled-status</code>, variables <code>--labeled-status-*</code> (<code>$labeled-status-default-border-color</code>, <code>$labeled-status-default-label-min-width</code>…); <code>label-font</code>: class of the font of the label.

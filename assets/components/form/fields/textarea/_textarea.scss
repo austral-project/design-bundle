@@ -173,6 +173,9 @@ $code-mobile: (
     .field-content {
       padding-top: 1.2rem;
       padding-bottom: 1.2rem;
+      > label + .field {
+        padding-top: 1rem;
+      }
     }
     label {
       top:0;
@@ -192,6 +195,16 @@ $code-mobile: (
     .field-content,
     .field {
       min-width: 0;
+    }
+  }
+}
+.field-row.animate .field-container {
+  &.field-container-type-code {
+    .field-content {
+      padding-top: 3rem;
+      > label {
+        top: 0.5rem;
+      }
     }
   }
 }

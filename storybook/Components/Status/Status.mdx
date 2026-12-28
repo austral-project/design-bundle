@@ -12,10 +12,17 @@ A badge of status (<code>Austral:Status</code>): its text in the colors of the s
 
 <Canvas of={Status.Statuses} />
 
+### A link, a button, a picto
+<Canvas of={Status.LinksAndButtons} />
+
 ## Twig component
 
 ```twig
 <twig:Austral:Status status="success" value="Enabled"/>
+<twig:Austral:Status href="/pages/12/edit/en" status="success" value="EN" aria-label="English: edit"/>
+<twig:Austral:Status htmlTag="button" value="DE" aria-label="German: create the translation" data-confirm-url="/pages/12/translate/de">
+  <twig:block name="picto"><twig:Austral:Picto name="austral-picto/plus" size="sm"/></twig:block>
+</twig:Austral:Status>
 ```
 
 <table>
@@ -37,7 +44,19 @@ A badge of status (<code>Austral:Status</code>): its text in the colors of the s
       <td><code>''</code></td>
       <td>the text, escaped</td>
     </tr>
+    <tr>
+      <td><code>href</code></td>
+      <td><code>null</code></td>
+      <td>a link (<code>a</code>) to this URL, not checked: a URL of the site</td>
+    </tr>
+    <tr>
+      <td><code>htmlTag</code></td>
+      <td><code>span</code></td>
+      <td><code>span</code>, <code>button</code> (<code>type="button"</code> by default), <code>a</code> (with <code>href</code> only)</td>
+    </tr>
   </tbody>
 </table>
 
-Styles: <code>assets/components/status</code>, variables <code>--status-*</code> (<code>$status-success-background-color</code>…).
+Block <code>picto</code>: a picto before the text (<code>span.status-picto</code>, hidden from the screen readers). The other attributes (<code>aria-label</code>, <code>title</code>, <code>data-*</code>) are rendered as given: give an accessible name to a link or a button whose text is short (a code).
+
+Styles: <code>assets/components/status</code>, variables <code>--status-*</code> (<code>$status-success-background-color</code>…; <code>--status-gap</code> between the picto and the text, <code>--status-focus-color</code> the outline of a link or a button).

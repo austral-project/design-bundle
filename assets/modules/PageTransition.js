@@ -146,4 +146,24 @@ export default class PageTransition extends abstractModule {
     });
     return promise;
   }
+
+  /**
+   * Shows the element of an anchor, at its scroll-margin. To call once the page is initialized (event page::init): the
+   * components created before it can change the height of the page. Without element, the scroll does not change.
+   *
+   * @param {string} hash The anchor with its "#", encoded or not.
+   * @return {void}
+   */
+  scrollToAnchor(hash)
+  {
+    let id = hash.slice(1);
+    try {
+      id = decodeURIComponent(id);
+    } catch(error) {
+      Debug.log("PageTransition - Anchor not encoded", error);
+    }
+    if(id) {
+      setTimeout(() => document.getElementById(id)?.scrollIntoView({behavior: "instant"}), 50);
+    }
+  }
 }

@@ -106,6 +106,10 @@ the forms are those of the browser:
   by those of the new page (`["body"]` by default), `refreshElementsClass` those whose classes only are replaced
   (`["#header-area"]` by default). An empty attribute or `{}` gives the default values.
 
+The anchor of a link (`/page#title`) stays in the address and its element is shown, at its `scroll-margin`. The back button
+comes back to the position where the page was left. A link to an anchor of the page shown is left to the browser. Ctrl, Cmd or
+Shift + click opens the link in another tab or window.
+
 When the server cannot be reached or answers with an error 5xx, the page and the values typed stay, and a notification
 tells it to the user (`notification.network_error`, `notification.server_error`, domain `austral`, given by the template
 `@AustralDesign/components/notification/notifications.html.twig`).
@@ -383,3 +387,5 @@ MIT, see [LICENSE](LICENSE).
 ## Credits
 
 Created by [Matthieu Beurel](https://www.mbeurel.com). Sponsored by [Yipikai Studio](https://yipikai.studio).
+
+Austral V4 is designed and maintained by Matthieu Beurel. Parts of the code, tests and documentation were written with the assistance of Claude (Anthropic); every change is reviewed by the maintainer.

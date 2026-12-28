@@ -74,6 +74,7 @@ final class ContainerTest extends TestCase
     self::COMPONENT_NAMESPACE.'Form\\Label' => ['Austral:Form:Label', '@AustralDesign/components/form/label.html.twig'],
     self::COMPONENT_NAMESPACE.'Form\\Row' => ['Austral:Form:Row', '@AustralDesign/components/form/row.html.twig'],
     self::COMPONENT_NAMESPACE.'Headband\\Headband' => ['Austral:Headband', '@AustralDesign/components/headband/headband.html.twig'],
+    self::COMPONENT_NAMESPACE.'LabeledStatus\\LabeledStatus' => ['Austral:LabeledStatus', '@AustralDesign/components/labeled-status/labeled-status.html.twig'],
     self::COMPONENT_NAMESPACE.'List\\ListView' => ['Austral:List', '@AustralDesign/components/list/list.html.twig'],
     self::COMPONENT_NAMESPACE.'Modal\\Modal' => ['Austral:Modal', '@AustralDesign/components/modal/modal.html.twig'],
     self::COMPONENT_NAMESPACE.'Navigation\\Navigation' => ['Austral:Navigation', '@AustralDesign/components/navigation/navigation.html.twig'],
