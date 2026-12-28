@@ -29,6 +29,9 @@ select_status:
     title:                                      Changer le statut ?
     text:                                       "Le statut deviendra « %status% »."
 
+breadcrumb:
+  entitled:                                     Fil d'Ariane
+
 navigation:
   toggle:                                       "Sous-menu « %entitled% »"
 

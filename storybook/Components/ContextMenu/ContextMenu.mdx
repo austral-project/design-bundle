@@ -21,7 +21,9 @@ The context menu of the page (<code>#contextmenu-page</code>, a <a href="/?path=
 </template>
 ```
 
-The right click copies the content of the template into the menu and opens it at the cursor; the default menu of the browser is not shown.
+The right click copies the content of the template into the menu and opens it at the cursor; the default menu of the browser is not shown. The selector can also be any element whose content is copied: a row of a list with actions opens the menu of its actions (`#<id of the row>-actions`, the toast of the button at the end of the row).
+
+The menu of the browser stays on a link, a field, a selected text, and with a key Ctrl, Shift, Alt or Cmd (open a link in a new tab, copy a text...). A click on a link or a button of the menu closes it, after its action.
 
 ## JavaScript
 

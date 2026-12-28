@@ -29,6 +29,9 @@ select_status:
     title:                                      Change the status?
     text:                                       "The status will become “%status%”."
 
+breadcrumb:
+  entitled:                                     Breadcrumb
+
 navigation:
   toggle:                                       "Sub menu of “%entitled%”"
 

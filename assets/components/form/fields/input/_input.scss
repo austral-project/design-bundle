@@ -25,7 +25,7 @@ $input: (
   default: (
     background-color:       var(--section-neutral-light),
     border-size:            1px,
-    border-color:           var(--base-200),
+    border-color:           var(--base-400),
     radius:                 var(--radius-lg),
     height:                 4.8rem,
     padding:                1.2rem,
@@ -58,11 +58,11 @@ $input: (
   ),
   hover: (
     background-color:       var(--others-info-highlight-lg),
-    border-color:           var(--section-color-2-lg),
+    border-color:           var(--base-400),
   ),
   focus: (
     background-color:       var(--others-info-highlight-lg),
-    border-color:           var(--section-color-2-lg),
+    border-color:           var(--base-400),
     outline-color:          var(--section-highlight-color),
     outline-internal-color: var(--section-neutral-light),
   ),

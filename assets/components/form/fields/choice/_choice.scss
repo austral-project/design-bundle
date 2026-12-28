@@ -23,7 +23,7 @@
 $choice: (
   default: (
     background-color: var(--section-neutral-light),
-    border-color:     var(--base-200),
+    border-color:     var(--base-400),
     border-size:      1px,
     radius:           var(--radius-lg),
     size:             2.4rem,
@@ -35,11 +35,11 @@ $choice: (
   ),
   hover: (
     background-color: var(--others-info-highlight-lg),
-    border-color:     var(--section-color-2-lg),
+    border-color:     var(--base-400),
   ),
   focus: (
     background-color: var(--others-info-highlight-lg),
-    border-color:     var(--section-color-2-lg),
+    border-color:     var(--base-400),
   ),
   disable: (
     background-color: var(--base-50),
@@ -98,9 +98,9 @@ $choice-item: map.remove($choice, default, checked);
 $toggle: (
   default: (
     background-color: var(--section-neutral-light),
-    border-color:     var(--base-200),
+    border-color:     var(--base-400),
     border-size:      1px,
-    indicator-color:  var(--base-200),
+    indicator-color:  var(--base-400),
     indicator-size:   2rem,
   ),
   error: (
@@ -111,8 +111,8 @@ $toggle: (
   // No hover state: on hover, only the indicator grows (below)
   focus: (
     background-color: var(--others-info-highlight-lg),
-    border-color:     var(--section-color-2-lg),
-    indicator-color:  var(--section-color-2-lg),
+    border-color:     var(--base-400),
+    indicator-color:  var(--base-400),
   ),
   disable: (
     background-color: var(--base-50),

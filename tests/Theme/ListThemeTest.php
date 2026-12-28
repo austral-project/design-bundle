@@ -368,6 +368,31 @@ final class ListThemeTest extends KernelTestCase
     self::assertSame('', trim($xpath->evaluate('string(//td[@id="articles-category-1"])')), 'An unknown current value: nothing.');
   }
 
+  /**
+   * A row with actions: a right click opens the menu of its actions (data-context-menu, the toast of its group,
+   * component context-menu), on the tr of the layout table and on the content of the row of the layout list; a row
+   * without actions has none.
+   */
+  public function testARowWithActionsOpensThemInTheContextMenu(): void
+  {
+    $rows = [
+      self::row('1', [self::cell('title', 'Hello')], ['actions' => [self::action('edit', ['url' => '/edit/1'])]]),
+      self::row('2', [self::cell('title', 'Bye', ['id' => 'articles-title-2'])]),
+    ];
+
+    $xpath = $this->render(self::view(['rows' => $rows, 'has_row_actions' => true]));
+    self::assertSame('#articles-row-1-actions', $this->attribute($xpath, '//tr[@id="articles-row-1"]', 'data-context-menu'));
+    self::assertSame(1, $xpath->query('//tr[@id="articles-row-1"]//div[@id="articles-row-1-actions"]//a[@href="/edit/1"]')->length, 'The menu copied: the actions of the button of the row.');
+    self::assertNull($this->attribute($xpath, '//tr[@id="articles-row-2"]', 'data-context-menu'), 'No action: no context menu.');
+    self::assertSame(1, $xpath->query('//a[@href="/edit/1"]')->length, 'The actions are rendered once (the menu is copied by the component).');
+
+    $xpath = $this->render(self::view(['layout' => 'list', 'rows' => $rows]));
+    self::assertSame('#articles-row-1-actions', $this->attribute($xpath, '//li[@id="articles-row-1"]/div[@class="austral-list-row-content"]', 'data-context-menu'));
+    self::assertNull($this->attribute($xpath, '//li[@id="articles-row-1"]', 'data-context-menu'), 'On the content of the row, not on the li of its children.');
+    self::assertSame(1, $xpath->query('//li[@id="articles-row-1"]//div[@id="articles-row-1-actions"]')->length);
+    self::assertNull($this->attribute($xpath, '//li[@id="articles-row-2"]/div[@class="austral-list-row-content"]', 'data-context-menu'));
+  }
+
   public function testTheListLayoutWithChildren(): void
   {
     $child = self::row('2', [self::cell('title', 'Child', ['id' => 'articles-title-2'])], ['depth' => 1]);

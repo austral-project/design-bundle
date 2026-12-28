@@ -52,6 +52,7 @@ $select-status: (
   gap: var(--select-status-gap);
   position: relative;
   max-width: 100%;
+  flex: 1;
 
   .select-status-picto {
     @include flex.shrink(0);
@@ -61,11 +62,12 @@ $select-status: (
   .select-status-toggle {
     @include flex.display(inline-flex);
     @include flex.align-items(center);
+    @include global.radius(var(--select-status-toggle-radius));
     gap: var(--select-status-gap);
+    flex: 1;
     margin: 0;
     padding: var(--select-status-toggle-padding);
     border: 0;
-    @include global.radius(var(--select-status-toggle-radius));
     background: transparent;
     color: inherit;
     font: inherit;

@@ -20,7 +20,7 @@
 // which reads first the variable of the theme --form-<type>-<property>[-<state>], then the value of the declaration.
 //
 //   $textarea: (
-//     default: (background-color: var(--section-neutral-light), border-color: var(--base-200), ...),
+//     default: (background-color: var(--section-neutral-light), border-color: var(--base-400), ...),
 //     hover:   (background-color: var(--others-info-highlight-lg), ...),
 //   );
 //   @include field-declaration(textarea, "&.field-row-textarea", $textarea);

@@ -9,6 +9,7 @@
 {# Status: a badge in the colors of the status, its picto (block picto) before its text; a link (href) or a button
  # (htmlTag button, type button by default). Styles: assets/components/status. #}
 {%- set pictoHtml -%}{%- block picto -%}{%- endblock -%}{%- endset -%}
+{%- set pictoRightHtml -%}{%- block pictoRight -%}{%- endblock -%}{%- endset -%}
 {%- set defaults = {class: 'status-area status-' ~ status} -%}
 {%- if htmlTag == 'a' -%}
   {%- set defaults = defaults|merge({href: href}) -%}
@@ -18,4 +19,5 @@
 <{{ htmlTag }} {{ attributes.defaults(defaults) }}>
   {%- if pictoHtml != '' -%}<span class="status-picto" aria-hidden="true">{{ pictoHtml }}</span>{%- endif -%}
   {{- value -}}
+  {%- if pictoRightHtml != '' -%}<span class="status-picto right" aria-hidden="true">{{ pictoRightHtml }}</span>{%- endif -%}
 </{{ htmlTag }}>

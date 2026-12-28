@@ -21,12 +21,12 @@
 $labeled-status: (
   default: (
     gap:              var(--margin-3xs),
-    padding:          .2rem,
+    padding:          0.2rem var(--margin-3xs),
     radius:           var(--radius-md),
     border-color:     var(--content-border-color),
-    background-color: transparent,
+    background-color: var(--neutral-light),
     separator-color:  var(--content-border-color),
-    label-padding:    0 .8rem,
+    label-padding:    0 1rem 0 0.8rem,
     label-min-width:  3.6rem,
     label-color:      var(--base-400),
     focus-color:      var(--content-border-color-active),
@@ -61,7 +61,7 @@ $labeled-status: (
     white-space: nowrap;
   }
   a.labeled-status-label {
-    @include global.radius(var(--labeled-status-radius));
+    @include global.radius(0);
     &:focus-visible {
       outline: 3px solid var(--labeled-status-focus-color);
       outline-offset: 2px;

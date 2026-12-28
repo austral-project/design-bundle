@@ -1,4 +1,4 @@
-<nav class="breadcrumb-container {{ class|default }}">
+<nav class="breadcrumb-container {{ class|default }}" aria-label="{{ 'breadcrumb.entitled'|trans({}, 'austral') }}">
   <ul class="items-list">
     {%- for item in items -%}
       <li class="item-content {{ loop.last ? 'is-active' }}">

@@ -29,7 +29,7 @@ $upload: (
   default: (
     background-color:          var(--section-neutral-light),
     border-size:               1px,
-    border-color:              var(--base-200),
+    border-color:              var(--base-400),
     radius:                    var(--radius-lg),
     height:                    25rem,
     padding:                   1.2rem,
@@ -61,11 +61,11 @@ $upload: (
   ),
   hover: (
     background-color:          var(--others-info-highlight-lg),
-    border-color:              var(--section-color-2-lg),
+    border-color:              var(--base-400),
   ),
   focus: (
     background-color:          var(--others-info-highlight-lg),
-    border-color:              var(--section-color-2-lg),
+    border-color:              var(--base-400),
     outline-color:             var(--section-highlight-color),
   ),
   disable: (

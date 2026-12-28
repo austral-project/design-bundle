@@ -14,10 +14,14 @@ import { DomEventManager, utils } from "@austral/design";
  * #contextmenu-page, created on first use, filled with a copy of a template and positioned at the cursor.
  *
  * Opened from JavaScript (initTemplate() then open()), or by a right click in an element with the selector of its
- * template:
+ * template: a <template>, or any element whose content is copied (e.g. the menu of the actions of a row of a list,
+ * #<id of the row>-actions):
  *
  *   <tr data-context-menu="#row-12-actions">…</tr>
  *   <template id="row-12-actions">…</template>
+ *
+ * The menu of the browser stays on a link, a field, a selected text, and with a key Ctrl, Shift, Alt or Cmd (open a
+ * link in a new tab, copy...). A click on a link or a button of the menu closes it, after its action.
  */
 class ContextMenu {
 
@@ -31,6 +35,12 @@ class ContextMenu {
       this.contextMenu.id = "contextmenu-page";
       this.contextMenu.classList.add('toast-container');
       this.initPosition();
+      // An action of the menu closes it, once its own listeners have run (a form is sent by the click)
+      this.contextMenu.addEventListener("click", (event) => {
+        if (event.target instanceof Element && event.target.closest("a[href], button")) {
+          window.setTimeout(() => this.close(), 0);
+        }
+      });
       document.body.append(this.contextMenu);
     }
     return this.contextMenu;
@@ -99,12 +109,29 @@ class ContextMenu {
 
 export const contextMenu = new ContextMenu();
 
-// Right click in an element [data-context-menu]: its template in the menu, at the cursor. The default menu of the
-// browser is prevented, so the module Page does not close the menu it opens.
+/**
+ * True when the right click keeps the menu of the browser: on a link, a field or a selected text, or with a key.
+ *
+ * @param {MouseEvent} event
+ * @return {boolean}
+ */
+const keepsBrowserMenu = (event) => {
+  if (event.ctrlKey || event.shiftKey || event.altKey || event.metaKey) {
+    return true;
+  }
+  if (event.target instanceof Element && event.target.closest("a[href], input, textarea, select, [contenteditable]")) {
+    return true;
+  }
+  const selection = window.getSelection();
+  return selection !== null && !selection.isCollapsed && selection.toString().trim() !== "";
+};
+
+// Right click in an element [data-context-menu]: its template (or the content of the element) in the menu, at the
+// cursor. The default menu of the browser is prevented, so the module Page does not close the menu it opens.
 DomEventManager.addListener("contextmenu", (event) => {
   const trigger = event.target instanceof Element ? event.target.closest("[data-context-menu]") : null;
   const template = trigger ? document.querySelector(trigger.getAttribute("data-context-menu")) : null;
-  if (!(template instanceof HTMLTemplateElement)) {
+  if (!(template instanceof HTMLElement) || keepsBrowserMenu(event)) {
     return;
   }
   event.preventDefault();

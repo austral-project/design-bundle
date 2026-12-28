@@ -211,14 +211,15 @@ $color-7-md: $color-7-400;
 $color-7-sg: $color-7-600;
 
 // Information colors: steps of the scales color-3 to color-7 (lg: the lightest color of 3.1, md: the 90 of 3.1,
-// sg: the 100 of 3.1). In darkmode, the same steps of the reversed scales.
+// sg: the 100 of 3.1; 700 for succes and warning, whose 100 is not readable enough on lg). In darkmode, the lg and the
+// md are the same steps of the reversed scales, and the sg of every color is the step 500.
 $others-info-succes-lg: $color-3-10;
 $others-info-succes-md: $color-3-400;
-$others-info-succes-sg: $color-3-500;
+$others-info-succes-sg: $color-3-700;
 
 $others-info-warning-lg: $color-4-10;
 $others-info-warning-md: $color-4-400;
-$others-info-warning-sg: $color-4-500;
+$others-info-warning-sg: $color-4-700;
 
 $others-info-error-lg: $color-5-10;
 $others-info-error-md: $color-5-400;

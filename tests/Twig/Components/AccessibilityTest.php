@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace Austral\DesignBundle\Tests\Twig\Components;
 
 use Austral\DesignBundle\Tests\Fixtures\DesignKernel;
+use Austral\DesignBundle\Twig\Components\Breadcrumb\Breadcrumb;
 use Austral\DesignBundle\Twig\Components\Picto\Picto;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -26,10 +27,12 @@ use Twig\Environment;
  * Austral Accessibility Test.
  *
  * The accessible name of the buttons without visible text is their entitled, translated: the pictos are decorative
- * (aria-hidden), so the title of their SVG (cross, trash...) is never read.
+ * (aria-hidden), so the title of their SVG (cross, trash...) is never read. The breadcrumb has a name
+ * too, among the navigations of the page.
  *
  * @author Matthieu Beurel <matthieu@austral.dev>
  */
+#[CoversClass(Breadcrumb::class)]
 #[CoversClass(Picto::class)]
 final class AccessibilityTest extends KernelTestCase
 {
@@ -128,6 +131,20 @@ final class AccessibilityTest extends KernelTestCase
     self::assertSame('true', $this->render('<twig:Austral:Picto name="austral-picto/lock"/>')->evaluate($hidden));
     self::assertSame('', $this->render('<twig:Austral:Picto name="austral-picto/lock" role="img" aria-label="Protected"/>')->evaluate($hidden), 'A picto with a name is read.');
     self::assertSame('', $this->render('<twig:Austral:Picto name="austral-picto/lock" aria-hidden="{{ false }}"/>')->evaluate($hidden), 'The attribute given is kept.');
+  }
+
+  /**
+   * testTheBreadcrumbHasAName
+   *
+   * @return void
+   */
+  public function testTheBreadcrumbHasAName(): void
+  {
+    foreach (['en' => 'Breadcrumb', 'fr' => 'Fil d\'Ariane'] as $locale => $name)
+    {
+      $xpath = $this->render('<twig:Austral:Breadcrumb items="{{ [{entitled: \'Home\', url: \'/\'}, {entitled: \'Recipes\', url: \'/recipes\'}] }}"/>', $locale);
+      self::assertSame($name, $xpath->evaluate('string(//nav/@aria-label)'));
+    }
   }
 
   /**

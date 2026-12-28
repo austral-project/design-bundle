@@ -75,9 +75,11 @@
   </th>
 {%- endblock austral_list_header -%}
 
-{# Children are rendered as the next rows, with the class austral-list-row--depth-{depth} #}
+{# Children are rendered as the next rows, with the class austral-list-row--depth-{depth}.
+ # A row with actions: a right click opens its actions in the context menu (data-context-menu: the menu of its group,
+ # #<id of the row>-actions, component context-menu), as the button at the end of the row. #}
 {%- block austral_list_table_row -%}
-  <tr id="{{ row.id }}" class="{{ block('austral_list_row_class') }}"{% with {attr: row.attr|merge(row.url ? {"data-reload-trigger":"", "data-reload-trigger-options":{"pathUrl": row.url}} : {})} only %}{{ block('austral_list_attributes') }}{% endwith %}>
+  <tr id="{{ row.id }}" class="{{ block('austral_list_row_class') }}"{% with {attr: row.attr|merge(row.url ? {"data-reload-trigger":"", "data-reload-trigger-options":{"pathUrl": row.url}} : {})|merge(row.actions ? {'data-context-menu': '#' ~ row.id ~ '-actions'} : {})} only %}{{ block('austral_list_attributes') }}{% endwith %}>
     {%- for cell in row.cells -%}
       <td id="{{ cell.id }}" class="{{ block('austral_list_cell_class') }}"{% with {attr: cell.attr} only %}{{ block('austral_list_attributes') }}{% endwith %}>
         {{- block('austral_list_cell') -}}
@@ -134,14 +136,16 @@
  # Its children: ol#<id of the row>-children, closed (component toggle), opened and closed by the button at the left of
  # the content (an Austral:Button, picto simply-down); a row without children keeps the place of the button. In a tree
  # (data-sortable-group), a row without children renders an empty ol (no toggle): its children, once an element is
- # dropped into the row. #}
+ # dropped into the row.
+ # A row with actions: a right click on its content opens its actions in the context menu (data-context-menu: the menu
+ # of its group, #<id of the row>-actions, component context-menu), as the button at the end of the row. #}
 {%- block austral_list_list_row -%}
   {%- set list_body_attr = list_body_attr|default(list.body_attr ?? {}) -%}
   {%- set list_is_tree = list_is_tree|default((list_body_attr['data-sortable-group'] ?? null) is not null) -%}
   {%- set list_has_toggle = list_has_toggle|default(list_is_tree or list.rows|filter(list_row => list_row.children)|length > 0) -%}
   {%- set children_id = row.id ~ '-children' -%}
   <li id="{{ row.id }}" class="{{ block('austral_list_row_class') }}"{% with {attr: row.attr} only %}{{ block('austral_list_attributes') }}{% endwith %}>
-    <div class="austral-list-row-content"{% with {attr: row.url ? {"data-reload-trigger":"", "data-reload-trigger-options":{"pathUrl": row.url}} : {}} only %}{{ block('austral_list_attributes') }}{% endwith %}>
+    <div class="austral-list-row-content"{% with {attr: (row.url ? {"data-reload-trigger":"", "data-reload-trigger-options":{"pathUrl": row.url}} : {})|merge(row.actions ? {'data-context-menu': '#' ~ row.id ~ '-actions'} : {})} only %}{{ block('austral_list_attributes') }}{% endwith %}>
       {%- if list_has_toggle -%}
         <div class="austral-list-row-toggle">
           {%- if row.children -%}
