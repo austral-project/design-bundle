@@ -35,7 +35,36 @@ export default class Textarea extends abstractField {
   create(element) {
     super.create(element);
     autosize(this.element);
+    this.watchWidth();
     this.initialValue = this.element.value;
+  }
+
+  /**
+   * watchWidth
+   * The height of autosize is measured on the width of the field: measured again when this width changes (a field
+   * in a hidden frame or modal measured at a few pixels wide, then shown: Firefox gave it the height of one word by
+   * line). The width only: the height that autosize sets does not start it again.
+   *
+   * @return {void}
+   */
+  watchWidth() {
+    if (typeof ResizeObserver === "undefined") {
+      return;
+    }
+    let width = this.element.offsetWidth;
+    this.resizeObserver = new ResizeObserver(() => {
+      const current = this.element.offsetWidth;
+      if (current !== width) {
+        width = current;
+        autosize.update(this.element);
+      }
+    });
+    this.resizeObserver.observe(this.element);
+  }
+
+  destroy() {
+    this.resizeObserver?.disconnect();
+    super.destroy();
   }
 }
 DomEventManager.addListener("component::initialize", () => {

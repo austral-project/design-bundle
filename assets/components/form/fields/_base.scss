@@ -204,7 +204,10 @@
     }
 
     .picto {
-      display:block;
+      @include flex.display();
+      @include flex.justify-content(center);
+      @include flex.align-items(center);
+      @include flex.align-content(center);
       height: 1.4rem;
       width: 1.4rem;
     }

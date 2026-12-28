@@ -188,3 +188,19 @@ export const Values = {
     `
   }),
 };
+
+export const Texts = {
+  render: () => ({
+    template: twig`
+      <div class="area-container area-storybook-demo section-theme-primary">
+        <div class="section-storybook-demo">
+          <twig:Austral:Tiles size="lg" theme="outline" tiles="{{ [
+            {entitled: 'Users', url: '#', picto: 'austral-picto/user', text: 'The accounts, their groups and their rights.'},
+            {entitled: 'Search', url: '#', picto: 'austral-picto/search', text: 'Finds a page from a word of its title or of its text, in every language of the site.'},
+            {entitled: 'Trash', url: '#', picto: 'austral-picto/trash'},
+          ] }}"/>
+        </div>
+      </div>
+    `
+  }),
+};

@@ -130,6 +130,21 @@ form:
       max_size:                                 "The file is %size%, the maximum size is %limit%"
       dimension_min:                            "The picture is %dimension% px, the minimum is %limit% px"
       dimension_max:                            "The picture is %dimension% px, the maximum is %limit% px"
+    validate:                                   Validate
+    cropper:
+      tabs:                                     Crop formats
+      area:                                     "Crop area: the arrow keys move the picture, + and - zoom"
+      tools:                                    Cropping tools
+      zoom_in:                                  Zoom in
+      zoom_out:                                 Zoom out
+      reset:                                    Reset
+      ratios:                                   Proportions
+      free:                                     Free
+      original:                                 Original
+      croppings:                                Croppings
+      cropped:                                  "%name%: cropped, edit"
+      not_cropped:                              "%name%: not cropped, crop"
+      crop:                                     Crop
   code:
     leave:                                      Press Escape, then Tab, to leave the editor.
   wysiwyg:

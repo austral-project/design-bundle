@@ -47,6 +47,11 @@ class Upload extends BaseField
   public const array PICTURE_EXTENSIONS = ['avif', 'bmp', 'gif', 'jpeg', 'jpg', 'png', 'svg', 'webp'];
 
   /**
+   * Extensions of the pictures that are not cropped (a vector picture has no natural size to crop).
+   */
+  public const array CROPPER_EXCLUDED_EXTENSIONS = ['svg'];
+
+  /**
    * Options of the upload read by upload.js (data-upload-file-options).
    *
    * @var array<string, mixed>
@@ -65,6 +70,19 @@ class Upload extends BaseField
    * file that is not a picture; null without path "view" (no preview).
    */
   public ?string $previewPath = null;
+
+  /**
+   * Croppers of the field (widget "cropper" of the UploadField), in their order: their tabs in the modal.
+   *
+   * @var list<array{key: string, name: string, picto: string|null, aspect_ratio: float|null}>
+   */
+  public array $croppers = [];
+
+  /**
+   * Picture cropped in the modal: the original of the current file, null when the field has no cropper or when the
+   * file is not a picture that can be cropped.
+   */
+  public ?string $cropperImage = null;
 
   public string $uploadContainerId = '';
 
@@ -137,6 +155,8 @@ class Upload extends BaseField
       default => null,
     };
     $this->previewPath = $this->previewPath();
+    $this->croppers = $this->croppers($widget['cropper'] ?? []);
+    $this->cropperImage = $this->cropperImage();
     $this->uploadOptions = [
       'max-size' => $widget['max_size'] ?? null,
       'mime-types' => $widget['mime_types'] ?? [],
@@ -145,6 +165,7 @@ class Upload extends BaseField
       'input-file' => "#{$this->id}",
       'fieldname' => $this->fieldname,
       'cropper' => $widget['cropper'] ?? [],
+      'cropper-image' => $this->cropperImage,
       'file-path' => $this->previewPath,
       'mime-type-icons' => '/'.self::MIME_TYPE_ICONS,
       'delete-field-element' => $this->deletable ? "#{$this->id}DeleteFile" : null,
@@ -171,6 +192,74 @@ class Upload extends BaseField
     $name = $file['reel_filename'] ?? null;
 
     return (\is_string($name) && '' !== $name) || $paths ? $file : null;
+  }
+
+  /**
+   * The croppers of the field, in their order: those with a key (UploadField of form-bundle), the others ignored. The
+   * name is a label or a key of translation (domain austral), the key by default.
+   *
+   * @param mixed $croppers
+   *
+   * @return list<array{key: string, name: string, picto: string|null, aspect_ratio: float|null}>
+   */
+  private function croppers(mixed $croppers): array
+  {
+    if (!\is_array($croppers))
+    {
+      return [];
+    }
+    $list = [];
+    foreach ($croppers as $cropper)
+    {
+      if (!\is_array($cropper))
+      {
+        continue;
+      }
+      $key = $cropper['key'] ?? null;
+      if (!\is_string($key) || '' === $key)
+      {
+        continue;
+      }
+      $name = $cropper['name'] ?? null;
+      $picto = $cropper['picto'] ?? null;
+      $aspectRatio = $cropper['aspect_ratio'] ?? null;
+      $list[] = [
+        'key' => $key,
+        'name' => \is_string($name) && '' !== $name ? $name : $key,
+        'picto' => \is_string($picto) && '' !== $picto ? $picto : null,
+        'aspect_ratio' => is_numeric($aspectRatio) && (float) $aspectRatio > 0 ? (float) $aspectRatio : null,
+      ];
+    }
+
+    return $list;
+  }
+
+  /**
+   * Picture cropped in the modal: the path "original" of the current file (the path "view" is a thumbnail, and the
+   * cropping is computed on the natural size of the picture shown), when the field has croppers and the file is a
+   * picture that can be cropped; null otherwise.
+   *
+   * @return string|null
+   */
+  private function cropperImage(): ?string
+  {
+    $original = $this->file['path']['original'] ?? null;
+    if (!$this->croppers || !\is_string($original) || '' === $original)
+    {
+      return null;
+    }
+    $extension = $this->file['infos']['extension'] ?? null;
+    if (!\is_string($extension) || '' === $extension)
+    {
+      $extension = pathinfo((string) parse_url($original, \PHP_URL_PATH), \PATHINFO_EXTENSION);
+    }
+    $mimeType = $this->file['infos']['mime_type'] ?? null;
+    if ('image/svg+xml' === $mimeType || \in_array(strtolower($extension), self::CROPPER_EXCLUDED_EXTENSIONS, true))
+    {
+      return null;
+    }
+
+    return $this->isPicture($extension) ? $original : null;
   }
 
   /**

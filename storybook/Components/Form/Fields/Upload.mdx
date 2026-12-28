@@ -30,6 +30,16 @@ zone). In the admin, the form theme gives the fields of the modal of the field (
 entity-file-bundle: name of the file, alternative text of a picture).
 <Canvas of={Upload.WithModalFields} />
 
+### With croppers
+With croppers (<code>widget.cropper</code>), the cropping of the picture takes the place of its preview in the modal:
+a tab by cropper (its picto and its name), the zone of cropping, zoom and reset. A cropper with a ratio keeps it; a
+cropper without ratio is free by default, or takes a proportion (Original, 1:1, 2:3, 3:4, 16:9). Open the modal with
+the button "Edit" (hover the zone).
+Under the preview, a card by cropper (a button) with its name under it: the result of its cropping in thumbnail (in the
+input <code>cropperData</code>, or made in the modal before the save), a frame "Crop" at the ratio of the cropper
+otherwise; a click opens the modal on the tab of its cropper. Here, "Desktop" is cropped and "Mobile" is not.
+<Canvas of={Upload.WithCroppers} />
+
 ### With error
 <Canvas of={Upload.WithError} />
 
@@ -223,6 +233,22 @@ $mapper->add(Field\UploadField::create('image', [
 - classes of the zone: `is-dragover`, `loader`, `has-error`, `edit` (there is a file);
 - several files dropped on an upload of a collection with one template: an entry is added for each other file;
 - the event `component::upload.change` with `{file}` on the zone gives it a file.
+
+`cropper/cropper.js` on `[data-upload-cropper]` of the modal, when the field has croppers and the form has the inputs
+`[data-cropper-data]` and `[data-cropper-key-generate]` of entity-file-bundle (name of the field, its `[<field>]`
+replaced by `[cropperData]` and `[generateCropperByKey]`):
+
+- Cropper.js (`LibLoader.cropper()`) is created when the modal is opened and destroyed when it is closed;
+- the picture is the original of the current file (`data-upload-cropper-image`, option `cropper-image`), or the file
+  chosen; a new picture empties the croppings of the field, back to the current file they come back;
+- each change writes at once the cropping of the tab chosen and its key to generate: nothing is saved before the form;
+- keyboard: the arrows, Home and End choose a tab; on the zone of cropping, the arrows move the picture, + and - zoom.
+- the cards of the field (`[data-upload-croppings]`, `[data-upload-cropping="<key>"]`) follow the input `cropperData`:
+  with a cropping, `data-upload-cropping-cropped="true"` and its thumbnail, the picture in background of a frame at the
+  ratio of the cropping (CSS variables `--upload-cropping-ratio`, `-image`, `-size`, `-position` set by CSSOM, no
+  canvas nor request); otherwise the frame "Crop" at the ratio of the cropper (square when free); their `aria-label`
+  from `data-upload-cropping-label-cropped` / `-not-cropped`; hidden with the zone of cropping. The height of the
+  frames: `--upload-cropping-height` (6.4rem).
 
 ## Theme variables
 

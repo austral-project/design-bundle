@@ -8,6 +8,7 @@
  */
 
 import { abstractField, Config, Debug, DomEventManager, utils } from "@austral/design";
+import Cropper from "./cropper/cropper.js";
 
 /**
  * Upload of a file (3.1 behaviour): a click on the zone opens the file input, a file can be dropped on it, the file is
@@ -19,6 +20,8 @@ import { abstractField, Config, Debug, DomEventManager, utils } from "@austral/d
  * refused, for ERROR_DURATION), edit (there is a file: the edit button is shown on hover).
  * Several files dropped on an upload of a collection with one template add an entry for each other file.
  * Event: component::upload.change {file} on the element, to give it a file.
+ * With croppers, the picture is cropped in the modal (cropper/cropper.js, [data-upload-cropper]): Cropper.js is created
+ * when the modal is opened (modal::<id>::open.finish) and destroyed when it is closed.
  */
 export default class Upload extends abstractField {
 
@@ -94,6 +97,11 @@ export default class Upload extends abstractField {
     this.errorContainer = this.element.querySelector(".error-content .messages-content");
     this.deleteInput = this.options["delete-field-element"] ? (this.formContainer || document).querySelector(this.options["delete-field-element"]) : null;
     this.modal = this.element.dataset.uploadFileModal ? document.querySelector(this.element.dataset.uploadFileModal) : null;
+    const cropperElement = this.modal ? this.modal.querySelector("[data-upload-cropper]") : null;
+    this.cropper = cropperElement ? new Cropper(this, cropperElement) : null;
+    if (this.cropper && !this.cropper.enabled()) {
+      this.cropper = null;
+    }
     this.file = null;
     this.fileImageSize = {"width": 0, "height": 0};
     if (this.input.files.length > 0) {
@@ -161,6 +169,12 @@ export default class Upload extends abstractField {
       }, Upload.LOADER_DURATION);
     }, this.element);
 
+    // Cropping: Cropper.js needs the size of the modal, open
+    if (this.cropper && this.modal.id) {
+      this.addExternalListener("modal::" + this.modal.id + "::open.finish", () => this.cropper.open(), document);
+      this.addExternalListener("modal::" + this.modal.id + "::close.finish", () => this.cropper.close(), document);
+    }
+
     // Delete button of the modal (field deletable): the file is deleted at the save
     const deleteButton = this.modal ? this.modal.querySelector("[data-upload-file-delete]") : null;
     if (deleteButton) {
@@ -185,6 +199,7 @@ export default class Upload extends abstractField {
     }
     this.deleteInput.value = 1;
     this.options["file-path"] = null;
+    this.cropper?.clear();
     this.input.value = null;
     this.element.classList.remove('edit');
     this.previewContainer.innerHTML = "";
@@ -236,6 +251,7 @@ export default class Upload extends abstractField {
     Debug.log("-- Component - Upload - Delete");
     if (!this.file && this.deleteInput) {
       this.deleteInput.value = 1;
+      this.cropper?.clear();
       this.initNewFile(false, false);
     }
     else {
@@ -262,6 +278,9 @@ export default class Upload extends abstractField {
     this.element.classList.remove("has-error");
     if (this.options["file-path"] && initial === true) {
       this.preview(this.options["file-path"]);
+    }
+    if (initial === true) {
+      this.cropper?.restore();
     }
     else {
       this.element.classList.remove("edit");
@@ -300,6 +319,7 @@ export default class Upload extends abstractField {
     else {
       this.preview(this.options["mime-type-icons"] + "/" + this.extension(file) + ".png", this.options["mime-type-icons"] + "/default.png");
       this.element.classList.add("edit");
+      this.cropper?.setFile(null);
       this.updateModal();
     }
   }
@@ -339,6 +359,7 @@ export default class Upload extends abstractField {
         this.previewContainer.innerHTML = "";
         this.previewContainer.append(canvas);
         this.element.classList.add("edit");
+        this.cropper?.setFile(file);
         this.updateModal(canvas.toDataURL());
       };
       img.src = event.target.result;

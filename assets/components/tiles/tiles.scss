@@ -31,7 +31,8 @@
 // current-color: border of the current tile (a button aria-pressed="true", a link aria-current), e.g. the value of a
 // choice.
 // title-font: class of the font of the title (not a variable); value-font: class of the font of the value of a tile
-// (not a variable), shown big above its title (e.g. "15" above "Urls").
+// (not a variable), shown big above its title (e.g. "15" above "Urls"); text-font: class of the font of the text of a
+// tile (not a variable), its short description under its title (class tile-with-text on the tile), at text-gap of it.
 $tiles: (
   default: (
     width:              calc((100% - (var(--tiles-gap) * 4)) / 5),
@@ -47,6 +48,8 @@ $tiles: (
     border-color-hover: transparent,
     radius:             0,
     title-color:        var(--content-title-color),
+    text-color:         var(--base-500),
+    text-gap:           .6rem,
     focus-color:        var(--content-border-color-active),
     current-color:      var(--content-border-color-active),
     shadow-color:       var(--others-neutral-dark-opacity-sf),
@@ -58,6 +61,7 @@ $tiles: (
     design-picto-shadow-color: var(--color-2-300),
     title-font:         font-1-xl,
     value-font:         font-1-3xl,
+    text-font:          font-1-sm,
   ),
   size-xs: (
     width:              5.6rem,
@@ -140,7 +144,7 @@ $tiles-media-small: "screen and (max-width: #{austral.$breakpoints-md})";
     theme-outline: "&.theme-outline, &.theme-outline .tile",
     // After theme-outline: it wins over the color and the theme
     picto-background-none: "&.picto-background-none, &.picto-background-none .tile",
-  ), (), (title-font: ".tile-title", value-font: ".tile-value"));
+  ), (), (title-font: ".tile-title", value-font: ".tile-value", text-font: ".tile-text"));
   @include flex.display();
   @include flex.wrap(wrap);
   gap: var(--tiles-gap);
@@ -272,6 +276,25 @@ $tiles-media-small: "screen and (max-width: #{austral.$breakpoints-md})";
     width: 100%;
     font-weight: var(--fonts-font-1-weight-sb, 600);
     word-break: break-word;
+  }
+
+  .tile-text {
+    margin-top: var(--tiles-text-gap);
+    width: 100%;
+    color: var(--tiles-text-color);
+  }
+
+  // With a text: as high as its content, and the title under the picto, on the same line in every tile of a row
+  &.tile-with-text {
+    .tile-link {
+      aspect-ratio: auto;
+    }
+    .tile-title {
+      margin-top: var(--tiles-padding);
+    }
+    .tile-value + .tile-title {
+      margin-top: .4rem;
+    }
   }
 }
 

@@ -9,6 +9,7 @@
 @use "./../../../../../styles/mixin/global" as global;
 @use "./../../../../../styles/mixin/flex" as flex;
 @use "./../../../../../styles/config/font" as font;
+@use "./../../../../../styles/config/config" as config;
 @use "./../../../../../styles/mixin/declaration";
 
 // -------------------------------------------------------------------
@@ -54,6 +55,10 @@ $wysiwyg-editor: (
   background-color: transparent;
   width: 100% !important;
   min-width: 40rem;
+  // Mobile (below lg): the width of the field, never wider than the screen (its toolbar wraps)
+  @media #{config.$media-desktop-max} {
+    min-width: 0;
+  }
   --se-icon-size: 1.4rem;
 
   del {

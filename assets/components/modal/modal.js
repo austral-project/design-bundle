@@ -67,7 +67,8 @@ export default class Modal extends abstractComponent {
     this.options = Object.assign({
       modalId: "modal-master",
       theme: "full",
-      open: false
+      open: false,
+      dismissible: true
     }, options);
 
     this.modalContent = this.ownElement("*[data-modal-content]");
@@ -359,7 +360,7 @@ export default class Modal extends abstractComponent {
   }
 
   /**
-   * Escape closes the modal on top; Tab and Shift+Tab stay in it.
+   * Escape closes the modal on top (not with "dismissible: false"); Tab and Shift+Tab stay in it.
    *
    * @param {KeyboardEvent} event
    * @return {void}
@@ -371,7 +372,9 @@ export default class Modal extends abstractComponent {
     }
     if (event.key === "Escape") {
       event.preventDefault();
-      this.close();
+      if (this.options.dismissible) {
+        this.close();
+      }
       return;
     }
     if (event.key !== "Tab") {

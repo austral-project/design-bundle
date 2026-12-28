@@ -98,6 +98,11 @@ $upload-mobile: (
       @include flex.flex(1);
       position: relative;
       @include flex.align-self(stretch);
+      // With croppers: the cards of the croppings under the preview
+      &.has-croppers {
+        @include flex.direction(column);
+        gap: var(--margin-2xs);
+      }
     }
   }
 }
@@ -440,6 +445,73 @@ $upload-mobile: (
   }
 }
 
+// Croppings of the picture, under the preview: a card by cropper, the result of its cropping (or the frame "Crop") and
+// its name under it. The ratio, the picture, its size and its position are CSS variables set by cropper.js (CSSOM).
+.file-upload-croppings {
+  @include flex.display();
+  @include flex.direction(row);
+  @include flex.align-items(flex-start);
+  flex-wrap: wrap;
+  gap: var(--margin-xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  &[hidden] {
+    display: none;
+  }
+}
+.file-upload-cropping-button {
+  @include flex.display();
+  @include flex.direction(column);
+  @include flex.align-items(center);
+  gap: var(--margin-2xs);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  @include global.radius(var(--radius-md));
+  &:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 var(--highlight-internal-size) var(--section-highlight-color);
+  }
+}
+// The frame: a common height, the width of the ratio of the cropping (square by default)
+.file-upload-cropping-thumbnail,
+.file-upload-cropping-empty {
+  height: var(--upload-cropping-height, 6.4rem);
+  aspect-ratio: var(--upload-cropping-ratio, 1);
+  overflow: hidden;
+  @include global.radius(var(--radius-md));
+  &[hidden] {
+    display: none;
+  }
+}
+.file-upload-cropping-thumbnail {
+  display: block;
+  background-image: var(--upload-cropping-image, none);
+  background-size: var(--upload-cropping-size, cover);
+  background-position: var(--upload-cropping-position, center);
+  background-repeat: no-repeat;
+}
+.file-upload-cropping-empty {
+  @include flex.display();
+  @include flex.direction(column);
+  @include flex.align-items(center);
+  @include flex.justify-content(center);
+  gap: var(--margin-2xs);
+  background: var(--base-10);
+  box-shadow: inset 0 0 0 var(--highlight-internal-size) var(--field-outline-internal-color);
+  @extend .font-1-xs;
+}
+.file-upload-cropping-name {
+  @include flex.display();
+  @include flex.align-items(center);
+  gap: var(--margin-2xs);
+  @extend .font-1-xs;
+}
+
 // -------------------------------------------------------------------
 // Default modal of edition: informations of the file
 // -------------------------------------------------------------------
@@ -456,12 +528,70 @@ $upload-mobile: (
       @include global.image-cover(contain);
     }
   }
+  // Cropping of the picture (field with croppers), in the place of the preview: tabs, zone of cropping, tools
+  .file-upload-modal-cropper {
+    @include flex.display();
+    @include flex.direction(column);
+    gap: var(--margin-xs);
+    width: 60%;
+    height: 100%;
+    padding: var(--margin-sm);
+    background: var(--base-10);
+    &[hidden] {
+      display: none;
+    }
+  }
+  .file-upload-cropper-tabs,
+  .file-upload-cropper-tools,
+  .file-upload-cropper-actions,
+  .file-upload-cropper-ratios {
+    @include flex.display();
+    @include flex.direction(row);
+    @include flex.align-items(center);
+    flex-wrap: wrap;
+    gap: var(--margin-2xs);
+  }
+  .file-upload-cropper-tools {
+    @include flex.justify-content(space-between);
+  }
+  .file-upload-cropper-ratios[hidden] {
+    display: none;
+  }
+  .file-upload-cropper-panel {
+    @include flex.display();
+    @include flex.direction(column);
+    gap: var(--margin-xs);
+    flex: 1;
+    min-height: 0;
+  }
+  // Cropper.js takes the size of the zone: the picture is never larger
+  .file-upload-cropper-area {
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+    &:focus-visible {
+      outline: none;
+      box-shadow: inset 0 0 0 var(--highlight-internal-size) var(--section-highlight-color);
+    }
+    img {
+      display: block;
+      max-width: 100%;
+    }
+  }
+
   .file-upload-modal-info {
     width: 40%;
     height: 100%;
     background: var(--color-2-10);
     padding: var(--margin-xl) var(--margin-lg) var(--margin-lg);
     overflow-y: auto;
+  }
+
+  // Button "validate" of the modal, at the bottom of the informations of the file
+  .file-upload-modal-actions {
+    @include flex.display();
+    @include flex.justify-content(flex-end);
+    padding-top: var(--margin-lg);
   }
 
   // Fields of the modal of the field (name of the file, alternative text...), under the informations of the file

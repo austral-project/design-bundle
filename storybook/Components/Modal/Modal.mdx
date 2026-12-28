@@ -22,6 +22,10 @@ import * as Modal from './Modal.stories.js';
 ### Full screen
 <Canvas of={Modal.Full} />
 
+### Not dismissible
+A step the user must finish: no close button, a click on the overlay and Escape do not close it. A button <code>[data-modal-close]</code> of its content (or the event <code>modal::&lt;modalId&gt;::close</code>) still does: always leave a way out, e.g. a link to log out. It only guides the user: the server checks that the step is done.
+<Canvas of={Modal.NotDismissible} />
+
 ### Nested
 A modal opens over the open ones without closing them, even when it is written in the content of another one (e.g. the modal of an upload field in a form modal). The open modals form a stack, in the order of their opening: the last one is on top (highest z-index), Escape and Tab act on it only, its close button and its overlay close it only, and the focus goes back to the button that opened it. Closing a modal closes first the modals open in its content.
 <Canvas of={Modal.Nested} />
@@ -55,6 +59,12 @@ A modal opens over the open ones without closing them, even when it is written i
       <td><code>bool</code></td>
       <td><code>true</code></td>
       <td>close button at the top right</td>
+    </tr>
+    <tr>
+      <td><code>dismissible</code></td>
+      <td><code>bool</code></td>
+      <td><code>true</code></td>
+      <td><code>false</code>: no close button, the overlay and Escape do not close it</td>
     </tr>
     <tr>
       <td><code>returnUrl</code></td>
@@ -97,7 +107,7 @@ Blocks: <code>content</code> (in <code>.modal-content</code>), <code>top</code> 
 
 ## JavaScript
 
-<code>modal.js</code> (<code>[data-modal]</code>, the options <code>&#123;modalId, theme&#125;</code> in JSON, written by the component) opens the modal (GSAP: fade, then slide for <code>left</code> / <code>right</code>, top for <code>center</code>, scale for <code>full</code>), with the class <code>open</code> on the modal and <code>modal-open</code> on the body.
+<code>modal.js</code> (<code>[data-modal]</code>, the options <code>&#123;modalId, theme, open, dismissible&#125;</code> in JSON, written by the component) opens the modal (GSAP: fade, then slide for <code>left</code> / <code>right</code>, top for <code>center</code>, scale for <code>full</code>), with the class <code>open</code> on the modal and <code>modal-open</code> on the body.
 
 <table>
   <thead>
@@ -146,7 +156,7 @@ Blocks: <code>content</code> (in <code>.modal-content</code>), <code>top</code> 
   </tbody>
 </table>
 
-Accessibility: the modal has <code>role=&quot;dialog&quot;</code> and <code>aria-modal=&quot;true&quot;</code> (give it <code>aria-labelledby</code> or <code>aria-label</code>); at the opening the focus goes into it and Tab stays in it (not in the modals written in its content); Escape closes the modal on top (the last one opened) only; at the closing the focus goes back to the element that had it.
+Accessibility: the modal has <code>role=&quot;dialog&quot;</code> and <code>aria-modal=&quot;true&quot;</code> (give it <code>aria-labelledby</code> or <code>aria-label</code>); at the opening the focus goes into it and Tab stays in it (not in the modals written in its content); Escape closes the modal on top (the last one opened) only, unless it is not dismissible; at the closing the focus goes back to the element that had it.
 
 Stack: <code>Modal.stack</code> holds the open modals in the order of their opening; each one gets <code>--modal-stack-level</code> (0, 1, 2…), its z-index is <code>calc(1000000 + var(--modal-stack-level, 0))</code>.
 

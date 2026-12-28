@@ -29,7 +29,8 @@ use Symfony\UX\TwigComponent\Attribute\PreMount;
  * A tile: entitled (required), url (a tile of links without url is a tile of information, neither a link nor a button,
  * e.g. a value the user cannot open), keyname (class tile--<keyname>), translate (entitled is a translation key of
  * translationDomain), picto, image, color (1 to 6, its position by default), attributes (of the link or the button),
- * value (a number or a short text shown big above the title, as the values of the dashboard of 3.1: "15 Urls").
+ * value (a number or a short text shown big above the title, as the values of the dashboard of 3.1: "15 Urls"), text (a
+ * short description under the title, translated as entitled; the titles of the tiles are then aligned under their picto).
  *
  * htmlTag: "a" (links, loaded by the ReloadTrigger module), "button" (tiles that are choices handled by a script,
  * e.g. the types of an add panel: <button type="button">, no url, their attributes such as data-* or draggable).
@@ -135,6 +136,7 @@ final class Tiles
         'color' => null,
         'attributes' => [],
         'value' => null,
+        'text' => null,
       ])
       ->setAllowedTypes('keyname', ['null', 'string'])
       ->setAllowedTypes('url', ['null', 'string'])
@@ -144,7 +146,8 @@ final class Tiles
       ->setAllowedTypes('color', ['null', 'int'])
       ->setAllowedValues('color', static fn (?int $color): bool => null === $color || ($color >= 1 && $color <= self::COLORS))
       ->setAllowedTypes('attributes', ['array'])
-      ->setAllowedTypes('value', ['null', 'int', 'string']);
+      ->setAllowedTypes('value', ['null', 'int', 'string'])
+      ->setAllowedTypes('text', ['null', 'string']);
 
     $normalized = [];
     foreach (array_values($tiles) as $position => $tile)

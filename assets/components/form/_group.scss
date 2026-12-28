@@ -7,6 +7,7 @@
  * file that was distributed with this source code.
  */
 @use "./../../styles/mixin/flex" as flex;
+@use "./../../styles/config/config" as config;
 @use "./../../styles/mixin/declaration" as declaration;
 
 // -------------------------------------------------------------------
@@ -17,7 +18,8 @@
 //     <ul class="fields-rows-container"> fields (li.field-row) and groups (li.groups-fields) </ul>
 //   </li>
 //
-// group-row: the children side by side, group-column: the children one under the other.
+// group-row: the children side by side (one under the other on the mobile, below lg), group-column: the children one
+// under the other.
 // Size of a child in a row: col--1 to col--12 (Group::size, option size of a field), else auto (the rest of the row).
 // Style card-content (Group::STYLE_CARD): each child on a card (background, padding), separated by a line.
 //
@@ -118,6 +120,37 @@ $group: (
     }
   }
 
+  // Mobile (below lg): a row is a column, its children one under the other at the full width (their sizes col--N are
+  // ignored); the separator is a horizontal line, the rounded corners at the top of the first child and at the bottom
+  // of the last one
+  @media #{config.$media-desktop-max} {
+    &.group-row {
+      > .fields-rows-container {
+        @include flex.direction(column);
+        > *,
+        > *[class*="col--"] {
+          flex: 0 0 auto;
+          width: 100%;
+          border-left: 0;
+          border-top: var(--group-separator-size) solid var(--group-separator-color);
+          border-radius: 0;
+          &:first-child {
+            border-top: 0;
+            border-top-left-radius: var(--group-row-border-radius);
+            border-top-right-radius: var(--group-row-border-radius);
+          }
+          &:last-child {
+            border-bottom-left-radius: var(--group-row-border-radius);
+            border-bottom-right-radius: var(--group-row-border-radius);
+          }
+        }
+      }
+      &.wrap > .fields-rows-container > .field-row {
+        width: 100%;
+      }
+    }
+  }
+
   // Column: children one under the other, a horizontal line (separator) between them
   &.group-column {
     > .fields-rows-container {
@@ -171,7 +204,8 @@ $group: (
     }
   }
 
-  // Group in a group: it fills its place in the row, a textarea takes the free height
+  // Group in a group: it fills its place in the row, a textarea and an upload take the free height (a textarea beside
+  // an upload: their bottoms aligned)
   .groups-fields {
     height: 100%;
     > .fields-rows-container {
@@ -180,6 +214,32 @@ $group: (
         flex: 1;
         > .field-container {
           flex: 1;
+        }
+      }
+      > .field-row-file {
+        flex: 1;
+        > .field-container {
+          flex: 1;
+          align-items: stretch;
+        }
+      }
+    }
+  }
+}
+
+// Mobile (below lg), a group in a group: its height and the one of its textarea and of its upload are the ones of
+// their content. The free height of a row (above) means nothing once the row is a column: a textarea took the height
+// of the whole row. After the rules above, of the same weight.
+@media #{config.$media-desktop-max} {
+  .groups-fields .groups-fields {
+    height: auto;
+    > .fields-rows-container {
+      height: auto;
+      > .field-row-textarea,
+      > .field-row-file {
+        flex: 0 0 auto;
+        > .field-container {
+          flex: 0 0 auto;
         }
       }
     }

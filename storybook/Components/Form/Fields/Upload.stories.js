@@ -126,6 +126,35 @@ export const WithModalFields = {
   })
 };
 
+// Croppers (widget "cropper" of an UploadField, from the croppers of entity-file-bundle): the picture is cropped in the
+// modal, a tab by cropper. The inputs cropperData and generateCropperByKey of entity-file-bundle are beside the field
+// (its name, [image] replaced); cropper.js writes them at each change. Under the preview, a card by cropper: the result
+// of the cropping of "desktop" (16:9 in the picture of 1350 x 1800 px, in cropperData), the frame "Crop" for "mobile";
+// a click opens the modal on its tab.
+const croppers = [
+  {key: "desktop", name: "Desktop", ratio: "16/9", picto: "austral-picto/monitor", aspect_ratio: 16 / 9},
+  {key: "mobile", name: "Mobile", ratio: null, picto: "austral-picto/smartphone", aspect_ratio: null},
+];
+
+export const WithCroppers = {
+  tags:     ['autodocs'],
+  argTypes: argTypes,
+  args:     {...args, id: "upload_crop_image", name: "upload_crop[image]", field: {widget: {...picture.widget, cropper: croppers, file: {reel_filename: "austral.jpg", path: {view: "/bundles/australdesign/images/austral.jpg", original: "/bundles/australdesign/images/austral.jpg", download: null, absolute: null}, infos: {extension: "jpg", mime_type: "image/jpeg", size_human: "120 KB", image_size: null}}}}},
+  render: (args) => ({
+    template: twig`
+      <div class="area-container area-storybook-demo {{ sectionTheme }}">
+        <twig:Austral:Form:Row tag="div" name="{{ name }}" typeField="file" required="{{ required }}" disabled="{{ disabled }}">
+          ${labelBlock(args)}
+          <twig:block name="field">
+            <twig:Austral:Form:Fields:Upload field="{{ field }}" fieldname="{{ fieldname }}" type="file" id="{{ id }}" name="{{ name }}" required="{{ required }}" disabled="{{ disabled }}"/>
+          </twig:block>
+        </twig:Austral:Form:Row>
+        <input type="hidden" name="upload_crop[cropperData]" value='{"image":{"desktop":{"data":{"x":0,"y":520,"width":1350,"height":759},"imageData":{"naturalWidth":1350,"naturalHeight":1800},"ratio":null}}}' data-cropper-data="" autocomplete="off"/>
+        <input type="hidden" name="upload_crop[generateCropperByKey]" value="{}" data-cropper-key-generate="" autocomplete="off"/>
+      </div>`
+  })
+};
+
 export const WithError = {
   tags:     ['autodocs'],
   argTypes: argTypes,

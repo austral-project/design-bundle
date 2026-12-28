@@ -180,6 +180,29 @@ final class TilesTest extends KernelTestCase
     Tiles::normalize([['entitled' => 'Tile', 'value' => ['15']]]);
   }
 
+  public function testTheTextUnderTheTitle(): void
+  {
+    $twig = self::getContainer()->get('twig');
+    self::assertInstanceOf(Environment::class, $twig);
+    $tiles = ['tiles' => [['entitled' => 'Users', 'url' => '/users', 'text' => 'The accounts <b>'], ['entitled' => 'Trash', 'url' => '/trash', 'text' => '']]];
+
+    $html = $twig->createTemplate('<twig:Austral:Tiles tiles="{{ tiles }}"/>')->render($tiles);
+    [$first, $second] = explode('</li>', $html);
+    self::assertMatchesRegularExpression('~<span class="tile-title">Users</span><span class="tile-text">The accounts &lt;b&gt;</span></a>~', $first);
+    self::assertStringContainsString('tile-with-text', $first);
+    self::assertStringNotContainsString('text', str_replace('tile-title', '', $second), 'No text: no element, no class.');
+
+    $html = $twig->createTemplate('<twig:Austral:Tiles size="xs" tiles="{{ tiles }}"/>')->render($tiles);
+    self::assertStringNotContainsString('tile-text', $html, 'A picto only.');
+    self::assertStringNotContainsString('tile-with-text', $html);
+  }
+
+  public function testATextThatIsNotATextIsRefused(): void
+  {
+    $this->expectException(InvalidOptionsException::class);
+    Tiles::normalize([['entitled' => 'Tile', 'text' => 15]]);
+  }
+
   public function testAnEntitledIsRequired(): void
   {
     $this->expectException(MissingOptionsException::class);

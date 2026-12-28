@@ -130,6 +130,21 @@ form:
       max_size:                                 "Le fichier fait %size%, la taille maximale est de %limit%"
       dimension_min:                            "L'image fait %dimension% px, le minimum est de %limit% px"
       dimension_max:                            "L'image fait %dimension% px, le maximum est de %limit% px"
+    validate:                                   Valider
+    cropper:
+      tabs:                                     Formats de recadrage
+      area:                                     "Zone de recadrage : les flèches déplacent l'image, + et - zooment"
+      tools:                                    Outils de recadrage
+      zoom_in:                                  Zoomer
+      zoom_out:                                 Dézoomer
+      reset:                                    Réinitialiser
+      ratios:                                   Proportions
+      free:                                     Libre
+      original:                                 Original
+      croppings:                                Recadrages
+      cropped:                                  "%name% : recadrée, modifier"
+      not_cropped:                              "%name% : non recadrée, recadrer"
+      crop:                                     Recadrer
   code:
     leave:                                      Appuyez sur Échap, puis sur Tab, pour quitter l’éditeur.
   wysiwyg:

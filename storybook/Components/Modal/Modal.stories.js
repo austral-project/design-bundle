@@ -99,6 +99,28 @@ export const Full = {
   }),
 };
 
+// A step the user must finish: no cross, the overlay and Escape do not close it, only a button [data-modal-close] of its
+// content does.
+export const NotDismissible = {
+  render: () => ({
+    template: twig`
+      <div class="area-container area-storybook-demo section-theme-primary">
+        <twig:Austral:Button htmlTag="button" type="button" entitled="Modal not dismissible" data-modal-open="modal-not-dismissible"/>
+        <twig:Austral:Modal modalId="modal-not-dismissible" theme="center" dismissible="{{ false }}" aria-label="Modal not dismissible">
+          <twig:block name="content">
+            <twig:Austral:Title htmlTag="h2" value="Modal not dismissible" text="A click outside and Escape do not close it."/>
+            <twig:Austral:Buttons theme="right">
+              <twig:block name="buttons">
+                <twig:Austral:Button htmlTag="button" type="button" entitled="Finish" data-modal-close="" data-modal-autofocus=""/>
+              </twig:block>
+            </twig:Austral:Buttons>
+          </twig:block>
+        </twig:Austral:Modal>
+      </div>
+    `
+  }),
+};
+
 // Nested modals: the second modal is written in the first one, the third in the second. Each one opens over the others
 // without closing them; its cross, its overlay and Escape close it only, and the focus goes back to its button.
 export const Nested = {

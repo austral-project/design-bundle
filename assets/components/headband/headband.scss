@@ -171,6 +171,22 @@ html:has(.headband[data-sticky-bandeau]) {
     @include flex.justify-content(flex-end);
     gap: var(--margin-2xs);
   }
+  // Mobile (below lg): the title on its own line, the actions below it, on the left (they wrap when they are many)
+  @media #{config.$media-desktop-max} {
+    .headband-main {
+      @include flex.wrap(wrap);
+      row-gap: var(--margin-xs);
+    }
+    .headband-title {
+      flex-basis: 0;
+      flex-grow: 1;
+    }
+    .headband-actions {
+      @include flex.wrap(wrap);
+      @include flex.justify-content(flex-start);
+      flex: 1 0 100%;
+    }
+  }
 
   // Stuck at the top of the window: the top hidden, a border and a shadow
   &.sticky {

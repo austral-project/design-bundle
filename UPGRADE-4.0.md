@@ -90,6 +90,14 @@ The global `window.Austral` (`Austral.Config`, `Austral.Config.page`) is removed
 | event `page:init` | `page::init` (dispatched by the core; `page::init.first` on load) |
 | attribute `data-keybord-shortcut` | `data-keyboard-shortcut` |
 
+#### Cropping of the pictures
+
+The cropping of a picture is in the modal of its upload field (`Austral:Form:Fields:Upload` with croppers), no longer
+in the popin of 3.1. `cropper/cropper.js` is created by `upload.js` (`new Cropper(upload, element)` on
+`[data-upload-cropper]`): a script that created it with the popin (`new Cropper(popin, upload)`) must be removed. The
+buttons of rotation and of mirror are removed: entity-file-bundle never applied them to the cropping. A cropper without
+ratio is free by default, or takes a proportion (Original, 1:1, 2:3, 3:4, 16:9).
+
 #### Nested modals
 
 A modal opens over the open ones without closing them; the modal on top is the last one opened (`Modal.stack` of

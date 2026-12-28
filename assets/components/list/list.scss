@@ -267,6 +267,31 @@ $list: (
       @include flex.flex(0 0 auto);
       margin-left: auto;
     }
+    // Mobile (below lg): the cells wrap. First line: the cells up to the name (col--fill) and the actions on the right;
+    // the cells after the name (statuses, languages...) below it, never wider than the row (a line break after the
+    // actions: ::after, the cells after the name and the break placed by order)
+    @media #{config.$media-desktop-max} {
+      @include flex.wrap(wrap);
+      row-gap: var(--margin-xs);
+      .austral-list-cell {
+        max-width: 100%;
+        &.col--fill {
+          @include flex.flex(1 1 0);
+        }
+        &.col--fill ~ .austral-list-cell {
+          order: 2;
+        }
+      }
+      .austral-list-actions {
+        order: 1;
+      }
+      &:has(.col--fill ~ .austral-list-cell)::after {
+        content: "";
+        order: 1;
+        flex-basis: 100%;
+        height: 0;
+      }
+    }
   }
   // The place of the button that shows the children: the same on every row (alignment)
   .austral-list-row-toggle {

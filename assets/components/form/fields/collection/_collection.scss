@@ -118,6 +118,11 @@ $collection-mobile: (
     > .collection-embed-element {
       margin: 0 -6rem;
       padding: 0 6rem;
+      // Mobile (below lg): no room on the sides of the screen, the element at the width of the collection
+      @media #{config.$media-desktop-max} {
+        margin: 0;
+        padding: 0;
+      }
       > .hover {
         @include global.transition-default();
         padding-bottom: var(--margin-sm);
@@ -141,6 +146,9 @@ $collection-mobile: (
     background: transparent;
     padding: 0;
     > .field-content {
+      // A flex item of the container: never wider than it (an image of an entry would widen the collection, and the page
+      // on the mobile)
+      min-width: 0;
       padding: 0;
       background: var(--neutral-light);
     }

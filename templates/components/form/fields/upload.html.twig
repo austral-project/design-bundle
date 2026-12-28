@@ -5,9 +5,14 @@
     modal  Default modal: informations of the file (name, size, type, dimensions, download) and, when the field is
            deletable (input of deletion <id>DeleteFile in the form), the button that deletes the file at the save, then
            the rows of the block fields. Not rendered when the admin gives its own modal (editModalId).
+           With croppers (field.widget.cropper), the cropping of the picture takes the place of its preview: a tab by
+           cropper, the zone of cropping and its tools (cropper.js, inputs cropperData and generateCropperByKey of
+           entity-file-bundle).
     fields Rows (li) of the fields edited in the default modal, under the informations of the file: the fields of the
            modal of the field given by the form theme (name of the file, alternative text of entity-file-bundle). They
            stay in the <form> and are sent with it.
+  Croppers: under the preview, a card by cropper (a button that opens the modal on its tab): the result of its cropping
+  in thumbnail, or a frame "Crop" without cropping, and its name under it (drawn and updated by cropper.js).
   Prop part: "all" (field and modal, default), "field" (the field alone) or "modal" (the modal alone): the form theme
   renders the modal outside the container of the field, at the end of its row (li.field-row).
 #}
@@ -27,8 +32,14 @@
   "dimension-max": "form.upload.errors.dimension_max"|trans({}, "austral"),
 } %}
 {% set part = part|default("all") %}
+{#- Name of a cropper, in its tab and its card: its translation key translated; without translation, the name of its key -#}
+{% set cropperNames = {} %}
+{% for cropper in croppers %}
+  {% set cropper_name = cropper.name|trans({}, "austral") %}
+  {% set cropperNames = cropperNames|merge({(cropper.key): cropper_name == cropper.name ? cropper.key|replace({"-": " ", "_": " "})|capitalize : cropper_name}) %}
+{% endfor %}
 {% if part != "modal" %}
-<div class="field field-{{ type|default("file") }} field-{{ id }} {{ hidden|default() ? "hidden" : "" }}">
+<div class="field field-{{ type|default("file") }} field-{{ id }} {{ hidden|default() ? "hidden" : "" }}{{ croppers ? " has-croppers" }}">
   <div id="{{ uploadContainerId }}" class="file-upload-content{{ file ? " edit" }}" data-upload-file="" data-upload-file-options="{{ uploadOptions|json_encode }}" data-upload-file-messages="{{ messages|json_encode }}" data-upload-file-modal="#{{ modalId }}">
     <div class="hidden">
       <input type="{{ type|default("file") }}" id="{{ id }}" name="{{ name }}" {{ attributes }} {% if hasInfos %}aria-describedby="{{ infosId }}"{% endif %} />
@@ -72,6 +83,28 @@
       <span class="label-add">{{ ("form.upload.add." ~ typeKey)|trans({}, "austral") }}</span>
     </div>
   </div>
+  {#- Croppings of the picture: a card by cropper, shown while the file is a picture. The thumbnail (the picture in
+   # background, framed on the cropping) and the frame "Crop" are drawn by cropper.js from the input cropperData -#}
+  {% if croppers and not editModalId %}
+    <ul class="file-upload-croppings" aria-label="{{ "form.upload.cropper.croppings"|trans({}, "austral") }}" data-upload-croppings=""{{ cropperImage ? "" : " hidden" }}>
+      {% for cropper in croppers %}
+        {% set cropper_name = cropperNames[cropper.key] %}
+        <li class="file-upload-cropping">
+          <button type="button" class="file-upload-cropping-button" aria-label="{{ "form.upload.cropper.not_cropped"|trans({"%name%": cropper_name}, "austral") }}" data-modal-open="{{ modalId }}" data-upload-cropping="{{ cropper.key }}" data-upload-cropping-ratio="{{ cropper.aspect_ratio ?? "" }}" data-upload-cropping-cropped="false" data-upload-cropping-label-cropped="{{ "form.upload.cropper.cropped"|trans({"%name%": cropper_name}, "austral") }}" data-upload-cropping-label-not-cropped="{{ "form.upload.cropper.not_cropped"|trans({"%name%": cropper_name}, "austral") }}">
+            <span class="file-upload-cropping-thumbnail" data-upload-cropping-thumbnail="" hidden></span>
+            <span class="file-upload-cropping-empty" data-upload-cropping-empty="">
+              <twig:Austral:Picto name="austral-picto/crop"/>
+              <span class="file-upload-cropping-empty-text">{{ "form.upload.cropper.crop"|trans({}, "austral") }}</span>
+            </span>
+            <span class="file-upload-cropping-name">
+              {%- if cropper.picto -%}<twig:Austral:Picto name="{{ cropper.picto }}"/>{%- endif -%}
+              <span>{{ cropper_name }}</span>
+            </span>
+          </button>
+        </li>
+      {% endfor %}
+    </ul>
+  {% endif %}
   {% if hasInfos %}
     <div class="file-upload-helper">
       <twig:Austral:Button htmlTag="button" type="button" theme="link" color="primary" size="sm" hideEntitled="{{ true }}" class="file-upload-helper-button" entitled="{{ "form.upload.informations"|trans({}, "austral") }}" aria-label="{{ "form.upload.informations"|trans({}, "austral") }}" aria-describedby="{{ infosId }}">
@@ -98,11 +131,48 @@
       <twig:Austral:Modal modalId="{{ modalId }}" theme="full" hasLoader="{{ false }}" classValue="modal-upload-file">
         <twig:block name="content">
           <div class="file-upload-modal">
-            <div class="file-upload-modal-preview">
+            <div class="file-upload-modal-preview"{{ cropperImage ? " hidden" }}>
               {% if previewPath %}
                 <img src="{{ asset(previewPath) }}" alt="{{ file.reel_filename|default("") }}" />
               {% endif %}
             </div>
+            {#- Cropping (field with croppers), shown while the file is a picture: one zone for all the croppers, the tab
+             # chosen gives its ratio (data-upload-cropper-ratio, empty: free, with the buttons of proportions) -#}
+            {% if croppers %}
+              {% set cropperId = id ~ "-upload-cropper" %}
+              <div id="{{ cropperId }}" class="file-upload-modal-cropper" data-upload-cropper="" data-upload-cropper-image="{{ cropperImage ? asset(cropperImage) : "" }}"{{ cropperImage ? "" : " hidden" }}>
+                <div class="file-upload-cropper-tabs" role="tablist" aria-label="{{ "form.upload.cropper.tabs"|trans({}, "austral") }}">
+                  {% for cropper in croppers %}
+                    {%- set cropper_name = cropperNames[cropper.key] -%}
+                    <twig:Austral:Button htmlTag="button" type="button" theme="outline" color="primary" size="sm" class="{{ loop.first ? "current" : "" }}" id="{{ cropperId }}-tab-{{ loop.index }}" role="tab" aria-selected="{{ loop.first ? "true" : "false" }}" aria-controls="{{ cropperId }}-panel" tabindex="{{ loop.first ? "0" : "-1" }}" entitled="{{ cropper_name }}" data-upload-cropper-tab="{{ cropper.key }}" data-upload-cropper-ratio="{{ cropper.aspect_ratio ?? "" }}">
+                      <twig:block name="picto">{%- if cropper.picto -%}<twig:Austral:Picto name="{{ cropper.picto }}"/>{%- endif -%}</twig:block>
+                    </twig:Austral:Button>
+                  {% endfor %}
+                </div>
+                <div id="{{ cropperId }}-panel" class="file-upload-cropper-panel" role="tabpanel" aria-labelledby="{{ cropperId }}-tab-1">
+                  <div class="file-upload-cropper-area" tabindex="0" role="group" aria-label="{{ "form.upload.cropper.area"|trans({}, "austral") }}" data-upload-cropper-area="">
+                    <img src="" alt="{{ file.reel_filename|default("") }}" data-upload-cropper-picture="" />
+                  </div>
+                  <div class="file-upload-cropper-tools" role="group" aria-label="{{ "form.upload.cropper.tools"|trans({}, "austral") }}">
+                    <div class="file-upload-cropper-actions">
+                      {#- The variable of the picto is not named "picto": in the block "picto" of the button, this name is
+                       # the one of the block, not the one of the loop -#}
+                      {% for action, tool_picto in {"zoom_out": "austral-picto/zoom-out", "zoom_in": "austral-picto/zoom-in", "reset": "austral-picto/refresh-ccw"} %}
+                        <twig:Austral:Button htmlTag="button" type="button" theme="outline" color="primary" size="sm" hideEntitled="{{ action != "reset" }}" entitled="{{ ("form.upload.cropper." ~ action)|trans({}, "austral") }}" aria-label="{{ ("form.upload.cropper." ~ action)|trans({}, "austral") }}" data-upload-cropper-action="{{ action }}">
+                          <twig:block name="picto"><twig:Austral:Picto name="{{ tool_picto }}"/></twig:block>
+                        </twig:Austral:Button>
+                      {% endfor %}
+                    </div>
+                    {#- Proportions of a cropper without ratio: free (default), the one of the picture, or a fixed one -#}
+                    <div class="file-upload-cropper-ratios" role="group" aria-label="{{ "form.upload.cropper.ratios"|trans({}, "austral") }}" data-upload-cropper-ratios=""{{ (croppers|first).aspect_ratio ? " hidden" }}>
+                      {% for option, entitled in {"free": "form.upload.cropper.free"|trans({}, "austral"), "original": "form.upload.cropper.original"|trans({}, "austral"), "1/1": "1:1", "2/3": "2:3", "3/4": "3:4", "16/9": "16:9"} %}
+                        <twig:Austral:Button htmlTag="button" type="button" theme="outline" color="primary" size="sm" class="{{ option == "free" ? "current" : "" }}" aria-pressed="{{ option == "free" ? "true" : "false" }}" entitled="{{ entitled }}" data-upload-cropper-ratio-option="{{ option }}"/>
+                      {% endfor %}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            {% endif %}
             <div class="file-upload-modal-info">
               <twig:Austral:Title htmlTag="h2" size="md" value="{{ "form.upload.title"|trans({}, "austral") }}"></twig:Austral:Title>
               {% if  file.reel_filename|default(null) %}
@@ -148,6 +218,13 @@
                   {{ fieldsHtml }}
                 </ul>
               {% endif %}
+              {#- The changes of the modal (cropping, fields) are already in the form: the button closes the modal, the
+               # form is saved by its own button -#}
+              <div class="file-upload-modal-actions">
+                <twig:Austral:Button htmlTag="button" type="button" theme="solid" color="primary" size="sm" entitled="{{ "form.upload.validate"|trans({}, "austral") }}" data-modal-close="" data-upload-modal-validate="">
+                  <twig:block name="picto"><twig:Austral:Picto name="austral-picto/check"/></twig:block>
+                </twig:Austral:Button>
+              </div>
             </div>
           </div>
         </twig:block>

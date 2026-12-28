@@ -22,6 +22,7 @@ final class Modal
   public string $modalId = 'modal-master';
   public string $theme = 'center';
   public bool $close = true;
+  public bool $dismissible = true;
   public ?string $returnUrl = null;
   public ?string $classValue = null;
   public bool $hasLoader = false;
@@ -46,6 +47,9 @@ final class Modal
 
     $resolver->setDefault('close', true)
       ->setAllowedTypes('close', ['boolean']);
+
+    $resolver->setDefault('dismissible', true)
+      ->setAllowedTypes('dismissible', ['boolean']);
 
     $resolver->setDefault('hasLoader', true)
       ->setAllowedTypes('hasLoader', ['boolean']);
