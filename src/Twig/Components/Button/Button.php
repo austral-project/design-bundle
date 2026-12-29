@@ -31,6 +31,7 @@ final class Button extends Action
   public ?bool $full = false;
   public ?bool $hideEntitled = false;
   public ?bool $animate = false;
+  public bool $additionalUppercase = true;
   public ?bool $pictoLoad = null;
 
   protected string $sizeDefault;
@@ -90,6 +91,10 @@ final class Button extends Action
 
     $resolver->setDefault('pictoLoad', null)
       ->addAllowedTypes('pictoLoad', ['null', 'boolean']);
+
+    // false: the additional text as it is written (a path, a code), not in uppercase
+    $resolver->setDefault('additionalUppercase', true)
+      ->addAllowedTypes('additionalUppercase', ['boolean']);
 
     $resolver->setDefault('hideEntitled', false)
       ->addAllowedTypes('hideEntitled', ['boolean']);

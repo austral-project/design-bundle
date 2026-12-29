@@ -1,4 +1,4 @@
-{% set class = 'button '~(pictoLoad|default() ? "button-loading" : "")~' align-'~align|default("center")~' size-'~size~' theme-'~theme|default("solid")~' color-'~color|default("primary")~(full|default() ? " full" : "")~(hideEntitled|default() ? " hide-entitled" : "") %}
+{% set class = 'button '~(pictoLoad|default() ? "button-loading" : "")~' align-'~align|default("center")~' size-'~size~' theme-'~theme|default("solid")~' color-'~color|default("primary")~(full|default() ? " full" : "")~(hideEntitled|default() ? " hide-entitled" : "")~(additionalUppercase ? "" : " additional-as-written") %}
 
 {% set pictoHtml %}{% block picto %}{% endblock %}{% endset %}
 {% set pictoRightHtml %}{% block pictoRight %}{% endblock %}{% endset %}

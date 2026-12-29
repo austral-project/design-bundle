@@ -81,6 +81,17 @@ final class ButtonTest extends KernelTestCase
   }
 
   /**
+   * testTheAdditionalTextAsWritten
+   *
+   * @return void
+   */
+  public function testTheAdditionalTextAsWritten(): void
+  {
+    self::assertStringNotContainsString('additional-as-written', $this->link('<twig:Austral:Button href="/api" entitled="Pages" additional="/pages" />')->getAttribute('class'), 'In uppercase by default, as before.');
+    self::assertStringContainsString('additional-as-written', $this->link('<twig:Austral:Button href="/api" entitled="Pages" additional="/pages" :additionalUppercase="false" />')->getAttribute('class'));
+  }
+
+  /**
    * testTargetBlankMakesTheLinkExternal
    *
    * @return void

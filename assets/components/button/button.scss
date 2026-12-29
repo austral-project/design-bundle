@@ -550,6 +550,10 @@ $button-sizes-mobile: (
   .additional {
     --font-color: var(--button-additional-color);
   }
+  // Prop additionalUppercase false: a path or a code keeps its case
+  &.additional-as-written .additional {
+    text-transform: none;
+  }
   .entitled {
     --font-color: var(--button-entitled-color);
   }

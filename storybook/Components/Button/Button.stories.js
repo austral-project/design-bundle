@@ -32,6 +32,7 @@ export default {
           full="{{ full }}"
           hideEntitled="{{ hideEntitled }}"
           additional="{{ additional }}"
+          additionalUppercase="{{ additionalUppercase ?? true }}"
           animate="{{ animate }}"
           pictoLoad="{{ pictoLoad }}"
         >
@@ -120,6 +121,15 @@ const argTypes = {
     table: {
       type: {summary: 'string'},
       defaultValue: {summary: 'null'}
+    }
+  },
+  additionalUppercase: {
+    name: 'Additional text in uppercase',
+    description: 'false: the additional text as it is written (a path, a code)',
+    control: {type: 'boolean'},
+    table: {
+      type: {summary: 'boolean'},
+      defaultValue: {summary: 'true'}
     }
   },
   title: {
