@@ -9,6 +9,19 @@ notification:
   network_error:                                The server cannot be reached. Check your connection, then try again.
   server_error:                                 An error occurred on the server. Try again later.
 
+email:
+  layouts:
+    framed:
+      label:                                    Framed
+      description:                              Logo at the top, text in a frame
+    centered:
+      label:                                    Centered
+      description:                              Logo and text in the center
+    letter:
+      label:                                    Letter
+      description:                              Text only, the logo as signature
+    footer:                                     'Automatic email sent by %name%'
+
 confirm:
   title:                                        Confirm?
   'yes':                                        Confirm
@@ -152,3 +165,6 @@ form:
       title:                                    Insert a variable
       other:                                    Other
     link_selector:                              Internal link
+    button_link:
+      title:                                    Turn the link into a button
+      text:                                     Button

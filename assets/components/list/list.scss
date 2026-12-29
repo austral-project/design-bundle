@@ -26,7 +26,8 @@
 // choice-*: the choices of a column drawn by a theme itself (current: the value of the row; the choices of this theme
 // are Austral:Buttons). The switch of a column is the toggle of the forms (Austral:Form:Fields:Toggle, variables
 // --form-toggle-*), the pagination is Austral:Pagination, the actions are Austral:Buttons.
-// wrap-min-width: the minimum width of a cell of the size col--wrap.
+// wrap-min-width: the minimum width of a cell of the size col--wrap; cell-max-width: mobile, the maximum width of a cell
+// of a table (a longer text goes to the next line).
 $list: (
   default: (
     gap:                                var(--margin-md),
@@ -50,6 +51,7 @@ $list: (
     drop-height:                        4rem,
     image-size:                         4.8rem,
     wrap-min-width:                     16rem,
+    cell-max-width:                     32rem,
     choice-background-color:            var(--base-10),
     choice-color:                       var(--section-neutral-dark),
     choice-background-color-current:    var(--color-1-10),
@@ -150,6 +152,18 @@ $list: (
     .austral-list-sort {
       width: 1%;
       white-space: nowrap;
+    }
+    // Mobile (below lg): the columns have the width of their content, the labels of the head on one line, the table
+    // scrolls in its container; only a text longer than --list-cell-max-width goes to the next line
+    @media #{config.$media-desktop-max} {
+      width: max-content;
+      min-width: 100%;
+      th {
+        white-space: nowrap;
+      }
+      td {
+        max-width: var(--list-cell-max-width);
+      }
     }
   }
 

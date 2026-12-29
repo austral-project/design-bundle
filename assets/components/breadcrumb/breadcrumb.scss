@@ -56,6 +56,9 @@ $breadcrumb: (
       }
       > .button {
         --button-min-width: auto;
+        .button-content {
+          width: auto;
+        }
         .entitled {
           overflow: hidden;
           white-space: nowrap;

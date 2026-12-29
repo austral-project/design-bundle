@@ -217,6 +217,9 @@ $button-sizes-mobile: (
   }
 }
 
+
+$button-media-small: "screen and (max-width: #{austral.$breakpoints-md})";
+
 .block-button {
   @include flex.display();
   @include flex.justify-content(flex-start);
@@ -249,6 +252,9 @@ $button-sizes-mobile: (
     .buttons-content {
       @include flex.display(flex);
       @include flex.direction(row);
+      @media #{$button-media-small} {
+        @include flex.direction(column);
+      }
     }
     &.center {
       .buttons-content {
@@ -390,7 +396,6 @@ $button-sizes-mobile: (
     text-decoration-line: underline;
     text-decoration-style: solid;
     text-decoration-thickness: var(--button-underline-thickness);
-
     .master-content .picto,
     .additional-content .picto {
       --button-hover-picto-coef: 2.2;

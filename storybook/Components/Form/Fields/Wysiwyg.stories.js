@@ -117,3 +117,19 @@ export const WithLinkSelector = {
   },
   render: WithVariables.render,
 };
+
+// Button "Button" (option buttonLink of the Wysiwyg field of austral/form-bundle): a link becomes a button (data-button).
+export const WithButtonLink = {
+  tags:     ['autodocs'],
+  argTypes: {...argTypes, ...hidden("wysiwygOptions", "wysiwygLabels")},
+  args:     {
+    ...args,
+    id: "wysiwyg_button_link",
+    name: "wysiwyg_button_link",
+    helperValue: "The button next to the link turns a link into a button",
+    value: "<p><a href=\"https://austral.dev\" data-button=\"\">Open the site</a></p>",
+    wysiwygOptions: JSON.stringify({ buttonLink: true }),
+    wysiwygLabels: JSON.stringify({ buttonLink: "Turn the link into a button", buttonLinkText: "Button" }),
+  },
+  render: WithVariables.render,
+};

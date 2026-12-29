@@ -46,6 +46,27 @@ services:
     tags:
       - { name: twig.extension }
 
+  ##### Emails: their layouts (austral_design.email.layouts), the styles written on the elements of their content, and
+  ##### their brand, given by the services tagged austral_design.email_brand_provider (EmailBrandProviderInterface).
+  Austral\DesignBundle\Email\EmailHtml: ~
+  Austral\DesignBundle\Email\EmailBrands:
+    arguments:
+      $providers: !tagged_iterator austral_design.email_brand_provider
+      $packages:  '@assets.packages'
+      $urlHelper: '@url_helper'
+      $name:      '%austral_design.email.brand.name%'
+      $logo:      '%austral_design.email.brand.logo%'
+  Austral\DesignBundle\Email\EmailLayouts:
+    arguments:
+      $twig:      '@twig'
+      $layouts:   '%austral_design.email.layouts%'
+      $default:   '%austral_design.email.default_layout%'
+  Austral\DesignBundle\Twig\EmailExtension:
+    arguments:
+      $emailHtml: '@Austral\DesignBundle\Email\EmailHtml'
+    tags:
+      - { name: twig.extension }
+
   ##### Twig components (symfony/ux-twig-component): declared only by their tag (no #[AsTwigComponent] attribute, no
   ##### autoconfiguration); without expose_public_props, the public properties are not passed to the template.
   ##### Templates: templates/components/<component>/, the folders of src/Twig/Components in lowercase kebab-case.

@@ -261,7 +261,7 @@
   {#- Wysiwyg field (austral/form-bundle): texts of the buttons of the variables and of the link selector, read by
    # wysiwyg.js -#}
   {%- if attr['data-wysiwyg'] is defined -%}
-    {%- set attr = attr|merge({'data-wysiwyg-labels': {variables: "form.wysiwyg.variables.title"|trans({}, "austral"), variablesOther: "form.wysiwyg.variables.other"|trans({}, "austral"), linkSelector: "form.wysiwyg.link_selector"|trans({}, "austral")}|json_encode}) -%}
+    {%- set attr = attr|merge({'data-wysiwyg-labels': {variables: "form.wysiwyg.variables.title"|trans({}, "austral"), variablesOther: "form.wysiwyg.variables.other"|trans({}, "austral"), linkSelector: "form.wysiwyg.link_selector"|trans({}, "austral"), buttonLink: "form.wysiwyg.button_link.title"|trans({}, "austral"), buttonLinkText: "form.wysiwyg.button_link.text"|trans({}, "austral")}|json_encode}) -%}
   {%- endif -%}
   {#- Code field (austral/form-bundle): text for the screen readers, read by code-editor.js -#}
   {%- if attr['data-code-editor'] is defined -%}

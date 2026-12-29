@@ -29,6 +29,11 @@ import icons from "./icons";
  * austral/content-block-bundle). It answers with the event "wysiwyg::link" dispatched on the textarea ({url, label}):
  * the link is inserted at the selection of the editor, whose text becomes the text of the link, or at the cursor with
  * the label.
+ *
+ * "buttonLink" (URL, or true for "https://"; option buttonLink of the field) adds the button "buttonLink" after the link
+ * of the toolbar (or where the toolbar puts it, at the end without link): the link of the cursor becomes a button
+ * (attribute data-button) or a simple link again; without link, a button is inserted with the selected text and this URL,
+ * changed as any link. The page that shows the content draws a[data-button].
  */
 export default class Wysiwyg extends abstractComponent {
 
@@ -55,7 +60,8 @@ export default class Wysiwyg extends abstractComponent {
     "fullscreen": "fullScreen",
     "showblocks": "showBlocks",
     "variables": "variables",
-    "linkSelector": "linkSelector"
+    "linkSelector": "linkSelector",
+    "buttonLink": "buttonLink"
   };
 
   // Icons of the field => icons of SunEditor.
@@ -122,7 +128,9 @@ export default class Wysiwyg extends abstractComponent {
   static DEFAULT_LABELS = {
     "variables": "Insert a variable",
     "variablesOther": "Other",
-    "linkSelector": "Internal link"
+    "linkSelector": "Internal link",
+    "buttonLink": "Turn the link into a button",
+    "buttonLinkText": "Button"
   };
 
   // Tags kept when pasting.
@@ -189,10 +197,14 @@ export default class Wysiwyg extends abstractComponent {
 
     const variables = Wysiwyg.variables(options.variables);
     const linkSelector = options.linkSelector === true;
-    const buttonList = Wysiwyg.buttonList(options.toolbar ?? Wysiwyg.DEFAULT_TOOLBAR, variables.length > 0, linkSelector);
+    const buttonLink = options.buttonLink === true ? "https://" : (typeof options.buttonLink === "string" ? options.buttonLink : "");
+    const buttonList = Wysiwyg.buttonList(options.toolbar ?? Wysiwyg.DEFAULT_TOOLBAR, variables.length > 0, linkSelector, buttonLink !== "");
     let editorPlugins = variables.length > 0 ? { ...plugins, variables: Wysiwyg.variablesPlugin(interfaces.PluginDropdown) } : plugins;
     if(linkSelector) {
       editorPlugins = { ...editorPlugins, linkSelector: Wysiwyg.linkSelectorPlugin(interfaces.PluginCommand, this.element, labels.linkSelector) };
+    }
+    if(buttonLink !== "") {
+      editorPlugins = { ...editorPlugins, buttonLink: Wysiwyg.buttonLinkPlugin(interfaces.PluginCommand, buttonLink, labels) };
     }
     let editorOptions = {
       plugins: Wysiwyg.usedPlugins(editorPlugins, buttonList),
@@ -213,7 +225,7 @@ export default class Wysiwyg extends abstractComponent {
       lang: langs[(document.documentElement.lang || "en").substring(0, 2)] ?? langs.en,
       events: {
         onChange: ({ $ }) => {
-          this.element.value = $.html.get();
+          this.element.value = Wysiwyg.variableLinks($.html.get(), variables, new URL(".", document.baseURI).href);
           DomEventManager.dispatch("component::form.change", { field: this, key: this.element.getAttribute("id"), change: true }, this.formContainer);
         },
         onFocus: () => {
@@ -236,15 +248,16 @@ export default class Wysiwyg extends abstractComponent {
    * Toolbar of the field ([[group, [buttons]], ...]) => buttonList of SunEditor ([[buttons], ...]).
    * With variables, the button "variables" is kept where the toolbar puts it, or else added in its own group at the
    * end; without variables, it is removed. With the link selector, the button "linkSelector" is kept where the toolbar
-   * puts it, or else added after the link (in its own group at the end without link); without it, it is removed.
+   * puts it, or else added after the link (in its own group at the end without link); without it, it is removed. The
+   * same for the button "buttonLink".
    */
-  static buttonList(toolbar, withVariables = false, withLinkSelector = false) {
+  static buttonList(toolbar, withVariables = false, withLinkSelector = false, withButtonLink = false) {
     let buttonList = [];
     toolbar.forEach((group) => {
       let buttons = [];
       (Array.isArray(group) ? (group[1] ?? []) : []).forEach((name) => {
         let button = Wysiwyg.BUTTONS[name];
-        if((button === "variables" && !withVariables) || (button === "linkSelector" && !withLinkSelector)) {
+        if((button === "variables" && !withVariables) || (button === "linkSelector" && !withLinkSelector) || (button === "buttonLink" && !withButtonLink)) {
           return;
         }
         if(button && !buttons.includes(button)) {
@@ -256,17 +269,21 @@ export default class Wysiwyg extends abstractComponent {
       }
     });
     if(buttonList.length === 0) {
-      return Wysiwyg.buttonList(Wysiwyg.DEFAULT_TOOLBAR, withVariables, withLinkSelector);
+      return Wysiwyg.buttonList(Wysiwyg.DEFAULT_TOOLBAR, withVariables, withLinkSelector, withButtonLink);
     }
-    if(withLinkSelector && !buttonList.flat().includes("linkSelector")) {
+    // The last added is the closest to the link
+    [["buttonLink", withButtonLink], ["linkSelector", withLinkSelector]].forEach(([name, enabled]) => {
+      if(!enabled || buttonList.flat().includes(name)) {
+        return;
+      }
       const links = buttonList.find((buttons) => buttons.includes("link"));
       if(links) {
-        links.splice(links.indexOf("link") + 1, 0, "linkSelector");
+        links.splice(links.indexOf("link") + 1, 0, name);
       }
       else {
-        buttonList.push(["linkSelector"]);
+        buttonList.push([name]);
       }
-    }
+    });
     if(withVariables && !buttonList.flat().includes("variables")) {
       buttonList.push(["variables"]);
     }
@@ -294,6 +311,23 @@ export default class Wysiwyg extends abstractComponent {
         label: variable.label !== undefined && variable.label !== null && String(variable.label) !== "" ? String(variable.label) : key,
         group: variable.group !== undefined && variable.group !== null && String(variable.group) !== "" ? String(variable.group) : null
       });
+    });
+    return result;
+  }
+
+  /**
+   * A link whose URL is a variable (href="%key%") stays as it is written: the form of the link of SunEditor gives it
+   * the URL of the page as a relative URL (https://www.austral.test/admin/%key%).
+   *
+   * @param {string} html
+   * @param {Array<{key: string}>} variables
+   * @param {string} base folder of the page, absolute URL
+   * @return {string}
+   */
+  static variableLinks(html, variables, base) {
+    let result = String(html);
+    variables.forEach(({ key }) => {
+      result = result.replaceAll("href=\"" + base + "%" + key + "%", "href=\"%" + key + "%");
     });
     return result;
   }
@@ -404,6 +438,40 @@ export default class Wysiwyg extends abstractComponent {
   }
 
   /**
+   * Plugin "buttonLink" of SunEditor: the link of the cursor becomes a button (data-button), or a simple link again; a
+   * button is inserted when the cursor is not in a link.
+   *
+   * @param {Function} PluginCommand base class of the command plugins of SunEditor 3
+   * @param {string} url URL of an inserted button
+   * @param {Object} labels
+   * @return {Function}
+   */
+  static buttonLinkPlugin(PluginCommand, url, labels) {
+    return class extends PluginCommand {
+      static key = "buttonLink";
+      static className = "";
+
+      constructor(kernel) {
+        super(kernel);
+        this.title = Wysiwyg.escape(labels.buttonLink);
+        this.icon = "button_link";
+      }
+
+      action() {
+        const node = this.$.selection.getNode();
+        const link = (node?.nodeType === Node.TEXT_NODE ? node.parentElement : node)?.closest?.("a[href]");
+        if(link) {
+          link.toggleAttribute("data-button");
+          this.$.history.push(false);
+          return;
+        }
+        const text = this.$.selection.getRange().toString() || labels.buttonLinkText;
+        this.$.html.insert("<a href=\"" + Wysiwyg.escape(url) + "\" data-button=\"\">" + Wysiwyg.escape(text) + "</a>", { selectInserted: false, skipCharCount: false, skipCleaning: false });
+      }
+    };
+  }
+
+  /**
    * Text => HTML text: SunEditor writes the title and the content of the items of a dropdown as HTML.
    *
    * @return {string}
@@ -456,7 +524,8 @@ export default class Wysiwyg extends abstractComponent {
       reduction: icons["minimize"],
       show_blocks: icons["content-left"],
       variables: icons["percent"],
-      link_selector: icons["file-text"]
+      link_selector: icons["file-text"],
+      button_link: icons["mouse-pointer"]
     };
     Object.entries(fieldIcons).forEach(([name, pictoClass]) => {
       let key = Wysiwyg.ICONS[name];

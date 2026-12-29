@@ -1,0 +1,21 @@
+{#
+ # This file is part of the Austral Design Bundle package.
+ #
+ # (c) Austral <support@austral.dev>
+ #
+ # For the full copyright and license information, please view the LICENSE
+ # file that was distributed with this source code.
+ #}
+{# Layout "framed" of the emails: the logo at the top, the content in a frame, on a grey page. #}
+{%- extends '@AustralDesign/email/base.html.twig' -%}
+{%- set background = '#f3f4f6' -%}
+{%- block layout -%}
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border:1px solid #e3e5e9;border-radius:12px;border-collapse:separate;background-color:#ffffff;">
+<tr><td class="austral-email-head" style="padding:28px 40px;border-bottom:1px solid #eceef1;">{{ block('logo') }}</td></tr>
+<tr><td class="austral-email-content" style="padding:36px 40px 24px;">
+<h1 style="margin:0 0 20px;font-size:24px;line-height:31px;font-weight:700;">{{ subject }}</h1>
+{{ content|austral_email_styles }}
+</td></tr>
+</table>
+<div style="padding-top:20px;text-align:center;">{{ block('footer') }}</div>
+{%- endblock -%}

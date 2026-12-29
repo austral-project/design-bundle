@@ -156,7 +156,7 @@ $tiles-media-small: "screen and (max-width: #{austral.$breakpoints-md})";
 .tiles-area > .tile {
   width: var(--tiles-width);
   @media #{$tiles-media-small} {
-    width: calc((100% - var(--tiles-gap)) / 2);
+    width: 100%;
   }
 
   .tile-link {
@@ -205,6 +205,8 @@ $tiles-media-small: "screen and (max-width: #{austral.$breakpoints-md})";
     }
     @media #{$tiles-media-small} {
       padding: calc(var(--tiles-padding) / 2);
+      height: auto;
+      aspect-ratio: auto;
     }
     @media (prefers-reduced-motion: reduce) {
       transition: none;
@@ -266,8 +268,15 @@ $tiles-media-small: "screen and (max-width: #{austral.$breakpoints-md})";
     font-weight: var(--fonts-font-1-weight-bd, 700);
     line-height: 1;
     word-break: break-word;
+
+    @media #{$tiles-media-small} {
+      padding-top: var(--margin-md);
+    }
     + .tile-title {
       margin-top: .4rem;
+      @media #{$tiles-media-small} {
+        padding-top: 0;
+      }
     }
   }
 
@@ -276,6 +285,9 @@ $tiles-media-small: "screen and (max-width: #{austral.$breakpoints-md})";
     width: 100%;
     font-weight: var(--fonts-font-1-weight-sb, 600);
     word-break: break-word;
+    @media #{$tiles-media-small} {
+      padding-top: var(--margin-md);
+    }
   }
 
   .tile-text {

@@ -1,0 +1,21 @@
+{#
+ # This file is part of the Austral Design Bundle package.
+ #
+ # (c) Austral <support@austral.dev>
+ #
+ # For the full copyright and license information, please view the LICENSE
+ # file that was distributed with this source code.
+ #}
+{#
+ # Layout "letter" of the emails: the text alone, as an email written by hand; the logo is the signature. The subject is not
+ # written in the page, a button is a link.
+ #}
+{%- extends '@AustralDesign/email/base.html.twig' -%}
+{%- set logo_height = 26 -%}
+{%- block layout -%}
+{{ content|austral_email_styles({'button-cell': '', button: 'color:#1a1a1a;font-weight:700;text-decoration:underline;'}) }}
+<div style="margin-top:20px;padding-top:24px;border-top:1px solid #e3e5e9;">
+{{ block('logo') }}
+<div style="padding-top:12px;">{{ block('footer') }}</div>
+</div>
+{%- endblock -%}

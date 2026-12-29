@@ -45,6 +45,12 @@ austral_design:
     paths: ['%kernel.project_dir%/assets/svg']   # name="my-folder/my-picto" → assets/svg/my-folder/my-picto.svg
     default: austral-picto/circle-help            # picto rendered without name, or for an unknown name (default value)
     sources: ['/my-pictos.json']                  # JSON of other libraries for the field of a picto (default: none)
+  email:                                          # layouts of the emails (see Emails)
+    default_layout: framed
+    brand: { name: 'My site', logo: images/email-logo.png }   # without provider; Austral by default
+    layouts:
+      newsletter: { template: 'email/layout/newsletter.html.twig', label: 'Newsletter', image: images/newsletter.svg }
+      letter:     { enabled: false }              # a layout of the bundle not offered
 ```
 
 - `picto.paths`: folders of SVG pictos of the project, searched before `assets/svg` of the bundle.
@@ -292,6 +298,42 @@ public function enabled(Article $article, bool $value): Response
 
 A theme gives another token to the blocks `austral_list_cell_switch` (variable `list_switch_token`) and
 `austral_list_cell_choices` (`select_status_token`, and `select_status_method`: `post` by default).
+
+### Emails
+
+`Austral\DesignBundle\Email\EmailLayouts` puts the content of an email in a layout: `framed` (default), `centered`, `letter`, and
+those of the application (`austral_design.email.layouts`). The emails of admin-bundle and of email-bundle use them.
+
+```php
+$html = $emailLayouts->render('framed', '<p>Hello</p>', 'Subject', $emailBrands->current(), 'en');
+$text = $emailHtml->toText('<p>Hello</p>');     // the text version, with the address of the links
+```
+
+A layout is a Twig template with `content`, `subject`, `brand` (`name`, `logo`, `logoAlt`, `url`) and `locale`:
+
+```twig
+{# templates/email/layout/newsletter.html.twig #}
+{% extends '@AustralDesign/email/base.html.twig' %}
+{% block layout %}
+  {{ block('logo') }}
+  {{ content|austral_email_styles({p: 'margin:0 0 20px;', button: 'color:#0000ee;', 'button-cell': ''}) }}
+  {{ block('footer') }}
+{% endblock %}
+```
+
+`austral_email_styles` writes the styles on the elements, as the mail clients ignore the style sheets: those of
+`EmailHtml::STYLES`, replaced by the ones given. In the content, an attribute gives the elements of an email:
+
+| Element | |
+|---|---|
+| `<a href="..." data-button="">` | A button, in a table when it is alone in its paragraph (Outlook) |
+| `<p data-code="">` | A code to type |
+| `<p data-notice="">`, `data-notice="warning"` | A notice |
+| `<p data-muted="">` | A secondary text |
+
+The name and the logo come from the first `EmailBrandProviderInterface` (tag `austral_design.email_brand_provider`, automatic;
+domain-bundle gives those of the current domain), else from `austral_design.email.brand`. The logo is an absolute URL: outside
+of a request (command, worker), set `framework.router.default_uri`. Use a PNG, JPEG or GIF: most mail clients do not show a SVG.
 
 ## Building the design system
 

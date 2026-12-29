@@ -110,7 +110,7 @@ final class ContainerTest extends TestCase
     $container = self::loadExtension();
     foreach ($container->getDefinitions() as $id => $definition)
     {
-      if (str_starts_with($id, 'Austral\\DesignBundle\\'))
+      if (str_starts_with($id, self::COMPONENT_NAMESPACE))
       {
         $definition->setPublic(true);
       }

@@ -9,6 +9,19 @@ notification:
   network_error:                                Le serveur est injoignable. Vérifiez votre connexion, puis réessayez.
   server_error:                                 Une erreur est survenue sur le serveur. Réessayez plus tard.
 
+email:
+  layouts:
+    framed:
+      label:                                    Cadre
+      description:                              Logo en haut, texte encadré
+    centered:
+      label:                                    Centré
+      description:                              Logo et texte au centre
+    letter:
+      label:                                    Lettre
+      description:                              Texte seul, logo en signature
+    footer:                                     'Email automatique envoyé par %name%'
+
 confirm:
   title:                                        Confirmer ?
   'yes':                                        Confirmer
@@ -152,3 +165,6 @@ form:
       title:                                    Insérer une variable
       other:                                    Autres
     link_selector:                              Lien interne
+    button_link:
+      title:                                    Transformer le lien en bouton
+      text:                                     Bouton

@@ -1,0 +1,22 @@
+{#
+ # This file is part of the Austral Design Bundle package.
+ #
+ # (c) Austral <support@austral.dev>
+ #
+ # For the full copyright and license information, please view the LICENSE
+ # file that was distributed with this source code.
+ #}
+{# Blocks of the layouts of the emails: logo (variable logo_height), footer. Variables: brand (EmailBrand), locale. #}
+{%- block logo -%}
+  {%- set logo_height = logo_height ?? 34 -%}
+  {%- if brand.logo -%}
+    {%- if brand.url -%}<a href="{{ brand.url }}" style="color:#1a1a1a;text-decoration:none;">{%- endif -%}
+    <img src="{{ brand.logo }}" alt="{{ brand.logoAlt ?? brand.name }}" height="{{ logo_height }}" style="height:{{ logo_height }}px;width:auto;max-width:100%;border:0;font-size:20px;font-weight:700;">
+    {%- if brand.url -%}</a>{%- endif -%}
+  {%- else -%}
+    <strong style="font-size:20px;">{{ brand.name }}</strong>
+  {%- endif -%}
+{%- endblock -%}
+{%- block footer -%}
+  <p style="margin:0;font-size:13px;line-height:20px;color:#5b616b;">{{ 'email.layouts.footer'|trans({'%name%': brand.name}, 'austral', locale) }}</p>
+{%- endblock -%}
