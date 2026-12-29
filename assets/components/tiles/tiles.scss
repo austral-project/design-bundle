@@ -154,6 +154,8 @@ $tiles-media-small: "screen and (max-width: #{austral.$breakpoints-md})";
 }
 
 .tiles-area > .tile {
+  // The link has the height of the row
+  @include flex.display();
   width: var(--tiles-width);
   @media #{$tiles-media-small} {
     width: 100%;
@@ -164,7 +166,8 @@ $tiles-media-small: "screen and (max-width: #{austral.$breakpoints-md})";
     @include flex.direction(column);
     @include global.transition-default(all, 200ms);
     @include global.box-sizing(border-box);
-    height: 100%;
+    width: 100%;
+    // A square, higher when its content needs it (no height: it would cut the content)
     aspect-ratio: 1;
     padding: var(--tiles-padding);
     border: var(--tiles-border-width) solid var(--tiles-border-color);
@@ -197,7 +200,6 @@ $tiles-media-small: "screen and (max-width: #{austral.$breakpoints-md})";
     }
     // A tile that is a button (htmlTag button): the look of a link
     &.tile-button {
-      width: 100%;
       margin: 0;
       font: inherit;
       text-align: left;
@@ -205,7 +207,6 @@ $tiles-media-small: "screen and (max-width: #{austral.$breakpoints-md})";
     }
     @media #{$tiles-media-small} {
       padding: calc(var(--tiles-padding) / 2);
-      height: auto;
       aspect-ratio: auto;
     }
     @media (prefers-reduced-motion: reduce) {
@@ -214,6 +215,13 @@ $tiles-media-small: "screen and (max-width: #{austral.$breakpoints-md})";
         @include global.transform(none);
       }
     }
+  }
+
+  // The illustration keeps its size when the title is long
+  .tile-illustration,
+  .tile-picto,
+  .tile-image {
+    flex-shrink: 0;
   }
 
   .tile-illustration {
@@ -264,6 +272,7 @@ $tiles-media-small: "screen and (max-width: #{austral.$breakpoints-md})";
   // The value of a tile (e.g. a number of the dashboard): at the bottom, above the title
   .tile-value {
     margin-top: auto;
+    padding-top: var(--margin-xs);
     width: 100%;
     font-weight: var(--fonts-font-1-weight-bd, 700);
     line-height: 1;

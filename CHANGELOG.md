@@ -169,6 +169,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- Tiles (`Austral:Tiles`): a tile grows with a long title or value instead of cutting it, the tiles of its row have the same height; its picto keeps its size, no longer flattened under the value
 - Wysiwyg: a link whose address is a variable (`href="%url%"`) keeps it when the link is edited; the editor gave it the address of the page (`https://.../%url%`)
 - Textarea: the height given by autosize is measured again when the width of the field changes (ResizeObserver). A field of a hidden frame or modal (the quick edit) was measured a few pixels wide, then shown with the height of one word by line (Firefox)
 - Mobile (below lg), a group in a group: its height and the one of its textarea and of its upload are the ones of their content (the free height of a row made a textarea as high as the whole row, over the next fields)
