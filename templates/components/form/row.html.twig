@@ -13,7 +13,10 @@
 {% set hasHelper = helperHtml|length > 0 %}
 {% set hasError = errorHtml|length > 0 %}
 
-{% set class = "field-row "~"field-row-"~typeField~" field-row-"~name %}
+{#- The class of the name is left out when it is the one of a type of row (assets/components/form): a text named "code" is
+ # not a code editor -#}
+{% set types = ['checkbox', 'choice-list', 'code', 'collection', 'color-picker', 'file', 'hidden', 'phone', 'picker', 'radio', 'switcher', 'textarea', 'toggle', 'wysiwyg'] %}
+{% set class = "field-row field-row-"~typeField~(name in types ? "" : " field-row-"~name) %}
 {% if hasError or errorValue %}
   {% set class = class~" error" %}
 {% endif %}

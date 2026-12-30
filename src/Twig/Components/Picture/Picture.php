@@ -108,6 +108,23 @@ final class Picture
   }
 
   /**
+   * ratioViewBox
+   * The aspect ratio ("16 / 9" or "1.5") as the viewBox of an SVG.
+   *
+   * @return string|null Null without aspect ratio, or with another value
+   */
+  public function ratioViewBox(): ?string
+  {
+    if (1 !== preg_match('#^\s*(\d+(?:\.\d+)?)\s*(?:/\s*(\d+(?:\.\d+)?)\s*)?$#D', (string) $this->aspectRatio, $matches))
+    {
+      return null;
+    }
+    $height = $matches[2] ?? '1';
+
+    return (float) $matches[1] > 0 && (float) $height > 0 ? "0 0 {$matches[1]} {$height}" : null;
+  }
+
+  /**
    * @param array<string, mixed> $data
    *
    * @return array<string, mixed>

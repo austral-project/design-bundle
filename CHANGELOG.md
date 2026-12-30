@@ -169,6 +169,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- `Austral:Avatar`: no attribute `style`, refused by a strict Content Security Policy (`style-src-attr`); the color of `backgroundColor` is the attribute `fill` of a circle (`svg.avatar-background`), the variable `--avatar-background-color` stays the background of the theme, and the initials are written in black or in white on this color, the one with the best contrast (classes `with-color`, `with-dark-color`, `Avatar::isDarkBackground()`)
+- `Austral:Avatar`: a picture that is not square fills the circle
+- Toggle and choice list (`SwitchField`, `SwitchColumn`, `ChoiceField` with colors): the variables of the colors are in the attribute `data-style`, set by `toggle.js` and `choice-list.js`, no longer in an attribute `style`, refused by a strict Content Security Policy. A template of the application that overrides `toggle.html.twig` keeps working
+- `Austral:Picture`: the box of `aspectRatio` is sized by an empty SVG (`div.picture-ratio` around the `picture`, `Picture::ratioViewBox()`), no longer by an attribute `style`. Its values: `16 / 9` or `1.5`, any other one is left out
+- `Austral:Form:Row`: the class of the name of the field (`field-row-<name>`) is left out when it is the one of a type of row (`code`, `file`, `phone`, `picker`...): a text named "code" had the styles of the code editor, without padding
 - Tiles (`Austral:Tiles`): a tile grows with a long title or value instead of cutting it, the tiles of its row have the same height; its picto keeps its size, no longer flattened under the value
 - Wysiwyg: a link whose address is a variable (`href="%url%"`) keeps it when the link is edited; the editor gave it the address of the page (`https://.../%url%`)
 - Textarea: the height given by autosize is measured again when the width of the field changes (ResizeObserver). A field of a hidden frame or modal (the quick edit) was measured a few pixels wide, then shown with the height of one word by line (Firefox)

@@ -395,7 +395,7 @@
     <twig:Austral:Form:Fields:ChoiceList id="{{ id }}" type="{{ input_type }}">
       <twig:block name="choices">
         {%- for child in form -%}
-          {#- Colors of the choice (ChoiceField): variables of the item, see _choice-list.scss -#}
+          {#- Colors of the choice (ChoiceField): variables of the item, see _choice-list.scss, set by choice-list.js -#}
           {%- set colors = widget.colors[child.vars.label] ?? {} -%}
           {%- set colors_style = {
             '--choice-item-background-checked': colors.backgroundHighlight ?? null,
@@ -403,7 +403,7 @@
             '--choice-item-label-hover-color': colors.colorHover ?? null,
             '--choice-item-label-checked-color': colors.colorChecked ?? null,
           }|filter(value => value is not null) -%}
-          <li class="choice-item field-item {{ child.vars.disabled or (child.vars.attr.disabled ?? false) ? 'disabled' }}" data-focusable{% if colors_style %} style="{% for property, value in colors_style %}{{ property }}: {{ value }};{% endfor %}"{% endif %}>
+          <li class="choice-item field-item {{ child.vars.disabled or (child.vars.attr.disabled ?? false) ? 'disabled' }}" data-focusable{% if colors_style %} data-style="{% for property, value in colors_style %}{{ property }}: {{ value }};{% endfor %}"{% endif %}>
             <div class="choice-item-content">
               <twig:Austral:Form:Fields:Input type="{{ input_type }}" id="{{ child.vars.id }}" name="{{ child.vars.full_name }}" required="{{ child.vars.required }}" disabled="{{ child.vars.disabled or (child.vars.attr.disabled ?? false) }}" datas="{{ child.vars.attr }}" value="{{ child.vars.value }}" checked="{{ child.vars.checked }}">
                 <twig:block name="picto">

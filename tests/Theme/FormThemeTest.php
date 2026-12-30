@@ -198,6 +198,35 @@ final class FormThemeTest extends KernelTestCase
     self::assertSame('  <b>', $xpath->query('//textarea')->item(0)?->textContent, 'The code escaped, its indentation kept.');
   }
 
+  /**
+   * The name of a field does not give it the styles of a type of row: a text named "code" is not a code editor.
+   */
+  public function testTheNameOfAFieldIsNotATypeOfRow(): void
+  {
+    $factory = self::getContainer()->get('form.factory');
+    self::assertInstanceOf(FormFactoryInterface::class, $factory);
+    $twig = self::getContainer()->get('twig');
+    self::assertInstanceOf(Environment::class, $twig);
+    $template = $twig->createTemplate("{% form_theme form '@AustralDesign/form/austral-layout.html.twig' %}<ul>{{ form_row(form|first, {austral: austral}) }}</ul>");
+    $austral = ['field_class' => 'textField', 'widget' => [], 'label_position' => null, 'helper' => null, 'before' => null, 'after' => null, 'outside' => null, 'container_class' => '', 'size' => ''];
+    // The types that the styles declare (field-declaration()), and two others
+    $types = ['radio', 'hidden'];
+    foreach (glob(__DIR__.'/../../assets/components/form/fields/*/_*.scss') ?: [] as $file)
+    {
+      preg_match_all('/field-declaration\([a-z-]+, "&\.field-row-([a-z-]+)"/', (string) file_get_contents($file), $matches);
+      $types = [...$types, ...$matches[1]];
+    }
+    self::assertContains('code', $types);
+    foreach (array_unique([...$types, 'title']) as $name)
+    {
+      $document = new \DOMDocument();
+      $document->loadHTML($template->render(['form' => $factory->createBuilder(FormType::class)->add($name, TextType::class)->getForm()->createView(), 'austral' => $austral]), \LIBXML_NOERROR | \LIBXML_NOWARNING);
+      $class = ' '.$this->attribute(new \DOMXPath($document), '//*[contains(concat(" ", @class, " "), " field-row ")]', 'class').' ';
+      self::assertStringContainsString(' field-row-text ', $class, $name);
+      self::assertSame('title' === $name, str_contains($class, " field-row-{$name} "), $name);
+    }
+  }
+
   public function testTheSwitcherField(): void
   {
     // SwitcherField of form-bundle: Austral:Form:Fields:Switcher with the theme and the size of its widget, the colors
@@ -295,6 +324,16 @@ final class FormThemeTest extends KernelTestCase
     self::assertStringContainsString(' field-row-choice-list ', ' '.$this->attribute($xpath, '//li[contains(concat(" ", @class, " "), " field-row ")]', 'class').' ');
     self::assertSame(1, $xpath->query('//ul[contains(concat(" ", @class, " "), " field-choice-list ")]')->length);
     self::assertSame(0, $xpath->query('//*[@data-switcher]')->length);
+  }
+
+  public function testTheColorsOfAChoiceAreNotAnAttributeStyle(): void
+  {
+    // Set by choice-list.js: a strict Content Security Policy refuses an attribute style
+    $xpath = $this->renderExpandedRow(['field_class' => 'choiceField', 'widget' => ['multiple' => false, 'direction' => 'vertical', 'colors' => ['Yes' => ['backgroundHighlight' => 'green', 'colorChecked' => 'white']]]]);
+
+    self::assertSame(1, $xpath->query('//li[@data-style="--choice-item-background-checked: green;--choice-item-label-checked-color: white;"]')->length);
+    self::assertSame(1, $xpath->query('//li[@data-style]')->length, 'A choice without colors: the colors of the theme.');
+    self::assertSame(0, $xpath->query('//*[@style]')->length);
   }
 
   public function testTheChoiceElementThemeIsNoLongerASwitcher(): void

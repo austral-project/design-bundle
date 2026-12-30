@@ -18,6 +18,12 @@ export default class Toggle extends abstractField {
   create(element) {
     super.create(element);
 
+    // Colors of the field: set by the CSSOM, an attribute style is refused by a strict Content Security Policy
+    if(this.element.dataset.style)
+    {
+      this.element.style.cssText += this.element.dataset.style;
+    }
+
     this.input = this.element.querySelector("input");
     this.initialValue = false;
     if(this.input)

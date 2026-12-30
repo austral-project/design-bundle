@@ -12,6 +12,9 @@ import * as Avatar from './Avatar.stories.js';
 ## Theme default
 <Canvas of={Avatar.Default} />
 
+## With a color
+<Canvas of={Avatar.WithColor} />
+
 ## Theme with image
 <Canvas of={Avatar.DefaultWithImage} />
 
@@ -63,7 +66,7 @@ import * as Avatar from './Avatar.stories.js';
       <td><code>backgroundColor</code></td>
       <td><code>string</code>, <code>null</code></td>
       <td><code>null</code></td>
-      <td>background of this avatar (<code>--avatar-background-color</code>), a hexadecimal color only (<code>#rgb</code> or <code>#rrggbb</code>, any other value is left out); <code>null</code>: the color of the theme</td>
+      <td>background of this avatar (attribute <code>fill</code> of a circle, shown with a strict Content Security Policy), its initials in black or in white, a hexadecimal color only (<code>#rgb</code> or <code>#rrggbb</code>, any other value is left out); <code>null</code>: the color of the theme</td>
     </tr>
   </tbody>
 </table>

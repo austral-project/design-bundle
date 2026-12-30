@@ -22,6 +22,11 @@ export default class ChoiceList extends abstractField {
     let position = 0;
     this.choiceList.forEach((choice) => {
       let input = choice.querySelector("input");
+      // Colors of the choice: set by the CSSOM, an attribute style is refused by a strict Content Security Policy
+      if(choice.dataset.style)
+      {
+        choice.style.cssText += choice.dataset.style;
+      }
       DomEventManager.addListener("click", (event)=>{
         event.preventDefault();
         event.stopPropagation();

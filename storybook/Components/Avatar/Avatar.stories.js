@@ -77,6 +77,10 @@ export const Default = {
   args: args
 };
 
+export const WithColor = {
+  args:     {...args, backgroundColor: "#0b5394"},
+};
+
 export const DefaultWithImage = {
   args:     {...args, image: "/bundles/australdesign/images/avatar.png"},
 };

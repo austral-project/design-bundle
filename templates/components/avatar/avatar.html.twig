@@ -1,8 +1,12 @@
 <div class="avatar-area">
-  <div class="avatar {% if image is null or image == "" %}without-image{% endif %} theme-{{ theme|default("light")  }} size-{{ size|default("md") }}" style="{% if  backgroundColor|default() %}--avatar-background-color: {{ backgroundColor }}{% endif %}">
+  <div class="avatar {% if image is null or image == "" %}without-image{% endif %}{% if not image and backgroundColor|default() %} with-color{{ this.isDarkBackground ? ' with-dark-color' }}{% endif %} theme-{{ theme|default("light")  }} size-{{ size|default("md") }}">
     {% if image %}
       <twig:Austral:Picture original="{{ image }}" alt="{{ name }}" />
     {% else %}
+      {#- The color is an attribute fill, not an attribute style: it is shown with a strict Content Security Policy -#}
+      {% if backgroundColor|default() %}
+        <svg class="avatar-background" aria-hidden="true" focusable="false"><circle cx="50%" cy="50%" r="50%" fill="{{ backgroundColor }}"/></svg>
+      {% endif %}
       <span class="initial">{{ initial }}</span>
     {% endif %}
   </div>

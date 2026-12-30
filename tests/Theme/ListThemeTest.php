@@ -210,7 +210,8 @@ final class ListThemeTest extends KernelTestCase
     self::assertSame('/enabled/1/0', $this->attribute($xpath, $switch, 'action'), 'The URL of the other value.');
     self::assertSame('', $this->attribute($xpath, $switch, 'data-reload-trigger'), 'Sent by the ReloadTrigger module.');
     $toggle = $switch.'/div[contains(@class, "field-toggle")][@data-field-toggle]';
-    self::assertSame('--form-toggle-indicator-color-checked: green;', $this->attribute($xpath, $toggle, 'style'), 'The colors of the SwitchColumn.');
+    self::assertSame('--form-toggle-indicator-color-checked: green;', $this->attribute($xpath, $toggle, 'data-style'), 'The colors of the SwitchColumn, set by toggle.js.');
+    self::assertNull($this->attribute($xpath, $toggle, 'style'), 'No attribute style: a strict Content Security Policy refuses it.');
     self::assertSame(1, $xpath->query($toggle.'/div[@class="toggle-button-content"]/span[@class="toggle-button"]/span[@class="indicator"]')->length, 'The toggle of the forms.');
     $input = $toggle.'/input[@type="checkbox"][@id="articles-enabled-1-switch"]';
     self::assertSame('switch', $this->attribute($xpath, $input, 'role'));
@@ -340,7 +341,7 @@ final class ListThemeTest extends KernelTestCase
     self::assertNull($this->attribute($xpath, $input, 'checked'));
     self::assertNotNull($this->attribute($xpath, $input, 'disabled'), 'No URL: disabled.');
     self::assertNull($this->attribute($xpath, $input, 'data-list-switch'));
-    self::assertNull($this->attribute($xpath, $switch.'/div[contains(@class, "field-toggle")]', 'style'));
+    self::assertNull($this->attribute($xpath, $switch.'/div[contains(@class, "field-toggle")]', 'data-style'));
     self::assertSame('switch.value.0', $xpath->evaluate('string('.$switch.'/label[@for="articles-enabled-1-switch"][@class="austral-list-switch-label"])'), 'Its label, shown.');
 
     $disabled = '//td[@id="articles-status-1"]//*[@role="menuitemradio"][normalize-space(.)="Archived"]';

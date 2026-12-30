@@ -21,8 +21,9 @@ use Symfony\UX\TwigComponent\Attribute\PreMount;
 /**
  * Austral Avatar.
  *
- * The background color is written in the attribute style of the avatar: a hexadecimal color only (#rgb or #rrggbb), any
+ * The background color is the attribute fill of a circle: a hexadecimal color only (#rgb or #rrggbb), any
  * other value is left out. It is a public property: the template reads the value checked by preMount(), not the one given.
+ * The initials are written in black or in white on this color, whatever the theme: the one with the best contrast.
  *
  * @author Matthieu Beurel <matthieu@austral.dev>
  */
@@ -44,6 +45,29 @@ final class Avatar
 
   public function __construct()
   {
+  }
+
+  /**
+   * isDarkBackground
+   * The white has a better contrast than the black on the background color (relative luminance of the WCAG).
+   *
+   * @return bool False without background color
+   */
+  public function isDarkBackground(): bool
+  {
+    if (null === $this->backgroundColor || 1 !== preg_match(self::BACKGROUND_COLOR_PATTERN, $this->backgroundColor))
+    {
+      return false;
+    }
+    $color = substr($this->backgroundColor, 1);
+    $channels = 3 === \strlen($color) ? array_map(static fn (string $channel): string => $channel.$channel, str_split($color)) : str_split($color, 2);
+    [$red, $green, $blue] = array_map(static function (string $channel): float {
+      $value = hexdec($channel) / 255;
+
+      return $value <= 0.04045 ? $value / 12.92 : (($value + 0.055) / 1.055) ** 2.4;
+    }, $channels);
+
+    return 0.2126 * $red + 0.7152 * $green + 0.0722 * $blue < 0.179;
   }
 
   /**

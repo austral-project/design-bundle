@@ -24,8 +24,8 @@ use Twig\Environment;
 /**
  * Austral Avatar Test.
  *
- * The background color of Austral:Avatar is written in its attribute style: a hexadecimal color only, any other value is
- * left out (CSS injection), whatever the template receives.
+ * The background color of Austral:Avatar is the attribute fill of a circle: a hexadecimal color only, any other value is
+ * left out, whatever the template receives. No attribute style: a strict Content Security Policy refuses it.
  *
  * @author Matthieu Beurel <matthieu@austral.dev>
  */
@@ -71,7 +71,7 @@ final class AvatarTest extends KernelTestCase
   {
     foreach (['#1c9152', '#ABC'] as $color)
     {
-      self::assertSame("--avatar-background-color: {$color}", $this->style($color));
+      self::assertSame($color, $this->fill($color));
     }
   }
 
@@ -98,7 +98,25 @@ final class AvatarTest extends KernelTestCase
   #[DataProvider('otherValues')]
   public function testAnotherValueIsLeftOut(string $color): void
   {
-    self::assertSame('', $this->style($color));
+    self::assertSame('', $this->fill($color));
+  }
+
+  /**
+   * testNoCircleWithoutAColorNorWithAPicture
+   *
+   * @return void
+   */
+  public function testNoCircleWithoutAColorNorWithAPicture(): void
+  {
+    $twig = self::getContainer()->get('twig');
+    self::assertInstanceOf(Environment::class, $twig);
+    foreach (['initial="JD"', 'image="/jane.jpg" backgroundColor="#1c9152"'] as $attributes)
+    {
+      $html = $twig->createTemplate("<twig:Austral:Avatar name=\"Jane Doe\" {$attributes}/>")->render();
+      self::assertStringContainsString('class="avatar ', $html);
+      self::assertStringNotContainsString('<circle', $html);
+      self::assertStringNotContainsString('style=', $html);
+    }
   }
 
   /**
@@ -114,14 +132,46 @@ final class AvatarTest extends KernelTestCase
   }
 
   /**
-   * style
+   * @return iterable<string, array{string|null, bool}>
+   */
+  public static function backgroundColors(): iterable
+  {
+    yield 'without color' => [null, false];
+    yield 'white' => ['#fff', false];
+    yield 'yellow' => ['#FFFF00', false];
+    yield 'light blue' => ['#6fa8dc', false];
+    yield 'black' => ['#000', true];
+    yield 'blue' => ['#0000FF', true];
+    yield 'dark red' => ['#990000', true];
+    yield 'not a color' => ['red;}', false];
+  }
+
+  /**
+   * testTheInitialsAreReadableOnTheColor
+   *
+   * @param string|null $color
+   * @param bool        $dark
+   *
+   * @return void
+   */
+  #[DataProvider('backgroundColors')]
+  public function testTheInitialsAreReadableOnTheColor(?string $color, bool $dark): void
+  {
+    $avatar = new Avatar();
+    $avatar->backgroundColor = $color;
+
+    self::assertSame($dark, $avatar->isDarkBackground());
+  }
+
+  /**
+   * fill
    * Renders the avatar with this background color.
    *
    * @param string $color
    *
-   * @return string The attribute style of the avatar
+   * @return string The attribute fill of the circle of the avatar, empty without circle
    */
-  private function style(string $color): string
+  private function fill(string $color): string
   {
     $twig = self::getContainer()->get('twig');
     self::assertInstanceOf(Environment::class, $twig);
@@ -130,9 +180,10 @@ final class AvatarTest extends KernelTestCase
     $document->loadHTML('<?xml encoding="utf-8"?><body>'.$html.'</body>', \LIBXML_NOERROR | \LIBXML_NOWARNING);
     $xpath = new \DOMXPath($document);
     self::assertSame(1, $xpath->query('//div[contains(concat(" ", normalize-space(@class), " "), " avatar ")]')->length);
+    self::assertStringNotContainsString('style=', $html);
     self::assertStringNotContainsString('evil.test', $html);
     self::assertStringNotContainsString('onmouseover', $html);
 
-    return $xpath->evaluate('string(//div[contains(concat(" ", normalize-space(@class), " "), " avatar ")]/@style)');
+    return $xpath->evaluate('string(//div[contains(concat(" ", normalize-space(@class), " "), " avatar ")]//circle/@fill)');
   }
 }
