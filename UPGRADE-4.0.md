@@ -376,6 +376,10 @@ page: `.is-current` on the item, `.current` and `aria-current="page"` on the lin
 `.is-open` on the item, `.open` on the sub menu). The parents of the current item are `open`, not `current`; the
 class `.is-active` no longer exists.
 
+### Services
+
+In 3.1 the bundle declared no service. The services of 4.0 (Twig components, extensions, trackers) are defined explicitly (no autowiring, no autoconfiguration); their ids are the class names, private. The bundle has no public alias: use the components in the templates (`<twig:Austral:...>`) and do not fetch the services from the container.
+
 ### Structure of the bundle and names of the templates
 
 The resources follow the structure recommended by Symfony, at the root of the package:
