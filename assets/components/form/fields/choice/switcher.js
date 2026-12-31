@@ -155,7 +155,6 @@ export default class Switcher extends abstractField {
     this.switcherHighlightInitialyse = false;
     this.element.querySelectorAll("input").forEach((input)=>{
       input.removeAttribute("checked");
-      input.removeAttribute("aria-checked");
       input.checked = false;
       input.closest(".field-item").classList.remove("field-is-checked");
       input.closest(".field").classList.remove("is-checked");

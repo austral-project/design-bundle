@@ -455,17 +455,86 @@
   {%- endif -%}
 {%- endblock collection_widget -%}
 
+{# Challenge of the antispam protection (form.vars.antispam of form-bundle), in the place of the one of its theme
+ # @AustralForm/form/antispam.html.twig, which renders the token and the honeypot. Read by the script of form-bundle
+ # (<austral-antispam>): the attributes data-*, the solution, the checkbox (display "checkbox") and the messages, hidden
+ # until the script shows the one of the moment. The attribute "hidden" is on an element around Austral:Status, whose
+ # display would show it. Rendered by form_rest at the root of the form, not in a list of rows: the row is a div. #}
+{%- block austral_antispam_challenge -%}
+  {%- set checkbox_id = id ~ '_checkbox' -%}
+  {%- set status_id = id ~ '_status' -%}
+  <austral-antispam
+    id="{{ id }}"
+    data-state="idle"
+    data-display="{{ antispam.display }}"
+    data-challenge-url="{{ antispam.provider.challenge_url }}"
+    data-token="{{ antispam.token.value }}"
+  >
+    <input type="hidden" id="{{ antispam.solution.id }}" name="{{ antispam.solution.name }}" value="" autocomplete="off" data-antispam-solution>
+    {%- if antispam.display == 'checkbox' -%}
+      <twig:Austral:Form:Row tag="div" typeField="checkbox" name="antispam">
+        <twig:block name="label_external">
+          <twig:Austral:Form:Label tag="label" entitled="{{ 'form.antispam.checkbox'|trans({}, 'austral') }}" for="{{ checkbox_id }}"/>
+        </twig:block>
+        <twig:block name="field">
+          <twig:Austral:Form:Fields:Input type="checkbox" id="{{ checkbox_id }}" aria-describedby="{{ status_id }}" autocomplete="off" data-antispam-checkbox="">
+            <twig:block name="picto">
+              <twig:Austral:Picto name="austral-picto/check"></twig:Austral:Picto>
+            </twig:block>
+          </twig:Austral:Form:Fields:Input>
+        </twig:block>
+      </twig:Austral:Form:Row>
+    {%- endif -%}
+    <div id="{{ status_id }}" role="status" aria-live="polite" data-antispam-status>
+      {%- for message, badge in {
+        running: {status: 'info', picto: 'austral-picto/hourglass', text: 'form.antispam.running'|trans({}, 'austral')},
+        verified: {status: 'success', picto: 'austral-picto/circle-check', text: 'form.antispam.verified'|trans({}, 'austral')},
+        error: {status: 'error', picto: 'austral-picto/circle-alert', text: 'form.antispam.error'|trans({}, 'austral')},
+        required: {status: 'error', picto: 'austral-picto/circle-alert', text: 'form.antispam.required'|trans({}, 'austral')},
+      } -%}
+        <div data-antispam-message="{{ message }}" hidden>
+          <twig:Austral:Status status="{{ badge.status }}" value="{{ badge.text }}">
+            <twig:block name="picto"><twig:Austral:Picto name="{{ badge.picto }}"/></twig:block>
+          </twig:Austral:Status>
+        </div>
+      {%- endfor -%}
+    </div>
+  </austral-antispam>
+  <noscript>
+    <twig:Austral:Status status="error" value="{{ 'form.antispam.noscript'|trans({}, 'austral') }}">
+      <twig:block name="picto"><twig:Austral:Picto name="austral-picto/circle-alert"/></twig:block>
+    </twig:Austral:Status>
+  </noscript>
+{%- endblock austral_antispam_challenge -%}
+
+{# The errors of the form itself (its root: antispam, CSRF...) are each in an Austral:Status. They are found by the
+ # ReloadTrigger module (data-form-error), which gives them the focus: the screen readers read them, without a role
+ # "alert" that would read them twice. #}
 {%- block form_errors -%}
+  {%- set form_error = form is rootform -%}
   {%- if errors|length > 1 -%}
-    <ul id="{{ form.vars.id }}_errors">
+    <ul id="{{ form.vars.id }}_errors"{% if form_error %} tabindex="-1" data-form-error{% endif %}>
       {%- for error in errors -%}
-        <li>{{ error.message }}</li>
+        <li>
+          {%- if form_error -%}{{- block('austral_form_error') -}}{%- else -%}{{- error.message -}}{%- endif -%}
+        </li>
       {%- endfor -%}
     </ul>
   {%- elseif errors|length > 0 -%}
-    <p id="{{ form.vars.id }}_errors">{% for error in errors %}{{ error.message }}{% endfor %}</p>
+    <p id="{{ form.vars.id }}_errors"{% if form_error %} tabindex="-1" data-form-error{% endif %}>
+      {%- for error in errors -%}
+        {%- if form_error -%}{{- block('austral_form_error') -}}{%- else -%}{{- error.message -}}{%- endif -%}
+      {%- endfor -%}
+    </p>
   {%- endif -%}
 {%- endblock form_errors -%}
+
+{# An error of the form itself (variable error) #}
+{%- block austral_form_error -%}
+  <twig:Austral:Status status="error" value="{{ error.message }}">
+    <twig:block name="picto"><twig:Austral:Picto name="austral-picto/circle-alert"/></twig:block>
+  </twig:Austral:Status>
+{%- endblock austral_form_error -%}
 
 {# ---- Macros ---- #}
 

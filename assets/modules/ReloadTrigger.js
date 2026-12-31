@@ -568,7 +568,7 @@ export default class ReloadTrigger extends abstractModule {
         }).then(async (text) => {
           let parser = new DOMParser();
           responseDom = parser.parseFromString(text, "text/html");
-          if(responseDom.querySelectorAll(".field-row.error").length === 0)
+          if(responseDom.querySelectorAll(".field-row.error").length === 0 && !this.formError(responseDom, reloadTriggerElement.element))
           {
             formSuccess = true;
           }
@@ -616,9 +616,9 @@ export default class ReloadTrigger extends abstractModule {
             DomEventManager.dispatch(reloadTriggerElement.options.dispatch, {});
           }
           scrollOffset = 200;
-          scrollElement = document.querySelectorAll(".field-row.error")[0];
-          firstErrorInput = scrollElement.querySelector("input, select");
-          firstErrorInput.focus({preventScroll: true});
+          scrollElement = document.querySelectorAll(".field-row.error")[0] ?? this.formError(document, reloadTriggerElement.element);
+          firstErrorInput = scrollElement?.querySelector("input, select") ?? scrollElement;
+          firstErrorInput?.focus({preventScroll: true});
           await Config.getModule("PageTransition")?.transitionScroll(
             window,
             firstErrorInput,
@@ -648,6 +648,19 @@ export default class ReloadTrigger extends abstractModule {
       });
 
     }
+  }
+
+  /**
+   * The error of a form itself, not of one of its fields (antispam, CSRF...): [data-form-error] of the form theme. The
+   * form sent is found by its name: the error of another form of the page is not its own.
+   *
+   * @param {Document} dom - The page received, or the current page.
+   * @param {HTMLFormElement} form - The form sent.
+   * @return {HTMLElement|undefined}
+   */
+  formError(dom, form)
+  {
+    return Array.from(dom.querySelectorAll("form [data-form-error]")).find((element) => element.closest("form").getAttribute("name") === form.getAttribute("name"));
   }
 
   /**

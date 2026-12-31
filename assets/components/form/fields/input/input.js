@@ -73,25 +73,6 @@ export default class Input extends abstractField {
       this.incrementAndDecrementeValue();
     }
 
-    if(this.element.dataset.recaptcha !== undefined)
-    {
-      DomEventManager.addListener("recaptcha:execute", (event)=> {
-        this.recaptcha();
-      }, this.element);
-    }
-
-  }
-
-  async recaptcha() {
-    Debug.log("Input : Recaptcha")
-    const action = this.element.dataset.typeAction || "form";
-    const siteKey = this.element.dataset.recaptcha;
-    await new Promise(resolve => grecaptcha.ready(resolve));
-
-    const token = await grecaptcha.execute(siteKey, { action });
-    Debug.log("Recaptcha execute");
-    this.element.value = token;
-    return token; // important
   }
 
 

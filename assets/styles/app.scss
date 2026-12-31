@@ -79,9 +79,6 @@ a, button {
   border:none;
   background: none;
 }
-.grecaptcha-badge {
-  right: -100vw !important;
-}
 .loading-overlay {
   @include global.position-middle();
   @include global.transition-default(opacity);

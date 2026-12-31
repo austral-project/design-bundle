@@ -104,7 +104,7 @@ $list: (
     width: 100%;
     border-collapse: separate;
     border-spacing: 0;
-    th {
+    :where(thead) th {
       padding: var(--list-header-padding);
       background: var(--list-header-background-color);
       color: var(--list-header-color);
@@ -115,7 +115,9 @@ $list: (
       white-space: normal;
       height: var(--list-header-height);
     }
-    td {
+    // The cell that names the row is its header (th scope row): the same style as the others
+    td,
+    :where(tbody) th {
       padding: var(--list-cell-padding);
       border-bottom: 1px solid var(--list-row-border-color);
       color: var(--list-cell-color);
@@ -139,7 +141,7 @@ $list: (
     }
     // Children: the first cell is indented by level
     @for $depth from 1 through 6 {
-      .austral-list-row--depth-#{$depth} > td:first-child {
+      .austral-list-row--depth-#{$depth} > :is(td, th):first-child {
         padding-left: calc(1.5rem + var(--list-depth-indent) * #{$depth} * var(--list-depth-indent-enabled));
       }
     }
@@ -158,10 +160,11 @@ $list: (
     @media #{config.$media-desktop-max} {
       width: max-content;
       min-width: 100%;
-      th {
+      :where(thead) th {
         white-space: nowrap;
       }
-      td {
+      td,
+      :where(tbody) th {
         max-width: var(--list-cell-max-width);
       }
     }

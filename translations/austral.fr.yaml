@@ -28,6 +28,7 @@ confirm:
   'no':                                         Annuler
 
 list:
+  name:                                         "%label% : %row%"
   children:
     toggle:                                     Afficher ou masquer les sous-éléments
   sort:

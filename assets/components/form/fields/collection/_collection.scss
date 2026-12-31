@@ -195,12 +195,22 @@ $collection-mobile: (
         top: 0;
         padding: 1rem 0 0 1.8rem;
         opacity: 0;
+        // Shown with the focus too, not only when the entry is hovered
+        &:focus-within {
+          opacity: 1;
+        }
       }
       .sortable-content {
         right: 100%;
+        &:focus-within {
+          padding-right: 0.8rem;
+        }
       }
       .delete-content {
         left: 100%;
+        &:focus-within {
+          padding-left: 0.8rem;
+        }
       }
     }
     .fieldset-content {

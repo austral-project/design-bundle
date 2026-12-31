@@ -806,6 +806,49 @@ final class FormThemeTest extends KernelTestCase
   }
 
   /**
+   * The errors of the form itself, found by the ReloadTrigger module, which gives them the focus; not those of a field.
+   *
+   * @return void
+   */
+  public function testTheErrorsOfTheForm(): void
+  {
+    $factory = self::getContainer()->get('form.factory');
+    self::assertInstanceOf(FormFactoryInterface::class, $factory);
+    $twig = self::getContainer()->get('twig');
+    self::assertInstanceOf(Environment::class, $twig);
+    $render = static function (int $errors) use ($factory, $twig): \DOMXPath {
+      $form = $factory->createBuilder(FormType::class)->add('title', TextType::class)->getForm();
+      $form->submit(['title' => '']);
+      $form->get('title')->addError(new FormError('Wrong title.'));
+      for ($i = 1; $i <= $errors; ++$i)
+      {
+        $form->addError(new FormError("Refused {$i}."));
+      }
+      $html = $twig->createTemplate("{% form_theme form '@AustralDesign/form/austral-layout.html.twig' %}{{ form(form) }}")->render(['form' => $form->createView()]);
+      $document = new \DOMDocument();
+      $document->loadHTML('<?xml encoding="utf-8"?><body>'.$html.'</body>', \LIBXML_NOERROR | \LIBXML_NOWARNING);
+
+      return new \DOMXPath($document);
+    };
+
+    $xpath = $render(0);
+    self::assertSame(1, $xpath->query('//*[@id="form_title_errors"]')->length);
+    self::assertSame(0, $xpath->query('//*[@data-form-error]')->length, 'The error of a field is in its row.');
+
+    foreach ([1, 2] as $errors)
+    {
+      $xpath = $render($errors);
+      self::assertSame(1, $xpath->query('//*[@data-form-error]')->length);
+      self::assertSame('form_errors', $this->attribute($xpath, '//form//*[@data-form-error]', 'id'));
+      self::assertSame('-1', $this->attribute($xpath, '//*[@data-form-error]', 'tabindex'), 'Focusable by the script only.');
+      for ($i = 1; $i <= $errors; ++$i)
+      {
+        self::assertStringContainsString("Refused {$i}.", $xpath->evaluate('string(//*[@data-form-error])'));
+      }
+    }
+  }
+
+  /**
    * The row of a number field "rating" rendered by the theme, with the variable "austral" of form-bundle (a NumberField)
    * given here.
    *

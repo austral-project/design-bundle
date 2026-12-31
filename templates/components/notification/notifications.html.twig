@@ -8,6 +8,7 @@
  # The stack is also used for the notifications of a script (event notification::show): their close button is cloned
  # from the <template data-notification-template> (an icon-only Austral:Button), after the stack so that an empty
  # stack stays :empty.
+ # No role here: the module writes the text in a hidden zone read by the screen readers.
  # The stack also gives the texts of a request that fails (network down, error 5xx), shown by the module ReloadTrigger.
 -#}
 {%- set statuses = {success: 'success', info: 'info', notice: 'info', warning: 'warning', error: 'error', danger: 'error'} -%}
@@ -22,7 +23,7 @@
     {%- set status = statuses[type] ?? 'info' -%}
     {%- for message in messages -%}
       <div class="notification notification-{{ status }}" data-notification="{{ status }}">
-        <p class="notification-text" role="{{ status == 'error' ? 'alert' : 'status' }}">{{ message }}</p>
+        <p class="notification-text">{{ message }}</p>
         {{- closeButton -}}
       </div>
     {%- endfor -%}

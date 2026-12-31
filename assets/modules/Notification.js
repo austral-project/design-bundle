@@ -23,6 +23,13 @@ const STATUSES = ["success", "info", "warning", "error"];
 const TIMEOUTS = {success: 5000, info: 5000, warning: 8000, error: 0};
 
 /**
+ * Time before a text is written in the zone of the screen readers, in milliseconds: they must know the zone first.
+ *
+ * @type {number}
+ */
+const ANNOUNCE_DELAY = 100;
+
+/**
  * Notifications of the page (flash messages): a stack fixed on the screen, in the design system (replaces the module
  * AlertSwal and SweetAlert2 in 4.0).
  *
@@ -35,7 +42,9 @@ const TIMEOUTS = {success: 5000, info: 5000, warning: 8000, error: 0};
  * - each one has a close button (keyboard): for a notification of a script, a clone of the Austral:Button of the
  *   <template data-notification-template> of the server (a minimal button without template); the texts are written
  *   with textContent (never HTML);
- * - roles status / alert on the text only (the screen readers announce it, without the close button), no movement with prefers-reduced-motion.
+ * - the screen readers get the text, without the close button, in a hidden zone aria-live of the page, empty at its loading
+ *   (NVDA does not announce a status added with its text): a role status / alert, removed with its notification;
+ * - no movement with prefers-reduced-motion.
  *
  * Hooks: "notification.initialise" ({module}). Event: notification::show.
  */
@@ -45,7 +54,10 @@ export default class Notification extends abstractModule {
     if (!this.isInitialise) {
       Debug.log("Notification - Load");
       this.isInitialise = true;
+      /** @type {WeakMap<HTMLElement, HTMLElement>} text read by the screen readers, by notification */
+      this.messages = new WeakMap();
       this.closeLabel = "Close";
+      this.zone();
       DomEventManager.addListener("notification::show", (event) => {
         this.show(event.detail || {});
       });
@@ -93,7 +105,6 @@ export default class Notification extends abstractModule {
     }
     const paragraph = document.createElement("p");
     paragraph.className = "notification-text";
-    paragraph.setAttribute("role", "error" === status ? "alert" : "status");
     paragraph.textContent = text;
     element.appendChild(paragraph);
     element.appendChild(this.closeButton());
@@ -144,8 +155,49 @@ export default class Notification extends abstractModule {
   }
 
   /**
+   * zone
+   * Not in the stack, which is empty without notification and replaced with the content of the page.
+   *
+   * @return {HTMLElement} the hidden zone read by the screen readers, created at the end of the body when the page has none
+   */
+  zone() {
+    let zone = document.querySelector("[data-notifications-live]");
+    if (!zone) {
+      zone = document.createElement("div");
+      zone.className = "visually-hidden";
+      zone.setAttribute("aria-live", "polite");
+      zone.setAttribute("data-notifications-live", "");
+      document.body.appendChild(zone);
+    }
+
+    return zone;
+  }
+
+  /**
+   * announce
+   * Gives the text of a notification to the screen readers.
+   *
+   * @param {HTMLElement} element
+   *
+   * @return {HTMLElement} the status, or the alert of an error
+   */
+  announce(element) {
+    const message = document.createElement("p");
+    message.setAttribute("role", "error" === element.getAttribute("data-notification") ? "alert" : "status");
+    message.textContent = (element.querySelector(".notification-text") ?? element).textContent.trim();
+    this.zone();
+    setTimeout(() => {
+      if (element.isConnected) {
+        this.zone().appendChild(message);
+      }
+    }, ANNOUNCE_DELAY);
+
+    return message;
+  }
+
+  /**
    * bind
-   * Close button, timer (stopped while hovered or focused) and entrance of a notification.
+   * Text for the screen readers, close button, timer (stopped while hovered or focused) and entrance of a notification.
    *
    * @param {HTMLElement} element
    *
@@ -153,6 +205,7 @@ export default class Notification extends abstractModule {
    */
   bind(element) {
     element.setAttribute("data-notification-bound", "");
+    this.messages.set(element, this.announce(element));
     const status = element.getAttribute("data-notification");
     const attribute = parseInt(element.getAttribute("data-notification-timeout") ?? "", 10);
     const timeout = Number.isNaN(attribute) ? (TIMEOUTS[status] ?? TIMEOUTS.info) : attribute;
@@ -192,6 +245,7 @@ export default class Notification extends abstractModule {
     if (!element.isConnected || element.classList.contains("is-leaving")) {
       return;
     }
+    this.messages.get(element)?.remove();
     element.classList.add("is-leaving");
     element.classList.remove("is-visible");
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;

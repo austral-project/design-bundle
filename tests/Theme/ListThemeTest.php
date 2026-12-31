@@ -85,6 +85,31 @@ final class ListThemeTest extends KernelTestCase
     self::assertSame('2026-11-25', $this->attribute($xpath, '//td[@id="articles-date-1"]/time', 'datetime'));
   }
 
+  public function testTheRowNamesItsSwitchesAndItsActions(): void
+  {
+    $switch = static fn (bool $showLabel): array => self::cell('enabled', 1, ['widget' => 'switch', 'vars' => [
+      'checked' => true, 'on_url' => '/enabled/1/1', 'off_url' => '/enabled/1/0', 'on_label' => 'On', 'off_label' => 'Off', 'show_label' => $showLabel, 'title' => null, 'style' => null,
+    ]]);
+    $view = static fn (bool $showLabel): array => self::view([
+      'label' => 'My <articles>',
+      'headers' => [self::header('title'), self::header('enabled', ['label' => 'Published'])],
+      'rows' => [self::row('1', [self::cell('title', 'Salt & pepper', ['row_header' => true]), $switch($showLabel)], ['actions' => [self::action('edit', ['url' => '/edit/1'])]])],
+      'has_row_actions' => true,
+    ]);
+
+    $xpath = $this->render($view(false));
+    self::assertSame('My <articles>', $this->attribute($xpath, '//table', 'aria-label'));
+    self::assertSame(3, $xpath->query('//thead/tr/th[@scope="col"]')->length, 'Every header, the actions included.');
+    self::assertSame('row', $this->attribute($xpath, '//tbody/tr/th[@id="articles-title-1"]', 'scope'), 'The cell that names the row is its header.');
+    self::assertSame('austral-list-cell austral-list-cell--value', $this->attribute($xpath, '//th[@id="articles-title-1"]', 'class'));
+    self::assertSame(1, $xpath->query('//tbody/tr/td[@id="articles-enabled-1"]')->length);
+    self::assertSame('Published: Salt & pepper', trim($xpath->evaluate('string(//label[@for="articles-enabled-1-switch"])')), 'The same name in the two states.');
+    self::assertSame('list.actions: Salt & pepper', $this->attribute($xpath, '//button[@data-toast-container="#articles-row-1-actions"]', 'aria-label'), 'Escaped once.');
+
+    $label = $this->render($view(true))->query('//label[@for="articles-enabled-1-switch"]')->item(0);
+    self::assertSame('On - Published: Salt & pepper', trim((string) $label?->textContent), 'A label shown is in the name.');
+  }
+
   public function testTheActionsAreButtonsOfTheDesignSystem(): void
   {
     $xpath = $this->render(self::view([

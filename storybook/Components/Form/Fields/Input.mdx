@@ -491,55 +491,19 @@ Rendered markup:
 </twig:Austral:Form:Row>
 ```
 
-### RecaptchaField
+### Antispam protection
 
-<code>RecaptchaField::create(options)</code>: <code>HiddenType</code> named <code>_g-recaptcha-response</code>, not mapped and without label, always validated (reCAPTCHA v3: score and action checked). The input has <code>data-recaptcha=&quot;&lt;public key&gt;&quot;</code>.
+Not a field: the option <code>antispam</code> of the form (<code>FormMapper::setAntispam()</code>), in the levels <code>medium</code> and <code>high</code>. The theme of the forms renders its challenge at the end of the form (block <code>austral_antispam_challenge</code>), the script of form-bundle (<code>@austral/form/antispam</code>) solves it.
 
-<table>
-  <thead>
-    <tr>
-      <th>Option</th>
-      <th>Type</th>
-      <th>Default</th>
-      <th></th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td><code>public_key</code></td>
-      <td><code>string</code></td>
-      <td>required</td>
-      <td>key of the site</td>
-    </tr>
-    <tr>
-      <td><code>secret_key</code></td>
-      <td><code>string</code></td>
-      <td>required</td>
-      <td>secret key (never in clear in the code: an environment variable)</td>
-    </tr>
-    <tr>
-      <td><code>action</code></td>
-      <td><code>string</code></td>
-      <td><code>registry</code></td>
-      <td>action of the token, checked</td>
-    </tr>
-    <tr>
-      <td><code>score.limit</code></td>
-      <td><code>float</code></td>
-      <td><code>0.7</code></td>
-      <td>minimum score</td>
-    </tr>
-    <tr>
-      <td><code>score.message</code></td>
-      <td><code>string</code></td>
-      <td><code>bot-detected</code></td>
-      <td>message when the score is too low</td>
-    </tr>
-  </tbody>
-</table>
+- <code>invisible</code> (default): nothing is shown, except a message when the visitor waits for the end of the check or when it fails;
+
+- <code>checkbox</code>: a <a href="/?path=/docs/components-form-fields-checkbox--documentation" target="_top">checkbox</a> in its row, and the message under it.
+
+The messages are <code>Austral:Status</code>, each one in a <code>[data-antispam-message]</code> (<code>running</code>, <code>verified</code>, <code>error</code>, <code>required</code>) with the attribute <code>hidden</code>: the script shows the one of the moment.
 
 ```php
-$mapper->add(Field\RecaptchaField::create(['public_key' => $publicKey, 'secret_key' => $secretKey]));
+$mapper->setAntispam(true);
+$mapper->setAntispam(['display' => 'checkbox']);
 ```
 
 ## JavaScript
@@ -637,10 +601,6 @@ The instance of Pickr is <code>this.pickr</code> of the component (<code>setColo
     <tr>
       <td><code>data-maxlength-next-field=&quot;#id&quot;</code></td>
       <td>at <code>maxlength</code>, the focus goes to the next field (and back with Backspace)</td>
-    </tr>
-    <tr>
-      <td><code>data-recaptcha=&quot;key&quot;</code></td>
-      <td>the value is the token reCAPTCHA v3 (<code>recaptcha:execute</code>)</td>
     </tr>
     <tr>
       <td><code>data-address-autocomplete=&quot;&#123;…&#125;&quot;</code></td>

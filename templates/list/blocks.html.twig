@@ -45,16 +45,17 @@
   {%- endfor -%}
 {%- endblock austral_list_attributes -%}
 
-{# Layout "table" #}
+{# Layout "table". Its name for the screen readers: list.label (translated), given by the page, none without it. The
+ # cell of the column that names the row (row_header) is its header (th scope row). #}
 {%- block austral_list_table -%}
-  <table class="austral-list-table">
+  <table class="austral-list-table"{% if list.label ?? null %} aria-label="{{ list.label }}"{% endif %}>
     <thead>
       <tr>
         {%- for header in list.headers -%}
           {{- block('austral_list_header') -}}
         {%- endfor -%}
         {%- if list.has_row_actions -%}
-          <th class="austral-list-actions"><span class="visually-hidden">{{ 'list.actions'|trans({}, domain) }}</span></th>
+          <th class="austral-list-actions" scope="col"><span class="visually-hidden">{{ 'list.actions'|trans({}, domain) }}</span></th>
         {%- endif -%}
       </tr>
     </thead>
@@ -68,7 +69,7 @@
 
 {%- block austral_list_header -%}
   {%- set classes = ['austral-list-header', 'austral-list-header--' ~ header.name|replace({'.': '-'}), header.size, header.align ? 'col--align-' ~ header.align, header.class]|filter(class => class) -%}
-  <th class="{{ classes|join(' ') }}"{% with {attr: header.attr} only %}{{ block('austral_list_attributes') }}{% endwith %}>
+  <th class="{{ classes|join(' ') }}"{% with {attr: {scope: 'col'}|merge(header.attr)} only %}{{ block('austral_list_attributes') }}{% endwith %}>
     {%- if header.label is not same as(false) and header.label is not null -%}
       {{- header.label|trans(header.label_parameters, domain) -}}
     {%- endif -%}
@@ -79,11 +80,18 @@
  # A row with actions: a right click opens its actions in the context menu (data-context-menu: the menu of its group,
  # #<id of the row>-actions, component context-menu), as the button at the end of the row. #}
 {%- block austral_list_table_row -%}
+  {#- The name of the row (option row_header of list-bundle), for the names of its switches and of its actions -#}
+  {%- set row_header = row.cells|filter(cell => cell.row_header ?? false)|first -%}
+  {%- set row_label = row_header ? (row_header.value is iterable ? row_header.value|join(', ') : row_header.value) : null -%}
+  {%- if row_label and row_header.translate_value -%}
+    {%- set row_label = row_label|trans({}, domain) -%}
+  {%- endif -%}
   <tr id="{{ row.id }}" class="{{ block('austral_list_row_class') }}"{% with {attr: row.attr|merge(row.url ? {"data-reload-trigger":"", "data-reload-trigger-options":{"pathUrl": row.url}} : {})|merge(row.actions ? {'data-context-menu': '#' ~ row.id ~ '-actions'} : {})} only %}{{ block('austral_list_attributes') }}{% endwith %}>
     {%- for cell in row.cells -%}
-      <td id="{{ cell.id }}" class="{{ block('austral_list_cell_class') }}"{% with {attr: cell.attr} only %}{{ block('austral_list_attributes') }}{% endwith %}>
+      {%- set cell_tag = cell.row_header ?? false ? 'th' : 'td' -%}
+      <{{ cell_tag }} id="{{ cell.id }}" class="{{ block('austral_list_cell_class') }}"{% with {attr: (cell_tag == 'th' ? {scope: 'row'} : {})|merge(cell.attr)} only %}{{ block('austral_list_attributes') }}{% endwith %}>
         {{- block('austral_list_cell') -}}
-      </td>
+      </{{ cell_tag }}>
     {%- endfor -%}
     {%- if list.has_row_actions -%}
       <td class="austral-list-actions">
@@ -140,6 +148,12 @@
  # A row with actions: a right click on its content opens its actions in the context menu (data-context-menu: the menu
  # of its group, #<id of the row>-actions, component context-menu), as the button at the end of the row. #}
 {%- block austral_list_list_row -%}
+  {#- The name of the row (option row_header of list-bundle), for the names of its switches and of its actions -#}
+  {%- set row_header = row.cells|filter(cell => cell.row_header ?? false)|first -%}
+  {%- set row_label = row_header ? (row_header.value is iterable ? row_header.value|join(', ') : row_header.value) : null -%}
+  {%- if row_label and row_header.translate_value -%}
+    {%- set row_label = row_label|trans({}, domain) -%}
+  {%- endif -%}
   {%- set list_body_attr = list_body_attr|default(list.body_attr ?? {}) -%}
   {%- set list_is_tree = list_is_tree|default((list_body_attr['data-sortable-group'] ?? null) is not null) -%}
   {%- set list_has_toggle = list_has_toggle|default(list_is_tree or list.rows|filter(list_row => list_row.children)|length > 0) -%}
@@ -260,7 +274,8 @@
  # --form-toggle-*), in a form that sends the URL of the other value in POST with the CSRF token of the lists
  # (austral_list_csrf_token(), field _token; another one with the variable list_switch_token). Changing the checkbox
  # (data-list-switch) sends the form: component list-switch, assets/components/list/list-switch.js. Without URL: a div,
- # the checkbox disabled, no token (it starts the session). Its label: shown or visually hidden. #}
+ # the checkbox disabled, no token (it starts the session). Its label: shown or visually hidden, its text by
+ # austral_list_switch_text. #}
 {%- block austral_list_cell_switch -%}
   {%- set url = cell.vars.checked ? cell.vars.off_url : cell.vars.on_url -%}
   {%- set label = (cell.vars.checked ? cell.vars.on_label : cell.vars.off_label)|trans({}, domain) -%}
@@ -274,17 +289,32 @@
   <{{ tag }}{{ block('austral_list_attributes') }}>
     {%- if token %}<input type="hidden" name="_token" value="{{ token }}">{% endif %}
     <twig:Austral:Form:Fields:Toggle id="{{ switch_id }}" name="{{ switch_id }}" checked="{{ cell.vars.checked ? true : false }}" disabled="{{ url ? false : true }}" field="{{ {widget: {style: cell.vars.style} } }}" datas="{{ {role: 'switch'}|merge(url ? {'data-list-switch': ''} : {}) }}"/>
-    <label for="{{ switch_id }}" class="{{ cell.vars.show_label ? 'austral-list-switch-label' : 'visually-hidden' }}">{{ label }}</label>
+    <label for="{{ switch_id }}" class="{{ cell.vars.show_label ? 'austral-list-switch-label' : 'visually-hidden' }}">{{ block('austral_list_switch_text') }}</label>
   </{{ tag }}>
 {%- endblock austral_list_cell_switch -%}
+
+{# The text of the label of a switch: its name, that does not change with its state (aria-checked, checked), "<label of the
+ # column>: <name of the row>" (list.name); after the label of the state when it is shown (show_label). Without name of
+ # the row or label of the column, the label of the state. #}
+{%- block austral_list_switch_text -%}
+  {%- set switch_header = list.headers|filter(header => header.name == cell.name)|first -%}
+  {%- set switch_column = switch_header and switch_header.label ? switch_header.label|trans(switch_header.label_parameters, domain) : null -%}
+  {%- set switch_name = switch_column and row_label|default(null) ? 'list.name'|trans({'%label%': switch_column, '%row%': row_label}, 'austral') : null -%}
+  {%- if cell.vars.show_label -%}
+    {{- label -}}
+    {%- if switch_name -%}<span class="visually-hidden"> - {{ switch_name }}</span>{%- endif -%}
+  {%- else -%}
+    {{- switch_name ?? label -}}
+  {%- endif -%}
+{%- endblock austral_list_switch_text -%}
 
 {# The toggle and the label of a switch drawn by a theme that renders the switch itself (e.g. a button of a form) #}
 {%- block austral_list_switch_label -%}
   <span class="toggle-button-content" aria-hidden="true"><span class="toggle-button"><span class="indicator"></span></span></span>
   {%- if cell.vars.show_label -%}
-    <span class="austral-list-switch-label">{{ label }}</span>
+    <span class="austral-list-switch-label">{{ block('austral_list_switch_text') }}</span>
   {%- else -%}
-    <span class="visually-hidden">{{ label }}</span>
+    <span class="visually-hidden">{{ block('austral_list_switch_text') }}</span>
   {%- endif -%}
 {%- endblock austral_list_switch_label -%}
 
@@ -373,12 +403,14 @@
   </twig:Austral:Button>
 {%- endblock austral_list_action_button -%}
 
-{# A group of actions: a button (its picto, the ellipsis by default; its label as aria-label) and a toast with the
+{# A group of actions: a button (its picto, the ellipsis by default; its label as aria-label, with the name of the row for
+ # the group of a row: "Actions: <name of the row>") and a toast with the
  # actions of the group, fixed (data-toast-strategy): not cut by the container of the table, which scrolls #}
 {%- block austral_list_action_group -%}
+  {%- set group_label = place|default('row') == 'row' and row_label|default(null) ? 'list.name'|trans({'%label%': label, '%row%': row_label}, 'austral') : label -%}
   {%- set group_id = (row is defined ? row.id : list.name) ~ '-' ~ action.name|replace({'.': '-'}) -%}
   <div class="austral-list-action-group">
-    <twig:Austral:Button htmlTag="button" type="button" entitled="{{ label }}" theme="ghost" size="sm" hideEntitled="{{ true }}" aria-label="{{ label }}" data-toast-container="#{{ group_id }}">
+    <twig:Austral:Button htmlTag="button" type="button" entitled="{{ label }}" theme="ghost" size="sm" hideEntitled="{{ true }}" aria-label="{{ group_label }}" data-toast-container="#{{ group_id }}">
       <twig:block name="picto"><twig:Austral:Picto name="{{ action.picto ?: 'austral-picto/ellipsis-vertical' }}"/></twig:block>
     </twig:Austral:Button>
     <div id="{{ group_id }}" class="toast-container austral-list-action-menu" data-toast="" data-toast-position="left-center" data-toast-strategy="fixed">

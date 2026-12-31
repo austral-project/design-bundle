@@ -106,16 +106,6 @@ export default class Request {
     }, this.requestParameters);
 
     if(this.form) {
-
-      let inputRecaptcha = this.form.querySelector("*[data-recaptcha]");
-      if(inputRecaptcha)
-      {
-        let intputRecaptchaComponent = Config.getComponentByElement("input", inputRecaptcha);
-        if (intputRecaptchaComponent) {
-          await intputRecaptchaComponent.recaptcha();
-        }
-      }
-
       formData = new FormData(this.form);
       [].forEach.call(this.form.querySelectorAll("*[data-upload-file]"), (el)=>{
         if(Config.hasComponent("upload-file", el.dataset.componentUploadFileUuid))

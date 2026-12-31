@@ -23,25 +23,25 @@ export const FlashMessages = {
       <div class="area-container area-storybook-demo section-theme-primary">
         <div class="notifications" style="position: static; width: 36rem; max-width: 100%;" data-notifications data-notifications-close="Close">
           <div class="notification notification-success is-visible" data-notification="success" data-notification-timeout="0">
-            <p class="notification-text" role="status">The element is saved.</p>
+            <p class="notification-text">The element is saved.</p>
             <twig:Austral:Button htmlTag="button" type="button" theme="link" color="primary" hideEntitled="{{ true }}" class="notification-close" entitled="Close" aria-label="Close" data-notification-close="">
               <twig:block name="picto"><twig:Austral:Picto name="austral-picto/cross" size="sm"/></twig:block>
             </twig:Austral:Button>
           </div>
           <div class="notification notification-info is-visible" data-notification="info" data-notification-timeout="0">
-            <p class="notification-text" role="status">A new version is available.</p>
+            <p class="notification-text">A new version is available.</p>
             <twig:Austral:Button htmlTag="button" type="button" theme="link" color="primary" hideEntitled="{{ true }}" class="notification-close" entitled="Close" aria-label="Close" data-notification-close="">
               <twig:block name="picto"><twig:Austral:Picto name="austral-picto/cross" size="sm"/></twig:block>
             </twig:Austral:Button>
           </div>
           <div class="notification notification-warning is-visible" data-notification="warning" data-notification-timeout="0">
-            <p class="notification-text" role="status">The image is larger than 2 MB.</p>
+            <p class="notification-text">The image is larger than 2 MB.</p>
             <twig:Austral:Button htmlTag="button" type="button" theme="link" color="primary" hideEntitled="{{ true }}" class="notification-close" entitled="Close" aria-label="Close" data-notification-close="">
               <twig:block name="picto"><twig:Austral:Picto name="austral-picto/cross" size="sm"/></twig:block>
             </twig:Austral:Button>
           </div>
           <div class="notification notification-error is-visible" data-notification="error" data-notification-timeout="0">
-            <p class="notification-text" role="alert">The form has errors.</p>
+            <p class="notification-text">The form has errors.</p>
             <twig:Austral:Button htmlTag="button" type="button" theme="link" color="primary" hideEntitled="{{ true }}" class="notification-close" entitled="Close" aria-label="Close" data-notification-close="">
               <twig:block name="picto"><twig:Austral:Picto name="austral-picto/cross" size="sm"/></twig:block>
             </twig:Austral:Button>

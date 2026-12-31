@@ -15,27 +15,45 @@ export default class Clipboard extends abstractComponent {
     super.initComponent("clipboard");
   }
 
-  async create() {
-    let ClipboardJS = await LibLoader.clipboard();
-    var clipboardJs = new ClipboardJS(this.element, {
-      text: (trigger) => {
-        return this.element.hasAttribute("data-clipboard-value") ?
-          this.element.getAttribute("data-clipboard-value") :
-          this.element.textContent;
-      }
-    });
-    clipboardJs.on('success', (e) => {
-      // Notification of the design system (module Notification); data-clipboard-message: text translated by the page
-      notify({
-        text: this.element.dataset.clipboardMessage || "Copied.",
-        status: "success",
-      });
-    });
-  }
-
   addEventListener() {
+    DomEventManager.addListener("click", () => this.copy(), this.element);
   }
 
+  /**
+   * copy
+   * Copies the value, or the text of the element, then tells it with a notification of the design system (module
+   * Notification); data-clipboard-message: text translated by the page.
+   *
+   * @return {Promise<void>}
+   */
+  async copy() {
+    await this.write(this.element.getAttribute("data-clipboard-value") ?? this.element.textContent);
+    notify({
+      text: this.element.dataset.clipboardMessage || "Copied.",
+      status: "success",
+    });
+  }
+
+  /**
+   * write
+   * With the browser, which leaves the focus where it is. ClipboardJS where it is not possible (a site without HTTPS, a
+   * refusal): it gives the focus to a hidden field, then the focus goes back to its element.
+   *
+   * @param {string} text
+   *
+   * @return {Promise<void>}
+   */
+  async write(text) {
+    try {
+      await navigator.clipboard.writeText(text);
+    }
+    catch {
+      const focused = document.activeElement;
+      const ClipboardJS = await LibLoader.clipboard();
+      ClipboardJS.copy(text);
+      focused?.focus({preventScroll: true});
+    }
+  }
 
 }
 DomEventManager.addListener("component::initialize", () => {

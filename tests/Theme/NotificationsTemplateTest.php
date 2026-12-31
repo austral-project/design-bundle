@@ -62,9 +62,10 @@ final class NotificationsTemplateTest extends KernelTestCase
     ]]);
 
     self::assertSame(1, $xpath->query('//div[@data-notifications]')->length);
-    self::assertSame(2, $xpath->query('//div[@data-notification="success"][not(@role)]/p[@role="status"]')->length);
-    self::assertSame(2, $xpath->query('//div[@data-notification="info"][not(@role)]/p[@role="status"]')->length, 'notice and an unknown type are info.');
-    self::assertSame(2, $xpath->query('//div[@data-notification="error"][not(@role)]/p[@role="alert"]')->length, 'danger is error.');
+    self::assertSame(2, $xpath->query('//div[@data-notification="success"]/p')->length);
+    self::assertSame(2, $xpath->query('//div[@data-notification="info"]/p')->length, 'notice and an unknown type are info.');
+    self::assertSame(2, $xpath->query('//div[@data-notification="error"]/p')->length, 'danger is error.');
+    self::assertSame(0, $xpath->query('//div[@data-notifications]//*[@role="status" or @role="alert"]')->length, 'Read once, in the zone of the module Notification.');
     self::assertSame('Saved.', trim($xpath->evaluate('string((//div[@data-notification]//p[contains(@class, "notification-text")])[1])')));
     self::assertSame(1, $xpath->query('//div[contains(@class, "notification-error")]//p[.="Invalid."]')->length);
   }

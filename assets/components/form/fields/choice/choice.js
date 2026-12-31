@@ -98,7 +98,6 @@ export default class Choice extends abstractField {
       {
         if(this.element.closest(".field-checkbox")) {
           this.element.closest(".field-checkbox").classList.add('is-checked');
-          this.element.setAttribute("aria-checked", true);
           if(parent) {
             parent.classList.add('field-is-checked');
           }
@@ -108,7 +107,6 @@ export default class Choice extends abstractField {
       {
         if(this.element.closest(".field-checkbox")) {
           this.element.closest(".field-checkbox").classList.remove('is-checked');
-          this.element.removeAttribute("aria-checked");
         }
         if(parent) {
           parent.classList.remove('field-is-checked');
@@ -142,7 +140,6 @@ export default class Choice extends abstractField {
               if(element.closest(".field-is-checked")) {
                 element.closest(".field-is-checked").classList.remove('field-is-checked');
               }
-              element.removeAttribute("aria-checked");
             }
           });
         }
@@ -152,7 +149,6 @@ export default class Choice extends abstractField {
         if(this.element.closest(".field-radio")) {
           this.element.closest(".field-radio").classList.remove('is-checked');
         }
-        this.element.setAttribute("aria-checked", true);
         if(parent) {
           parent.classList.remove('field-is-checked');
         }
@@ -181,7 +177,6 @@ export default class Choice extends abstractField {
                   element.closest(".field-is-checked").classList.remove('field-is-checked');
                 }
                 element.checked = false;
-                element.removeAttribute("aria-checked");
               }
             });
           }
@@ -195,7 +190,6 @@ export default class Choice extends abstractField {
               element.closest(".field-is-checked").classList.remove('field-is-checked');
             }
             element.checked = false;
-            element.removeAttribute("aria-checked");
           }
         }
       }

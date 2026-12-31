@@ -47,7 +47,8 @@ $section-color-7-lg: var(--color-7-lg);
 $section-color-7-md: var(--color-7-md);
 $section-color-7-sg: var(--color-7-sg);
 
-$section-highlight-color: var(--section-color-2-lg);
+// The rings of the focus: 3:1 at least on the background of the section
+$section-highlight-color: var(--section-color-2-md);
 
 /** CONTENT **/
 

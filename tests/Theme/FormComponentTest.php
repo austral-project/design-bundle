@@ -91,6 +91,25 @@ final class FormComponentTest extends KernelTestCase
   }
 
   /**
+   * testTheLabelsOfTheChoicesNameTheirInputs
+   *
+   * @return void
+   */
+  public function testTheLabelsOfTheChoicesNameTheirInputs(): void
+  {
+    foreach (['Switcher' => 'theme="solid"', 'ChoiceList' => 'type="radio"'] as $component => $attribute)
+    {
+      $html = $this->renderLabel('<twig:Austral:Form:Fields:'.$component.' '.$attribute.' choices="{{ [{id: \'theme-auto\', name: \'theme\', value: \'auto\', label: text, disabled: false}, {id: \'theme-dark\', name: \'theme\', value: \'dark\', label: text, disabled: false}] }}"/>');
+
+      foreach (['theme-auto', 'theme-dark'] as $id)
+      {
+        self::assertSame(1, substr_count($html, "<label for=\"{$id}\">"), "{$component}: the label of {$id}.");
+        self::assertSame(1, substr_count($html, " id=\"{$id}\""), "{$component}: the id {$id} once, on the input.");
+      }
+    }
+  }
+
+  /**
    * renderForm
    *
    * @param string $template

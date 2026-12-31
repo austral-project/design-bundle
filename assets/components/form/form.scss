@@ -139,6 +139,38 @@ form {
   color: var(--others-info-error-md);
 }
 
+// Errors of the form itself (block form_errors of the form theme): a badge by error, a long one on several lines
+[data-form-error] {
+  @include flex.display();
+  @include flex.direction(column);
+  @include flex.align-items(flex-start);
+  gap: var(--margin-xs);
+  margin-bottom: var(--margin-xs);
+  .status-area {
+    white-space: normal;
+  }
+}
+
+// Antispam challenge (block austral_antispam_challenge of the form theme): the checkbox, then the message of the moment.
+// Without message, its zone, and the whole challenge without checkbox, take no place in the form (no gap); not hidden:
+// the screen readers read a message shown in the zone.
+austral-antispam {
+  @include flex.display();
+  @include flex.direction(column);
+  gap: var(--margin-xs);
+  &[data-display="invisible"]:not(:has([data-antispam-message]:not([hidden]))),
+  [data-antispam-status]:not(:has([data-antispam-message]:not([hidden]))) {
+    position: absolute;
+  }
+  // A long message on several lines, on the small screens
+  &,
+  + noscript {
+    .status-area {
+      white-space: normal;
+    }
+  }
+}
+
 .fieldset {
   @include declaration.declaration(fieldset, $fieldset, (primary: "&:has(> .fieldset-content.section-theme-primary)"), $fieldset-mobile);
   margin: var(--fieldset-margin-top) 0 0;
