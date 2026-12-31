@@ -21,8 +21,8 @@
   {%- for type, messages in flashes|default({}) -%}
     {%- set status = statuses[type] ?? 'info' -%}
     {%- for message in messages -%}
-      <div class="notification notification-{{ status }}" role="{{ status == 'error' ? 'alert' : 'status' }}" data-notification="{{ status }}">
-        <p class="notification-text">{{ message }}</p>
+      <div class="notification notification-{{ status }}" data-notification="{{ status }}">
+        <p class="notification-text" role="{{ status == 'error' ? 'alert' : 'status' }}">{{ message }}</p>
         {{- closeButton -}}
       </div>
     {%- endfor -%}

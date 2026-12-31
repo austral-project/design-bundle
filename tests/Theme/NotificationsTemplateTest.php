@@ -62,9 +62,9 @@ final class NotificationsTemplateTest extends KernelTestCase
     ]]);
 
     self::assertSame(1, $xpath->query('//div[@data-notifications]')->length);
-    self::assertSame(2, $xpath->query('//div[@data-notification="success"][@role="status"]')->length);
-    self::assertSame(2, $xpath->query('//div[@data-notification="info"][@role="status"]')->length, 'notice and an unknown type are info.');
-    self::assertSame(2, $xpath->query('//div[@data-notification="error"][@role="alert"]')->length, 'danger is error.');
+    self::assertSame(2, $xpath->query('//div[@data-notification="success"][not(@role)]/p[@role="status"]')->length);
+    self::assertSame(2, $xpath->query('//div[@data-notification="info"][not(@role)]/p[@role="status"]')->length, 'notice and an unknown type are info.');
+    self::assertSame(2, $xpath->query('//div[@data-notification="error"][not(@role)]/p[@role="alert"]')->length, 'danger is error.');
     self::assertSame('Saved.', trim($xpath->evaluate('string((//div[@data-notification]//p[contains(@class, "notification-text")])[1])')));
     self::assertSame(1, $xpath->query('//div[contains(@class, "notification-error")]//p[.="Invalid."]')->length);
   }

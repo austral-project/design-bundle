@@ -35,7 +35,7 @@ const TIMEOUTS = {success: 5000, info: 5000, warning: 8000, error: 0};
  * - each one has a close button (keyboard): for a notification of a script, a clone of the Austral:Button of the
  *   <template data-notification-template> of the server (a minimal button without template); the texts are written
  *   with textContent (never HTML);
- * - roles status / alert (the screen readers announce them), no movement with prefers-reduced-motion.
+ * - roles status / alert on the text only (the screen readers announce it, without the close button), no movement with prefers-reduced-motion.
  *
  * Hooks: "notification.initialise" ({module}). Event: notification::show.
  */
@@ -87,13 +87,13 @@ export default class Notification extends abstractModule {
     const status = STATUSES.includes(options.status) ? options.status : "info";
     const element = document.createElement("div");
     element.className = `notification notification-${status}`;
-    element.setAttribute("role", "error" === status ? "alert" : "status");
     element.setAttribute("data-notification", status);
     if (Number.isFinite(options.timeout)) {
       element.setAttribute("data-notification-timeout", String(options.timeout));
     }
     const paragraph = document.createElement("p");
     paragraph.className = "notification-text";
+    paragraph.setAttribute("role", "error" === status ? "alert" : "status");
     paragraph.textContent = text;
     element.appendChild(paragraph);
     element.appendChild(this.closeButton());
