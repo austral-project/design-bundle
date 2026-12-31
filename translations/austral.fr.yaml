@@ -32,6 +32,7 @@ list:
   children:
     toggle:                                     Afficher ou masquer les sous-éléments
   sort:
+    moved:                                      'Déplacé : position %position% sur %total%'
     move:
       title:                                    Déplacer cet élément ?
       text:                                     Déplacer cet élément change son parent.
@@ -85,7 +86,7 @@ form:
   collection:
     add:                                        Ajouter
     delete:                                     Supprimer
-    sortable:                                   Déplacer
+    sortable:                                   Déplacer (flèches haut et bas)
   number:
     add:                                        Augmenter la valeur
     subtract:                                   Diminuer la valeur

@@ -59,7 +59,12 @@
         {%- endif -%}
       </tr>
     </thead>
-    <tbody{% with {attr: list.body_attr ?? {}} only %}{{ block('austral_list_attributes') }}{% endwith %}>
+    {#- Sortable: the text of a move for the screen readers (component sortable) -#}
+    {%- set body_attr = list.body_attr ?? {} -%}
+    {%- if body_attr['data-sortable'] is defined -%}
+      {%- set body_attr = {'data-sortable-moved': 'list.sort.moved'|trans({}, 'austral')}|merge(body_attr) -%}
+    {%- endif -%}
+    <tbody{% with {attr: body_attr} only %}{{ block('austral_list_attributes') }}{% endwith %}>
       {%- for row in list.rows -%}
         {{- block('austral_list_table_row') -}}
       {%- endfor -%}
@@ -115,6 +120,9 @@
  # children (the sections of a tree are aligned). #}
 {%- block austral_list_list -%}
   {%- set list_body_attr = list.body_attr ?? {} -%}
+  {%- if list_body_attr['data-sortable'] is defined -%}
+    {%- set list_body_attr = {'data-sortable-moved': 'list.sort.moved'|trans({}, 'austral')}|merge(list_body_attr) -%}
+  {%- endif -%}
   {%- set sortable_confirm = list_body_attr['data-sortable-confirm'] ?? null -%}
   {%- if sortable_confirm is not null and sortable_confirm is not same as(false) -%}
     {%- set list_body_attr = {

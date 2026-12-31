@@ -88,6 +88,14 @@ final class FormThemeTest extends KernelTestCase
     self::assertSame('published', $this->attribute($xpath, $select.'/option[@selected]', 'value'));
   }
 
+  public function testARequiredSelectWithoutEmptyChoice(): void
+  {
+    $xpath = $this->render(['status' => ['choices' => ['Draft' => 'draft'], 'required' => true, 'data' => 'draft']]);
+
+    self::assertNull($this->attribute($xpath, '//select[@id="form_status"]', 'required'), 'Not valid without empty choice.');
+    self::assertSame('true', $this->attribute($xpath, '//select[@id="form_status"]', 'aria-required'));
+  }
+
   public function testTheMultipleSelect(): void
   {
     $xpath = $this->render(['tags' => ['choices' => ['A' => 'a', 'B' => 'b', 'C' => 'c'], 'multiple' => true, 'required' => false, 'data' => ['a', 'c']]]);

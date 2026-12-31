@@ -519,3 +519,8 @@ $list: (
     }
   }
 }
+
+// "Move up", "move down" in the actions of a row: not shown when the row cannot go further (component sortable)
+.button[data-sortable-move][hidden] {
+  display: none;
+}

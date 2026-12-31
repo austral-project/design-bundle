@@ -32,6 +32,7 @@ list:
   children:
     toggle:                                     Show or hide the sub-elements
   sort:
+    moved:                                      'Moved: position %position% of %total%'
     move:
       title:                                    Move this element?
       text:                                     Moving this element changes its parent.
@@ -85,7 +86,7 @@ form:
   collection:
     add:                                        Add
     delete:                                     Delete
-    sortable:                                   Move
+    sortable:                                   Move (up and down arrows)
   number:
     add:                                        Increase the value
     subtract:                                   Decrease the value

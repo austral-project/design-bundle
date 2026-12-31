@@ -8,7 +8,7 @@
  */
 
 import SortableJs, {AutoScroll, MultiDrag, Swap} from 'sortablejs/modular/sortable.core.esm.js';
-import {abstractComponent, Config, DomEventManager, Request, Response} from "@austral/design";
+import {abstractComponent, Config, DomEventManager, Hook, Request, Response} from "@austral/design";
 import Confirm from "../confirm/confirm.js";
 SortableJs.mount(new AutoScroll(), new Swap(), new MultiDrag());
 
@@ -53,6 +53,14 @@ SortableJs.mount(new AutoScroll(), new Swap(), new MultiDrag());
  * drag (an empty list of children receives nothing but this drop), and the element follows the pointer as a copy
  * (forceFallback of SortableJS, not the drag and drop of the browser).
  *
+ * Keyboard: an element is moved before the previous one or after the next one of its list, sent and confirmed as by a
+ * drop, never into another list:
+ * - by the arrows up and down on its handle, when it is a button (e.g. an entry of a collection), which keeps the focus;
+ * - by a button [data-sortable-move="up"|"down"] in the element (e.g. in the menu of its actions, also from the copy of
+ *   this menu in the context menu), hidden when the element cannot go further. The page being loaded again by the form,
+ *   the focus goes to the button of this menu.
+ * The new position is given to the screen readers: data-sortable-moved of the list, a text with %position% and %total%.
+ *
  * Lists of the same data-sortable-group exchange their elements. data-sortable-pull "clone" (a list of models: its
  * elements are copied into the other lists, they stay in it) or "false", data-sortable-put "false" (nothing is dropped
  * into it), data-sortable-sort "false" (its order is fixed), data-sortable-multi-drag "false" (one element at a time).
@@ -76,8 +84,64 @@ export default class Sortable extends abstractComponent {
   static draggedGroup = null;
   static dropIntoRow = null;
 
+  // Text for the screen readers after a move by a button, said once the page is loaded again by the form
+  static moved = null;
+
   static initComponent() {
     super.initComponent("sortable");
+    if (!Sortable.moveBound) {
+      Sortable.moveBound = true;
+      DomEventManager.addListener("click", (event) => Sortable.onMoveClick(event), document);
+      Hook.register("page.init.end", () => {
+        const text = Sortable.moved;
+        Sortable.moved = null;
+        Sortable.announce(text);
+      });
+    }
+  }
+
+  /**
+   * onMoveClick
+   * A button [data-sortable-move]: its element is moved. In the copy of a menu (context menu), the element is the one of
+   * data-sortable-move-row, written by refreshMoves().
+   *
+   * @param {MouseEvent} event
+   * @return {void}
+   */
+  static onMoveClick(event) {
+    const button = event.target instanceof Element ? event.target.closest("[data-sortable-move]") : null;
+    const row = button ? document.getElementById(button.dataset.sortableMoveRow ?? "") : null;
+    const list = row?.parentElement;
+    const component = list?.hasAttribute("data-sortable") ? Config.getComponentByElement("sortable", list) : null;
+    if (!component) {
+      return;
+    }
+    event.preventDefault();
+    const menu = button.closest("[data-toast][id]") ?? row.querySelector("[data-toast][id]");
+    if (menu) {
+      DomEventManager.dispatch("component::action.close", {}, menu);
+    }
+    component.moveByKeyboard(row, button.dataset.sortableMove, menu ? "[data-toast-container='#" + CSS.escape(menu.id) + "']" : null);
+  }
+
+  /**
+   * announce
+   * Gives a text to the screen readers, in the zone of the module Notification (not replaced with the page).
+   *
+   * @param {string|null} text
+   * @return {void}
+   */
+  static announce(text) {
+    const zone = text ? Config.getModule("Notification")?.zone() : null;
+    if (!zone) {
+      return;
+    }
+    const message = document.createElement("p");
+    message.setAttribute("role", "status");
+    message.textContent = text;
+    // After the focus, which stops the text being read
+    window.setTimeout(() => zone.appendChild(message), 300);
+    window.setTimeout(() => message.remove(), 6000);
   }
 
   /**
@@ -365,15 +429,7 @@ export default class Sortable extends abstractComponent {
       }
       else if(this.element.dataset.sortableUpdate)
       {
-        var formData = new FormData();
-        var values = {};
-        [].forEach.call(this.element.children, (el, i) => {
-          if(el.dataset.rowId) {
-            values[i] = el.dataset.rowId;
-          }
-        });
-        formData.set("positions", JSON.stringify(values));
-        this.execute(formData);
+        this.sendPositions();
       }
     };
     this.options["onStart"] = (evt) => {
@@ -439,6 +495,95 @@ export default class Sortable extends abstractComponent {
       });
     }
     this.initInput();
+    this.refreshMoves();
+  }
+
+  /**
+   * siblings
+   * The elements that can be sorted in the list of an element, this one included.
+   *
+   * @param {HTMLElement} list
+   * @return {HTMLElement[]}
+   */
+  siblings(list) {
+    const draggable = this.element.dataset.sortableDraggable;
+    return [...list.children].filter((child) => !draggable || child.matches(draggable));
+  }
+
+  /**
+   * refreshMoves
+   * The buttons [data-sortable-move] of the elements of this list: the id of their element, hidden when it cannot go
+   * further, or in a list with a fixed element or whose order is fixed.
+   *
+   * @return {void}
+   */
+  refreshMoves() {
+    const rows = this.siblings(this.element);
+    const fixed = this.element.dataset.sortableSort === "false" || Sortable.hasFixedElement(this.element);
+    rows.forEach((row, index) => {
+      [...row.querySelectorAll("[data-sortable-move]")].filter((button) => button.closest("[data-sortable]") === this.element).forEach((button) => {
+        button.dataset.sortableMoveRow = row.id;
+        button.hidden = fixed || !row.id || index === (button.dataset.sortableMove === "up" ? 0 : rows.length - 1);
+      });
+    });
+  }
+
+  /**
+   * moveByKeyboard
+   * Moves an element before the previous one or after the next one of its list, as a drop: the inputs of position, the
+   * event "component::sortable.end", the form or the URL of the list. The focus stays on the element that has it, or goes
+   * to the one of the selector when the form loads the page again.
+   *
+   * @param {HTMLElement} item
+   * @param {string} direction - "up" or "down"
+   * @param {string|null} focus - Selector of the element that gets the focus after the form
+   * @return {void}
+   */
+  moveByKeyboard(item, direction, focus = null) {
+    const list = item.parentElement;
+    const oldIndex = this.siblings(list).indexOf(item);
+    const newIndex = oldIndex + (direction === "up" ? -1 : 1);
+    const sibling = this.siblings(list)[newIndex];
+    if (!sibling || this.element.dataset.sortableSort === "false" || Sortable.hasFixedElement(list)) {
+      return;
+    }
+    const active = document.activeElement;
+    direction === "up" ? sibling.before(item) : sibling.after(item);
+    this.initInput();
+    this.refreshMoves();
+    const total = this.siblings(list).length;
+    const text = (this.element.dataset.sortableMoved ?? "").replace("%position%", String(newIndex + 1)).replace("%total%", String(total));
+    DomEventManager.dispatch("component::sortable.end", {item: item, from: list, to: list, oldIndex: oldIndex, newIndex: newIndex, clone: false}, list, {bubbles: true});
+    if (this.element.dataset.sortableForm && list === this.element) {
+      Sortable.moved = text;
+      Config.setCurrentFocus(null).setCurrentFocusPath(focus);
+      this.submitForm(item);
+      return;
+    }
+    if (this.element.dataset.sortableUpdate && list === this.element) {
+      this.sendPositions();
+    }
+    // The browser takes the focus out of an element moved in the page
+    active?.focus();
+    Sortable.announce(text);
+  }
+
+  /**
+   * sendPositions
+   * Sends the ids of the elements (data-row-id) by position to the URL data-sortable-update.
+   *
+   * @return {void}
+   */
+  sendPositions() {
+    const values = {};
+    [].forEach.call(this.element.children, (element, index) => {
+      if (element.dataset.rowId) {
+        values[index] = element.dataset.rowId;
+      }
+    });
+    const formData = new FormData();
+    formData.set("positions", JSON.stringify(values));
+    this.execute(formData);
   }
 
   /**
@@ -594,6 +739,7 @@ export default class Sortable extends abstractComponent {
     DomEventManager.addListener("component::sortable.refresh", () => {
       this.refresh();
     }, this.element);
+    DomEventManager.addListener("keydown", (event) => this.onHandleKeydown(event), this.element);
 
 
     let childrenElement = this.element.dataset.sortableDraggable ? this.element.querySelectorAll(this.element.dataset.sortableDraggable) : this.element.children;
@@ -615,6 +761,32 @@ export default class Sortable extends abstractComponent {
         }
       }, element);
     });
+  }
+
+  /**
+   * onHandleKeydown
+   * The arrows up and down on the handle of an element (a button): the element is moved.
+   *
+   * @param {KeyboardEvent} event
+   * @return {void}
+   */
+  onHandleKeydown(event) {
+    if ((event.key !== "ArrowUp" && event.key !== "ArrowDown") || event.ctrlKey || event.altKey || event.metaKey || event.shiftKey || !this.element.dataset.sortableHandle) {
+      return;
+    }
+    const handle = event.target.closest(this.element.dataset.sortableHandle);
+    const draggable = this.element.dataset.sortableDraggable;
+    // The list of the handle, not the one around it
+    if (!handle || handle.closest("[data-sortable]") !== this.element) {
+      return;
+    }
+    const item = draggable ? handle.closest(draggable) : this.siblings(this.element).find((row) => row.contains(handle));
+    if (!item) {
+      return;
+    }
+    event.preventDefault();
+    event.stopPropagation();
+    this.moveByKeyboard(item, event.key === "ArrowUp" ? "up" : "down");
   }
 
   refresh() {

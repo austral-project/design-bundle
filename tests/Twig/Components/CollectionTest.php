@@ -113,6 +113,7 @@ final class CollectionTest extends KernelTestCase
     self::assertSame(['keyname' => 'items', 'templates' => ['items' => '<div data-embed-id="__key__"></div>'], 'keyPrefix' => null, 'max' => 0], json_decode($xpath->evaluate('string('.$collection.'/@data-collection)'), true));
     $container = $collection.'/div[@data-collection-container="items"][@data-replace-id="__key__"][contains(@class, "form-items")]';
     self::assertSame('.sortable-handle', $xpath->evaluate('string('.$container.'/@data-sortable-handle)'));
+    self::assertSame('Moved: position %position% of %total%', $xpath->evaluate('string('.$container.'/@data-sortable-moved)'));
     self::assertSame('.collection-embed-element', $xpath->evaluate('string('.$container.'/@data-sortable-draggable)'));
     self::assertSame('*[data-collection-sortabled]', $xpath->evaluate('string('.$container.'/@data-sortable-input)'));
     self::assertSame(1, $xpath->query($collection.'/div[contains(@class, "add-new-collection-embed")][contains(@class, "top")]//button[@data-collection-add="items"]')->length, 'The button "add" above the entries.');
@@ -122,7 +123,7 @@ final class CollectionTest extends KernelTestCase
 
     $entry = $container.'/div[@data-embed-id="0"][contains(@class, "collection-embed-element")][contains(@class, "my-entry")][contains(@class, "error")]';
     self::assertSame(1, $xpath->query($entry.'/div[@class="hover"]/div[@class="collection-embed-form"]/input[@name="items[0]"]')->length, 'The fields of the entry.');
-    self::assertSame('Move', trim($xpath->evaluate('string('.$entry.'//div[@class="sortable-content"]/button[contains(@class, "sortable-handle")]//*[contains(@class, "entitled")])')));
+    self::assertSame('Move (up and down arrows)', trim($xpath->evaluate('string('.$entry.'//div[@class="sortable-content"]/button[contains(@class, "sortable-handle")]//*[contains(@class, "entitled")])')));
     self::assertSame('Delete', trim($xpath->evaluate('string('.$entry.'//div[@class="delete-content"]/button[@data-delete=".collection-embed-element"]//*[contains(@class, "entitled")])')));
   }
 
@@ -169,7 +170,7 @@ final class CollectionTest extends KernelTestCase
     self::assertSame(1, $xpath->query('//div[contains(@class, "bottom")][not(contains(@class, "hide"))]//button[@data-collection-add="c"]')->length, 'The button below stays.');
     self::assertSame('Ajouter', trim($xpath->evaluate('string(//button[@data-collection-add][1]//*[contains(@class, "entitled")])')), 'Translated labels by default.');
     self::assertSame('Supprimer', trim($xpath->evaluate('string(//button[@data-delete]//*[contains(@class, "entitled")])')));
-    self::assertSame('Déplacer', trim($xpath->evaluate('string(//button[contains(@class, "sortable-handle")]//*[contains(@class, "entitled")])')));
+    self::assertSame('Déplacer (flèches haut et bas)', trim($xpath->evaluate('string(//button[contains(@class, "sortable-handle")]//*[contains(@class, "entitled")])')));
   }
 
   /**

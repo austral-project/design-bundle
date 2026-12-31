@@ -356,7 +356,9 @@
  # selection), rendered before the component: its blocks do not see the blocks of the form theme. -#}
 {%- block choice_widget_collapsed -%}
   {%- if required and placeholder is none and not placeholder_in_choices and not multiple and (attr.size is not defined or attr.size <= 1) -%}
+    {#- Not valid on a select without empty choice: said to the screen readers only -#}
     {%- set required = false -%}
+    {%- set attr = attr|merge({'aria-required': 'true'}) -%}
   {%- endif -%}
   {%- set options_html -%}
     {%- if placeholder is not none -%}
