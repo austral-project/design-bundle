@@ -38,7 +38,9 @@ list:
 
 select_status:
   change:                                       Changer le statut
+  change_of:                                    "Changer le statut : %subject%"
   label:                                        "Statut : %status%. Changer le statut"
+  label_of:                                     "Statut : %status%. Changer le statut : %subject%"
   confirm:
     title:                                      Changer le statut ?
     text:                                       "Le statut deviendra « %status% »."

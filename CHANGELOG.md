@@ -105,6 +105,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
+- Form theme: the "*" of a required field is in its label (`span.field-required`), no longer written by the CSS only; the CSS keeps it for a row without this element (WCAG 3.3.2, RGAA 10.2, 11.10)
+- `Austral:SelectStatus`: prop `subject`, the element whose status it is, in the names of the button and of the menu (`select_status.label_of`, `select_status.change_of`, en/fr); the list theme gives the name of the row (WCAG 4.1.2, RGAA 7.1)
+- List theme: the name of a row is made of all its cells `row_header`
 - List theme, layout `table`: the headers have `scope="col"`, the cell of the column that names the row (`row_header` of list-bundle) is a `th scope="row"` with the style of the other cells, and the table has a name when the page gives `list.label` (WCAG 1.3.1, RGAA 5.6, 5.7). A style of a project on the `td` of a list also needs `th[scope="row"]`
 - List theme: the switches and the button of the actions of a row are named with the row, "Published: My article" and "Actions: My article" (`list.name`, en/fr), no longer "Enabled" and "Actions" on every row (WCAG 4.1.2, RGAA 7.1). Block `austral_list_switch_text`: the text of the label of a switch
 - Light mode: `--color-5-md` is the step 500 of the red, no longer 400: the red buttons `outline` and `ghost`, and the red solid buttons on hover, reach 4.5:1 (WCAG 1.4.3, RGAA 3.2)
@@ -176,6 +179,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- Selects (Choices.js), accessibility (WCAG 4.1.2, 1.3.1, 4.1.3, RGAA 7.1, 7.5, 11.1): a single select is a `combobox` named by its label, with its state (`required`, error, description); the choice of the keyboard is said (`aria-activedescendant`), `aria-selected` is the value of the select only; the search, the list and the groups have a name; a search without result is announced. No more invalid ARIA attribute
+- Selects, keyboard: the list opens on the value of the select, so Enter no longer changes the value before a move (it erased the value of a select with an empty choice, not displayed); the arrows go from one group to the next; Space chooses, Home and End go to the ends; Escape closes the list only, not the modal around it; a click on the label gives the focus to the select
+- Phone field: the list of the countries has a name
+- Switcher: the ring of the focus is visible, in the color of the other fields; a white ring hid it and erased the border. It is shown for the keyboard only (WCAG 2.4.7, RGAA 10.7)
+- Switcher and choice list of radios: the arrows of the keyboard choose the value, they only moved the focus; a click gives the focus to the choice, no longer to the page (WCAG 2.1.1, 2.4.3, RGAA 7.3, 12.8)
+- The modal of an upload field and the modals of a form (`addModal()` of form-bundle) have a name: their title, else the label of their button (WCAG 4.1.2, RGAA 7.1)
+- Component `toast`: closed by Escape, the focus that was in the menu goes back to its button. Component `modal`: opened from a menu, the focus goes back to the button of the menu. It was lost, or stayed on a hidden element (WCAG 2.4.3, RGAA 12.8)
+- Form theme: a template of a form (`TemplateField`) without its own `li` is in a `li.field-template` (no box) in a list of rows: a `ul` only has `li` (WCAG 1.3.1, RGAA 8.2, 9.3)
 - `Austral:Form:Fields:Switcher`: the label of a choice has the attribute `for`, no longer the `id` of its input: the inputs had no name and their `id` was twice in the page. `ChoiceList`: the label no longer has this `id` either (WCAG 1.3.1, 4.1.2, RGAA 8.2, 11.1)
 - Collection: the buttons "Move" and "Delete" of an entry are shown when they have the focus, not only when the entry is hovered (WCAG 2.4.7, RGAA 10.7)
 - `ReloadTrigger`, form sent in AJAX: an error of the form itself, not of a field (antispam, CSRF...), was taken for a success: the page went back to its top without a word. It is now an error (`formStatus` `"error"`, no transition of the page): the page scrolls to it and it gets the focus, after the errors of the fields. The form theme shows it in an `Austral:Status` `error` (it was a black text) marked with `data-form-error` (and `tabindex="-1"`); the error of another form of the page is ignored

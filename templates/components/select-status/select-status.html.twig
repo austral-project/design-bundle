@@ -13,7 +13,7 @@
  # confirm, an action of the page: the link or the form is sent by select-status.js at "confirm::accepted"). The
  # current choice and a choice without URL are disabled items. Without a choice that changes the value, the current
  # value only. With href, the current value is a link (class select-status-link, aria-label hrefLabel) and the button
- # holds the arrow only; text replaces its label (its title), or is a neutral value without current choice.
+ # holds the arrow only; subject (the element whose status it is) is in the names of the button and of the menu; text replaces its label (its title), or is a neutral value without current choice.
  # Styles: assets/components/select-status.
  #}
 {%- set current_label = current ? (translationDomain ? current.label|trans({}, translationDomain) : current.label) : null -%}
@@ -29,14 +29,16 @@
   {%- endif -%}
 {%- endset -%}
 {%- if editable -%}
+  {%- set subject_key = subject ? '_of' : '' -%}
+  {%- set change_label = ('select_status.change' ~ subject_key)|trans({'%subject%': subject}, 'austral') -%}
   <div {{ attributes.defaults({class: 'select-status-area' ~ (href ? ' has-link' : ''), 'data-select-status': '', 'data-reload-trigger-ignore': ''}) }} id="{{ id }}">
     <span class="select-status-overlay" data-select-status-overlay="" aria-hidden="true"></span>
     {{- link_html -}}
-    <button type="button" class="select-status-toggle" aria-haspopup="menu" aria-expanded="false" aria-controls="{{ id }}-menu" aria-label="{{ current_label is not null ? 'select_status.label'|trans({'%status%': current_label}, 'austral') : 'select_status.change'|trans({}, 'austral') }}" data-select-status-toggle="">
+    <button type="button" class="select-status-toggle" aria-haspopup="menu" aria-expanded="false" aria-controls="{{ id }}-menu" aria-label="{{ current_label is not null ? ('select_status.label' ~ subject_key)|trans({'%status%': current_label, '%subject%': subject}, 'austral') : change_label }}" data-select-status-toggle="">
       {%- if not href -%}{{ value_html }}{%- endif -%}
       <twig:Austral:Picto class="select-status-arrow" name="austral-picto/simply-down" size="sm" aria-hidden="true"/>
     </button>
-    <ul class="select-status-menu" id="{{ id }}-menu" role="menu" aria-label="{{ 'select_status.change'|trans({}, 'austral') }}" data-select-status-menu="">
+    <ul class="select-status-menu" id="{{ id }}-menu" role="menu" aria-label="{{ change_label }}" data-select-status-menu="">
       {%- for choice in choices -%}
         {%- set label = translationDomain ? choice.label|trans({}, translationDomain) : choice.label -%}
         {%- set checked = choice.current ? 'true' : 'false' -%}

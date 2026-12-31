@@ -103,6 +103,9 @@ export default class Phone extends abstractField {
       this.fieldRow.querySelector(".field-container").prepend(before);
     }
     before.appendChild(countryContainer);
+    // The list of the countries is a dialog (it has a search): named, intl-tel-input only names its list
+    const i18n = document.documentElement.lang === "fr" ? this.intlTelInput["i18n"].fr : this.intlTelInput["i18n"].en;
+    countryContainer.querySelector(".iti__dropdown-content[role='dialog']")?.setAttribute("aria-label", i18n.countryListAriaLabel);
 
     const update = () => {
       phoneFull && (phoneFull.value = iti.getNumber());

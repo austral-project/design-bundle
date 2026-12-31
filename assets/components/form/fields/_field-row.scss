@@ -110,6 +110,9 @@ $field-row-mobile: (
       &:after {
         --font-color: var(--field-row-required-color);
       }
+      .field-required {
+        color: var(--field-row-required-color);
+      }
     }
   }
   .field-before,

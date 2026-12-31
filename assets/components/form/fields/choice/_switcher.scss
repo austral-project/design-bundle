@@ -122,9 +122,7 @@ $switcher-box: (
     .field-switcher {
 
       --switcher-outline-color: transparent;
-      --switcher-outline-internal-color: transparent;
       --switcher-outline-size: var(--highlight-size);
-      --switcher-outline-internal-size: var(--highlight-internal-size);
 
       border-radius: var(--switcher-border-radius);
       border: var(--switcher-border-size) solid var(--switcher-border-color);
@@ -188,9 +186,7 @@ $switcher-box: (
       flex: 1;
       z-index: 10;
       position:relative;
-      box-shadow: 0 0 0 var(--switcher-outline-internal-size) var(--switcher-outline-internal-color),
-      0 0 0 var(--switcher-outline-size) var(--switcher-outline-color)
-      ;
+      box-shadow: 0 0 0 var(--switcher-outline-size) var(--switcher-outline-color);
       // Text of the item: declared on the item, so that the options of a choice (data-choice-options: color,
       // colorHover, colorChecked, set on the item by switcher.js) replace the values of the theme
       --field-label-color: var(--switcher-item-label-color);
@@ -201,9 +197,11 @@ $switcher-box: (
         --field-label-color: var(--switcher-item-label-hover-color);
       }
       &.focus {
-        --switcher-outline-color: var(--section-highlight-color) !important;
-        --switcher-outline-internal-color: var(--section-neutral-light) !important;
         --field-label-color: var(--switcher-label-color-focus);
+      }
+      // Ring of the focus given by the keyboard, not by a click
+      &:has(input:focus-visible) {
+        --switcher-outline-color: var(--section-highlight-color);
       }
       &.disabled {
         --field-label-color: var(--switcher-label-color-disable);

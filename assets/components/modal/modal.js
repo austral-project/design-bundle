@@ -21,7 +21,8 @@ import gsap from "gsap";
  * modal): its buttons [data-modal-close] are its own, not those of the parent; closing the parent closes it first.
  *
  * Accessibility: role dialog and aria-modal (template); at the opening, the focus goes to [data-modal-autofocus] (else
- * the modal) and Tab stays in the modal; at the closing, it goes back to the element that had it.
+ * the modal) and Tab stays in the modal; at the closing, it goes back to the element that had it, or to the button of
+ * the menu that held this element (component toast: the menu is closed in the meantime).
  * Events: modal::<modalId>::open / modal::<modalId>::close (document), modal::open / modal::close (on the element),
  * modal::<modalId>::open.finish / modal::<modalId>::close.finish.
  */
@@ -54,6 +55,17 @@ export default class Modal extends abstractComponent {
   static top() {
     Modal.pruneStack();
     return Modal.stack.length > 0 ? Modal.stack[Modal.stack.length - 1] : null;
+  }
+
+  /**
+   * The element that gets the focus back when the modal is closed: the one that has it, or the button of its menu when
+   * it is in a menu of actions (component toast), hidden once the menu is closed.
+   *
+   * @return {Element|null}
+   */
+  static focusOrigin() {
+    const menu = document.activeElement?.closest("[data-toast][id]");
+    return (menu ? document.querySelector("[data-toast-container='#" + CSS.escape(menu.id) + "']") : null) ?? document.activeElement;
   }
 
   async create() {
@@ -323,7 +335,7 @@ export default class Modal extends abstractComponent {
         this.modalParentZIndex.classList.add("modal-parent-z-index");
       }
       if (!this.element.classList.contains("open")) {
-        this.lastFocus = document.activeElement;
+        this.lastFocus = Modal.focusOrigin();
       }
       this.pushOnStack();
       this.element.classList.add("open");

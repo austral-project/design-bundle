@@ -32,6 +32,8 @@ use Symfony\Component\Form\FormError;
 use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Contracts\Translation\LocaleAwareInterface;
 use Twig\Environment;
+use Twig\Loader\ArrayLoader;
+use Twig\Loader\ChainLoader;
 use Twig\Markup;
 
 /**
@@ -80,7 +82,7 @@ final class FormThemeTest extends KernelTestCase
     self::assertNotNull($this->attribute($xpath, $select, 'data-select-options'));
     $labels = json_decode((string) $this->attribute($xpath, $select, 'data-select-labels'), true);
     self::assertIsArray($labels, 'The texts of Choices.js, translated.');
-    self::assertSame(['noResults', 'noChoices'], array_keys($labels), 'The labels of the keyboard: only for the multiple select.');
+    self::assertSame(['noResults', 'noChoices', 'search'], array_keys($labels), 'The labels of the values: only for the multiple select.');
     self::assertSame(['', 'draft', 'published'], $this->values($xpath, $select.'/option'), 'One empty option, the placeholder.');
     self::assertSame('All', trim($xpath->evaluate('string('.$select.'/option[1])')));
     self::assertSame('published', $this->attribute($xpath, $select.'/option[@selected]', 'value'));
@@ -375,7 +377,7 @@ final class FormThemeTest extends KernelTestCase
     self::assertSame(1, $xpath->query($group)->length, 'The repeated field: a group of fields in the list of the fieldset.');
     $rows = $group.'/ul[@class="fields-rows-container"]/*[contains(concat(" ", @class, " "), " field-row-password ")]';
     self::assertSame(2, $xpath->query($rows)->length, 'A row of the design system by input, in the ul of the group.');
-    foreach (['first' => 'Password', 'second' => 'Confirmation'] as $name => $label)
+    foreach (['first' => 'Password *', 'second' => 'Confirmation *'] as $name => $label)
     {
       $row = $rows.'[.//input[@id="form_password_'.$name.'"]]';
       self::assertSame('password', $this->attribute($xpath, $row.'//input[@id="form_password_'.$name.'"]', 'type'));
@@ -419,6 +421,18 @@ final class FormThemeTest extends KernelTestCase
     self::assertSame(1, $xpath->query($container.'/div[@id="modal-popup-editor-title"][contains(@class, "modal-area")]')->length, 'A modal at the root of the form: not in a li.');
     self::assertSame(0, $xpath->query('//*[@data-modal-open="modal-popup-editor-title"]')->length, 'A modal of a field: no button of its own, the field opens it.');
     self::assertSame(0, $xpath->query($container.'/li')->length, 'No li at the root of the form.');
+  }
+
+  public function testTheModalsHaveAName(): void
+  {
+    $xpath = $this->renderLayout([self::fieldset('general', 'master', [
+      ['label' => 'More options'] + self::modal('titled', null, ['title']),
+      self::modal('more', null, ['status']),
+    ])]);
+
+    self::assertSame('modal-titled-title', $this->attribute($xpath, '//div[@id="modal-titled"][@role="dialog"]', 'aria-labelledby'));
+    self::assertSame('More options', trim($xpath->evaluate('string(//*[@id="modal-titled-title"])')), 'Named by its title.');
+    self::assertSame('Edit', $this->attribute($xpath, '//div[@id="modal-more"][@role="dialog"]', 'aria-label'), 'Without title: by the label of its button.');
   }
 
   public function testTheButtonOfAModalTakesTheOptionsOfTheButton(): void
@@ -486,6 +500,25 @@ final class FormThemeTest extends KernelTestCase
     self::assertSame(1, $xpath->query($container.'/ul[@id="form-fieldset-default"][@class="fields-rows-container"]//input[@name="form[title]"]')->length, 'Its rows in a list of rows, at the root of the form.');
     self::assertSame(0, $xpath->query('//fieldset[@id="form-fieldset-default"]')->length, 'No fieldset.');
     self::assertSame(1, $xpath->query($container.'/fieldset[@id="fieldset-status"]//input[@name="form[status]"]')->length, 'The other fieldsets keep their frame.');
+  }
+
+  public function testATemplateIsInALiInAListOfRows(): void
+  {
+    $template = static fn (string $name): array => ['type' => 'template', 'template' => $name, 'template_vars' => [], 'austral' => []];
+    $twig = self::getContainer()->get('twig');
+    self::assertInstanceOf(Environment::class, $twig);
+    $twig->setLoader(new ChainLoader([$twig->getLoader(), new ArrayLoader([
+      'row' => "\n<li id=\"own-row\">Row</li>\n",
+      'details' => '<dl id="details"><dt>Name</dt><dd>Value</dd></dl>',
+      'empty' => "\n",
+    ])]));
+    $xpath = $this->renderLayout([self::fieldset('general', 'master', [$template('row'), $template('details'), $template('empty')])]);
+
+    $rows = '//fieldset[@id="fieldset-general"]//ul[@class="fields-rows-container"]';
+    self::assertSame(0, $xpath->query($rows.'/*[not(self::li)]')->length, 'Only li in a ul.');
+    self::assertSame(2, $xpath->query($rows.'/li')->length, 'Nothing for an empty template.');
+    self::assertSame(1, $xpath->query($rows.'/li[@id="own-row"]')->length, 'A template that renders its own li is kept.');
+    self::assertSame(1, $xpath->query($rows.'/li/dl[@id="details"]')->length);
   }
 
   public function testAHiddenFieldIsAHiddenLiInAListOfRows(): void

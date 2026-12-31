@@ -247,6 +247,17 @@ final class SelectStatusTest extends KernelTestCase
     self::assertSame('Published', $this->text($xpath, '//ul[@id="page-1-en-menu"]//*[@aria-checked="true"]'), 'The labels in the menu.');
   }
 
+  public function testTheSubjectIsInTheNames(): void
+  {
+    $xpath = $this->render('<twig:Austral:SelectStatus id="page-1" subject="{{ subject }}" choices="{{ choices }}"/>', ['subject' => 'Salt & pepper', 'choices' => [
+      ['label' => 'Published', 'value' => 'published', 'url' => '/published', 'current' => true],
+      ['label' => 'Draft', 'value' => 'draft', 'url' => '/draft'],
+    ]]);
+
+    self::assertSame('Status: Published. Change the status: Salt & pepper', $this->attribute($xpath, '//button[@data-select-status-toggle]', 'aria-label'), 'Escaped once.');
+    self::assertSame('Change the status: Salt & pepper', $this->attribute($xpath, '//ul[@id="page-1-menu"]', 'aria-label'));
+  }
+
   public function testALinkWithoutChoiceThatChangesTheValue(): void
   {
     $xpath = $this->render('<twig:Austral:SelectStatus id="page-1-fr" href="/pages/1/edit/fr" text="FR" choices="{{ choices }}"/>', ['choices' => [

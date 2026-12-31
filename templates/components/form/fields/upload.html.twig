@@ -128,7 +128,7 @@
 {#- The modal is outside the field (sibling of div.field): its fields are not in the zone of the upload, still in the form -#}
 {% if part != "field" and not editModalId %}
     {% block modal %}
-      <twig:Austral:Modal modalId="{{ modalId }}" theme="full" hasLoader="{{ false }}" classValue="modal-upload-file">
+      <twig:Austral:Modal modalId="{{ modalId }}" theme="full" hasLoader="{{ false }}" classValue="modal-upload-file" aria-labelledby="{{ modalId }}-title">
         <twig:block name="content">
           <div class="file-upload-modal">
             <div class="file-upload-modal-preview"{{ cropperImage ? " hidden" }}>
@@ -174,7 +174,7 @@
               </div>
             {% endif %}
             <div class="file-upload-modal-info">
-              <twig:Austral:Title htmlTag="h2" size="md" value="{{ "form.upload.title"|trans({}, "austral") }}"></twig:Austral:Title>
+              <twig:Austral:Title htmlTag="h2" size="md" value="{{ "form.upload.title"|trans({}, "austral") }}" id="{{ modalId }}-title"></twig:Austral:Title>
               {% if  file.reel_filename|default(null) %}
                 <div class="file-upload-value field-upload-filename-value" data-upload-file-value="name">
                   <div class="filename-top">

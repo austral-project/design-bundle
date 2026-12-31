@@ -669,6 +669,17 @@ function () {
 
       _this.containerOuter.open(_this.dropdown.distanceFromTopWindow);
 
+      if (_this._isSelectOneElement) {
+        _this.input.element.setAttribute('aria-expanded', 'true'); // The value is read once, in the list
+
+
+        _this.itemList.element.setAttribute('aria-hidden', 'true');
+
+        _this._highlightValue();
+      } else {
+        _this._highlightChoice();
+      }
+
       if (!preventInputFocus && _this._canSearch) {
         _this.input.focus();
       }
@@ -689,6 +700,14 @@ function () {
       _this.dropdown.hide();
 
       _this.containerOuter.close();
+
+      _this.input.removeActiveDescendant();
+
+      if (_this._isSelectOneElement) {
+        _this.input.element.setAttribute('aria-expanded', 'false');
+
+        _this.itemList.element.removeAttribute('aria-hidden');
+      }
 
       if (!preventInputBlur && _this._canSearch) {
         _this.input.removeActiveDescendant();
@@ -1578,6 +1597,24 @@ function () {
       }
     }
 
+    // Austral - A select without search is a combobox to choose from only: Space chooses as Enter, Home and End go to the ends
+    if (this._isSelectOneElement && !this.config.searchEnabled && !event.ctrlKey && !event.metaKey && !event.altKey) {
+      if (event.key === ' ') {
+        return this._onEnterKey(event, activeItems, hasActiveDropdown);
+      }
+
+      if (hasActiveDropdown && (event.key === 'Home' || event.key === 'End')) {
+        var ends = this._keyboardChoices();
+
+        if (ends.length) {
+          this._goToChoice(event.key === 'Home' ? ends[0] : ends[ends.length - 1], event.key === 'Home' ? -1 : 1);
+        }
+
+        event.preventDefault();
+        return;
+      }
+    }
+
     switch (keyCode) {
       case A_KEY:
         return this._onSelectKey(event, hasItems);
@@ -1586,7 +1623,7 @@ function () {
         return this._onEnterKey(event, activeItems, hasActiveDropdown);
 
       case ESC_KEY:
-        return this._onEscapeKey(hasActiveDropdown);
+        return this._onEscapeKey(event, hasActiveDropdown);
 
       case UP_KEY:
       case PAGE_UP_KEY:
@@ -1706,14 +1743,69 @@ function () {
     }
   };
 
-  Choices.prototype._onEscapeKey = function (hasActiveDropdown) {
-    if (hasActiveDropdown) {
+  Choices.prototype._onEscapeKey = function (event, hasActiveDropdown) {
+    // Austral - The dropdown of a multiple select is always shown: Escape is for the modal around it
+    if (hasActiveDropdown && this._isSelectOneElement) {
+      // Austral - The dropdown only: not the modal, the menu or the panel that holds the select
+      event.preventDefault();
+      event.stopPropagation();
       this.hideDropdown(true);
       this.containerOuter.focus();
     }
   };
+  /**
+   * Austral - The choices that the keyboard goes through, in their order, whatever their group. Not the empty choice: it
+   * is not displayed.
+   */
+
+
+  Choices.prototype._keyboardChoices = function () {
+    return Array.from(this.dropdown.element.querySelectorAll('[data-choice-selectable]:not([data-value=""])'));
+  };
+  /**
+   * Austral - Highlights a choice, scrolled into view.
+   */
+
+
+  Choices.prototype._goToChoice = function (choice, direction) {
+    if (!(0, utils_1.isScrolledIntoView)(choice, this.choiceList.element, direction)) {
+      this.choiceList.scrollToChildElement(choice, direction);
+    }
+
+    this._highlightChoice(choice);
+  };
+  /**
+   * Austral - At the opening, the choice of the keyboard is the value of the select, none without value: Enter does not
+   * change the value before a move.
+   */
+
+
+  Choices.prototype._highlightValue = function () {
+    var selected = this._keyboardChoices().find(function (choice) {
+      return choice.getAttribute('aria-selected') === 'true';
+    });
+
+    if (selected) {
+      this._highlightChoice(selected);
+
+      return;
+    }
+
+    this._removeHighlight();
+  };
+
+  Choices.prototype._removeHighlight = function () {
+    var highlightedState = this.config.classNames.highlightedState;
+    this.dropdown.element.querySelectorAll(".".concat(highlightedState)).forEach(function (choice) {
+      choice.classList.remove(highlightedState);
+    });
+    this.input.removeActiveDescendant();
+    this.containerOuter.removeActiveDescendant();
+  };
 
   Choices.prototype._onDirectionKey = function (event, hasActiveDropdown) {
+    var _this = this;
+
     var keyCode = event.keyCode,
         metaKey = event.metaKey;
     var downKey = constants_1.KEY_CODES.DOWN_KEY,
@@ -1721,37 +1813,32 @@ function () {
         pageDownKey = constants_1.KEY_CODES.PAGE_DOWN_KEY; // If up or down key is pressed, traverse through options
 
     if (hasActiveDropdown || this._isSelectOneElement) {
-      this.showDropdown();
-      this._canSearch = false;
+      this.showDropdown(); // Austral - Opened by the arrow: the focus goes to the search
+
+      if (hasActiveDropdown) {
+        this._canSearch = false;
+      }
+
       var directionInt = keyCode === downKey || keyCode === pageDownKey ? 1 : -1;
       var skipKey = metaKey || keyCode === pageDownKey || keyCode === pageUpKey;
-      var selectableChoiceIdentifier = '[data-choice-selectable]';
+      // Austral - From one group to the next, without the empty choice; closed, the arrow opens the dropdown on the value
+      var choices = this._keyboardChoices();
+
+      var currentIndex = choices.findIndex(function (choice) {
+        return choice.classList.contains(_this.config.classNames.highlightedState);
+      });
       var nextEl = void 0;
 
       if (skipKey) {
-        if (directionInt > 0) {
-          nextEl = this.dropdown.element.querySelector("".concat(selectableChoiceIdentifier, ":last-of-type"));
-        } else {
-          nextEl = this.dropdown.element.querySelector(selectableChoiceIdentifier);
-        }
+        nextEl = choices[directionInt > 0 ? choices.length - 1 : 0];
+      } else if (currentIndex === -1) {
+        nextEl = choices[directionInt > 0 ? 0 : choices.length - 1];
       } else {
-        var currentEl = this.dropdown.element.querySelector(".".concat(this.config.classNames.highlightedState));
-
-        if (currentEl) {
-          nextEl = (0, utils_1.getAdjacentEl)(currentEl, selectableChoiceIdentifier, directionInt);
-        } else {
-          nextEl = this.dropdown.element.querySelector(selectableChoiceIdentifier);
-        }
+        nextEl = choices[currentIndex + directionInt];
       }
 
-      if (nextEl) {
-        // We prevent default to stop the cursor moving
-        // when pressing the arrow
-        if (!(0, utils_1.isScrolledIntoView)(nextEl, this.choiceList.element, directionInt)) {
-          this.choiceList.scrollToChildElement(nextEl, directionInt);
-        }
-
-        this._highlightChoice(nextEl);
+      if (hasActiveDropdown && nextEl) {
+        this._goToChoice(nextEl, directionInt);
       } // Prevent default to maintain cursor position whilst
       // traversing dropdown options
 
@@ -1977,7 +2064,7 @@ function () {
       el = null;
     }
 
-    var choices = Array.from(this.dropdown.element.querySelectorAll('[data-choice-selectable]'));
+    var choices = this._keyboardChoices();
 
     if (!choices.length) {
       return;
@@ -1988,7 +2075,6 @@ function () {
 
     highlightedChoices.forEach(function (choice) {
       choice.classList.remove(_this.config.classNames.highlightedState);
-      choice.setAttribute('aria-selected', 'false');
     });
 
     if (passedEl) {
@@ -2008,8 +2094,8 @@ function () {
       }
     }
 
+    // Austral - The highlight is aria-activedescendant; aria-selected says the value of the select (template choice)
     passedEl.classList.add(this.config.classNames.highlightedState);
-    passedEl.setAttribute('aria-selected', 'true');
     this.passedElement.triggerEvent(constants_1.EVENTS.highlightChoice, {
       el: passedEl
     });
@@ -2580,7 +2666,10 @@ function () {
   };
 
   Container.prototype.setActiveDescendant = function (activeDescendantID) {
-    this.element.setAttribute('aria-activedescendant', activeDescendantID);
+    // Austral - The focus is on the container for a single select only
+    if (this.type === constants_1.SELECT_ONE_TYPE) {
+      this.element.setAttribute('aria-activedescendant', activeDescendantID);
+    }
   };
 
   Container.prototype.removeActiveDescendant = function () {
@@ -2589,7 +2678,11 @@ function () {
 
   Container.prototype.open = function (dropdownPos) {
     this.element.classList.add(this.classNames.openState);
-    this.element.setAttribute('aria-expanded', 'true');
+
+    if (this.type === constants_1.SELECT_ONE_TYPE) {
+      this.element.setAttribute('aria-expanded', 'true');
+    }
+
     this.isOpen = true;
 
     if (this.shouldFlip(dropdownPos)) {
@@ -2600,7 +2693,11 @@ function () {
 
   Container.prototype.close = function () {
     this.element.classList.remove(this.classNames.openState);
-    this.element.setAttribute('aria-expanded', 'false');
+
+    if (this.type === constants_1.SELECT_ONE_TYPE) {
+      this.element.setAttribute('aria-expanded', 'false');
+    }
+
     this.removeActiveDescendant();
     this.isOpen = false; // A dropdown flips if it does not have space within the page
 
@@ -2729,7 +2826,6 @@ function () {
 
   Dropdown.prototype.show = function () {
     this.element.classList.add(this.classNames.activeState);
-    this.element.setAttribute('aria-expanded', 'true');
     this.isActive = true;
     return this;
   };
@@ -2740,7 +2836,6 @@ function () {
 
   Dropdown.prototype.hide = function () {
     this.element.classList.remove(this.classNames.activeState);
-    this.element.setAttribute('aria-expanded', 'false');
     this.isActive = false;
     return this;
   };
@@ -4605,19 +4700,18 @@ var templates = {
       div.tabIndex = 0;
     }
 
-    if (isSelectElement) {
-      div.setAttribute('role', searchEnabled ? 'combobox' : 'listbox');
-
-      if (searchEnabled) {
-        div.setAttribute('aria-autocomplete', 'list');
-      }
+    // Austral - A single select is a combobox (it gets the focus); a multiple one, the group of its search, its choices
+    // and its values. Their other attributes: select.js
+    if (isSelectOneElement) {
+      div.setAttribute('role', 'combobox');
+      div.setAttribute('aria-haspopup', 'listbox');
+      div.setAttribute('aria-expanded', 'false');
+    } else {
+      div.setAttribute('role', 'group');
     }
 
-    div.setAttribute('aria-haspopup', 'true');
-    div.setAttribute('aria-expanded', 'false');
-
     if (labelId) {
-      div.setAttribute('aria-labeledby', labelId);
+      div.setAttribute('aria-labelledby', labelId);
     }
 
     return div;
@@ -4674,14 +4768,6 @@ var templates = {
       customProperties: customProperties
     });
 
-    if (active) {
-      div.setAttribute('aria-selected', 'true');
-    }
-
-    if (disabled) {
-      div.setAttribute('aria-disabled', 'true');
-    }
-
     if (isPlaceholder) {
       div.classList.add(placeholder);
     }
@@ -4736,6 +4822,7 @@ var templates = {
       className: "".concat(group, " ").concat(disabled ? itemDisabled : '')
     });
     div.setAttribute('role', 'group');
+    div.setAttribute('aria-label', value);
     Object.assign(div.dataset, {
       group: '',
       id: id,
@@ -4746,9 +4833,11 @@ var templates = {
       div.setAttribute('aria-disabled', 'true');
     }
 
-    div.appendChild(Object.assign(document.createElement('div'), (_c = {
+    var heading = Object.assign(document.createElement('div'), (_c = {
       className: groupHeading
-    }, _c[allowHTML ? 'innerHTML' : 'innerText'] = value, _c)));
+    }, _c[allowHTML ? 'innerHTML' : 'innerText'] = value, _c));
+    heading.setAttribute('aria-hidden', 'true');
+    div.appendChild(heading);
     return div;
   },
   choice: function (_a, _b, selectText) {
@@ -4782,7 +4871,8 @@ var templates = {
       div.classList.add(placeholder);
     }
 
-    div.setAttribute('role', groupId && groupId > 0 ? 'treeitem' : 'option');
+    div.setAttribute('role', 'option');
+    div.setAttribute('aria-selected', isSelected ? 'true' : 'false');
     Object.assign(div.dataset, {
       choice: '',
       id: id,
@@ -4813,9 +4903,15 @@ var templates = {
       autocapitalize: 'off',
       spellcheck: false
     });
-    inp.setAttribute('role', 'textbox');
+    inp.setAttribute('role', 'combobox');
     inp.setAttribute('aria-autocomplete', 'list');
-    inp.setAttribute('aria-label', placeholderValue);
+    inp.setAttribute('aria-haspopup', 'listbox');
+    inp.setAttribute('aria-expanded', 'false');
+
+    if (placeholderValue) {
+      inp.setAttribute('aria-label', placeholderValue);
+    }
+
     return inp;
   },
   dropdown: function (_a) {
@@ -4824,7 +4920,6 @@ var templates = {
         listDropdown = _b.listDropdown;
     var div = document.createElement('div');
     div.classList.add(list, listDropdown);
-    div.setAttribute('aria-expanded', 'false');
     return div;
   },
   notice: function (_a, innerText, type) {
@@ -4850,7 +4945,11 @@ var templates = {
     }
     classes.push("notice-element");
 
-    return Object.assign(document.createElement('div'), (_b = {}, _b[allowHTML ? 'innerHTML' : 'innerText'] = innerText, _b.className = classes.join(' '), _b));
+    var div = Object.assign(document.createElement('div'), (_b = {}, _b[allowHTML ? 'innerHTML' : 'innerText'] = innerText, _b.className = classes.join(' '), _b));
+    div.setAttribute('role', 'option');
+    div.setAttribute('aria-disabled', 'true');
+    div.setAttribute('aria-selected', 'false');
+    return div;
   },
   option: function (_a) {
     var label = _a.label,

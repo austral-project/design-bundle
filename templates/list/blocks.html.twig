@@ -80,12 +80,9 @@
  # A row with actions: a right click opens its actions in the context menu (data-context-menu: the menu of its group,
  # #<id of the row>-actions, component context-menu), as the button at the end of the row. #}
 {%- block austral_list_table_row -%}
-  {#- The name of the row (option row_header of list-bundle), for the names of its switches and of its actions -#}
-  {%- set row_header = row.cells|filter(cell => cell.row_header ?? false)|first -%}
-  {%- set row_label = row_header ? (row_header.value is iterable ? row_header.value|join(', ') : row_header.value) : null -%}
-  {%- if row_label and row_header.translate_value -%}
-    {%- set row_label = row_label|trans({}, domain) -%}
-  {%- endif -%}
+  {#- The name of the row (its cells row_header, option of list-bundle), for the names of its switches, its choices and
+   # its actions -#}
+  {%- set row_label = row.cells|filter(cell => (cell.row_header ?? false) and cell.value is not empty)|map(cell => cell.value is iterable ? cell.value|join(', ') : (cell.translate_value ? cell.value|trans({}, domain) : cell.value))|join(', ') -%}
   <tr id="{{ row.id }}" class="{{ block('austral_list_row_class') }}"{% with {attr: row.attr|merge(row.url ? {"data-reload-trigger":"", "data-reload-trigger-options":{"pathUrl": row.url}} : {})|merge(row.actions ? {'data-context-menu': '#' ~ row.id ~ '-actions'} : {})} only %}{{ block('austral_list_attributes') }}{% endwith %}>
     {%- for cell in row.cells -%}
       {%- set cell_tag = cell.row_header ?? false ? 'th' : 'td' -%}
@@ -148,12 +145,9 @@
  # A row with actions: a right click on its content opens its actions in the context menu (data-context-menu: the menu
  # of its group, #<id of the row>-actions, component context-menu), as the button at the end of the row. #}
 {%- block austral_list_list_row -%}
-  {#- The name of the row (option row_header of list-bundle), for the names of its switches and of its actions -#}
-  {%- set row_header = row.cells|filter(cell => cell.row_header ?? false)|first -%}
-  {%- set row_label = row_header ? (row_header.value is iterable ? row_header.value|join(', ') : row_header.value) : null -%}
-  {%- if row_label and row_header.translate_value -%}
-    {%- set row_label = row_label|trans({}, domain) -%}
-  {%- endif -%}
+  {#- The name of the row (its cells row_header, option of list-bundle), for the names of its switches, its choices and
+   # its actions -#}
+  {%- set row_label = row.cells|filter(cell => (cell.row_header ?? false) and cell.value is not empty)|map(cell => cell.value is iterable ? cell.value|join(', ') : (cell.translate_value ? cell.value|trans({}, domain) : cell.value))|join(', ') -%}
   {%- set list_body_attr = list_body_attr|default(list.body_attr ?? {}) -%}
   {%- set list_is_tree = list_is_tree|default((list_body_attr['data-sortable-group'] ?? null) is not null) -%}
   {%- set list_has_toggle = list_has_toggle|default(list_is_tree or list.rows|filter(list_row => list_row.children)|length > 0) -%}
@@ -261,7 +255,7 @@
   {%- set method = select_status_method|default('post') -%}
   {%- set editable = choices|filter(choice => choice.url and not choice.current)|length > 0 -%}
   {%- set token = select_status_token is defined ? select_status_token : (editable and method == 'post' ? austral_list_csrf_token() : null) -%}
-  <twig:Austral:SelectStatus id="{{ cell.id ~ '-status' }}" choices="{{ choices }}" method="{{ method }}" token="{{ token }}"/>
+  <twig:Austral:SelectStatus id="{{ cell.id ~ '-status' }}" choices="{{ choices }}" method="{{ method }}" token="{{ token }}" subject="{{ row_label|default(null) }}"/>
 {%- endblock austral_list_cell_choices -%}
 
 {# The label of a choice with its picto (used by the themes that render a choice themselves, e.g. in a form) #}

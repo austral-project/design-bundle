@@ -93,8 +93,14 @@ export default class Select extends abstractField {
     if (entityEdit) {
       this.options['callbackOnCreateTemplates'] = EntityModal.valueTemplates(Choices);
     }
+    const label = this.fieldRow.querySelector("label[for='" + CSS.escape(this.element.id) + "']");
+    if (label) {
+      label.id = label.id || this.element.id + "-label";
+      this.options['labelId'] = label.id;
+    }
     this.choices = new Choices(this.element, this.options);
     this.choicesElement = this.element.closest(".choices")
+    this.initAccessibility();
     if (this.element.multiple) {
       this.initMultipleAccessibility();
     }
@@ -149,6 +155,52 @@ export default class Select extends abstractField {
   }
 
   /**
+   * Screen readers: the select is hidden, .choices takes its place. A single select is a combobox (role in the
+   * templates of base/choices.js) named by the label of the field, with the attributes of the select: required, error,
+   * description. Its list, and the search of a select with one, have their name and are linked (aria-controls); the
+   * choice of the keyboard is aria-activedescendant, the value aria-selected. A search without result is said by a live
+   * region. A multiple select: the group of its search, its choices and its values; the attributes are on its search.
+   *
+   * @return {void}
+   */
+  initAccessibility() {
+    const labels = JSON.parse(this.element.dataset.selectLabels || "{}");
+    const list = this.choicesElement.querySelector(".choices__list--dropdown > [role='listbox']");
+    const search = this.choicesElement.querySelector(".choices__input--cloned");
+    const field = this.element.multiple ? search : this.choicesElement;
+    const name = this.options['labelId'] ? ["aria-labelledby", this.options['labelId']] : ["aria-label", this.element.getAttribute("aria-label") || this.element.title];
+    if (name[1]) {
+      [this.choicesElement, list].forEach((element) => element?.setAttribute(...name));
+    }
+    if (list) {
+      list.id = this.element.id + "-list";
+      this.choicesElement.matches("[role='combobox']") && this.choicesElement.setAttribute("aria-controls", list.id);
+      search?.setAttribute("aria-controls", list.id);
+    }
+    if (search) {
+      labels.search && search.setAttribute("aria-label", labels.search);
+      // The choices of a multiple select are always shown
+      this.element.multiple && search.setAttribute("aria-expanded", "true");
+      this.searchStatus = document.createElement("span");
+      this.searchStatus.className = "visually-hidden";
+      this.searchStatus.setAttribute("role", "status");
+      this.choicesElement.after(this.searchStatus);
+      DomEventManager.addListener("search", (event) => {
+        this.searchStatus.textContent = event.detail.resultCount ? "" : (this.options['noResultsText'] ?? "");
+      }, this.element);
+    }
+    // Written on the select by the template and by abstractField (addEventListener()), also later (an error in AJAX)
+    const attributes = ["aria-required", "aria-invalid", "aria-describedby"];
+    const copy = () => attributes.forEach((attribute) => {
+      const value = attribute === "aria-required" && this.element.required ? "true" : this.element.getAttribute(attribute);
+      value === null ? field?.removeAttribute(attribute) : field?.setAttribute(attribute, value);
+    });
+    copy();
+    this.attributesObserver = new MutationObserver(copy);
+    this.attributesObserver.observe(this.element, {attributeFilter: [...attributes, "required"]});
+  }
+
+  /**
    * Keyboard and screen readers of a multiple select (3.1 rendering: the search and the choices on the left, the values
    * on the right). Tab: the search first (the arrows move in the choices, Enter adds one), then the buttons of the
    * values, one stop (the arrows move between them, Enter or Space removes the value), then the next field. The buttons
@@ -169,9 +221,6 @@ export default class Select extends abstractField {
     }
     // The search before the values: first in the order of the tabulation, as it is the first panel
     inner.insertBefore(input, values);
-    if (labels.search) {
-      input.setAttribute("aria-label", labels.search);
-    }
     values.setAttribute("role", "list");
     if (labels.values) {
       values.setAttribute("aria-label", labels.values);
@@ -286,6 +335,8 @@ export default class Select extends abstractField {
       DomEventManager.addListener("click", ()=>{
         if(!this.element.disabled) {
           this.active();
+          // The focus on the field, as the label of a native select: the keyboard goes on from it
+          this.element.multiple || this.choicesElement.focus({preventScroll: true});
           this.choices.showDropdown();
           DomEventManager.dispatch("click", {}, this.element);
         }

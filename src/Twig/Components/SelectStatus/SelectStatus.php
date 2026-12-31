@@ -44,6 +44,8 @@ use Symfony\UX\TwigComponent\Attribute\PreMount;
  * button the arrow only. text replaces the label of the current value (e.g. the code of a language in the colors of
  * the status of the element in this language), the label staying the title of the value and the label of the button;
  * without current choice, text is shown as a neutral value. hrefLabel: the accessible name of the link.
+ * subject: the element whose status it is (e.g. the title of a page), in the names of the button and of the menu, so
+ * that the buttons of a list can be told apart.
  *
  *   <twig:Austral:SelectStatus id="page-12-status-en" href="/pages/12/edit/en" text="EN" hrefLabel="English: edit"
  *     method="post" token="{{ csrf_token('admin') }}" choices="{{ choices }}"/>
@@ -137,6 +139,14 @@ final class SelectStatus
   public ?string $hrefLabel = null;
 
   /**
+   * Element whose status it is, in the accessible names of the button and of the menu (escaped, not translated), null:
+   * the status only.
+   *
+   * @var string|null
+   */
+  public ?string $subject = null;
+
+  /**
    * @param array<string, mixed> $data
    *
    * @return array<string, mixed>
@@ -164,7 +174,7 @@ final class SelectStatus
       ->setAllowedTypes('token', ['null', 'string']);
     $resolver->setDefault('translationDomain', null)
       ->setAllowedTypes('translationDomain', ['null', 'string']);
-    foreach (['href', 'text', 'hrefLabel'] as $option)
+    foreach (['href', 'text', 'hrefLabel', 'subject'] as $option)
     {
       $resolver->setDefault($option, null)
         ->setAllowedTypes($option, ['null', 'string'])

@@ -70,6 +70,8 @@ export default class Choice extends abstractField {
               // dispatches field::change
               this.element.dispatchEvent(new Event("change", {bubbles: true}));
             }
+            // As a click on the input: the keyboard goes on from this choice
+            this.element.focus({preventScroll: true});
           }, this.element.closest(".field-radio").querySelector(".field-style"));
         }
         DomEventManager.addListener("change", () => {

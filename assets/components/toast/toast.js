@@ -21,7 +21,8 @@ import abstractComponent from "@austral/design/core/abstract/abstractComponent";
  * and left: right-bottom is on the right, its bottom at the bottom of the origin). The side is reversed when the
  * bubble goes out of the screen. data-toast-position-origin is the element it is placed by (selector, or "self";
  * by default its parent). The buttons [data-toast-container="#id"] open and close it (aria-expanded,
- * aria-controls); Escape and a click outside close it.
+ * aria-controls); Escape and a click outside close it. Closed by Escape, the focus that was in the bubble goes back to
+ * its button.
  * data-toast-strategy="fixed": the position of the bubble is fixed (class toast-fixed), placed in the coordinates of
  * the screen, so it is not cut by a container that scrolls (e.g. the table of a list, overflow-x: auto); open, it is
  * placed again at a scroll (of the page or of any container) and at a resize, without the transition of its slide.
@@ -78,7 +79,11 @@ export default class Toast extends abstractComponent {
     // On the document: removed when the component is destroyed (reload of the content), see abstractComponent
     this.addExternalListener("keydown", (event) => {
       if (event.key === "Escape" && this.isOpen()) {
+        const hadFocus = this.element.contains(document.activeElement);
         this.close();
+        if (hadFocus) {
+          this.buttons[0]?.focus({preventScroll: true});
+        }
       }
     }, document);
     this.addExternalListener("click", (event) => {

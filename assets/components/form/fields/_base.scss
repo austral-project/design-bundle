@@ -52,6 +52,10 @@
   @include flex.display();
   @include flex.direction(column);
   gap: 2rem;
+  // A template of the form in its own li (form theme): no box, the template is laid out as a child of the list
+  > .field-template {
+    display: contents;
+  }
 }
 
 .field-row {
@@ -93,7 +97,8 @@
       filter: grayscale(100%) brightness(1.05);
     }
   }
-  &.required {
+  // "*" after the label of a required field: in the HTML (.field-required, form theme), else written here
+  &.required:not(:has(.field-required)) {
     label {
       &:after {
         @extend .font;
@@ -103,6 +108,9 @@
         padding-left: var(--field-gap);
       }
     }
+  }
+  label .field-required {
+    padding-left: calc(var(--field-gap) - .25em);
   }
   &.reverse {
     .field-content {

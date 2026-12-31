@@ -28,6 +28,12 @@ export default class ChoiceList extends abstractField {
         choice.style.cssText += choice.dataset.style;
       }
       DomEventManager.addListener("click", (event)=>{
+        // The arrows of the keyboard: the browser clicks the radio they reach, it checks it (native change)
+        if(event.target === input && input.type === "radio")
+        {
+          event.stopPropagation();
+          return;
+        }
         event.preventDefault();
         event.stopPropagation();
         DomEventManager.dispatch("click", {}, choice.querySelector(".field-style"));

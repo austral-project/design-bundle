@@ -14,7 +14,7 @@
  #   twig:
  #     form_themes: ['@AustralDesign/form/austral-layout.html.twig']
  #}
-{% use 'form_div_layout.html.twig' with form_row as base_form_row, form_start as base_form_start, form_widget_simple as base_form_widget_simple %}
+{% use 'form_div_layout.html.twig' with form_row as base_form_row, form_start as base_form_start, form_label_content as base_form_label_content, form_widget_simple as base_form_widget_simple %}
 
 {# The <form>: sent by the ReloadTrigger module (data-reload-trigger) by default. An attribute data-reload-trigger
  # given to the form wins: false removes it (FormMapper::setAttr(['data-reload-trigger' => false]) of form-bundle, or
@@ -25,6 +25,13 @@
   {%- endif -%}
   {{- block('base_form_start') -}}
 {%- endblock form_start -%}
+
+{# The label of a field of an Austral form: "*" after the text of a required field, in the HTML (read without the
+ # styles); its styles: assets/components/form/fields/_field-row.scss. The page of the form explains it. #}
+{%- block form_label_content -%}
+  {{- block('base_form_label_content') -}}
+  {%- if required and (austral ?? null) is not null %} <span class="field-required">*</span>{% endif -%}
+{%- endblock form_label_content -%}
 
 {# Root form and every entry of a collection (block prefix austral_form). The fieldsets of position "right" are in a
  # column on the right (.fields-right), the other nodes in the main column (.fields-main). With the variable
@@ -625,10 +632,13 @@
           </twig:block>
         </twig:Austral:Button>
       {%- endif -%}
-      <twig:Austral:Modal modalId="{{ node.id }}" classValue="{{ node.modal.class ?? '' }}">
+      {#- Named by its title, else by the label of its button -#}
+      {%- set modal_has_title = node.label is not same as(false) and node.label is not null -%}
+      {%- set modal_name = modal_has_title ? {'aria-labelledby': node.id ~ '-title'} : (button_label ? {'aria-label': button_label|trans({}, translation_domain)} : {}) -%}
+      <twig:Austral:Modal modalId="{{ node.id }}" classValue="{{ node.modal.class ?? '' }}" {{ ...modal_name }}>
         <twig:block name="content">
-          {%- if node.label is not same as(false) and node.label is not null -%}
-            <twig:Austral:Title htmlTag="h2" value="{{ node.label|trans({}, translation_domain) }}"/>
+          {%- if modal_has_title -%}
+            <twig:Austral:Title htmlTag="h2" value="{{ node.label|trans({}, translation_domain) }}" id="{{ node.id }}-title"/>
           {%- endif -%}
           <ul class="fields-rows-container">
             {{- children_html -}}
@@ -638,7 +648,15 @@
     {%- if in_list -%}</li>{%- endif -%}
   {%- elseif node.type == 'template' -%}
     {%- if node.template -%}
-      {{- include(node.template, node.template_vars|merge({form: form, austral: node.austral})) -}}
+      {%- set template_html = include(node.template, node.template_vars|merge({form: form, austral: node.austral})) -%}
+      {#- In a list of rows, a template that does not render its own li is in one, the only child allowed in a ul (class
+       # field-template: no box, the template keeps its layout) -#}
+      {%- set template_start = ('' ~ template_html)|trim -%}
+      {%- if in_list and template_start != '' and not (template_start starts with '<li') -%}
+        <li class="field-template">{{- template_html -}}</li>
+      {%- else -%}
+        {{- template_html -}}
+      {%- endif -%}
     {%- endif -%}
   {%- elseif node.type == 'variants' -%}
     <li id="{{ node.id }}" class="collection-variants">
