@@ -30,8 +30,12 @@ $breadcrumb: (
   .items-list {
     @include flex.display();
     @include flex.direction(row);
+    // A long path goes to the next line, a long entitled too: nothing is cut, the page does not scroll horizontally
+    @include flex.wrap(wrap);
     gap: var(--breadcrumb-gap);
     .item-content {
+      min-width: 0;
+      max-width: 100%;
       &:last-child {
         .item {
           &:after {
@@ -49,23 +53,22 @@ $breadcrumb: (
         content: '';
         height: 2rem;
         width: 2rem;
+        flex-shrink: 0;
         background-color: var(--breadcrumb-icon-color, var(--section-base-sg));
         background-size: contain;
         -webkit-mask-image: url("../../svg/austral-picto/simply-right.svg");
         mask-image: url("../../svg/austral-picto/simply-right.svg");
       }
       > .button {
-        --button-min-width: auto;
+        --button-min-width: 0;
+        height: auto;
+        min-height: var(--button-height);
         .button-content {
           width: auto;
         }
         .entitled {
-          overflow: hidden;
-          white-space: nowrap;
-          max-width: 30rem;
-          text-overflow: ellipsis;
-          overflow-x: clip;
-          overflow-y: visible;
+          text-wrap: wrap;
+          overflow-wrap: anywhere;
         }
       }
     }

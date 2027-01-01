@@ -552,6 +552,25 @@ $button-media-small: "screen and (max-width: #{austral.$breakpoints-md})";
     text-transform: uppercase;
     text-wrap: nowrap;
   }
+  // Mobile (below lg): a long entitled goes to the next line, the button grows with it. Not the animated buttons, whose
+  // two texts are one over the other
+  @media #{config.$media-desktop-max} {
+    &:where(:not([data-button-animate], .hide-entitled)) {
+      max-width: 100%;
+      height: auto;
+      min-height: var(--button-height);
+      .button-content,
+      .master-content {
+        min-width: 0;
+      }
+      .additional,
+      .entitled {
+        text-wrap: wrap;
+        overflow-wrap: anywhere;
+        min-width: 0;
+      }
+    }
+  }
   .additional {
     --font-color: var(--button-additional-color);
   }

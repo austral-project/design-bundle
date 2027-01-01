@@ -90,6 +90,9 @@ export default class CodeEditor extends abstractComponent {
     if(required) {
       this.editor.getInputField().setAttribute("aria-required", "true");
     }
+    ["aria-invalid", "aria-describedby"].filter((name) => this.element.hasAttribute(name)).forEach((name) => {
+      this.editor.getInputField().setAttribute(name, this.element.getAttribute(name));
+    });
     this.initEditorEvents();
     await this.updateLanguage();
   }

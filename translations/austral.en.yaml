@@ -50,9 +50,11 @@ breadcrumb:
   entitled:                                     Breadcrumb
 
 navigation:
+  entitled:                                     Main menu
   toggle:                                       "Sub menu of “%entitled%”"
 
 pager:
+  entitled:                                     Pagination
   button:
     prev:                                       Prev
     next:                                       Next
@@ -86,6 +88,7 @@ form:
   collection:
     add:                                        Add
     delete:                                     Delete
+    entry:                                      'Element %position%'
     sortable:                                   Move (up and down arrows)
   number:
     add:                                        Increase the value
@@ -165,6 +168,7 @@ form:
   code:
     leave:                                      Press Escape, then Tab, to leave the editor.
   wysiwyg:
+    toolbar:                                    Toolbar
     variables:
       title:                                    Insert a variable
       other:                                    Other

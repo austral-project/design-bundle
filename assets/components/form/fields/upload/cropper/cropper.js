@@ -14,7 +14,7 @@ import { Debug, DomEventManager, LibLoader } from "@austral/design";
  *
  *   <div data-upload-cropper="" data-upload-cropper-image="<original>">
  *     <div role="tablist"> <button role="tab" data-upload-cropper-tab="<key>" data-upload-cropper-ratio="<ratio>"> </div>
- *     <div role="tabpanel"> <div data-upload-cropper-area=""><img data-upload-cropper-picture=""></div>
+ *     <div role="tabpanel"> <div data-upload-cropper-area="" data-upload-cropper-alt="<name>"></div>
  *       <button data-upload-cropper-action="zoom_out|zoom_in|reset">
  *       <div data-upload-cropper-ratios=""> <button data-upload-cropper-ratio-option="free|original|<w>/<h>"> </div>
  *     </div>
@@ -91,7 +91,7 @@ export default class Cropper {
     this.tabs = Array.from(element.querySelectorAll("[data-upload-cropper-tab]"));
     this.panel = element.querySelector("[role='tabpanel']");
     this.area = element.querySelector("[data-upload-cropper-area]");
-    this.picture = element.querySelector("[data-upload-cropper-picture]");
+    this.picture = this.createPicture();
     this.ratios = element.querySelector("[data-upload-cropper-ratios]");
     this.ratioButtons = Array.from(element.querySelectorAll("[data-upload-cropper-ratio-option]"));
     this.preview = upload.modal ? upload.modal.querySelector(".file-upload-modal-preview") : null;
@@ -119,6 +119,23 @@ export default class Cropper {
     } else {
       this.toggle(false);
     }
+  }
+
+  /**
+   * The picture of the zone of cropping, not in the HTML of the page: an img without source is not valid.
+   *
+   * @return {HTMLImageElement|null}
+   */
+  createPicture() {
+    const picture = this.area?.querySelector("[data-upload-cropper-picture]");
+    if (picture || !this.area) {
+      return picture ?? null;
+    }
+    const image = document.createElement("img");
+    image.alt = this.area.dataset.uploadCropperAlt ?? "";
+    image.setAttribute("data-upload-cropper-picture", "");
+    this.area.append(image);
+    return image;
   }
 
   /**

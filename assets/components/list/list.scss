@@ -95,6 +95,8 @@ $list: (
   // A table wider than its column (e.g. next to the filters) scrolls horizontally; the menu of the actions of a row is
   // a fixed toast (data-toast-strategy="fixed"), not cut by this container
   .austral-list-table-container {
+    // The texts for the screen readers (position: absolute) stay in this container: without it, they widen the page
+    position: relative;
     overflow-x: auto;
     border: 1px solid var(--list-border-color);
     @include global.radius(var(--list-radius));
@@ -207,11 +209,12 @@ $list: (
   }
 
   // The actions of a row, discreet until the row is hovered or has the focus
+  // (not under .7: the picto of the button keeps a contrast of 3:1 with the background, in the two themes)
   @media (hover: hover) {
     .austral-list-row > .austral-list-actions > .buttons-area,
     .austral-list-row-content > .austral-list-actions > .buttons-area {
       @include global.transition-default(opacity);
-      opacity: .4;
+      opacity: .7;
     }
     .austral-list-row:hover,
     .austral-list-row:focus-within,

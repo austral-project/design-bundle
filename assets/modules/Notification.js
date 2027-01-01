@@ -43,7 +43,8 @@ const ANNOUNCE_DELAY = 100;
  *   <template data-notification-template> of the server (a minimal button without template); the texts are written
  *   with textContent (never HTML);
  * - the screen readers get the text, without the close button, in a hidden zone aria-live of the page, empty at its loading
- *   (NVDA does not announce a status added with its text): a role status / alert, removed with its notification;
+ *   (NVDA does not announce a status added with its text), removed with its notification; the errors have their own zone,
+ *   assertive: an alert in a zone aria-live is read twice;
  * - no movement with prefers-reduced-motion.
  *
  * Hooks: "notification.initialise" ({module}). Event: notification::show.
@@ -58,6 +59,7 @@ export default class Notification extends abstractModule {
       this.messages = new WeakMap();
       this.closeLabel = "Close";
       this.zone();
+      this.zone(true);
       DomEventManager.addListener("notification::show", (event) => {
         this.show(event.detail || {});
       });
@@ -158,14 +160,17 @@ export default class Notification extends abstractModule {
    * zone
    * Not in the stack, which is empty without notification and replaced with the content of the page.
    *
+   * @param {boolean} assertive - The zone of the errors, which stop the text being read
+   *
    * @return {HTMLElement} the hidden zone read by the screen readers, created at the end of the body when the page has none
    */
-  zone() {
-    let zone = document.querySelector("[data-notifications-live]");
+  zone(assertive = false) {
+    const live = assertive ? "assertive" : "polite";
+    let zone = document.querySelector("[data-notifications-live][aria-live='" + live + "']");
     if (!zone) {
       zone = document.createElement("div");
       zone.className = "visually-hidden";
-      zone.setAttribute("aria-live", "polite");
+      zone.setAttribute("aria-live", live);
       zone.setAttribute("data-notifications-live", "");
       document.body.appendChild(zone);
     }
@@ -179,16 +184,16 @@ export default class Notification extends abstractModule {
    *
    * @param {HTMLElement} element
    *
-   * @return {HTMLElement} the status, or the alert of an error
+   * @return {HTMLElement} the text in its zone
    */
   announce(element) {
     const message = document.createElement("p");
-    message.setAttribute("role", "error" === element.getAttribute("data-notification") ? "alert" : "status");
+    const assertive = "error" === element.getAttribute("data-notification");
     message.textContent = (element.querySelector(".notification-text") ?? element).textContent.trim();
-    this.zone();
+    this.zone(assertive);
     setTimeout(() => {
       if (element.isConnected) {
-        this.zone().appendChild(message);
+        this.zone(assertive).appendChild(message);
       }
     }, ANNOUNCE_DELAY);
 

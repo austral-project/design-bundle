@@ -1,6 +1,5 @@
 <div class="field field-switcher theme-{{ theme }} size-{{ size }}"
-{% for attrKey, attrValue in attr|default({}) %}{% if attrKey !== "data-select" and attrKey !== "data-select-options" %}{{ attrKey }}="{{ attrValue }}"{% endif %}{% endfor%}
-data-switcher>
+{% for attrKey, attrValue in attr|default({}) %}{% if attrKey !== "data-select" and attrKey !== "data-select-options" %} {{ attrKey }}="{{ attrValue }}"{% endif %}{% endfor %} data-switcher>
   <div class="switcher-highlight"></div>
   <ul class="switcher-list field-items">
     {% set choicesHtml %}{% block choices_html %}{% endblock %}{% endset %}

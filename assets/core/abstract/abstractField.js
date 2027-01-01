@@ -70,7 +70,8 @@ export default class abstractField extends abstractComponent {
     }
 
     let fieldErrors = this.fieldRow.querySelector(".field-error");
-    if(fieldErrors)
+    // Not a hidden input (the CSRF token...): the errors are those of the form around it
+    if(fieldErrors && this.element.type !== "hidden")
     {
       this.element.setAttribute("aria-invalid", true);
       let errorContent = fieldErrors.querySelector(".errors-content ul");

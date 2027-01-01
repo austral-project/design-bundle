@@ -209,6 +209,29 @@ final class FormThemeTest extends KernelTestCase
   }
 
   /**
+   * The texts of a wysiwyg field, read by wysiwyg.js: the name of the toolbar and how to leave the editor too.
+   */
+  public function testTheTextsOfAWysiwygField(): void
+  {
+    $factory = self::getContainer()->get('form.factory');
+    $twig = self::getContainer()->get('twig');
+    self::assertInstanceOf(FormFactoryInterface::class, $factory);
+    self::assertInstanceOf(Environment::class, $twig);
+    $view = $factory->createBuilder(FormType::class)
+      ->add('text', TextareaType::class, ['attr' => ['data-wysiwyg' => 'true']])
+      ->getForm()
+      ->createView();
+    $html = $twig->createTemplate("{% form_theme form '@AustralDesign/form/austral-layout.html.twig' %}{{ form_widget(form.text) }}")->render(['form' => $view]);
+    $document = new \DOMDocument();
+    $document->loadHTML('<?xml encoding="utf-8"?><body>'.$html.'</body>', \LIBXML_NOERROR | \LIBXML_NOWARNING);
+    $labels = json_decode((string) $this->attribute(new \DOMXPath($document), '//textarea', 'data-wysiwyg-labels'), true);
+
+    self::assertIsArray($labels);
+    self::assertSame('Toolbar', $labels['toolbar'] ?? null);
+    self::assertSame('Press Escape, then Tab, to leave the editor.', $labels['leave'] ?? null);
+  }
+
+  /**
    * The name of a field does not give it the styles of a type of row: a text named "code" is not a code editor.
    */
   public function testTheNameOfAFieldIsNotATypeOfRow(): void
@@ -264,6 +287,32 @@ final class FormThemeTest extends KernelTestCase
     self::assertStringContainsString(' size-full ', $class);
   }
 
+  public function testAFieldWithAnErrorIsMarked(): void
+  {
+    $factory = self::getContainer()->get('form.factory');
+    self::assertInstanceOf(FormFactoryInterface::class, $factory);
+    $twig = self::getContainer()->get('twig');
+    self::assertInstanceOf(Environment::class, $twig);
+    $form = $factory->createBuilder(FormType::class)->add('text', TextareaType::class, ['required' => false])->getForm();
+    $form->submit(['text' => '']);
+    $render = static function () use ($form, $twig): \DOMXPath {
+      $austral = ['field_class' => 'wysiwygField', 'widget' => [], 'label_position' => null, 'helper' => 'Some help', 'before' => null, 'after' => null, 'outside' => null, 'container_class' => '', 'size' => ''];
+      $html = $twig->createTemplate("{% form_theme form '@AustralDesign/form/austral-layout.html.twig' %}<ul>{{ form_row(form.text, {austral: austral}) }}</ul>")->render(['form' => $form->createView(), 'austral' => $austral]);
+      $document = new \DOMDocument();
+      $document->loadHTML('<?xml encoding="utf-8"?><body>'.$html.'</body>', \LIBXML_NOERROR | \LIBXML_NOWARNING);
+
+      return new \DOMXPath($document);
+    };
+
+    self::assertSame(1, $render()->query('//textarea[not(@aria-invalid)][@aria-describedby="form_text_helper"]')->length);
+    $form->get('text')->addError(new FormError('Empty.'));
+    $xpath = $render();
+    self::assertSame('true', $this->attribute($xpath, '//textarea', 'aria-invalid'), 'Read by the editor of the textarea.');
+    self::assertSame('form_text_errors form_text_helper', $this->attribute($xpath, '//textarea', 'aria-describedby'));
+    self::assertSame(1, $xpath->query('//*[@id="form_text_errors"]')->length);
+    self::assertSame(1, $xpath->query('//*[@id="form_text_helper"]')->length);
+  }
+
   public function testThePhoneField(): void
   {
     // PhoneField of form-bundle: the input "tel" with data-phone (the key) and its default country, its hidden fields
@@ -272,7 +321,7 @@ final class FormThemeTest extends KernelTestCase
     self::assertInstanceOf(FormFactoryInterface::class, $factory);
     $form = $factory->createBuilder(FormType::class)
       ->add('phone', TelType::class)
-      ->add('phoneFull', HiddenType::class, ['error_bubbling' => false, 'attr' => ['autocomplete' => 'off']])
+      ->add('phoneFull', HiddenType::class, ['error_bubbling' => false, 'attr' => ['autocomplete' => 'off', 'data-own' => 'kept']])
       ->add('phoneCountry', HiddenType::class, ['error_bubbling' => false])
       ->getForm();
     $form->get('phoneFull')->addError(new FormError('The international phone number is not valid.'));
@@ -295,7 +344,8 @@ final class FormThemeTest extends KernelTestCase
     self::assertSame('form_phone', $this->attribute($xpath, '//input[@id="form_phone"]', 'data-phone'));
     self::assertSame('be', $this->attribute($xpath, '//input[@id="form_phone"]', 'data-phone-default-country'));
     self::assertSame('form_phone', $this->attribute($xpath, $row.'//input[@type="hidden"][@id="form_phoneFull"]', 'data-phone-full'));
-    self::assertSame('off', $this->attribute($xpath, '//input[@id="form_phoneFull"]', 'autocomplete'), 'Its own attributes kept.');
+    self::assertSame('kept', $this->attribute($xpath, '//input[@id="form_phoneFull"]', 'data-own'), 'Its own attributes kept.');
+    self::assertSame(0, $xpath->query('//input[@type="hidden"][@autocomplete]')->length, 'Not valid on a hidden input.');
     self::assertSame('form_phone', $this->attribute($xpath, $row.'//input[@type="hidden"][@id="form_phoneCountry"]', 'data-phone-country'));
     self::assertSame(1, $xpath->query('//input[@name="form[phoneFull]"]')->length, 'Not rendered again by form_rest().');
     self::assertStringContainsString('The international phone number is not valid.', $xpath->evaluate('string('.$row.')'), 'The errors of the hidden fields in the row.');
@@ -396,6 +446,16 @@ final class FormThemeTest extends KernelTestCase
     self::assertSame('The values do not match.', trim($xpath->evaluate('string('.$rows.'[1]//*[@id="form_password_first_errors"])')), 'The errors of the field in the row of the first input.');
     self::assertSame(1, $xpath->query('//*[contains(@class, "helper-content")]')->length, 'The helper once.');
     self::assertSame(0, $xpath->query('//*[contains(concat(" ", @class, " "), " field-row-password ")]//*[contains(concat(" ", @class, " "), " field-row ")]')->length, 'No row in a row.');
+  }
+
+  public function testAFieldsetWithATitleIsANamedGroup(): void
+  {
+    $xpath = $this->renderLayout([['label' => 'Information', 'show_label' => true] + self::fieldset('general', 'master', ['title']), self::fieldset('box', 'master', ['status'])]);
+
+    $group = '//fieldset[@id="fieldset-general"][@role="group"]';
+    self::assertSame('fieldset-general-title', $this->attribute($xpath, $group, 'aria-labelledby'));
+    self::assertStringContainsString('Information', (string) $xpath->query('//*[@id="fieldset-general-title"]')->item(0)?->textContent);
+    self::assertSame(1, $xpath->query('//fieldset[@id="fieldset-box"][@role="presentation"][not(@aria-labelledby)]')->length, 'Without title: only a box.');
   }
 
   public function testTheFieldsetsOnTheRightAreInAColumnOnTheRight(): void

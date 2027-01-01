@@ -28,7 +28,7 @@ the module `AlertSwal` and SweetAlert2 (4.0).
 | `error` | until it is closed | `alert` |
 
 The role is the one of the text given to the screen readers, without the close button: the module writes it in a hidden zone
-(`[data-notifications-live]`, `aria-live="polite"`, at the end of the body), and removes it with the notification.
+(`[data-notifications-live]`, at the end of the body, `aria-live="polite"`, or `"assertive"` for an error), and removes it with the notification.
 
 `data-notification-timeout` (ms, `0`: stays) changes the time of one notification. The time stops while the pointer
 is over the notification or the focus is in it. Each one has a close button (`notification.close`, domain `austral`): an icon-only `Austral:Button` (theme `link`,

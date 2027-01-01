@@ -19,6 +19,11 @@ use Symfony\UX\TwigComponent\Attribute\PreMount;
 
 class Input extends BaseField
 {
+  /**
+   * Types of an input without the attribute autocomplete: HTML does not allow it on them.
+   */
+  public const array TYPES_WITHOUT_AUTOCOMPLETE = ['checkbox', 'radio', 'file', 'hidden'];
+
   public string $type = 'text';
 
   /**
@@ -55,6 +60,10 @@ class Input extends BaseField
     if (array_key_exists('checked', $data) && true === $data['checked'])
     {
       $data['checked'] = 'checked';
+    }
+    if (in_array($this->type, self::TYPES_WITHOUT_AUTOCOMPLETE, true))
+    {
+      unset($data['autocomplete']);
     }
 
     return $data;

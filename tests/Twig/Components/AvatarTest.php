@@ -179,11 +179,12 @@ final class AvatarTest extends KernelTestCase
     $document = new \DOMDocument();
     $document->loadHTML('<?xml encoding="utf-8"?><body>'.$html.'</body>', \LIBXML_NOERROR | \LIBXML_NOWARNING);
     $xpath = new \DOMXPath($document);
-    self::assertSame(1, $xpath->query('//div[contains(concat(" ", normalize-space(@class), " "), " avatar ")]')->length);
+    self::assertSame(1, $xpath->query('//span[contains(concat(" ", normalize-space(@class), " "), " avatar ")]')->length);
+    self::assertStringNotContainsString('<div', $html, 'Valid in a button.');
     self::assertStringNotContainsString('style=', $html);
     self::assertStringNotContainsString('evil.test', $html);
     self::assertStringNotContainsString('onmouseover', $html);
 
-    return $xpath->evaluate('string(//div[contains(concat(" ", normalize-space(@class), " "), " avatar ")]//circle/@fill)');
+    return $xpath->evaluate('string(//span[contains(concat(" ", normalize-space(@class), " "), " avatar ")]//circle/@fill)');
   }
 }

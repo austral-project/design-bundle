@@ -12,7 +12,7 @@
  # The parents of the current item are open, not current. The button of a sub menu is a toggle (aria-expanded).
  #}
 {% if level == 1 %}
-  <nav class="navigation-container {{ class|default }}">
+  <nav class="navigation-container {{ class|default }}" aria-label="{{ 'navigation.entitled'|trans({}, 'austral') }}">
 {% endif %}
 {% set nextLevel = level+1 %}
 

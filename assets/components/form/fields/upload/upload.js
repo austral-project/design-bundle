@@ -80,8 +80,42 @@ export default class Upload extends abstractField {
     return types.length === 0 || types.includes("Files");
   }
 
+  /**
+   * Escape closes the informations of a field (the tooltip of its button) without moving the pointer nor the focus, and
+   * only them: the modal around stays open. They are shown again at the next hover or focus. Once by page.
+   *
+   * @return {void}
+   */
+  static initInfos() {
+    if (Upload.infos) {
+      return;
+    }
+    Upload.infos = true;
+    document.addEventListener("keydown", (event) => {
+      const helpers = event.key === "Escape" ? document.querySelectorAll(".file-upload-helper:not([data-upload-info-closed]):is(:hover, :focus-within)") : [];
+      helpers.forEach((helper) => {
+        helper.setAttribute("data-upload-info-closed", "");
+        const open = () => {
+          if (!helper.matches(":hover, :focus-within")) {
+            helper.removeAttribute("data-upload-info-closed");
+            helper.removeEventListener("mouseleave", open);
+            helper.removeEventListener("focusout", later);
+          }
+        };
+        const later = () => setTimeout(open, 0);
+        helper.addEventListener("mouseleave", open);
+        helper.addEventListener("focusout", later);
+      });
+      if (helpers.length > 0) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+      }
+    }, true);
+  }
+
   create(element) {
     super.create(element);
+    Upload.initInfos();
     this.options = Object.assign({
       "max-size": null,
       "mime-types": [],
@@ -468,6 +502,8 @@ export default class Upload extends abstractField {
     });
     const error = document.createElement("li");
     error.textContent = message;
+    // Not in the template: an empty alert is read at the loading of the page, once by field
+    this.errorContainer.closest(".error-content")?.setAttribute("role", "alert");
     this.errorContainer.append(error);
   }
 

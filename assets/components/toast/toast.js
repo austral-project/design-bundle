@@ -82,7 +82,9 @@ export default class Toast extends abstractComponent {
         const hadFocus = this.element.contains(document.activeElement);
         this.close();
         if (hadFocus) {
-          this.buttons[0]?.focus({preventScroll: true});
+          // Once its aria-expanded is known: else the screen readers say it expanded
+          const button = this.buttons[0];
+          requestAnimationFrame(() => button?.focus({preventScroll: true}));
         }
       }
     }, document);

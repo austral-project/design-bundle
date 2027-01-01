@@ -24,7 +24,7 @@
       </twig:Austral:Button>
     </div>
   {%- endif -%}
-  <div class="collection-embed-forms form-{{ name }}" data-collection-container="{{ name }}" data-replace-id="{{ prototypeName }}"{% if sortable %} data-sortable="" data-sortable-draggable=".collection-embed-element" data-sortable-handle=".sortable-handle" data-sortable-input="*[data-collection-sortabled]" data-sortable-moved="{{ "list.sort.moved"|trans({}, "austral") }}"{% endif %}>
+  <div class="collection-embed-forms form-{{ name }}" data-collection-container="{{ name }}" data-replace-id="{{ prototypeName }}" data-collection-entry-label="{{ "form.collection.entry"|trans({}, "austral") }}"{% if sortable %} data-sortable="" data-sortable-draggable=".collection-embed-element" data-sortable-handle=".sortable-handle" data-sortable-input="*[data-collection-sortabled]" data-sortable-moved="{{ "list.sort.moved"|trans({}, "austral") }}"{% endif %}>
     {%- block entries %}{% endblock -%}
   </div>
   {%- if entry_templates is not empty -%}

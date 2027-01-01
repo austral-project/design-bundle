@@ -81,7 +81,8 @@
     {%- set label_position = austral.label_position ?: 'external' -%}
     {%- set widget_vars = austral.helper ? {attr: attr|merge({'aria-describedby': id ~ '_helper'})} : {} -%}
     {%- if not valid -%}
-      {%- set widget_vars = {attr: (widget_vars.attr ?? attr)|merge({'aria-describedby': id ~ '_errors'})} -%}
+      {#- Given by the server to every field: an editor built on a textarea (wysiwyg, code) takes them from it -#}
+      {%- set widget_vars = {attr: attr|merge({'aria-invalid': 'true', 'aria-describedby': id ~ '_errors' ~ (austral.helper ? ' ' ~ id ~ '_helper' : '')})} -%}
     {%- endif -%}
     {%- set before_html = macros.slot(austral.before, form)|trim -%}
     {%- set after_html = macros.slot(austral.after, form)|trim -%}
@@ -265,10 +266,10 @@
       {%- set attr = attr|merge({(attrname): attr[attrname]|trans(attr_translation_parameters|default({}), translation_domain)}) -%}
     {%- endif -%}
   {%- endfor -%}
-  {#- Wysiwyg field (austral/form-bundle): texts of the buttons of the variables and of the link selector, read by
+  {#- Wysiwyg field (austral/form-bundle): texts of the buttons, of the toolbar and of the keyboard, read by
    # wysiwyg.js -#}
   {%- if attr['data-wysiwyg'] is defined -%}
-    {%- set attr = attr|merge({'data-wysiwyg-labels': {variables: "form.wysiwyg.variables.title"|trans({}, "austral"), variablesOther: "form.wysiwyg.variables.other"|trans({}, "austral"), linkSelector: "form.wysiwyg.link_selector"|trans({}, "austral"), buttonLink: "form.wysiwyg.button_link.title"|trans({}, "austral"), buttonLinkText: "form.wysiwyg.button_link.text"|trans({}, "austral")}|json_encode}) -%}
+    {%- set attr = attr|merge({'data-wysiwyg-labels': {variables: "form.wysiwyg.variables.title"|trans({}, "austral"), variablesOther: "form.wysiwyg.variables.other"|trans({}, "austral"), linkSelector: "form.wysiwyg.link_selector"|trans({}, "austral"), buttonLink: "form.wysiwyg.button_link.title"|trans({}, "austral"), buttonLinkText: "form.wysiwyg.button_link.text"|trans({}, "austral"), toolbar: "form.wysiwyg.toolbar"|trans({}, "austral"), leave: "form.code.leave"|trans({}, "austral")}|json_encode}) -%}
   {%- endif -%}
   {#- Code field (austral/form-bundle): text for the screen readers, read by code-editor.js -#}
   {%- if attr['data-code-editor'] is defined -%}
@@ -301,6 +302,7 @@
     </twig:Austral:Form:Fields:Upload>
   {%- elseif type == 'hidden' -%}
     {#- The input alone, without box (no div.field): its row, if any, is given by hidden_row -#}
+    {%- set attr = attr|filter((value, name) => name != 'autocomplete') -%}
     {{- block('base_form_widget_simple') -}}
   {%- elseif (austral.field_class ?? null) == 'phoneField' -%}
     {#- Phone field (PhoneField of form-bundle): the input of the number (data-phone, the key common to the three inputs,
@@ -479,14 +481,14 @@
     data-challenge-url="{{ antispam.provider.challenge_url }}"
     data-token="{{ antispam.token.value }}"
   >
-    <input type="hidden" id="{{ antispam.solution.id }}" name="{{ antispam.solution.name }}" value="" autocomplete="off" data-antispam-solution>
+    <input type="hidden" id="{{ antispam.solution.id }}" name="{{ antispam.solution.name }}" value="" data-antispam-solution>
     {%- if antispam.display == 'checkbox' -%}
       <twig:Austral:Form:Row tag="div" typeField="checkbox" name="antispam">
         <twig:block name="label_external">
           <twig:Austral:Form:Label tag="label" entitled="{{ 'form.antispam.checkbox'|trans({}, 'austral') }}" for="{{ checkbox_id }}"/>
         </twig:block>
         <twig:block name="field">
-          <twig:Austral:Form:Fields:Input type="checkbox" id="{{ checkbox_id }}" aria-describedby="{{ status_id }}" autocomplete="off" data-antispam-checkbox="">
+          <twig:Austral:Form:Fields:Input type="checkbox" id="{{ checkbox_id }}" aria-describedby="{{ status_id }}" data-antispam-checkbox="">
             <twig:block name="picto">
               <twig:Austral:Picto name="austral-picto/check"></twig:Austral:Picto>
             </twig:block>
@@ -574,7 +576,8 @@
   {%- endif -%}
 {%- endmacro %}
 
-{#- A node of the layout. in_list: the node is in a ul (fieldset, group, modal), false at the root of the form -#}
+{#- A node of the layout. in_list: the node is in a ul (fieldset, group, modal), false at the root of the form and in a
+ # group of tabs (attribute data-tabs): its panels are not the items of a list -#}
 {% macro node(node, form, in_list = true) -%}
   {%- import _self as austral -%}
   {%- set translation_domain = form.vars.translation_domain -%}
@@ -594,14 +597,16 @@
     </ul>
   {%- elseif node.type == 'group' -%}
     {#- The class of the attributes (Group::setAttr()) joins the classes of the group: one attribute class -#}
-    <li id="{{ node.id }}" class="groups-fields {{ [node.name, node.direction, node.size, node.style, attributes.class ?? null]|filter(value => value)|join(' ') }}"{{ austral.attributes(attributes|filter((value, name) => name != 'class')) }}>
+    {%- set group_tag = in_list ? 'li' : 'div' -%}
+    {%- set rows_tag = attributes['data-tabs'] is defined ? 'div' : 'ul' -%}
+    <{{ group_tag }} id="{{ node.id }}" class="groups-fields {{ [node.name, node.direction, node.size, node.style, attributes.class ?? null]|filter(value => value)|join(' ') }}"{{ austral.attributes(attributes|filter((value, name) => name != 'class')) }}>
       {%- if node.label is not same as(false) and node.label is not null -%}
         <twig:Austral:Title htmlTag="h3" size="md" value="{{ node.label|trans({}, translation_domain) }}" class="field-group-entitled"/>
       {%- endif -%}
-      <ul class="fields-rows-container">
-        {{- austral.children(node.children, form) -}}
-      </ul>
-    </li>
+      <{{ rows_tag }} class="fields-rows-container">
+        {{- austral.children(node.children, form, rows_tag == 'ul') -}}
+      </{{ rows_tag }}>
+    </{{ group_tag }}>
   {%- elseif node.type == 'modal' and node.fieldname is not empty and form.children[node.fieldname] is defined and 'file' in form.children[node.fieldname].vars.block_prefixes -%}
     {#- The modal of an upload field (the editor of the file of entity-file-bundle): its fields are rendered in the modal
      # of the upload (form_widget_simple), not here -#}
@@ -693,13 +698,14 @@
   {%- endif -%}
 {%- endmacro %}
 
-{% macro children(children, form) -%}
+{#- The children of a node, in a ul or not (in_list, see node) -#}
+{% macro children(children, form, in_list = true) -%}
   {%- import _self as austral -%}
   {%- for child in children -%}
     {%- if child is iterable -%}
-      {{- austral.node(child, form) -}}
+      {{- austral.node(child, form, in_list) -}}
     {%- else -%}
-      {{- form_row(form[child], {tag: 'li'}) -}}
+      {{- form_row(form[child], {tag: in_list ? 'li' : 'div'}) -}}
     {%- endif -%}
   {%- endfor -%}
 {%- endmacro %}

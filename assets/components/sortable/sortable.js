@@ -137,7 +137,6 @@ export default class Sortable extends abstractComponent {
       return;
     }
     const message = document.createElement("p");
-    message.setAttribute("role", "status");
     message.textContent = text;
     // After the focus, which stops the text being read
     window.setTimeout(() => zone.appendChild(message), 300);

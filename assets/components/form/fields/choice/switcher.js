@@ -112,6 +112,7 @@ export default class Switcher extends abstractField {
     {
       return;
     }
+    this.placeHighlightOnLine(this.choiceSelected);
     let left = this.choiceSelected.offsetLeft;
     let width = this.choiceSelected.offsetWidth;
     if(left === this.highlightLeft && width === this.highlightWidth)
@@ -125,8 +126,27 @@ export default class Switcher extends abstractField {
     this.switcherHighlight.style.width = width+"px";
   }
 
+  /**
+   * The items on several lines (small screen): the highlight has the line of the item. On one line, its place is the one
+   * of the styles.
+   *
+   * @param {HTMLElement} choice
+   * @return {void}
+   */
+  placeHighlightOnLine(choice) {
+    const lines = Array.from(this.choiceList).filter((item) => item.offsetHeight > 0).map((item) => item.offsetTop);
+    const several = Math.max(...lines) > Math.min(...lines);
+    Object.assign(this.switcherHighlight.style, {
+      top: several ? choice.offsetTop+"px" : "",
+      height: several ? choice.offsetHeight+"px" : "",
+      bottom: several ? "auto" : "",
+      transform: several ? "none" : ""
+    });
+  }
+
   selectSwitch(choice, choiceOptions) {
     this.choiceSelected = choice;
+    this.placeHighlightOnLine(choice);
     this.highlightLeft = choice.offsetLeft;
     this.highlightWidth = choice.offsetWidth;
     this.switcherHighlight.style.width = choice.offsetWidth+"px";

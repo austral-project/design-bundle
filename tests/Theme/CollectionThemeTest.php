@@ -152,7 +152,8 @@ final class CollectionThemeTest extends KernelTestCase
 
   /**
    * The structure of a HTML: the elements with their attributes sorted (classes normalized, the templates of
-   * data-collection as structures) and their texts without the whitespace; an SVG by its title only.
+   * data-collection as structures) and their texts without the whitespace; an SVG by its drawing only
+   * (the fixtures have the title of the pictos, the components do not).
    *
    * @return list<mixed>
    */
@@ -187,7 +188,7 @@ final class CollectionThemeTest extends KernelTestCase
       }
       if ('svg' === $node->nodeName)
       {
-        $nodes[] = ['svg', trim($node->textContent)];
+        $nodes[] = ['svg', array_map(static fn (\DOMElement $path): string => $path->getAttribute('d'), iterator_to_array($node->getElementsByTagName('path'), false))];
         continue;
       }
       $attributes = [];

@@ -44,6 +44,8 @@ $text-selectors: (lg: "&.size-lg", sm: "&.size-sm", xs: "&.size-xs", center: ".b
 :root .sun-editor .se-container .sun-editor-editable,
 .text-area {
   text-align: var(--text-align);
+  // A long word (an address, a key) goes to the next line instead of going out of the text
+  overflow-wrap: break-word;
 
   @include declaration.declaration(text, $text, $text-selectors);
   @extend .font;

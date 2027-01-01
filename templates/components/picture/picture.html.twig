@@ -1,12 +1,12 @@
-<div class="picture-area {{ objectFit }} size-{{ size }}" {% if scrollAnimate %}data-scroll-animate="{{ scrollAnimate }}"{% endif %}>
+<{{ htmlTag }} class="picture-area {{ objectFit }} size-{{ size }}" {% if scrollAnimate %}data-scroll-animate="{{ scrollAnimate }}"{% endif %}>
   {% set ratio_box = this.ratioViewBox %}
   {#- Aspect ratio: the box of the picture has the one of an empty SVG, an attribute style is refused by a strict Content Security Policy -#}
-  {% if ratio_box %}<div class="picture-ratio"><svg viewBox="{{ ratio_box }}" aria-hidden="true" focusable="false"></svg>{% endif %}
+  {% if ratio_box %}<{{ htmlTag }} class="picture-ratio"><svg viewBox="{{ ratio_box }}" aria-hidden="true" focusable="false"></svg>{% endif %}
   <picture {{ attributes.defaults({class: "picture"}) }}>
     {% for source in sources %}
       <source srcset="{{ lazyLoading ? miniature : source.srcset }}" media="{{ source.media }}" {% if lazyLoading %}data-srcset="{{ source.srcset }}"{% endif %}>
     {% endfor %}
     <img src="{{ lazyLoading ? miniature : original }}" {% if lazyLoading %}data-src="{{ original }}"{% endif%} alt="{{ alt }}" />
   </picture>
-  {% if ratio_box %}</div>{% endif %}
-</div>
+  {% if ratio_box %}</{{ htmlTag }}>{% endif %}
+</{{ htmlTag }}>

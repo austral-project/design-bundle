@@ -21,7 +21,7 @@ import gsap from "gsap";
  * modal): its buttons [data-modal-close] are its own, not those of the parent; closing the parent closes it first.
  *
  * Accessibility: role dialog and aria-modal (template); at the opening, the focus goes to [data-modal-autofocus] (else
- * the modal) and Tab stays in the modal; at the closing, it goes back to the element that had it, or to the button of
+ * its first field, else the modal) and Tab stays in the modal; at the closing, it goes back to the element that had it, or to the button of
  * the menu that held this element (component toast: the menu is closed in the meantime).
  * Events: modal::<modalId>::open / modal::<modalId>::close (document), modal::open / modal::close (on the element),
  * modal::<modalId>::open.finish / modal::<modalId>::close.finish.
@@ -30,6 +30,9 @@ export default class Modal extends abstractComponent {
 
   // Elements that can get the focus in the modal (the focus stays among them while it is open)
   static FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+  // Fields of a modal: the first one gets the focus at the opening, the screen readers then say "dialog" and its name
+  static FIELDS = 'input:not([disabled]):not([type="hidden"]):not([type="file"]), textarea:not([disabled]), select:not([disabled]), [role="combobox"]:not([aria-disabled="true"]), [contenteditable="true"]';
 
   // Open modals, in the order of their opening: the last one is on top
   static stack = [];
@@ -342,8 +345,24 @@ export default class Modal extends abstractComponent {
       this.element.classList.add("view");
       document.body.classList.add("modal-open");
       this.timeline.timeScale(1).play();
-      (this.ownElement("[data-modal-autofocus]") ?? this.element).focus({preventScroll: true});
+      (this.ownElement("[data-modal-autofocus]") ?? this.firstField() ?? this.element).focus({preventScroll: true});
+      if (!this.element.contains(document.activeElement)) {
+        this.element.focus({preventScroll: true});
+      }
     }
+  }
+
+  /**
+   * The first field shown in the modal; the checked one of a group of radios.
+   *
+   * @return {HTMLElement|null}
+   */
+  firstField() {
+    const field = this.ownElements(Modal.FIELDS).find((element) => element.offsetParent !== null && element.tabIndex >= 0) ?? null;
+    if (field?.type !== "radio") {
+      return field;
+    }
+    return this.ownElements("input[type='radio']:checked").find((radio) => radio.name === field.name) ?? field;
   }
 
   /**

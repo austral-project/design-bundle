@@ -174,6 +174,8 @@ export default class Select extends abstractField {
     }
     if (list) {
       list.id = this.element.id + "-list";
+      // A list that scrolls is a stop of the tabulation in Chrome: the arrows of the field already move in it
+      list.setAttribute("tabindex", "-1");
       this.choicesElement.matches("[role='combobox']") && this.choicesElement.setAttribute("aria-controls", list.id);
       search?.setAttribute("aria-controls", list.id);
     }
@@ -226,12 +228,6 @@ export default class Select extends abstractField {
       values.setAttribute("aria-label", labels.values);
     }
     values.setAttribute("aria-live", "polite");
-    // The list of the choices scrolls: Chrome makes it a stop of the tabulation (scroller without focusable element), the
-    // arrows of the search already move in it
-    const choiceList = this.choicesElement.querySelector(".choices__list--dropdown > .choices__list");
-    if (choiceList) {
-      choiceList.setAttribute("tabindex", "-1");
-    }
 
     // The buttons of the values are one stop of the tabulation (roving tabindex): Tab goes to the button of the current
     // value, the arrows (up, down, left, right), Home and End move between the buttons, Tab or Shift+Tab leaves the list
@@ -317,9 +313,12 @@ export default class Select extends abstractField {
       if(!this.element.disabled)
       {
         this.active();
-        // A multiple select: the focus stays where it goes (the search or the button of a value), showDropdown() would
-        // move it to the search
-        this.choices.showDropdown(this.element.multiple);
+        // A single select is opened by Enter, Space, the arrows, a letter or a click, as a native one, not by the focus. A
+        // multiple select shows its choices: the focus stays where it goes (the search or the button of a value),
+        // showDropdown() would move it to the search
+        if(this.element.multiple) {
+          this.choices.showDropdown(true);
+        }
       }
     }, this.choicesElement);
 

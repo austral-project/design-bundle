@@ -84,7 +84,10 @@ $details-media-small: "screen and (max-width: #{austral.$breakpoints-md})";
     @include flex.direction(column);
     gap: .4rem;
     min-width: 0;
+    max-width: 100%;
     color: var(--details-label-color);
+    // A long word (a key, a file name) goes to the next line
+    overflow-wrap: anywhere;
   }
 
   .details-description {

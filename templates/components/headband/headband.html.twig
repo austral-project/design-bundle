@@ -29,7 +29,7 @@
         <div class="headband-visual headband-visual--picto"><twig:Austral:Picto name="{{ picto }}"/></div>
       {%- endif -%}
       <div class="headband-title">
-        <twig:Austral:Title htmlTag="{{ htmlTag }}" size="xl" value="{{ title|e }}">
+        <twig:Austral:Title htmlTag="{{ htmlTag }}" size="xl" value="{{ title|e }}" {{ ...(titleLang ? {lang: titleLang} : {}) }}>
           <twig:block name="before">
             {%- if subTitle -%}
                 <span class="subtitle">{{ subTitle }}</span>

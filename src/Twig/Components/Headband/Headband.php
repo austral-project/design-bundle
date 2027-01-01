@@ -43,6 +43,13 @@ final class Headband
   public string $title = '';
 
   /**
+   * Language of the title when it is not the one of the page (attribute lang).
+   *
+   * @var string|null
+   */
+  public ?string $titleLang = null;
+
+  /**
    * @var string|null
    */
   public ?string $subTitle = null;
@@ -91,6 +98,9 @@ final class Headband
 
     $resolver->setDefault('title', '')
       ->setAllowedTypes('title', ['string']);
+
+    $resolver->setDefault('titleLang', null)
+      ->setAllowedTypes('titleLang', ['null', 'string']);
 
     $resolver->setDefault('subTitle', null)
       ->setAllowedTypes('subTitle', ['null', 'string']);

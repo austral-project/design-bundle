@@ -49,6 +49,10 @@ $wysiwyg-editor: (
 );
 
 :root .sun-editor {
+  // The tooltips of SunEditor: the title of the buttons takes their place (wysiwyg.js, initTitles)
+  .se-tooltip .se-tooltip-inner {
+    display: none;
+  }
   @include declaration.declaration(wysiwyg-editor, $wysiwyg-editor);
   border:none;
   color: var(--wysiwyg-editor-text-color);

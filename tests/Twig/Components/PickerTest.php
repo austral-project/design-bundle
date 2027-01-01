@@ -96,7 +96,7 @@ final class PickerTest extends KernelTestCase
     self::assertSame('form_picto', $xpath->evaluate('string('.$input.'/@id)'));
     self::assertSame('form[picto]', $xpath->evaluate('string('.$input.'/@name)'));
     self::assertSame('austral-picto/cog', $xpath->evaluate('string('.$input.'/@value)'));
-    self::assertSame('off', $xpath->evaluate('string('.$input.'/@autocomplete)'));
+    self::assertSame('', $xpath->evaluate('string('.$input.'/@autocomplete)'), 'Not valid on a hidden input.');
     self::assertSame(1, $xpath->query($picker.'/*[@data-picker-preview]//*[contains(@class, "picto")]//svg')->length, 'The preview of the value.');
     $choose = $picker.'//button[@data-picker-choose]';
     self::assertSame('Choose', trim($xpath->evaluate('string('.$choose.'//*[contains(@class, "entitled")])')));

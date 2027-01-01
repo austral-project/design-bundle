@@ -67,6 +67,11 @@ html:has(.headband[data-sticky-bandeau]) {
         .title-area.title-xl {
           .title {
             .value {
+              // Stuck: one line, not to cover the page; the whole title is read at the top of the page
+              white-space: nowrap;
+              text-overflow: ellipsis;
+              overflow-x: clip;
+              overflow-y: visible;
               --font-size: var(--fonts-font-1-xl-size);
               --font-line-height: var(--fonts-font-1-xl-line-height);
             }
@@ -156,11 +161,9 @@ html:has(.headband[data-sticky-bandeau]) {
       .title {
         width: 100%;
         .value {
-          text-overflow: ellipsis;
-          white-space: nowrap;
+          // A long title goes to the next line, it is never cut
+          overflow-wrap: anywhere;
           width: 100%;
-          overflow-x: clip;
-          overflow-y: visible;
         }
       }
     }

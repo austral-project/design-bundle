@@ -21,6 +21,8 @@ import pictos from './pictos';
  *   on the document, detail {icons: {keyname: picto}} or {name, source, ...data};
  * - from JSON files in the format of svg.json: loadFromJson(url | urls), each URL loaded once (the selector of the
  *   field Austral:Form:Fields:Picto loads the URLs of austral_design.picto.sources at its first opening).
+ * The title of an SVG is removed from its source: the browser would show it on hover ("cross") in place of the title of
+ * the button around it.
  * The sources are inserted as they are in the page: a library gives only SVG sanitized by its provider.
  */
 class IconRegistry {
@@ -95,7 +97,8 @@ class IconRegistry {
     }
     Object.entries(iconsObject).forEach(([name, icon]) => {
       if (icon && typeof icon === "object" && typeof (icon.keyname ?? name) === "string") {
-        this.icons[icon.keyname ?? name] = Object.assign({}, icon, {keyname: icon.keyname ?? name});
+        const source = typeof icon.source === "string" ? {source: icon.source.replace(/<title\b[^>]*>[\s\S]*?<\/title>\s*/gi, "")} : {};
+        this.icons[icon.keyname ?? name] = Object.assign({}, icon, source, {keyname: icon.keyname ?? name});
       }
     });
     this.version++;

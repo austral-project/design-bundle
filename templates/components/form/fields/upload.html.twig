@@ -42,7 +42,7 @@
 <div class="field field-{{ type|default("file") }} field-{{ id }} {{ hidden|default() ? "hidden" : "" }}{{ croppers ? " has-croppers" }}">
   <div id="{{ uploadContainerId }}" class="file-upload-content{{ file ? " edit" }}" data-upload-file="" data-upload-file-options="{{ uploadOptions|json_encode }}" data-upload-file-messages="{{ messages|json_encode }}" data-upload-file-modal="#{{ modalId }}">
     <div class="hidden">
-      <input type="{{ type|default("file") }}" id="{{ id }}" name="{{ name }}" {{ attributes }} {% if hasInfos %}aria-describedby="{{ infosId }}"{% endif %} />
+      <input type="{{ type|default("file") }}" id="{{ id }}" name="{{ name }}" {{ attributes.without("type", "autocomplete") }} {% if hasInfos %}aria-describedby="{{ infosId }}"{% endif %} />
     </div>
     <div class="drag-container">
       <div class="drag-loader">
@@ -52,7 +52,7 @@
         <twig:Austral:Picto name="austral-picto/arrow-up"/>
       </div>
     </div>
-    <div class="error-content" role="alert">
+    <div class="error-content">
       <div class="error-picto">
         <twig:Austral:Picto name="austral-picto/cross"/>
       </div>
@@ -150,9 +150,8 @@
                   {% endfor %}
                 </div>
                 <div id="{{ cropperId }}-panel" class="file-upload-cropper-panel" role="tabpanel" aria-labelledby="{{ cropperId }}-tab-1">
-                  <div class="file-upload-cropper-area" tabindex="0" role="group" aria-label="{{ "form.upload.cropper.area"|trans({}, "austral") }}" data-upload-cropper-area="">
-                    <img src="" alt="{{ file.reel_filename|default("") }}" data-upload-cropper-picture="" />
-                  </div>
+                  {#- Its picture is added by cropper.js, with its source -#}
+                  <div class="file-upload-cropper-area" tabindex="0" role="group" aria-label="{{ "form.upload.cropper.area"|trans({}, "austral") }}" data-upload-cropper-area="" data-upload-cropper-alt="{{ file.reel_filename|default("") }}"></div>
                   <div class="file-upload-cropper-tools" role="group" aria-label="{{ "form.upload.cropper.tools"|trans({}, "austral") }}">
                     <div class="file-upload-cropper-actions">
                       {#- The variable of the picto is not named "picto": in the block "picto" of the button, this name is

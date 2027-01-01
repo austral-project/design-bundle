@@ -2,7 +2,7 @@
 {%- set withUrls = urls is not empty -%}
 {#- Id of the select, computed here: in the blocks of Austral:Form:Row, "name" is the name of the row -#}
 {%- set fieldId = name ~ "-" ~ position -%}
-<nav class="pager-container {{ position }}" role="navigation">
+<nav class="pager-container {{ position }}" role="navigation" aria-label="{{ 'pager.entitled'|trans({}, 'austral') }}">
   <ul class="pager-content">
     <li class="page-choice">
       <twig:Austral:Button

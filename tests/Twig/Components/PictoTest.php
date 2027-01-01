@@ -55,7 +55,9 @@ final class PictoTest extends TestCase
   {
     $picto = $this->picto([self::BUNDLE_PICTOS], 'austral-picto/trash');
 
-    self::assertSame(file_get_contents(self::BUNDLE_PICTOS.'/austral-picto/trash.svg'), $picto->value);
+    self::assertSame($this->file('austral-picto/trash'), $picto->value);
+    self::assertStringNotContainsString('<title', (string) $picto->value, 'Shown by the browser on hover, in place of the title of the button.');
+    self::assertStringContainsString('<path', (string) $picto->value);
   }
 
   public function testTheLoaderIsInItsOwnFolder(): void
@@ -83,7 +85,7 @@ final class PictoTest extends TestCase
   {
     $picto = $this->picto([$this->projectPictos, self::BUNDLE_PICTOS], 'austral-picto/trash');
 
-    self::assertSame(file_get_contents(self::BUNDLE_PICTOS.'/austral-picto/trash.svg'), $picto->value);
+    self::assertSame($this->file('austral-picto/trash'), $picto->value);
   }
 
   public function testThePictoWithoutNameIsTheDefaultOne(): void
@@ -91,14 +93,14 @@ final class PictoTest extends TestCase
     $picto = $this->picto([self::BUNDLE_PICTOS], null);
 
     self::assertSame('austral-picto/circle-help', $picto->name);
-    self::assertSame(file_get_contents(self::BUNDLE_PICTOS.'/austral-picto/circle-help.svg'), $picto->value);
+    self::assertSame($this->file('austral-picto/circle-help'), $picto->value);
   }
 
   public function testAnUnknownPictoRendersTheDefaultOne(): void
   {
     $picto = $this->picto([self::BUNDLE_PICTOS], 'austral-picto/does-not-exist');
 
-    self::assertSame(file_get_contents(self::BUNDLE_PICTOS.'/austral-picto/circle-help.svg'), $picto->value);
+    self::assertSame($this->file('austral-picto/circle-help'), $picto->value);
   }
 
   public function testANameGoingUpDoesNotReadAFileOutsideTheFolders(): void
@@ -113,7 +115,7 @@ final class PictoTest extends TestCase
   {
     $picto = $this->picto([$this->projectPictos, self::BUNDLE_PICTOS], "austral-picto/check\0", [$this->provider(["austral-picto/check\0" => '<svg id="provided"/>'])]);
 
-    self::assertSame(file_get_contents(self::BUNDLE_PICTOS.'/austral-picto/circle-help.svg'), $picto->value, 'Neither the file nor a provider: the default picto.');
+    self::assertSame($this->file('austral-picto/circle-help'), $picto->value, 'Neither the file nor a provider: the default picto.');
   }
 
   public function testAProviderGivesThePictosThatAreNotFiles(): void
@@ -135,7 +137,7 @@ final class PictoTest extends TestCase
     $picto = $this->picto([self::BUNDLE_PICTOS], 'brands/unknown', [$this->provider(['brands/github' => '<svg/>'])]);
 
     self::assertSame('brands/unknown', $picto->name);
-    self::assertSame(file_get_contents(self::BUNDLE_PICTOS.'/austral-picto/circle-help.svg'), $picto->value);
+    self::assertSame($this->file('austral-picto/circle-help'), $picto->value);
   }
 
   public function testAGivenValueIsKept(): void
@@ -147,6 +149,22 @@ final class PictoTest extends TestCase
     $picto->postMount($data);
 
     self::assertSame('<svg id="given"/>', $picto->value);
+  }
+
+  /**
+   * file
+   * The SVG of a picto of the bundle without its title.
+   *
+   * @param string $name
+   *
+   * @return string
+   */
+  private function file(string $name): string
+  {
+    $svg = (string) file_get_contents(self::BUNDLE_PICTOS."/{$name}.svg");
+    self::assertStringContainsString('<title>', $svg);
+
+    return (string) preg_replace('#<title>[^<]*</title>\s*#', '', $svg);
   }
 
   /**

@@ -121,7 +121,7 @@ final class AntispamThemeTest extends KernelTestCase
     $checkbox = $this->element($xpath, '//div[contains(concat(" ", @class, " "), " field-row-checkbox ")]//div[contains(concat(" ", @class, " "), " field-checkbox ")]/input[@type="checkbox"][@data-antispam-checkbox]');
     self::assertSame('', $checkbox->getAttribute('name'), 'Not submitted.');
     self::assertFalse($checkbox->hasAttribute('checked'));
-    self::assertSame('off', $checkbox->getAttribute('autocomplete'));
+    self::assertFalse($checkbox->hasAttribute('autocomplete'), 'Not valid on a checkbox.');
     self::assertSame('form.antispam.checkbox', trim($xpath->evaluate("string(//label[@for=\"{$checkbox->getAttribute('id')}\"])")));
     self::assertSame($this->element($xpath, '//*[@role="status"]')->getAttribute('id'), $checkbox->getAttribute('aria-describedby'));
     self::assertSame(0, $xpath->query('//li')->length, 'Rendered by form_rest, out of the lists of rows.');

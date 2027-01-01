@@ -105,7 +105,7 @@ final class PictoFieldTest extends KernelTestCase
     self::assertSame('form_picto', $xpath->evaluate('string('.$input.'/@id)'));
     self::assertSame('form[picto]', $xpath->evaluate('string('.$input.'/@name)'));
     self::assertSame('austral-picto/cog', $xpath->evaluate('string('.$input.'/@value)'));
-    self::assertSame('off', $xpath->evaluate('string('.$input.'/@autocomplete)'));
+    self::assertSame('', $xpath->evaluate('string('.$input.'/@autocomplete)'), 'Not valid on a hidden input.');
     $box = $field.'/button[@data-picker-choose][not(@disabled)]';
     self::assertSame(1, $xpath->query($box)->length, 'The box is the button "choose".');
     self::assertSame(1, $xpath->query($box.'/*[@data-picker-preview]/span[contains(concat(" ", @class, " "), " picto ")][contains(concat(" ", @class, " "), " fill ")]//svg')->length, 'The picto rendered on the server.');

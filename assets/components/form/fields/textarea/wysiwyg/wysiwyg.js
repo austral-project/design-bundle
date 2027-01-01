@@ -34,6 +34,10 @@ import icons from "./icons";
  * of the toolbar (or where the toolbar puts it, at the end without link): the link of the cursor becomes a button
  * (attribute data-button) or a simple link again; without link, a button is inserted with the selected text and this URL,
  * changed as any link. The page that shows the content draws a[data-button].
+ *
+ * Keyboard and screen readers (SunEditor gives neither): the text is a textbox named by the label of the field, the
+ * toolbar has one button in the tabulation, the arrows, Home and End go to the others. Tab indents the text: Escape,
+ * then Tab, leaves the editor, as in the code editor.
  */
 export default class Wysiwyg extends abstractComponent {
 
@@ -130,8 +134,13 @@ export default class Wysiwyg extends abstractComponent {
     "variablesOther": "Other",
     "linkSelector": "Internal link",
     "buttonLink": "Turn the link into a button",
-    "buttonLinkText": "Button"
+    "buttonLinkText": "Button",
+    "toolbar": "Toolbar",
+    "leave": "Press Escape, then Tab, to leave the editor."
   };
+
+  // Buttons of SunEditor which stay on or off: their state is given to the screen readers.
+  static TOGGLES = ["bold", "italic", "underline", "strike", "superscript", "subscript", "list_bulleted", "list_numbered", "codeView", "fullScreen", "showBlocks"];
 
   // Tags kept when pasting.
   static PASTE_TAGS = ["p", "ul", "ol", "li", "br", "b", "i", "u", "strong", "em", "span"];
@@ -242,6 +251,217 @@ export default class Wysiwyg extends abstractComponent {
       editorOptions.variables = { items: variables, labels: labels };
     }
     this.editor = SunEditor.create(this.element, editorOptions);
+    Wysiwyg.initTitles();
+    this.initAccessibleText(labels);
+    this.initAccessibleToolbar(labels);
+  }
+
+  /**
+   * The tooltips of SunEditor (not shown, _wysiwyg.scss) can neither be closed with Escape nor be hovered: the title of the
+   * button takes their place, its name and its shortcut, "Bold (CTRL+B)". Once by page: the buttons of the menus of
+   * SunEditor are outside the field.
+   *
+   * @return {void}
+   */
+  static initTitles() {
+    if(Wysiwyg.titles) {
+      return;
+    }
+    Wysiwyg.titles = true;
+    document.addEventListener("mouseover", (event) => {
+      const button = event.target instanceof Element ? event.target.closest(".sun-editor .se-tooltip") : null;
+      const tooltip = button && !button.title ? button.querySelector(".se-tooltip-text") : null;
+      if(tooltip) {
+        const shortcut = tooltip.querySelector(".se-shortcut")?.textContent.trim() ?? "";
+        const name = button.getAttribute("aria-label") || Array.from(tooltip.childNodes).filter((node) => node.nodeType === Node.TEXT_NODE).map((node) => node.textContent).join("").trim();
+        button.title = name + (shortcut === "" ? "" : " (" + shortcut + ")");
+      }
+    });
+  }
+
+  /**
+   * The text is a textbox with several lines, named by the label of the field, with the description, the error and the
+   * required state of the textarea. The first Escape leaves Tab to the browser, until the focus comes back.
+   *
+   * @param {Object} labels
+   * @return {void}
+   */
+  initAccessibleText(labels) {
+    const text = this.editor.$.frameContext.get("wysiwyg");
+    const id = this.element.id;
+    const label = id ? document.querySelector("label[for=\"" + CSS.escape(id) + "\"]") : null;
+    this.name = label?.textContent.trim().replace(/\s+/g, " ") || this.element.getAttribute("aria-label") || "";
+
+    text.setAttribute("role", "textbox");
+    text.setAttribute("aria-multiline", "true");
+    if(label) {
+      label.id = label.id || id + "-label";
+      text.setAttribute("aria-labelledby", label.id);
+      // The textarea of the label is hidden by the editor
+      label.addEventListener("click", (event) => {
+        event.preventDefault();
+        const code = this.codeInput();
+        if(code?.offsetParent) {
+          code.focus();
+        }
+        else {
+          this.editor.$.focusManager.focus();
+        }
+      });
+    }
+    else if(this.name) {
+      text.setAttribute("aria-label", this.name);
+    }
+    if(this.element.lang) {
+      text.lang = this.element.lang;
+    }
+    if(this.element.required || this.element.getAttribute("aria-required") === "true") {
+      text.setAttribute("aria-required", "true");
+    }
+    if(this.element.hasAttribute("aria-invalid")) {
+      text.setAttribute("aria-invalid", this.element.getAttribute("aria-invalid"));
+    }
+
+    const area = text.closest(".sun-editor");
+    const help = document.createElement("span");
+    help.className = "visually-hidden";
+    help.id = (id || "wysiwyg-" + Math.random().toString(36).slice(2)) + "-leave";
+    help.textContent = labels.leave;
+    area.after(help);
+    text.setAttribute("aria-describedby", [this.element.getAttribute("aria-describedby"), help.id].filter((value) => value).join(" "));
+
+    // The code view (CodeMirror) is in the area too
+    this.codeInput()?.setAttribute("aria-label", [this.name, labels.leave].filter((value) => value).join(". "));
+    const isText = (target) => text.contains(target) || target.closest(".se-code-wrapper") !== null;
+    let leave = false;
+    area.addEventListener("focusin", () => {
+      leave = false;
+    });
+    area.addEventListener("keydown", (event) => {
+      if(!isText(event.target)) {
+        return;
+      }
+      // The first Escape frees Tab, without closing the modal or the panel which has the field; the next one closes it
+      if(event.key === "Escape" && !leave && !this.editor.$.menu.currentDropdownName) {
+        leave = true;
+        event.preventDefault();
+        event.stopPropagation();
+      }
+      else if(event.key === "Tab" && leave) {
+        event.stopPropagation();
+      }
+      else if(!["Escape", "Shift"].includes(event.key)) {
+        leave = false;
+      }
+    }, true);
+  }
+
+  /**
+   * The input of the code view (CodeMirror), null without this view.
+   *
+   * @return {?HTMLTextAreaElement}
+   */
+  codeInput() {
+    return this.editor.$.frameContext.get("wysiwyg").closest(".sun-editor").querySelector(".se-code-wrapper .CodeMirror textarea");
+  }
+
+  /**
+   * The toolbar: one button in the tabulation, the arrows, Home and End go to the others. The buttons which stay on or
+   * off give their state.
+   *
+   * @param {Object} labels
+   * @return {void}
+   */
+  initAccessibleToolbar(labels) {
+    const toolbar = this.editor.$.context.get("toolbar_main");
+    toolbar.setAttribute("role", "toolbar");
+    toolbar.setAttribute("aria-label", [labels.toolbar, this.name].filter((text) => text).join(" - "));
+    // The lists of SunEditor only place the buttons
+    toolbar.querySelectorAll("ul, li").forEach((element) => element.setAttribute("role", "presentation"));
+
+    const all = Array.from(toolbar.querySelectorAll("button.se-toolbar-btn"));
+    const buttons = () => all.filter((button) => !button.disabled && button.offsetParent !== null);
+    let current = null;
+    const setCurrent = (button) => {
+      current = button ?? null;
+      all.forEach((other) => {
+        other.tabIndex = other === current ? 0 : -1;
+      });
+    };
+    const refresh = () => {
+      all.filter((button) => Wysiwyg.TOGGLES.includes(button.dataset.command)).forEach((button) => {
+        const pressed = String(button.classList.contains("active"));
+        if(button.getAttribute("aria-pressed") !== pressed) {
+          button.setAttribute("aria-pressed", pressed);
+        }
+      });
+      if(!current || current.disabled) {
+        setCurrent(all.find((button) => !button.disabled));
+      }
+    };
+    all.filter((button) => button.dataset.type === "dropdown").forEach((button) => button.setAttribute("aria-haspopup", "true"));
+    refresh();
+    // SunEditor disables the buttons and changes their class with the text and the cursor
+    new MutationObserver(refresh).observe(toolbar, { subtree: true, attributes: true, attributeFilter: ["disabled", "class"] });
+
+    toolbar.addEventListener("focusin", (event) => {
+      const button = event.target.closest("button.se-toolbar-btn");
+      if(button) {
+        setCurrent(button);
+      }
+      // SunEditor forgets the state of the buttons when the text loses the focus: a second "bold" would not remove it
+      if(event.relatedTarget === this.editor.$.frameContext.get("wysiwyg")) {
+        this.editor.$.eventManager.applyTagEffect();
+      }
+    });
+    // The items of an open dropdown: SunEditor only gives a class to the one of the arrows, it receives the focus here,
+    // and Escape gives it back to the button
+    const menus = this.editor.$.context.get("menuTray");
+    menus.addEventListener("keydown", (event) => {
+      if(event.key === "Tab") {
+        event.preventDefault();
+      }
+    });
+    toolbar.addEventListener("click", (event) => {
+      const button = event.target.closest("button[aria-haspopup]");
+      const menu = this.editor.$.menu.currentDropdown;
+      // Opened by the keyboard only (a click of the mouse has a detail)
+      if(!button || !menu || event.detail !== 0) {
+        return;
+      }
+      const items = Array.from(menu.querySelectorAll("button[data-command]"));
+      const observer = new MutationObserver(() => {
+        items.find((item) => item.classList.contains("on") && !item.disabled)?.focus();
+      });
+      items.forEach((item) => observer.observe(item, { attributes: true, attributeFilter: ["class"] }));
+      const unsubscribe = this.editor.$.menu.subscribeDropdownOff(() => {
+        observer.disconnect();
+        unsubscribe();
+        if(items.includes(document.activeElement) || document.activeElement === document.body) {
+          button.focus();
+        }
+      });
+    });
+    toolbar.addEventListener("keydown", (event) => {
+      // The arrows of an open dropdown are those of SunEditor
+      if(this.editor.$.menu.currentDropdownName || event.ctrlKey || event.metaKey || event.altKey) {
+        return;
+      }
+      const list = buttons();
+      const index = list.indexOf(event.target.closest("button.se-toolbar-btn"));
+      const next = {
+        "ArrowRight": (index + 1) % list.length,
+        "ArrowLeft": (index - 1 + list.length) % list.length,
+        "Home": 0,
+        "End": list.length - 1
+      }[event.key];
+      if(index === -1 || next === undefined) {
+        return;
+      }
+      event.preventDefault();
+      event.stopPropagation();
+      list[next].focus();
+    });
   }
 
   /**

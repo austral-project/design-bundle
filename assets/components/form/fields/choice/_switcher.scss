@@ -169,6 +169,11 @@ $switcher-box: (
       background: var(--switcher-background-color);
       border-radius: var(--switcher-border-radius);
       gap: 0.6em;
+      // Mobile (below lg): the choices on several lines when they are wider than the field (switcher.js puts the
+      // highlight on the line of the choice)
+      @media #{config.$media-desktop-max} {
+        @include flex.wrap(wrap);
+      }
     }
     .switcher-highlight {
       @include global.position-middle-y();
@@ -186,6 +191,10 @@ $switcher-box: (
       flex: 1;
       z-index: 10;
       position:relative;
+      @media #{config.$media-desktop-max} {
+        display: grid;
+        grid-template-columns: minmax(min-content, 1fr);
+      }
       box-shadow: 0 0 0 var(--switcher-outline-size) var(--switcher-outline-color);
       // Text of the item: declared on the item, so that the options of a choice (data-choice-options: color,
       // colorHover, colorChecked, set on the item by switcher.js) replace the values of the theme
@@ -231,6 +240,10 @@ $switcher-box: (
         cursor:pointer;
         min-height: var(--switcher-item-height);
         background: var(--switcher-item-background-color);
+        // On several lines, a height in percent would be the one of all the lines: the item stretches its content
+        @media #{config.$media-desktop-max} {
+          height: auto;
+        }
         label {
           text-align: center;
           --font-size: var(--font-1-sm);

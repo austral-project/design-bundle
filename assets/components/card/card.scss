@@ -9,6 +9,7 @@
 @use "./../../styles/mixin/grid" as grid;
 @use "./../../styles/mixin/global" as global;
 @use "./../../styles/mixin/flex" as flex;
+@use "./../../styles/config/config" as config;
 @use "./../../styles/config/font" as font;
 @use "./../../styles/mixin/declaration";
 
@@ -68,6 +69,19 @@ $card: (
       @include flex.align-items(center);
       @include flex.shrink(0);
       gap: var(--margin-3xs);
+    }
+    // Mobile (below lg): the actions under the title when they leave it no room, on several lines when they are many
+    @media #{config.$media-desktop-max} {
+      @include flex.wrap(wrap);
+      > .card-title {
+        flex-basis: 12rem;
+        overflow-wrap: anywhere;
+      }
+      > .card-actions {
+        @include flex.shrink(1);
+        @include flex.wrap(wrap);
+        max-width: 100%;
+      }
     }
   }
 

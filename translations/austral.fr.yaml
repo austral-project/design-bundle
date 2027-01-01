@@ -50,9 +50,11 @@ breadcrumb:
   entitled:                                     Fil d'Ariane
 
 navigation:
+  entitled:                                     Menu principal
   toggle:                                       "Sous-menu « %entitled% »"
 
 pager:
+  entitled:                                     Pagination
   button:
     prev:                                       Précédent
     next:                                       Suivant
@@ -86,6 +88,7 @@ form:
   collection:
     add:                                        Ajouter
     delete:                                     Supprimer
+    entry:                                      'Élément %position%'
     sortable:                                   Déplacer (flèches haut et bas)
   number:
     add:                                        Augmenter la valeur
@@ -165,6 +168,7 @@ form:
   code:
     leave:                                      Appuyez sur Échap, puis sur Tab, pour quitter l’éditeur.
   wysiwyg:
+    toolbar:                                    Barre d'outils
     variables:
       title:                                    Insérer une variable
       other:                                    Autres

@@ -17,6 +17,10 @@ import {v4 as uuidv4} from "uuid";
  * at the limit). The placeholder of the key in a template is data-replace-id of the container ("__name__" by default).
  * After an entry is added or deleted, "component::collection.change" (detail: action "add" or "delete", entry) is
  * dispatched on the collection, up to its ancestors (bubbles).
+ * The buttons of an entry (its handle, "delete") have the text of its first text input in their name, else its position:
+ * "Delete: Site map", not the same name for each entry. An entry is a group with this name, read when its first field gets
+ * the focus; without text, the label of the container (data-collection-entry-label, "Element %position%"). The text can
+ * be given by an element of the entry (data-collection-entry-name="Site map"), its language by its attribute lang.
  */
 export default class Collection extends abstractField {
 
@@ -45,6 +49,9 @@ export default class Collection extends abstractField {
       this.listenerEmbed(child);
     }
     this.checkMax();
+    this.nameEntries();
+    // The text of an entry is changed, the entries are sorted
+    DomEventManager.addListener(["input", "component::sortable.end"], () => this.nameEntries(), this.container);
 
     this.buttons.forEach((button)=>{
       DomEventManager.addListener("click", () => {
@@ -98,6 +105,33 @@ export default class Collection extends abstractField {
   }
 
   /**
+   * The name of the buttons of each entry: their text, then the text of the entry (its own first text input, not one of a
+   * collection inside it), else its position.
+   *
+   * @return {void}
+   */
+  nameEntries()
+  {
+    const separator = document.documentElement.lang.startsWith("fr") ? " : " : ": ";
+    [...this.container.children].forEach((entry, index) => {
+      const own = (selector) => [...entry.querySelectorAll(selector)].filter((element) => element.closest("[data-embed-id]") === entry);
+      const given = own("[data-collection-entry-name]").map((element) => element.dataset.collectionEntryName.trim()).find((value) => value !== "");
+      const entitled = given ?? own("input[type='text']").map((input) => input.value.trim()).find((value) => value !== "");
+      const text = entitled ?? String(index + 1);
+      if (own("input:not([type='hidden']), select, textarea").length > 0) {
+        entry.setAttribute("role", "group");
+        entry.setAttribute("aria-label", entitled ?? (this.container.dataset.collectionEntryLabel ?? "%position%").replace("%position%", text));
+      }
+      own(".sortable-handle, [data-delete]").forEach((button) => {
+        button.dataset.collectionLabel ??= (button.querySelector(".entitled")?.textContent ?? button.title).trim();
+        const name = button.dataset.collectionLabel + separator + text;
+        button.setAttribute("aria-label", name);
+        button.title = name;
+      });
+    });
+  }
+
+  /**
    * The key of a new entry: the option keyPrefix followed by 16 lowercase letters and digits, a UUID without it.
    *
    * @return {string}
@@ -140,6 +174,7 @@ export default class Collection extends abstractField {
         this.listenerEmbed(embed);
       }
       this.checkMax();
+      this.nameEntries();
       DomEventManager.dispatch("component::collection.change", {action: "add", entry: embed}, this.element, {bubbles: true});
       DomEventManager.dispatch("components::load");
       return embed;
@@ -165,6 +200,7 @@ export default class Collection extends abstractField {
         embed.remove();
         this.checkButtonHide();
         this.checkMax();
+        this.nameEntries();
         DomEventManager.dispatch("component::collection.change", {action: "delete", entry: embed}, this.element, {bubbles: true});
       }, button);
     });

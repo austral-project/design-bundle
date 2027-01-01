@@ -30,6 +30,11 @@ final class Picture
   public ?string $size = 'default';
 
   /**
+   * Tag of the boxes around the picture: span in a button, a link or a span, where a div is not valid.
+   */
+  public string $htmlTag = 'div';
+
+  /**
    * @var array<array-key, array<string, mixed>>
    */
   public array $sources = [];
@@ -73,6 +78,10 @@ final class Picture
 
     $resolver->setDefault('size', 'default')
       ->addAllowedTypes('size', ['null', 'string']);
+
+    $resolver->setDefault('htmlTag', 'div')
+      ->addAllowedTypes('htmlTag', ['string'])
+      ->setAllowedValues('htmlTag', ['div', 'span']);
 
     $resolver->setDefault('aspectRatio', '')
       ->addAllowedTypes('aspectRatio', ['null', 'string', 'float', 'int']);

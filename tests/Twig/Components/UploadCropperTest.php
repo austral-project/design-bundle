@@ -79,7 +79,8 @@ final class UploadCropperTest extends KernelTestCase
     self::assertFalse($zone->hasAttribute('hidden'));
     self::assertSame('/original/photo.jpg', $zone->getAttribute('data-upload-cropper-image'), 'The original, not the thumbnail.');
     self::assertSame(1, $xpath->query('//*[contains(concat(" ", @class, " "), " file-upload-modal-preview ")][@hidden]')->length, 'The preview is hidden.');
-    self::assertSame(1, $xpath->query('//*[@data-upload-cropper-picture]')->length);
+    self::assertSame(0, $xpath->query('//img[@src="" or not(@src)]')->length, 'The picture of the cropping is added by cropper.js.');
+    self::assertSame(1, $xpath->query('//*[@data-upload-cropper-area][@data-upload-cropper-alt]')->length);
   }
 
   /**

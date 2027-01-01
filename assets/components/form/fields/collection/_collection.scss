@@ -212,6 +212,26 @@ $collection-mobile: (
           padding-left: 0.8rem;
         }
       }
+      // Mobile (below lg): no room on the sides and no hover, the two buttons above the fields of the entry
+      @media #{config.$media-desktop-max} {
+        &:has(> .sortable-content .button, > .delete-content .button) {
+          padding-top: 3.6rem;
+        }
+        > .sortable-content,
+        > .delete-content {
+          height: auto;
+          padding: 0 !important;
+          opacity: 1;
+        }
+        > .sortable-content {
+          right: auto;
+          left: 0;
+        }
+        > .delete-content {
+          right: 0;
+          left: auto;
+        }
+      }
     }
     .fieldset-content {
       padding: var(--margin-md);
