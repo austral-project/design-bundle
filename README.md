@@ -430,4 +430,6 @@ MIT, see [LICENSE](LICENSE).
 
 Created by [Matthieu Beurel](https://www.mbeurel.com). Sponsored by [Yipikai Studio](https://yipikai.studio).
 
+Design by [Guillaume Grimaud](https://www.creativepark.fr).
+
 Austral V4 is designed and maintained by Matthieu Beurel. Parts of the code, tests and documentation were written with the assistance of Claude (Anthropic); every change is reviewed by the maintainer.
